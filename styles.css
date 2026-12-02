@@ -17,7 +17,7 @@
   --light: #e8e8ed;
   --ink: #1d1d1f;
   --grey: #6e6e73;
-  --grey-2: #86868b;
+  --grey-2: #6e6e73;
   --line: rgba(0, 0, 0, .08);
   --line-strong: #d2d2d7;
   --blue: #0071e3;
@@ -192,3 +192,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round
 /* Détails iOS */
 ::selection { background: rgba(0, 113, 227, .18); }
 html { -webkit-tap-highlight-color: transparent; }
+
+/* Lien d'évitement : visible uniquement au focus clavier */
+.skip { position: fixed; top: 12px; left: 12px; z-index: 1000; padding: 10px 18px; border-radius: 980px; font-size: 14px; font-weight: 500; color: #fff; background: var(--blue); transform: translateY(-200%); transition: transform .2s; }
+.skip:focus { transform: none; outline: 2px solid var(--ink); outline-offset: 2px; }

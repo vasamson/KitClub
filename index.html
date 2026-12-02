@@ -5,8 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>KitClub — La com des clubs cyclistes, en 2 minutes</title>
   <meta name="description" content="Colle ton classement, KitClub crée le post Instagram de ton club cycliste à ses couleurs. Podiums, engagés, annonces de course : prêts en 2 minutes.">
-  <meta name="theme-color" content="#fbfbfd">
+  <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="KitClub">
   <meta property="og:type" content="website">
   <meta property="og:title" content="KitClub — La com des clubs cyclistes, en 2 minutes">
   <meta property="og:description" content="Colle ton classement, ton post Instagram est prêt, aux couleurs du club.">
@@ -42,10 +45,11 @@
     }
   }
   </script>
-  <link rel="stylesheet" href="styles.css?v=18">
-  <link rel="stylesheet" href="site.css?v=19">
+  <link rel="stylesheet" href="styles.css?v=19">
+  <link rel="stylesheet" href="site.css?v=21">
 </head>
 <body class="site-body">
+<a class="skip" href="#contenu">Aller au contenu</a>
 
 <!-- Icônes réutilisées -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -85,7 +89,7 @@
   </div>
 </header>
 
-<main>
+<main id="contenu">
 
   <!-- HERO : fond blanc, titre d'affiche surligné en bleu -->
   <section class="hero">
@@ -110,14 +114,14 @@
               <div class="lp__side">
                 <p class="lp__label">Le modèle</p>
                 <div class="lp__tpls">
-                  <canvas data-demo="podium2"></canvas><canvas data-demo="annonce"></canvas><canvas data-demo="recrutement"></canvas>
-                  <canvas data-demo="bilan"></canvas><canvas data-demo="podium"></canvas><canvas data-demo="resultats"></canvas>
+                  <canvas aria-hidden="true" data-demo="podium2"></canvas><canvas aria-hidden="true" data-demo="annonce"></canvas><canvas aria-hidden="true" data-demo="recrutement"></canvas>
+                  <canvas aria-hidden="true" data-demo="bilan"></canvas><canvas aria-hidden="true" data-demo="podium"></canvas><canvas aria-hidden="true" data-demo="resultats"></canvas>
                 </div>
                 <p class="lp__label">Les textes</p>
                 <span class="lp__field">Victoire !</span>
                 <span class="lp__field">Tom Leroy</span>
               </div>
-              <div class="lp__stage"><canvas data-demo="podium2"></canvas></div>
+              <div class="lp__stage"><canvas aria-hidden="true" data-demo="podium2"></canvas></div>
             </div>
           </div>
         </div>
@@ -132,14 +136,14 @@
             <div class="ig__id"><b>VC Exemple</b><span>Club cycliste · Saison 2027</span></div>
           </div>
           <div class="ig__grid">
-            <canvas data-demo="podium"></canvas><canvas data-demo="engages"></canvas><canvas data-demo="annonce"></canvas>
-            <canvas data-demo="resultats"></canvas><canvas data-demo="recrutement"></canvas><canvas data-demo="podium2"></canvas>
-            <canvas data-demo="partenaires"></canvas><canvas data-demo="bilan"></canvas><canvas data-demo="resultats"></canvas>
+            <canvas aria-hidden="true" data-demo="podium"></canvas><canvas aria-hidden="true" data-demo="engages"></canvas><canvas aria-hidden="true" data-demo="annonce"></canvas>
+            <canvas aria-hidden="true" data-demo="resultats"></canvas><canvas aria-hidden="true" data-demo="recrutement"></canvas><canvas aria-hidden="true" data-demo="podium2"></canvas>
+            <canvas aria-hidden="true" data-demo="partenaires"></canvas><canvas aria-hidden="true" data-demo="bilan"></canvas><canvas aria-hidden="true" data-demo="resultats"></canvas>
           </div>
         </div>
       </div>
 
-      <div class="float"><canvas data-demo="annonce"></canvas></div>
+      <div class="float"><canvas aria-hidden="true" data-demo="annonce"></canvas></div>
     </div>
   </section>
 
