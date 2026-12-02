@@ -17,6 +17,9 @@ const story = document.getElementById('story');
 if (story) {
   story.innerHTML = story.innerHTML.split(' ').map((w) => `<span class="w">${w}</span>`).join(' ');
   const words = story.querySelectorAll('.w');
+  // La phrase « Avec KitClub… » s'allume en bleu
+  let hl = false;
+  words.forEach((w) => { if (w.textContent.startsWith('Avec')) hl = true; if (hl) w.classList.add('hl'); });
   const light = () => {
     const r = story.getBoundingClientRect();
     const p = Math.min(1, Math.max(0, (innerHeight * 0.85 - r.top) / (r.height + innerHeight * 0.45)));
@@ -25,6 +28,20 @@ if (story) {
   };
   if (reduce) words.forEach((w) => w.classList.add('on'));
   else { addEventListener('scroll', light, { passive: true }); light(); }
+}
+
+// 2 bis. Les chiffres clés comptent jusqu'à leur valeur quand ils apparaissent
+const counters = document.querySelectorAll('[data-count]');
+if (counters.length && 'IntersectionObserver' in window && !reduce) {
+  const count = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    count.unobserve(e.target);
+    const el = e.target; const end = +el.dataset.count; const t0 = performance.now();
+    if (!end) return;
+    const step = (t) => { const p = Math.min(1, (t - t0) / 900); el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
+    el.textContent = '0'; requestAnimationFrame(step);
+  }), { threshold: 0.6 });
+  counters.forEach((c) => count.observe(c));
 }
 
 // 3. Menu mobile

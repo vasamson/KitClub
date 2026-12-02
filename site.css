@@ -62,13 +62,14 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline, sec
 .story__text { max-width: 900px; font-size: clamp(28px, 3.6vw, 48px); font-weight: 700; line-height: 1.12; letter-spacing: -.03em; }
 .story__text .w { color: #d2d2d7; transition: color .4s; }
 .story__text .w.on { color: var(--ink); }
+.story__text .w.hl.on { color: var(--blue); }
 
 /* Chiffres clés sous le texte */
-.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin: 96px 0 0; padding-top: 40px; border-top: 1px solid var(--line-strong); }
-.stats div { display: flex; flex-direction: column-reverse; gap: 8px; }
-.stats dt { font-size: 14px; letter-spacing: -.016em; color: var(--grey); }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 88px 0 0; }
+.stats div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 12px; padding: 32px 28px; border-radius: var(--r-l); background: var(--bg); }
+.stats dt { font-size: 15px; line-height: 1.4; letter-spacing: -.016em; color: var(--grey); }
 .stats dd { margin: 0; font-size: clamp(44px, 5vw, 64px); font-weight: 700; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
-.stats small { margin-left: 4px; font-size: .4em; font-weight: 600; letter-spacing: -.02em; color: var(--grey); }
+.stats small { margin-left: 6px; font-size: .36em; font-weight: 600; letter-spacing: -.01em; color: var(--blue); }
 
 /* ---------- Cartes : grandes, très arrondies, sans bordure ---------- */
 .tile, .kinds li, .plan, .plan-orga, .road li { border-radius: var(--r-xl); background: var(--white); transition: box-shadow .4s var(--ease), transform .4s var(--ease); }
@@ -231,7 +232,8 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline, sec
 
 /* ---------- Mobile ---------- */
 @media (max-width: 960px) {
-  .stats { grid-template-columns: 1fr 1fr; row-gap: 32px; }
+  .stats { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .stats div { padding: 24px 20px; }
   .kinds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .road { grid-template-columns: 1fr 1fr; padding-top: 0; }
   .road::before, .road li::before { display: none; }
