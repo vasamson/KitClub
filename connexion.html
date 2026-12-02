@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion — KitClub</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="app.css?v=6">
+</head>
+<body class="auth-body">
+
+<div class="auth">
+  <!-- Colonne formulaire -->
+  <main class="auth__panel">
+    <header class="auth__top">
+      <a href="index.html" class="gnav__brand">KitClub</a>
+      <a href="index.html" class="auth-back">Retour au site</a>
+    </header>
+
+    <div class="auth__box">
+      <h1 class="auth__title" id="auth-title">Connecte-toi à KitClub.</h1>
+      <p class="auth__sub" id="auth-sub">Retrouve les visuels de ton club.</p>
+      <p class="chosen" id="chosen" hidden>Offre choisie&nbsp;: <b></b> <span></span></p>
+
+      <div class="seg" role="tablist" aria-label="Connexion ou création de compte">
+        <button class="seg__btn is-on" role="tab" id="tab-login" aria-selected="true" aria-controls="login">Se connecter</button>
+        <button class="seg__btn" role="tab" id="tab-signup" aria-selected="false" aria-controls="signup">Créer un compte</button>
+        <span class="seg__thumb" aria-hidden="true"></span>
+      </div>
+
+      <!-- CONNEXION -->
+      <form class="auth__form" id="login" role="tabpanel" aria-labelledby="tab-login" novalidate>
+        <div class="field">
+          <input id="l-email" name="email" type="email" autocomplete="email" placeholder=" " required>
+          <label for="l-email">E-mail</label>
+        </div>
+        <div class="field">
+          <input id="l-pass" name="password" type="password" autocomplete="current-password" placeholder=" " required>
+          <label for="l-pass">Mot de passe</label>
+          <button type="button" class="field__eye" aria-label="Afficher le mot de passe" data-eye="l-pass">Afficher</button>
+        </div>
+        <div class="auth__row">
+          <label class="check"><input type="checkbox" name="remember"> <span>Rester connecté</span></label>
+          <a href="#" class="more more--plain" id="forgot">Mot de passe oublié&nbsp;?</a>
+        </div>
+        <button type="submit" class="pill pill--big auth__submit">Se connecter</button>
+        <p class="auth__msg" role="status" aria-live="polite"></p>
+      </form>
+
+      <!-- CRÉATION DE COMPTE -->
+      <form class="auth__form" id="signup" role="tabpanel" aria-labelledby="tab-signup" hidden novalidate>
+        <div class="field">
+          <input id="s-club" name="club" type="text" autocomplete="organization" placeholder=" " required>
+          <label for="s-club">Nom du club</label>
+        </div>
+        <div class="field">
+          <input id="s-name" name="name" type="text" autocomplete="given-name" placeholder=" " required>
+          <label for="s-name">Ton prénom</label>
+        </div>
+        <div class="field">
+          <input id="s-email" name="email" type="email" autocomplete="email" placeholder=" " required>
+          <label for="s-email">E-mail</label>
+        </div>
+        <div class="field">
+          <input id="s-pass" name="password" type="password" autocomplete="new-password" placeholder=" " minlength="8" required>
+          <label for="s-pass">Mot de passe</label>
+          <button type="button" class="field__eye" aria-label="Afficher le mot de passe" data-eye="s-pass">Afficher</button>
+        </div>
+        <div class="meter" aria-hidden="true"><span></span><span></span><span></span></div>
+        <p class="meter__txt" id="meter-txt">8 caractères minimum.</p>
+        <label class="check check--top"><input type="checkbox" name="terms" required> <span>J'accepte les <a href="mentions-legales.html#conditions" class="more more--plain" target="_blank">conditions d'utilisation</a> et la <a href="confidentialite.html" class="more more--plain" target="_blank">politique de confidentialité</a>.</span></label>
+        <button type="submit" class="pill pill--big auth__submit">Créer le compte du club</button>
+        <p class="auth__msg" role="status" aria-live="polite"></p>
+      </form>
+
+      <p class="auth__switch" id="auth-switch">Pas encore de compte&nbsp;? <a href="#creer" class="more" data-go="signup">Crée celui de ton club</a></p>
+    </div>
+
+
+    <p class="auth__foot">Le compte est celui du club&nbsp;: tu pourras inviter 2 autres bénévoles ensuite.</p>
+    <footer class="auth__legal">
+      <a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a>
+    </footer>
+  </main>
+
+  <!-- Colonne visuel -->
+  <aside class="auth__visual">
+    <div class="auth__brand" aria-hidden="true">K</div>
+    <p class="auth__pitch">Le post des résultats du dimanche, prêt en deux minutes.</p>
+    <ul class="auth__points">
+      <li>Aux couleurs de ton club</li>
+      <li>Tes coureurs repérés dans le classement</li>
+      <li>Prêt pour Instagram et Facebook</li>
+    </ul>
+  </aside>
+</div>
+
+<script src="config.js?v=7"></script>
+<script src="connexion.js?v=7"></script>
+</body>
+</html>

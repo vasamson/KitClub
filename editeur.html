@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Éditeur — KitClub</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="app.css?v=6">
+</head>
+<body class="app-body editor-body">
+
+<header class="ebar">
+  <a href="tableau-de-bord.html#accueil" class="ebar__back" aria-label="Retour au tableau de bord">
+    <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+  </a>
+  <div class="ebar__title">
+    <p class="ebar__kicker">Nouveau visuel</p>
+    <h1 id="ebar-name">Podium</h1>
+  </div>
+  <p class="ebar__saved" id="saved-state" role="status" aria-live="polite"></p>
+  <button class="pill pill--line pill--sm" id="save-btn" type="button">Enregistrer</button>
+  <button class="pill pill--sm" id="dl-btn" type="button">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 19h16"/></svg>
+    Télécharger
+  </button>
+</header>
+
+<div class="editor">
+
+  <!-- RÉGLAGES -->
+  <aside class="ctrl" aria-label="Réglages du visuel">
+
+    <section class="ctrl__group">
+      <h2>1. Le modèle</h2>
+      <div class="tpls" id="tpls" role="radiogroup" aria-label="Modèle"></div>
+    </section>
+
+    <section class="ctrl__group">
+      <h2>2. Les photos</h2>
+      <p class="ctrl__hint" id="photos-hint"></p>
+      <div class="slots" id="slots"></div>
+      <div class="crop" id="crop" hidden>
+        <label class="range"><span>Zoom</span><input type="range" id="c-z" min="1" max="2.5" step="0.01"></label>
+        <label class="range"><span>Gauche / droite</span><input type="range" id="c-x" min="0" max="1" step="0.01"></label>
+        <label class="range"><span>Haut / bas</span><input type="range" id="c-y" min="0" max="1" step="0.01"></label>
+        <div class="cut">
+          <button class="pill pill--line pill--sm" type="button" id="cut-btn">Détourer le coureur</button>
+          <label class="switch" id="behind-wrap" hidden><input type="checkbox" id="behind"><span class="switch__ui" aria-hidden="true"></span><span>Texte derrière le coureur</span></label>
+          <p class="ctrl__hint" id="cut-msg"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="ctrl__group">
+      <h2>3. Les textes</h2>
+      <div class="fields" id="fields"></div>
+    </section>
+
+    <section class="ctrl__group" id="g-ranking" hidden>
+      <h2>Le classement</h2>
+      <p class="ctrl__hint">Copie le classement là où il est publié et colle-le ici. Une ligne par coureur, en commençant par la place.</p>
+      <textarea class="paste" id="paste" rows="6" placeholder="1  MARTIN Léo    VC Exemple&#10;2  BERNARD Tom   AC Voisin&#10;3  PETIT Hugo    VC Exemple"></textarea>
+      <div class="found" id="found"></div>
+      <p class="ctrl__hint" id="found-note"></p>
+    </section>
+
+    <section class="ctrl__group" id="g-engages" hidden>
+      <h2>Les engagés</h2>
+      <p class="ctrl__hint" id="riders-hint">Coche les coureurs qui courent.</p>
+      <ul class="picks" id="picks"></ul>
+    </section>
+
+    <section class="ctrl__group">
+      <h2>4. Le style</h2>
+      <p class="ctrl__label">Effet sur la photo</p>
+      <div class="chips-row" id="overlays" role="radiogroup" aria-label="Effet sur la photo"></div>
+      <p class="ctrl__label">Couleur de l'effet</p>
+      <div class="chips-row" id="colors" role="radiogroup" aria-label="Couleur de l'effet"></div>
+      <label class="range"><span>Intensité</span><input type="range" id="force" min="0" max="1" step="0.01"></label>
+      <label class="switch"><input type="checkbox" id="logo-white" checked><span class="switch__ui" aria-hidden="true"></span><span>Logo en blanc</span></label>
+      <label class="switch"><input type="checkbox" id="sponsors" checked><span class="switch__ui" aria-hidden="true"></span><span>Afficher les partenaires</span></label>
+      <p class="ctrl__hint">Logo, couleurs et partenaires viennent du <a href="tableau-de-bord.html#kit" class="more more--plain">kit du club</a>.</p>
+    </section>
+  </aside>
+
+  <!-- APERÇU -->
+  <main class="stage">
+    <div class="formats" role="radiogroup" aria-label="Format" id="formats"></div>
+    <div class="stage__frame" id="frame">
+      <canvas id="canvas" aria-label="Aperçu du visuel"></canvas>
+    </div>
+    <p class="stage__meta" id="meta"></p>
+    <div class="slides" id="slides" aria-label="Diapos du carrousel"></div>
+  </main>
+</div>
+
+<!-- Photothèque -->
+<div class="modal" id="library" hidden>
+  <div class="modal__back" data-close></div>
+  <div class="modal__box modal__box--wide" role="dialog" aria-modal="true" aria-labelledby="lib-title">
+    <button class="modal__x" data-close aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <h2 class="modal__title" id="lib-title">Photothèque du club</h2>
+    <p class="panel__sub">Choisis une photo, ou ajoutes-en de nouvelles.</p>
+    <label class="pill pill--line lib-add"><input type="file" id="lib-file" accept="image/*" multiple hidden>Ajouter des photos</label>
+    <div class="lib-grid" id="lib-grid"></div>
+    <p class="form-note" id="lib-msg" role="status" aria-live="polite"></p>
+  </div>
+</div>
+
+<!-- Fenêtre : limite du forfait Découverte -->
+<div class="modal" id="limit" hidden>
+  <div class="modal__back" data-close></div>
+  <div class="modal__box limit" role="dialog" aria-modal="true" aria-labelledby="limit-title">
+    <button class="modal__x" data-close aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <span class="limit__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+    <h2 class="modal__title" id="limit-title">Tes 3 visuels offerts sont utilisés</h2>
+    <p class="panel__sub">Passe au forfait Club pour créer des visuels illimités, à 65&nbsp;€ par mois ou 650&nbsp;€ par an. Tes visuels déjà créés restent modifiables et téléchargeables.</p>
+    <ul class="limit__list">
+      <li>Visuels illimités, sans filigrane</li>
+      <li>Tous les modèles et formats</li>
+      <li>3 utilisateurs pour le club</li>
+    </ul>
+    <div class="limit__actions">
+      <a href="tableau-de-bord.html?offre=club#abonnement" class="pill">Passer au forfait Club</a>
+      <a href="tableau-de-bord.html#abonnement" class="more more--plain">J'ai un code club testeur</a>
+    </div>
+  </div>
+</div>
+
+<script src="config.js?v=7"></script>
+<script src="photos.js?v=7"></script>
+<script src="templates.js?v=7"></script>
+<script src="detourage.js?v=7"></script>
+<script src="editeur.js?v=7"></script>
+</body>
+</html>

@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tableau de bord — KitClub</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="app.css?v=6">
+</head>
+<body class="app-body">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-new" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4 4h-2a2 2 0 0 0-1.5 3.3A1.6 1.6 0 0 1 12 22z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="12" cy="7" r="1"/><circle cx="16.5" cy="10.5" r="1"/></symbol>
+    <symbol id="i-team" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+    <symbol id="i-podium" viewBox="0 0 24 24"><path d="M9 21V8h6v13M3 21v-8h6M15 21v-5h6v5M2 21h20"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4M4 4h13l-2 4 2 4H4"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M15 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M8.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M20 8v6M23 11h-6"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M8 17v-5M13 17V8M18 17v-9"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-13M9 7V4h6v3"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 20h16"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <!-- BARRE LATÉRALE -->
+  <aside class="side" aria-label="Navigation">
+    <a href="index.html" class="side__brand" title="Retour au site">KitClub</a>
+    <div class="side__club">
+      <span class="side__logo" id="side-logo" aria-hidden="true"></span>
+      <div><p class="side__name" id="side-club">Mon club</p><p class="side__plan" id="side-plan">Forfait Découverte</p></div>
+    </div>
+    <nav class="side__nav">
+      <a href="#accueil" data-view="accueil"><svg><use href="#i-home"/></svg>Accueil</a>
+      <a href="#nouveau" data-view="nouveau"><svg><use href="#i-new"/></svg>Créer un visuel</a>
+      <a href="#visuels" data-view="visuels"><svg><use href="#i-grid"/></svg>Mes visuels</a>
+      <a href="#photos" data-view="photos"><svg><use href="#i-upload"/></svg>Photothèque</a>
+      <p class="side__label">Club</p>
+      <a href="#effectif" data-view="effectif"><svg><use href="#i-users"/></svg>Effectif</a>
+      <a href="#kit" data-view="kit"><svg><use href="#i-palette"/></svg>Kit du club</a>
+      <a href="#equipe" data-view="equipe"><svg><use href="#i-team"/></svg>Équipe</a>
+      <p class="side__label">Compte</p>
+      <a href="#abonnement" data-view="abonnement"><svg><use href="#i-card"/></svg>Abonnement</a>
+    </nav>
+    <a href="index.html" class="side__out" id="logout"><svg><use href="#i-logout"/></svg>Se déconnecter</a>
+  </aside>
+
+  <main class="main">
+
+    <!-- ACCUEIL -->
+    <section class="view" id="v-accueil" data-title="Accueil">
+      <header class="vhead">
+        <div>
+          <p class="vhead__kicker" id="today"></p>
+          <h1 class="vhead__title">Bonjour<span id="hello-name"></span>.</h1>
+        </div>
+        <button class="pill" data-open-new>Nouveau visuel</button>
+      </header>
+
+      <div class="dash">
+        <!-- Prise en main -->
+        <article class="panel panel--setup">
+          <div class="panel__head">
+            <div>
+              <h2>Prépare ton club</h2>
+              <p class="panel__sub">Une fois fait, chaque visuel sort tout seul à tes couleurs.</p>
+            </div>
+            <div class="ring" id="ring" style="--p:0"><span id="ring-txt">0/5</span></div>
+          </div>
+          <ol class="todo" id="todo">
+            <li data-step="logo"><span class="todo__dot"><svg><use href="#i-check"/></svg></span><div><b>Ajoute le logo du club</b><span>PNG ou SVG, fond transparent de préférence.</span></div><a href="#kit" data-view="kit" class="todo__go">Kit du club<svg><use href="#i-chev"/></svg></a></li>
+            <li data-step="colors"><span class="todo__dot"><svg><use href="#i-check"/></svg></span><div><b>Choisis les couleurs</b><span>Celles du maillot.</span></div><a href="#kit" data-view="kit" class="todo__go">Kit du club<svg><use href="#i-chev"/></svg></a></li>
+            <li data-step="sponsors"><span class="todo__dot"><svg><use href="#i-check"/></svg></span><div><b>Ajoute tes partenaires</b><span>Ils apparaîtront en bas des visuels.</span></div><a href="#kit" data-view="kit" class="todo__go">Kit du club<svg><use href="#i-chev"/></svg></a></li>
+            <li data-step="riders"><span class="todo__dot"><svg><use href="#i-check"/></svg></span><div><b>Ajoute tes coureurs</b><span>Pour qu'ils soient repérés dans les classements.</span></div><a href="#effectif" data-view="effectif" class="todo__go">Effectif<svg><use href="#i-chev"/></svg></a></li>
+            <li data-step="first"><span class="todo__dot"><svg><use href="#i-check"/></svg></span><div><b>Crée ton premier visuel</b><span>Colle un classement, c'est parti.</span></div><a href="#nouveau" data-view="nouveau" class="todo__go">Créer<svg><use href="#i-chev"/></svg></a></li>
+          </ol>
+        </article>
+
+        <!-- Visuels offerts -->
+        <article class="panel panel--usage">
+          <h2>Visuels offerts</h2>
+          <p class="usage__big"><span id="usage-n">0</span><small id="usage-max">/3</small></p>
+          <p class="panel__sub" id="usage-sub">visuels utilisés sur les 3 offerts du forfait Découverte</p>
+          <p class="usage__note" id="usage-note"></p>
+          <div class="bar" id="usage-track"><span id="usage-bar" style="width:0%"></span></div>
+          <a href="#abonnement" data-view="abonnement" class="more" id="usage-cta">Passer au forfait Club</a>
+        </article>
+
+        <!-- Raccourcis -->
+        <article class="panel panel--quick">
+          <h2>Créer rapidement</h2>
+          <div class="quick">
+            <button data-open-new="victoire"><svg><use href="#i-star"/></svg>Victoire</button>
+            <button data-open-new="podium"><svg><use href="#i-podium"/></svg>Podium</button>
+            <button data-open-new="affiche"><svg><use href="#i-flag"/></svg>Affiche</button>
+            <button data-open-new="merci"><svg><use href="#i-users"/></svg>Merci</button>
+          </div>
+        </article>
+
+        <!-- Effectif -->
+        <article class="panel panel--riders">
+          <div class="panel__head panel__head--row">
+            <h2>Effectif</h2>
+            <a href="#effectif" data-view="effectif" class="more">Tout voir</a>
+          </div>
+          <p class="stat-line"><b id="riders-count">0</b> coureur<span id="riders-s">s</span></p>
+          <ul class="mini-list" id="riders-mini"></ul>
+        </article>
+
+        <!-- Visuels récents -->
+        <article class="panel panel--recent">
+          <div class="panel__head panel__head--row">
+            <h2>Visuels récents</h2>
+            <a href="#visuels" data-view="visuels" class="more">Tout voir</a>
+          </div>
+          <div class="lib lib--home" id="lib-home"></div>
+          <div class="empty" id="lib-home-empty">
+            <span class="empty__icon"><svg><use href="#i-grid"/></svg></span>
+            <p><b>Aucun visuel pour l'instant.</b></p>
+            <p>Tes visuels apparaîtront ici.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- CRÉER UN VISUEL -->
+    <section class="view" id="v-nouveau" data-title="Créer un visuel" hidden>
+      <header class="vhead"><div><p class="vhead__kicker">Créer un visuel</p><h1 class="vhead__title">Qu'est-ce que tu publies&nbsp;?</h1></div></header>
+      <div class="kinds-app" id="kinds-app"></div>
+    </section>
+
+    <!-- MES VISUELS -->
+    <section class="view" id="v-visuels" data-title="Mes visuels" hidden>
+      <header class="vhead"><div><p class="vhead__kicker">Bibliothèque</p><h1 class="vhead__title">Mes visuels</h1></div><button class="pill" data-open-new>Nouveau visuel</button></header>
+      <div class="lib" id="lib"></div>
+      <div class="panel empty empty--big" id="lib-empty">
+        <span class="empty__icon"><svg><use href="#i-grid"/></svg></span>
+        <p><b>Aucun visuel pour l'instant.</b></p>
+        <p>Chaque visuel que tu crées est gardé ici, prêt à être retéléchargé.</p>
+        <button class="pill" data-open-new>Créer mon premier visuel</button>
+      </div>
+    </section>
+
+    <!-- PHOTOTHÈQUE -->
+    <section class="view" id="v-photos" data-title="Photothèque" hidden>
+      <header class="vhead"><div><p class="vhead__kicker">Club</p><h1 class="vhead__title">Photothèque</h1></div>
+        <label class="pill"><input type="file" id="ph-file" accept="image/*" multiple hidden>Ajouter des photos</label></header>
+      <p class="form-note" id="ph-msg" role="status" aria-live="polite"></p>
+      <div class="photos-grid" id="photos-grid"></div>
+      <div class="panel empty empty--big" id="photos-empty">
+        <span class="empty__icon"><svg><use href="#i-upload"/></svg></span>
+        <p><b>Aucune photo pour l'instant.</b></p>
+        <p>Ajoute tes photos de course et les portraits de tes coureurs : tu les retrouveras dans l'éditeur.</p>
+      </div>
+    </section>
+
+    <!-- EFFECTIF -->
+    <section class="view" id="v-effectif" data-title="Effectif" hidden>
+      <header class="vhead"><div><p class="vhead__kicker">Club</p><h1 class="vhead__title">Effectif</h1></div></header>
+      <form class="panel addrow" id="rider-form">
+        <div class="field"><input id="r-first" name="first" placeholder=" " required><label for="r-first">Prénom</label></div>
+        <div class="field"><input id="r-last" name="last" placeholder=" " required><label for="r-last">Nom</label></div>
+        <div class="field field--select">
+          <select id="r-cat" name="cat">
+            <option>Élite</option><option>Open 1</option><option>Open 2</option><option>Open 3</option><option>Access</option><option>Junior</option><option>Cadet</option><option>Minime</option><option>Féminine</option>
+          </select>
+          <label for="r-cat">Catégorie</label>
+        </div>
+        <button class="pill" type="submit">Ajouter</button>
+      </form>
+      <div class="panel table-wrap">
+        <table class="table">
+          <thead><tr><th>Coureur</th><th>Catégorie</th><th class="t-right"><span class="sr">Actions</span></th></tr></thead>
+          <tbody id="riders-body"></tbody>
+        </table>
+        <div class="empty" id="riders-empty">
+          <span class="empty__icon"><svg><use href="#i-users"/></svg></span>
+          <p><b>Aucun coureur pour l'instant.</b></p>
+          <p>Ajoute-les ci-dessus : KitClub les repérera dans les classements.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- KIT DU CLUB -->
+    <section class="view" id="v-kit" data-title="Kit du club" hidden>
+      <header class="vhead"><div><p class="vhead__kicker">Club</p><h1 class="vhead__title">Kit du club</h1></div></header>
+      <div class="kit">
+        <article class="panel">
+          <h2>Nom et logo</h2>
+          <div class="field kit__name"><input id="k-club" placeholder=" "><label for="k-club">Nom du club</label></div>
+          <label class="drop" id="drop">
+            <input type="file" id="k-logo" accept="image/png,image/svg+xml,image/jpeg,image/webp" hidden>
+            <span class="drop__preview" id="logo-preview"><svg><use href="#i-upload"/></svg></span>
+            <span><b>Choisir un logo</b><br>PNG, SVG ou JPG · 1&nbsp;Mo max</span>
+          </label>
+          <button class="link-btn" id="logo-remove" type="button" hidden>Retirer le logo</button>
+        </article>
+        <article class="panel">
+          <h2>Couleurs</h2>
+          <p class="panel__sub">Les couleurs du maillot, utilisées sur tous les visuels.</p>
+          <div class="colors">
+            <label class="color"><input type="color" id="k-c1" value="#0071e3"><span>Principale</span><code id="k-c1-txt">#0071E3</code></label>
+            <label class="color"><input type="color" id="k-c2" value="#1d1d1f"><span>Secondaire</span><code id="k-c2-txt">#1D1D1F</code></label>
+          </div>
+          <div class="swatch-preview" id="swatch-preview"><span id="sp-name">Mon club</span><i></i></div>
+        </article>
+        <article class="panel kit__wide">
+          <h2>Partenaires</h2>
+          <p class="panel__sub">Ils apparaîtront en bas des visuels.</p>
+          <form class="sponsor-add" id="sponsor-form">
+            <div class="field"><input id="k-sponsor" placeholder=" " required><label for="k-sponsor">Nom du partenaire</label></div>
+            <button class="pill pill--line" type="submit">Ajouter</button>
+          </form>
+          <ul class="chips" id="sponsors"></ul>
+          <p class="ctrl__label kit__sub">Logos des partenaires</p>
+          <p class="panel__sub">Ils apparaissent dans le modèle « Partenaires ». PNG détouré de préférence.</p>
+          <div class="logos" id="logos"></div>
+          <label class="pill pill--line logos__add"><input type="file" id="logo-files" accept="image/*" multiple hidden>Ajouter des logos</label>
+        </article>
+      </div>
+      <p class="saved" id="saved" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- ÉQUIPE -->
+    <section class="view" id="v-equipe" data-title="Équipe" hidden>
+      <header class="vhead"><div><p class="vhead__kicker">Club</p><h1 class="vhead__title">Équipe</h1></div></header>
+      <article class="panel">
+        <h2>Membres <span class="muted-n" id="members-n">1/1</span></h2>
+        <p class="panel__sub">Le forfait Découverte inclut 1 utilisateur. Le forfait Club en inclut 3.</p>
+        <ul class="members" id="members">
+          <li><span class="avatar" id="me-avatar">?</span><div><b id="me-name">Toi</b><span>Administrateur</span></div></li>
+        </ul>
+        <form class="sponsor-add" id="invite-form">
+          <div class="field"><input id="inv-email" type="email" placeholder=" " required><label for="inv-email">E-mail du bénévole à inviter</label></div>
+          <button class="pill pill--line" type="submit">Inviter</button>
+        </form>
+        <p class="form-note" id="invite-msg" role="status" aria-live="polite"></p>
+      </article>
+    </section>
+
+    <!-- ABONNEMENT -->
+    <section class="view" id="v-abonnement" data-title="Abonnement" hidden>
+      <header class="vhead"><div><p class="vhead__kicker">Compte</p><h1 class="vhead__title">Abonnement</h1></div></header>
+      <article class="panel sub sub--current">
+        <p class="sub__tag">Forfait actuel</p>
+        <h2 id="cur-name">Découverte</h2>
+        <p class="sub__price" id="cur-price">0&nbsp;€</p>
+        <ul id="cur-list"></ul>
+      </article>
+      <p class="form-note pay-msg" id="pay-msg" role="status" aria-live="polite"></p>
+      <h2 class="offers__title">Changer de forfait</h2>
+      <div class="offers" id="offers"></div>
+      <p class="offers__note">Paiement sécurisé par carte. Abonnement mensuel sans engagement.</p>
+      <article class="panel code-panel" id="code-panel">
+        <h2>Tu as un code&nbsp;?</h2>
+        <p class="panel__sub">Entre le code reçu par e-mail&nbsp;: visuels illimités pendant le test, puis 9&nbsp;€ par mois à vie.</p>
+        <form class="sponsor-add" id="code-form">
+          <div class="field"><input id="code" placeholder=" " autocomplete="off" autocapitalize="characters" required><label for="code">Code club testeur ou administrateur</label></div>
+          <button class="pill pill--line" type="submit">Valider</button>
+        </form>
+        <p class="form-note" id="code-msg" role="status" aria-live="polite"></p>
+      </article>
+    </section>
+
+  </main>
+</div>
+
+<script src="config.js?v=7"></script>
+<script src="photos.js?v=7"></script>
+<script src="templates.js?v=7"></script>
+<script src="app.js?v=7"></script>
+</body>
+</html>

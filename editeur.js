@@ -1,0 +1,458 @@
+// KitClub — éditeur de visuel (modèles avec photos)
+// Les visuels sont gardés dans ce navigateur (localStorage), les photos dans IndexedDB (photos.js).
+
+// Pas connecté : retour à la page de connexion
+if (!localStorage.getItem('pelocomm-session')) location.replace('connexion.html');
+
+const KEY = 'pelocomm';
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => document.querySelectorAll(s);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+let data;
+try { data = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { data = {}; }
+data = { club: '', c1: '#2f55d4', c2: '#0f1b3d', logo: '', sponsors: [], partnerLogos: [], riders: [], visuals: [], plan: 'decouverte', created: 0, ...data };
+if (!Array.isArray(data.visuals)) data.visuals = [];
+
+/* ---------- Forfait : 3 visuels offerts ---------- */
+const FREE_LIMIT = PELOCOMM.freeLimit;
+const isFree = () => !(PELOCOMM.offres[data.plan] || PELOCOMM.offres.decouverte).illimite;
+const usedCount = () => Math.max(data.created || 0, data.visuals.length);
+const blocked = () => isFree() && !v.id && usedCount() >= FREE_LIMIT;
+
+const club = () => ({
+  club: data.club, c1: data.c1, c2: data.c2, logo: data.logo, sponsors: data.sponsors,
+  partnerLogos: data.partnerLogos || [], riders: data.riders, watermark: isFree(),
+});
+
+/* ---------- Le visuel en cours ---------- */
+const STYLE = { overlay: 'auto', color: 'c2', force: 0.75, logoWhite: true };
+const params = new URLSearchParams(location.search);
+const existing = data.visuals.find((x) => x.id === params.get('id'));
+let v;
+if (existing) {
+  v = { ...existing };
+  if (!Array.isArray(v.slides) || !v.slides.length) v = PCT.migrate(v);
+  v.style = { ...STYLE, ...(v.style || {}) };
+  if (!PCT.FORMATS[v.format]) v.format = 'post';
+  (v.slides || []).forEach((x) => { x.text = { ...PCT.defaults(x.tpl), ...(x.text || {}) }; if (!Array.isArray(x.selected)) x.selected = []; if (!Array.isArray(x.photos)) x.photos = []; });
+} else {
+  const asked = params.get('type') || 'victoire';
+  const tpl = PCT.TPL[asked] ? asked : PCT.migrate({ kind: asked }).tpl;
+  v = {
+    tpl, format: asked === 'jourdecourse' ? 'story' : (PCT.FORMATS[params.get('format')] ? params.get('format') : 'post'),
+    photos: [], text: PCT.defaults(tpl), style: { ...STYLE },
+    paste: sessionStorage.getItem('pelocomm-paste') || '', selected: [], sponsors: true,
+  };
+  sessionStorage.removeItem('pelocomm-paste');
+}
+// Carrousel : chaque diapo a son modèle, ses photos et ses textes ; format et style sont communs
+if (!Array.isArray(v.slides) || !v.slides.length) {
+  v.slides = [{ tpl: v.tpl, photos: v.photos || [], text: v.text || {}, paste: v.paste || '', selected: v.selected || [] }];
+}
+['tpl', 'photos', 'text', 'paste', 'selected'].forEach((k) => delete v[k]);
+let ci = 0; // diapo affichée
+let sl = v.slides[0];
+const view = (i = ci) => PCT.slide(v, i);
+let dirty = !existing;
+let slot = 0; // case photo sélectionnée
+
+/* ---------- Aperçu ---------- */
+const canvas = $('#canvas');
+let timer;
+function changed(soft) {
+  dirty = true;
+  if (v.id) $('#saved-state').textContent = 'Modifications non enregistrées';
+  clearTimeout(timer);
+  timer = setTimeout(draw, soft ? 60 : 120);
+}
+async function draw() {
+  await PCT.render(canvas, view(), club());
+  paintSlideThumb(ci);
+  const f = PCT.FORMATS[v.format];
+  $('#meta').textContent = `${f.label} · ${f.w} × ${f.h} px`;
+}
+
+/* ---------- 1. Modèles ---------- */
+const tplsEl = $('#tpls');
+function paintTemplates() {
+  tplsEl.innerHTML = '';
+  PCT.LIST.forEach((id) => {
+    const t = PCT.TPL[id];
+    const b = el('button', 'tpl'); b.type = 'button';
+    b.setAttribute('role', 'radio');
+    b.classList.toggle('is-on', id === sl.tpl);
+    b.setAttribute('aria-checked', String(id === sl.tpl));
+    const cv = el('canvas');
+    const name = el('b', null, t.nom);
+    const desc = el('span', null, t.desc);
+    b.append(cv, name, desc);
+    b.addEventListener('click', () => chooseTemplate(id));
+    tplsEl.append(b);
+    PCT.render(cv, { ...view(), tpl: id, format: 'post', placeholder: true, text: id === sl.tpl ? sl.text : PCT.defaults(id) }, club(), 0.25).catch(() => {});
+  });
+}
+function chooseTemplate(id) {
+  if (id === sl.tpl) return;
+  const keep = {};
+  ['course', 'coureur'].forEach((k) => { if (sl.text[k]) keep[k] = sl.text[k]; });
+  sl.tpl = id;
+  const fields = PCT.TPL[id].fields.map((f) => f.key);
+  sl.text = { ...PCT.defaults(id), ...Object.fromEntries(Object.entries(keep).filter(([k]) => fields.includes(k))) };
+  slot = 0;
+  $$('.tpl').forEach((b, i) => { const on = PCT.LIST[i] === id; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); });
+  syncPanels();
+  changed(true);
+}
+
+/* ---------- 2. Photos ---------- */
+const slotsEl = $('#slots');
+async function paintSlots() {
+  const n = PCT.TPL[sl.tpl].photos;
+  $('#photos-hint').textContent = n > 1 ? `${n} photos pour ce modèle. Clique sur une case pour la recadrer.` : 'Une photo plein cadre. Sans photo, le fond prend les couleurs du club.';
+  slotsEl.innerHTML = '';
+  for (let i = 0; i < n; i++) {
+    const p = sl.photos[i];
+    const box = el('div', `slot${i === slot ? ' is-on' : ''}${p ? ' has-photo' : ''}`);
+    if (p) {
+      const img = el('img'); img.alt = '';
+      PCPhotos.url(p.id).then((u) => { if (u) img.src = u; else { sl.photos[i] = null; paintSlots(); } });
+      const tools = el('div', 'slot__tools');
+      const change = el('button', 'slot__btn', 'Changer'); change.type = 'button';
+      change.addEventListener('click', (e) => { e.stopPropagation(); openLibrary(i); });
+      const del = el('button', 'slot__btn slot__btn--x', '×'); del.type = 'button';
+      del.setAttribute('aria-label', 'Retirer la photo');
+      del.addEventListener('click', (e) => { e.stopPropagation(); sl.photos[i] = null; paintSlots(); changed(true); });
+      tools.append(change, del);
+      box.append(img, tools);
+      box.addEventListener('click', () => { slot = i; paintSlots(); });
+    } else {
+      const add = el('button', 'slot__add'); add.type = 'button';
+      add.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+      add.append(el('span', null, n > 1 ? `Photo ${i + 1}` : 'Ajouter une photo'));
+      add.addEventListener('click', () => openLibrary(i));
+      box.append(add);
+    }
+    // Glisser-déposer une photo directement sur la case
+    box.addEventListener('dragover', (e) => { e.preventDefault(); box.classList.add('is-over'); });
+    box.addEventListener('dragleave', () => box.classList.remove('is-over'));
+    box.addEventListener('drop', async (e) => {
+      e.preventDefault(); box.classList.remove('is-over');
+      const f = e.dataTransfer.files[0];
+      if (f) { try { const id = await PCPhotos.add(f); setPhoto(i, id); } catch (err) { alert(err.message); } }
+    });
+    slotsEl.append(box);
+  }
+  paintCrop();
+}
+function setPhoto(i, id) {
+  sl.photos[i] = { id, x: 0.5, y: 0.5, z: 1 };
+  slot = i;
+  paintSlots();
+  changed(true);
+  if (i === 0) paintTemplates();
+}
+function paintCrop() {
+  const p = sl.photos[slot];
+  $('#crop').hidden = !p;
+  if (!p) return;
+  $('#c-z').value = p.z ?? 1; $('#c-x').value = p.x ?? 0.5; $('#c-y').value = p.y ?? 0.5;
+  $('#cut-btn').textContent = p.cut ? 'Refaire le détourage' : 'Détourer le coureur';
+  $('#behind-wrap').hidden = !p.cut;
+  $('#behind').checked = !!v.style.behind;
+  $('#cut-msg').textContent = p.cut ? '' : 'Le titre passe derrière le coureur. Marche mieux avec un ou deux coureurs bien détachés du fond.';
+}
+
+/* ---------- Détourage du coureur ---------- */
+$('#cut-btn').addEventListener('click', async () => {
+  const p = sl.photos[slot];
+  if (!p) return;
+  const btn = $('#cut-btn'); const msg = $('#cut-msg');
+  btn.disabled = true; btn.textContent = 'Détourage en cours…';
+  msg.textContent = 'La première fois, l’outil se télécharge (environ 3 Mo).';
+  try {
+    p.cut = await PCCut.cut(p.id);
+    v.style.behind = true;
+    msg.textContent = '';
+    changed(true);
+  } catch (err) {
+    msg.textContent = `Détourage impossible : ${err.message}`;
+  }
+  btn.disabled = false;
+  paintCrop();
+});
+$('#behind').addEventListener('change', (e) => { v.style.behind = e.target.checked; changed(true); });
+[['#c-z', 'z'], ['#c-x', 'x'], ['#c-y', 'y']].forEach(([sel, k]) => {
+  $(sel).addEventListener('input', (e) => { const p = sl.photos[slot]; if (!p) return; p[k] = +e.target.value; changed(true); });
+});
+
+/* Photothèque */
+const lib = $('#library');
+let libTarget = 0;
+async function paintLibrary() {
+  const grid = $('#lib-grid');
+  grid.innerHTML = '';
+  const list = await PCPhotos.list('photo');
+  if (!list.length) { grid.append(el('p', 'lib-empty', 'Aucune photo pour l’instant. Ajoute tes photos de course : elles resteront dans ta photothèque.')); return; }
+  list.forEach((p) => {
+    const b = el('button', 'lib-item'); b.type = 'button';
+    const img = el('img'); img.alt = p.name || '';
+    img.src = URL.createObjectURL(p.blob);
+    b.append(img);
+    b.addEventListener('click', () => { setPhoto(libTarget, p.id); closeLibrary(); });
+    grid.append(b);
+  });
+}
+function openLibrary(i) {
+  libTarget = i; lib.hidden = false; $('#lib-msg').textContent = ''; paintLibrary();
+  PCPhotos.isPersistent().then((ok) => {
+    if (!ok) { const m = $('#lib-msg'); m.className = 'form-note is-error'; m.textContent = 'Ton navigateur ne garde pas les photos quand le site est ouvert en fichier local : elles disparaîtront au rechargement. Ouvre-le avec Live Server dans VS Code.'; }
+  });
+}
+function closeLibrary() { lib.hidden = true; }
+lib.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) closeLibrary(); });
+$('#lib-file').addEventListener('change', async (e) => {
+  const files = [...e.target.files];
+  const msg = $('#lib-msg');
+  msg.className = 'form-note'; msg.textContent = 'Ajout en cours…';
+  let first = null;
+  for (const f of files) {
+    try { const id = await PCPhotos.add(f); if (!first) first = id; } catch (err) { msg.className = 'form-note is-error'; msg.textContent = err.message; }
+  }
+  e.target.value = '';
+  if (first && !sl.photos[libTarget]) { setPhoto(libTarget, first); closeLibrary(); return; }
+  msg.textContent = files.length > 1 ? 'Photos ajoutées.' : 'Photo ajoutée.';
+  paintLibrary();
+});
+
+/* ---------- 3. Textes ---------- */
+function paintFields() {
+  const box = $('#fields');
+  box.innerHTML = '';
+  PCT.TPL[sl.tpl].fields.forEach((f) => {
+    const wrap = el('div', `field${f.type === 'select' ? ' field--select' : ''}${f.type === 'area' ? ' field--area' : ''}`);
+    let input;
+    if (f.type === 'select') {
+      input = el('select');
+      f.options.forEach(([val, lab]) => { const o = el('option', null, lab); o.value = val; input.append(o); });
+    } else if (f.type === 'area') {
+      input = el('textarea'); input.rows = 3;
+    } else {
+      input = el('input'); input.autocomplete = 'off';
+    }
+    input.id = `f-${f.key}`;
+    input.value = sl.text[f.key] ?? '';
+    input.addEventListener('input', () => { sl.text[f.key] = input.value; changed(); });
+    const label = el('label', null, f.label); label.htmlFor = input.id;
+    wrap.append(input, label);
+    box.append(wrap);
+  });
+}
+
+/* ---------- Classement et engagés ---------- */
+const paste = $('#paste');
+paste.addEventListener('input', () => { sl.paste = paste.value; paintFound(); changed(); });
+function paintFound() {
+  const found = $('#found'); const note = $('#found-note');
+  found.innerHTML = '';
+  const ranking = PCT.parseRanking(sl.paste, data.riders, data.club);
+  const mine = ranking.filter((e) => e.club);
+  mine.forEach((e) => found.append(el('span', null, `${PCT.ordinal(e.rank)} · ${e.first} ${(e.last || '').toUpperCase()}`)));
+  if (!sl.paste.trim()) note.textContent = '';
+  else if (!ranking.length) note.textContent = 'Aucune ligne reconnue : chaque ligne doit commencer par la place (1, 2, 3…).';
+  else if (!data.riders.length) note.innerHTML = 'Ajoute tes coureurs dans <a href="tableau-de-bord.html#effectif" class="more more--plain">l’effectif</a> pour qu’ils soient repérés.';
+  else if (!mine.length) note.textContent = `${ranking.length} lignes lues, aucun coureur du club trouvé.`;
+  else note.textContent = `${ranking.length} lignes lues · ${mine.length} coureur${mine.length > 1 ? 's' : ''} du club.`;
+}
+function paintPicks() {
+  const ul = $('#picks');
+  ul.innerHTML = '';
+  if (!data.riders.length) {
+    $('#riders-hint').innerHTML = 'Ton effectif est vide. Ajoute tes coureurs dans <a href="tableau-de-bord.html#effectif" class="more more--plain">l’effectif</a>.';
+    return;
+  }
+  data.riders.forEach((r) => {
+    const key = `${r.first}|${r.last}`;
+    const li = el('li'); const label = el('label', 'check');
+    const cb = el('input'); cb.type = 'checkbox'; cb.checked = sl.selected.includes(key);
+    cb.addEventListener('change', () => { sl.selected = cb.checked ? [...sl.selected, key] : sl.selected.filter((k) => k !== key); changed(); });
+    label.append(cb, el('span', null, `${r.first} ${r.last.toUpperCase()}`), el('small', null, r.cat));
+    li.append(label); ul.append(li);
+  });
+}
+
+/* ---------- 4. Style ---------- */
+const OVERLAYS = [['auto', 'Automatique'], ['bas', 'Dégradé bas'], ['haut', 'Dégradé haut'], ['teinte', 'Teinte club'], ['flou', 'Effet vitesse'], ['aucun', 'Aucun']];
+function chips(boxSel, items, key, swatch) {
+  const box = $(boxSel);
+  box.innerHTML = '';
+  items.forEach(([val, lab, color]) => {
+    const b = el('button', `chip${v.style[key] === val ? ' is-on' : ''}`); b.type = 'button';
+    b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(v.style[key] === val));
+    if (swatch) { const dot = el('i'); dot.style.background = color; b.append(dot); }
+    b.append(document.createTextNode(lab));
+    b.addEventListener('click', () => { v.style[key] = val; chips(boxSel, items, key, swatch); changed(true); });
+    box.append(b);
+  });
+}
+function paintStyle() {
+  chips('#overlays', OVERLAYS, 'overlay');
+  chips('#colors', [['c2', 'Couleur 2', data.c2], ['c1', 'Couleur 1', data.c1], ['noir', 'Noir', '#08090c']], 'color', true);
+  $('#force').value = v.style.force;
+  $('#logo-white').checked = v.style.logoWhite !== false;
+  $('#sponsors').checked = v.sponsors !== false;
+}
+$('#force').addEventListener('input', (e) => { v.style.force = +e.target.value; changed(true); });
+$('#logo-white').addEventListener('change', (e) => { v.style.logoWhite = e.target.checked; changed(true); });
+$('#sponsors').addEventListener('change', (e) => { v.sponsors = e.target.checked; changed(true); });
+
+/* ---------- Formats ---------- */
+const formatsEl = $('#formats');
+Object.entries(PCT.FORMATS).forEach(([key, f]) => {
+  const b = el('button', 'fmt'); b.type = 'button'; b.dataset.format = key; b.setAttribute('role', 'radio');
+  b.innerHTML = `<span class="fmt__shape fmt__shape--${key}" aria-hidden="true"></span><b>${f.label}</b><small>${f.ratio}</small>`;
+  b.addEventListener('click', () => { v.format = key; paintFormats(); paintSlides(); changed(true); });
+  formatsEl.append(b);
+});
+function paintFormats() {
+  $$('.fmt').forEach((b) => { const on = b.dataset.format === v.format; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); });
+}
+
+/* ---------- Carrousel : les diapos ---------- */
+const slidesEl = $('#slides');
+function paintSlides() {
+  slidesEl.innerHTML = '';
+  v.slides.forEach((x, i) => {
+    const b = el('button', `slide${i === ci ? ' is-on' : ''}`); b.type = 'button';
+    b.setAttribute('aria-label', `Diapo ${i + 1}`);
+    const cv = el('canvas'); cv.dataset.slide = i;
+    const n = el('span', 'slide__n', String(i + 1));
+    b.append(cv, n);
+    b.addEventListener('click', () => goSlide(i));
+    slidesEl.append(b);
+    PCT.render(cv, { ...view(i), format: v.format }, club(), 0.15).catch(() => {});
+  });
+  const add = el('button', 'slide slide--add'); add.type = 'button';
+  add.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Diapo</span>';
+  add.setAttribute('aria-label', 'Ajouter une diapo');
+  add.addEventListener('click', addSlide);
+  slidesEl.append(add);
+  if (v.slides.length > 1) {
+    const del = el('button', 'slide__del', 'Supprimer la diapo'); del.type = 'button';
+    del.addEventListener('click', () => {
+      if (!confirm(`Supprimer la diapo ${ci + 1} ?`)) return;
+      v.slides.splice(ci, 1); goSlide(Math.max(0, ci - 1)); changed(true);
+    });
+    slidesEl.append(del);
+  }
+}
+function paintSlideThumb(i) {
+  const cv = slidesEl.querySelector(`canvas[data-slide="${i}"]`);
+  if (cv) PCT.render(cv, { ...view(i), format: v.format }, club(), 0.15).catch(() => {});
+}
+function goSlide(i) {
+  ci = i; sl = v.slides[i]; slot = 0;
+  $$('.tpl').forEach((b, k) => { const on = PCT.LIST[k] === sl.tpl; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); });
+  syncPanels(); paintSlides(); draw();
+}
+function addSlide() {
+  // Nouvelle diapo : même modèle, mêmes réglages, photos et textes à refaire
+  v.slides.push({ tpl: sl.tpl, photos: [], text: PCT.defaults(sl.tpl), paste: sl.paste, selected: [...sl.selected] });
+  goSlide(v.slides.length - 1);
+  changed(true);
+}
+
+/* ---------- Tout repeindre selon le modèle ---------- */
+function syncPanels() {
+  const t = PCT.TPL[sl.tpl];
+  const n = v.slides.length;
+  $('#dl-btn').lastChild.textContent = n > 1 ? ` Télécharger les ${n} images` : ' Télécharger';
+  $('#ebar-name').textContent = t.nom;
+  $('.ebar__kicker').textContent = v.id ? 'Modifier le visuel' : 'Nouveau visuel';
+  document.title = `${t.nom} — Éditeur KitClub`;
+  $('#g-ranking').hidden = !t.ranking;
+  $('#g-engages').hidden = sl.tpl !== 'engages';
+  paste.value = sl.paste || '';
+  paintSlots(); paintFields(); paintFound(); paintPicks(); paintStyle(); paintFormats();
+}
+
+/* ---------- Limite du forfait gratuit ---------- */
+const limitEl = $('#limit');
+let lastFocus;
+function showLimit() { lastFocus = document.activeElement; limitEl.hidden = false; limitEl.querySelector('.pill').focus(); }
+function hideLimit() { limitEl.hidden = true; if (lastFocus) lastFocus.focus(); }
+limitEl.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) hideLimit(); });
+addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (!limitEl.hidden) hideLimit();
+  if (!lib.hidden) closeLibrary();
+});
+
+/* ---------- Enregistrer ---------- */
+function persist() {
+  if (blocked()) { showLimit(); return false; }
+  const now = new Date().toISOString();
+  if (!v.id) {
+    data.created = usedCount() + 1;
+    v.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    v.createdAt = now;
+    data.visuals.unshift(v);
+  } else {
+    const i = data.visuals.findIndex((x) => x.id === v.id);
+    if (i >= 0) data.visuals[i] = v; else data.visuals.unshift(v);
+  }
+  v.updatedAt = now;
+  try {
+    const fresh = JSON.parse(localStorage.getItem(KEY) || '{}');
+    fresh.visuals = data.visuals;
+    fresh.created = data.created;
+    localStorage.setItem(KEY, JSON.stringify(fresh));
+  } catch {
+    $('#saved-state').textContent = 'Impossible d’enregistrer dans ce navigateur.';
+    return false;
+  }
+  history.replaceState(null, '', `?id=${v.id}`);
+  dirty = false;
+  $('#saved-state').textContent = 'Enregistré';
+  $('.ebar__kicker').textContent = 'Modifier le visuel';
+  return true;
+}
+$('#save-btn').addEventListener('click', persist);
+
+/* ---------- Télécharger ---------- */
+const slug = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+async function downloadSlide(i, total) {
+  const c = document.createElement('canvas');
+  await PCT.render(c, view(i), club());
+  const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+  if (!blob) return;
+  const tx = v.slides[i].text || {};
+  const label = tx.course || tx.titre || tx.haut || '';
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = ['kitclub', v.slides[i].tpl, slug(label), v.format, total > 1 ? `${i + 1}-sur-${total}` : ''].filter(Boolean).join('-') + '.png';
+  document.body.append(link);
+  link.click();
+  link.parentNode.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(link.href), 3000);
+}
+$('#dl-btn').addEventListener('click', async () => {
+  clearTimeout(timer);
+  await draw();
+  if (!persist()) return;
+  const n = v.slides.length;
+  for (let i = 0; i < n; i++) {
+    await downloadSlide(i, n);
+    if (n > 1) await new Promise((r) => setTimeout(r, 400)); // laisse le navigateur enchaîner les fichiers
+  }
+  $('#saved-state').textContent = n > 1 ? `${n} images téléchargées` : 'Téléchargé et enregistré';
+});
+
+addEventListener('beforeunload', (e) => { if (dirty && v.id) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ---------- Démarrage ---------- */
+syncPanels();
+paintTemplates();
+paintSlides();
+draw();
+if (blocked()) showLimit();

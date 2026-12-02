@@ -1,0 +1,68 @@
+// KitClub — page d'accueil
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// 1. Apparition douce des blocs au défilement
+if ('IntersectionObserver' in window && !reduce) {
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('section:not(.hero) .headline, section:not(.hero) .display, .lede, .tile, .kinds, .compare, .plan, .plan-orga, .road li, .faq')
+    .forEach((el) => { el.classList.add('reveal'); io.observe(el); });
+}
+
+// 2. Texte qui s'allume mot par mot au défilement
+const story = document.getElementById('story');
+if (story) {
+  story.innerHTML = story.innerHTML.split(' ').map((w) => `<span class="w">${w}</span>`).join(' ');
+  const words = story.querySelectorAll('.w');
+  const light = () => {
+    const r = story.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, (innerHeight * 0.85 - r.top) / (r.height + innerHeight * 0.45)));
+    const n = Math.round(p * words.length);
+    words.forEach((w, i) => w.classList.toggle('on', i < n));
+  };
+  if (reduce) words.forEach((w) => w.classList.add('on'));
+  else { addEventListener('scroll', light, { passive: true }); light(); }
+}
+
+// 3. Menu mobile
+const nav = document.querySelector('.gnav');
+const burger = document.getElementById('burger');
+const closeMenu = () => { nav.classList.remove('is-open'); burger.setAttribute('aria-expanded', 'false'); burger.setAttribute('aria-label', 'Ouvrir le menu'); };
+burger.addEventListener('click', () => {
+  const open = nav.classList.toggle('is-open');
+  burger.setAttribute('aria-expanded', String(open));
+  burger.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+});
+document.querySelectorAll('#menu a').forEach((a) => a.addEventListener('click', closeMenu));
+
+// 4. Fine bordure sous l'en-tête dès qu'on fait défiler
+const paintNav = () => nav.classList.toggle('is-scrolled', scrollY > 4);
+addEventListener('scroll', paintNav, { passive: true });
+paintNav();
+
+// 5. Vitrine du haut de page : visuels d'un club fictif, dessinés par templates.js
+if (typeof PCT !== 'undefined') {
+  const KIT = {
+    club: 'VC Exemple', c1: '#2f55d4', c2: '#0f1b3d', logo: '', watermark: false,
+    sponsors: ['Boulangerie Martin', 'Garage du Centre', 'Mairie'], partnerLogos: [],
+    riders: [{ first: 'Léo', last: 'Martin', cat: 'Élite' }, { first: 'Hugo', last: 'Petit', cat: 'Open 1' }, { first: 'Noé', last: 'Durand', cat: 'Junior' }, { first: 'Tom', last: 'Leroy', cat: 'Open 2' }],
+  };
+  const RANKING = '1  MARTIN Léo  VC Exemple\n2  BERNARD Tom  AC Voisin\n3  PETIT Hugo  VC Exemple\n4  ROUX Adam  UC Région\n5  DURAND Noé  VC Exemple';
+  const DEMOS = {
+    podium: { tpl: 'podium', text: { course: 'GP de la Ville · Élite' } },
+    podium2: { tpl: 'victoire', text: { titre: 'Victoire !', coureur: 'Tom Leroy', course: 'Ronde de printemps · Open 2' } },
+    resultats: { tpl: 'resultats', text: { titre: 'Nos résultats', course: 'GP de la Ville · Élite' } },
+    engages: { tpl: 'engages', selected: ['Léo|Martin', 'Hugo|Petit', 'Noé|Durand', 'Tom|Leroy'] },
+    annonce: { tpl: 'affiche', text: { haut: 'Prix du Club', texte: 'Les 9 et\n10 mai\n2027', bas: 'Départ 14h · Place de la Mairie' } },
+    recrutement: { tpl: 'merci', text: { titre: 'Rejoins le club', sous: 'Saison 2027 · Toutes catégories' } },
+    partenaires: { tpl: 'partenaires' },
+    bilan: { tpl: 'chiffre', text: { haut: 'Cette saison', nombre: '31', bas: 'Podiums' } },
+  };
+  document.querySelectorAll('canvas[data-demo]').forEach((cv) => {
+    const d = DEMOS[cv.dataset.demo] || DEMOS.podium;
+    PCT.render(cv, { format: 'post', photos: [], style: {}, paste: RANKING, selected: [], ...d, text: { ...PCT.defaults(d.tpl), ...(d.text || {}) } }, KIT, cv.closest('.ig__grid, .lp__tpls') ? 0.2 : 0.45).catch(() => {});
+  });
+}
