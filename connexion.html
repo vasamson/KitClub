@@ -16,12 +16,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=19">
-  <link rel="stylesheet" href="app.css?v=18">
+  <link rel="stylesheet" href="app.css?v=20">
 </head>
 <body class="auth-body">
 
 <div class="auth">
-  <!-- Colonne formulaire -->
+  <!-- Colonne unique -->
   <main class="auth__panel">
     <header class="auth__top">
       <a href="index.html" class="gnav__brand">KitClub</a>
@@ -29,6 +29,7 @@
     </header>
 
     <div class="auth__box">
+      <div class="auth__icon" aria-hidden="true">K</div>
       <h1 class="auth__title" id="auth-title">Connecte-toi à KitClub.</h1>
       <p class="auth__sub" id="auth-sub">Retrouve les visuels de ton club.</p>
       <p class="chosen" id="chosen" hidden>Offre choisie&nbsp;: <b></b> <span></span></p>
@@ -93,17 +94,6 @@
       <a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a>
     </footer>
   </main>
-
-  <!-- Colonne visuel -->
-  <aside class="auth__visual">
-    <div class="auth__brand" aria-hidden="true">K</div>
-    <p class="auth__pitch">Le post des résultats du dimanche, prêt en deux minutes.</p>
-    <ul class="auth__points">
-      <li>Aux couleurs de ton club</li>
-      <li>Tes coureurs repérés dans le classement</li>
-      <li>Prêt pour Instagram et Facebook</li>
-    </ul>
-  </aside>
 </div>
 
 <script src="config.js?v=8"></script>
