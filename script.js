@@ -84,6 +84,7 @@ if (typeof PCT !== 'undefined') {
     engages: { tpl: 'engages', photos: ph('groupe'), style: st(), selected: ['Léo|Martin', 'Hugo|Petit', 'Noé|Durand', 'Tom|Leroy'] },
     annonce: { tpl: 'affiche', photos: ph('virage', { x: 0.4 }), style: st({ color: 'noir' }), text: { haut: 'Boucles de la Vilaine', texte: 'Les 9 et\n10 mai\n2027', bas: 'Départ 13h30 · Place de l\'Église' } },
     recrutement: { tpl: 'merci', photos: ph('groupe'), style: st({ color: 'noir' }), text: { titre: 'Rejoins le club', sous: 'Saison 2027 · Toutes catégories' } },
+    story: { tpl: 'affiche', format: 'story', photos: ph('virage', { x: 0.4 }), style: st(), text: { haut: 'Boucles de la Vilaine', texte: 'C\'est\naujourd\'hui', bas: 'Départ 13h30 · Place de l\'Église' } },
     partenaires: { tpl: 'partenaires', photos: ph('race'), style: st() },
     saison: { tpl: 'chiffre', photos: ph('action'), style: st(), text: { haut: 'Cette saison', nombre: '12', bas: 'Victoires' } },
     'fan-affiche': { tpl: 'affiche', photos: ph('race', { x: 0.45 }), style: st(), text: { haut: 'Boucles de la Vilaine', texte: 'Les 9 et\n10 mai\n2027', bas: 'Départ 13h30 · Place de l\'Église' } },

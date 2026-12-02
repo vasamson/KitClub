@@ -566,7 +566,7 @@ const PCT = (() => {
     },
   };
 
-  // Trio : trois portraits côte à côte
+  // Trio : trois portraits côte à côte, noms en bas, titre à gauche
   TPL.trio = {
     nom: 'Trio', desc: 'Trois portraits, un titre', photos: 3,
     fields: [
@@ -578,41 +578,46 @@ const PCT = (() => {
     ],
     draw(S) {
       const { ctx, W, H, s, m } = S;
-      const gap = 6 * s; const cw = (W - gap * 2) / 3;
-      // Aperçu de modèle sans photo : voiles sombres au lieu de la couleur du club
-      const tone = S.ph && !S.imgs.some(Boolean) ? '#14161c' : S.col;
-      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+      const gap = 4 * s; const cw = (W - gap * 2) / 3;
+      const noPhoto = S.ph && !S.imgs.some(Boolean);
+      ctx.fillStyle = '#0b0d12'; ctx.fillRect(0, 0, W, H);
       for (let i = 0; i < 3; i++) {
-        const x = i * (cw + gap);
-        const img = S.imgs[i];
+        const x = i * (cw + gap); const img = S.imgs[i];
         if (img) cover(ctx, img, x, 0, cw, H, S.P[i]); else if (S.ph) placeholder(ctx, x, 0, cw, H); else backdrop(ctx, x, 0, cw, H, S.c1, S.c2);
-        const g = ctx.createLinearGradient(0, 0, 0, H * 0.3);
-        g.addColorStop(0, rgba(tone, 0.85 * S.style.force)); g.addColorStop(1, rgba(tone, 0));
-        ctx.fillStyle = g; ctx.fillRect(x, 0, cw, H * 0.3);
-        const parts = (S.t(`n${i + 1}`) || '').trim().split(/\s+/);
+      }
+      const mode = S.style.overlay === 'auto' ? 'bas' : S.style.overlay;
+      if (mode === 'flou' && !noPhoto) zoomBlur(ctx, W, H, W / 2, H * 0.55, 0.5);
+      if (noPhoto) overlay(ctx, 0, 0, W, H, mode === 'haut' ? 'haut' : 'bas', '#14161c', 0.7);
+      else overlay(ctx, 0, 0, W, H, mode, S.col, S.imgs.some(Boolean) ? S.style.force : S.style.force * 0.6, S.c1, false);
+      // fins séparateurs
+      ctx.fillStyle = 'rgba(8,10,16,.55)'; for (let i = 1; i < 3; i++) ctx.fillRect(i * cw + (i - 1) * gap - 0.5, 0, gap + 1, H);
+      logoTop(S, S.ty, S.lg, m, 'left');
+      // noms, en bas de chaque portrait
+      const nh = 120 * s; const by = S.by;
+      for (let i = 0; i < 3; i++) {
+        const x = i * (cw + gap) + (i === 0 ? m : 28 * s); const mw = cw - (i === 0 ? m : 28 * s) - 16 * s;
+        const parts = (S.t(`n${i + 1}`) || '').trim().split(/\s+/).filter(Boolean);
         const first = parts.length > 1 ? parts.slice(0, -1).join(' ') : '';
-        const last = parts[parts.length - 1] || '';
-        ctx.fillStyle = '#fff'; shadow(ctx, s);
-        T(ctx, 34 * s, 600); ctx.textAlign = 'center';
-        ctx.fillText(first, x + cw / 2, S.top + 34 * s);
-        fitCaps(ctx, last, x + cw / 2, S.top + 82 * s, 50 * s, cw - 24 * s, 'center', 800);
+        const last = parts.length > 1 ? parts[parts.length - 1] : (parts[0] || '');
+        shadow(ctx, s); ctx.fillStyle = '#fff';
+        fitCaps(ctx, last, x, by, 58 * s, mw, 'left', 800);
+        if (first) { ctx.fillStyle = 'rgba(255,255,255,.82)'; fitCaps(ctx, first, x, by - 58 * s - 10 * s, 32 * s, mw, 'left', 500); }
         shadow(ctx, s, false);
       }
-      const g = ctx.createLinearGradient(0, H * 0.55, 0, H);
-      g.addColorStop(0, rgba(tone, 0)); g.addColorStop(0.6, rgba(tone, 0.75 * S.style.force + 0.2)); g.addColorStop(1, rgba(tone, 0.95));
-      ctx.fillStyle = g; ctx.fillRect(0, H * 0.55, W, H * 0.45);
+      let y = by - nh - 24 * s;
+      rule(S, m, y, W - 2 * m); y -= 46 * s;
+      const top = S.land ? S.ty + S.lg + 20 * s : H * 0.3;
+      const ph = S.t('sur') ? 30 * s * 1.9 + 24 * s : 0;
       ctx.fillStyle = '#fff'; shadow(ctx, s);
-      const yl = H - S.bottom - 90 * s;
-      const th = Math.min(170 * s, H * 0.13);
-      stack(ctx, S.t('titre'), { x: m, y: yl - th, w: W - 2 * m, h: th }, { anchor: 'bottom' });
-      fitCaps(ctx, S.t('sur'), W / 2, yl - th - 16 * s, 40 * s, W - 2 * m, 'center', 600);
+      const box = { x: m, y: top + ph, w: W - 2 * m, h: Math.max(60 * s, y - top - ph) };
+      const hh = stackAuto(ctx, S.t('titre'), box, { anchor: 'bottom', align: 'left', max: 230 * s });
       shadow(ctx, s, false);
-      logoTop(S, H - S.bottom - 62 * s, 56 * s);
+      if (S.t('sur')) pill(S, S.t('sur'), m, y - hh - 24 * s - 30 * s * 1.9, 30 * s, W - 2 * m);
       watermark(S);
     },
   };
 
-  // Partenaires : photo en haut, logos sur une zone blanche arrondie
+  // Partenaires : photo, grand mot à gauche, logos sur des tuiles blanches arrondies
   TPL.partenaires = {
     nom: 'Partenaires', desc: 'Remercier les sponsors', photos: 1,
     fields: [
@@ -621,38 +626,52 @@ const PCT = (() => {
     ],
     draw(S) {
       const { ctx, W, H, s, m } = S;
-      background(S, 0, 'haut');
-      // zone blanche en arc
-      const yc = H * 0.66;
-      ctx.save(); ctx.beginPath();
-      ctx.moveTo(0, yc + H * 0.06);
-      ctx.quadraticCurveTo(W / 2, yc - H * 0.07, W, yc + H * 0.06);
-      ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
-      ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 50 * s; ctx.fill(); ctx.restore();
+      background(S, 0, 'bas');
+      const k = Math.min(1, S.style.force * 1.3);
+      if (S.land) { ctx.fillStyle = shade(S.col, 0.3, 0.3 * k); ctx.fillRect(0, 0, W, H); }
+      else ramp(ctx, 0, H * 0.3, W, H * 0.7, [[0, shade(S.col, 0.3, 0)], [0.5, shade(S.col, 0.35, 0.35 * k)], [1, shade(S.col, 0.45, 0.5 * k)]]);
+      logoTop(S, S.ty, S.lg, m, 'left');
+      const logos = S.partnerLogos.filter(Boolean).slice(0, 15);
+      const names = (S.club.sponsors || []).filter(Boolean).slice(0, 12);
+      const useLogos = logos.length > 0;
+      const items = useLogos ? logos : (names.length ? names : ['Tes partenaires ici']);
+      const n = items.length;
+      const L = S.land
+        ? { tx: m, tw: W * 0.38 - m, rx: W * 0.42, rw: W - W * 0.42 - m, ry0: S.ty, ry1: S.by }
+        : { tx: m, tw: W - 2 * m, rx: m, rw: W - 2 * m, ry0: S.by - H * 0.4, ry1: S.by };
+      const gap = 16 * s;
+      let cols;
+      if (useLogos) cols = S.land ? (n <= 2 ? n : n <= 4 ? 2 : n <= 9 ? 3 : 4) : (n <= 3 ? n : n === 4 ? 2 : n <= 6 ? 3 : 4);
+      else cols = (S.land ? n > 5 : n > 1) ? 2 : 1;
+      const rows = Math.ceil(n / cols);
+      const tw = (L.rw - gap * (cols - 1)) / cols;
+      const th = Math.max(20 * s, Math.min(useLogos ? Math.min(tw * 0.62, 190 * s) : 96 * s, (L.ry1 - L.ry0 - gap * (rows - 1)) / rows));
+      const y0 = L.ry1 - (rows * th + (rows - 1) * gap);
+      items.forEach((it, i) => {
+        const row = Math.floor(i / cols); const inRow = row === rows - 1 ? n - row * cols : cols;
+        const x = L.rx + (L.rw - (inRow * tw + (inRow - 1) * gap)) / 2 + (i - row * cols) * (tw + gap);
+        const y = y0 + row * (th + gap); const r = Math.min(18 * s, th / 2);
+        ctx.save();
+        if (useLogos) { ctx.shadowColor = 'rgba(0,0,0,.28)'; ctx.shadowBlur = 24 * s; ctx.shadowOffsetY = 6 * s; ctx.fillStyle = '#fff'; } else ctx.fillStyle = 'rgba(8,10,16,.62)';
+        ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, tw, th, r) : ctx.rect(x, y, tw, th); ctx.fill(); ctx.restore();
+        if (useLogos) {
+          const p = Math.min(18 * s, th * 0.16);
+          const q = Math.min((tw - 2 * p) / it.width, (th - 2 * p) / it.height);
+          ctx.drawImage(it, x + (tw - it.width * q) / 2, y + (th - it.height * q) / 2, it.width * q, it.height * q);
+        } else {
+          ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = Math.max(1, 1.5 * s); ctx.stroke();
+          ctx.fillStyle = '#fff'; fitCaps(ctx, it, x + 28 * s, y + th / 2 + th * 0.2, th * 0.5, tw - 56 * s, 'left', 800);
+        }
+      });
+      // texte : titre, barre, phrase
+      let y = S.land ? S.by : y0 - 44 * s;
       ctx.fillStyle = '#fff'; shadow(ctx, s);
-      const h = stack(ctx, S.t('titre'), { x: m * 0.6, y: S.top - 10 * s, w: W - 1.2 * m, h: Math.min(H * 0.2, 300 * s) }, { anchor: 'top' });
-      fitCaps(ctx, S.t('sous'), m, S.top + h + 44 * s, 40 * s, W * 0.55, 'left', 700);
-      logoTop(S, S.top + h + 70 * s, 48 * s, m, 'left');
+      if (S.t('sous')) { fitCaps(ctx, S.t('sous'), L.tx, y, 50 * s, L.tw, 'left', 700); y -= 50 * s + 34 * s; }
+      shadow(ctx, s, false); bar(S, L.tx, y - 8 * s, 120); y -= 8 * s + 40 * s;
+      ctx.fillStyle = '#fff'; shadow(ctx, s);
+      const top = S.land ? S.ty + S.lg + 20 * s : S.ty + S.lg + 20 * s;
+      stackAuto(ctx, S.t('titre'), { x: L.tx, y: top, w: L.tw, h: Math.max(80 * s, y - top) }, { anchor: 'bottom', align: 'left', max: 330 * s });
       shadow(ctx, s, false);
-      // logos partenaires (ou noms)
-      const area = { x: m, y: yc + H * 0.06, w: W - 2 * m, h: H - yc - H * 0.06 - S.bottom * 0.7 };
-      const logos = S.partnerLogos.filter(Boolean);
-      if (logos.length) {
-        const n = logos.length; const cols = Math.min(n, n > 8 ? 5 : 4); const rows = Math.ceil(n / cols);
-        const bw = area.w / cols; const bh = Math.min(area.h / rows, 140 * s);
-        logos.forEach((img, i) => {
-          const r = Math.min((bw * 0.72) / img.width, (bh * 0.62) / img.height);
-          const iw = img.width * r; const ih = img.height * r;
-          const cx = area.x + (i % cols) * bw + bw / 2; const cy = area.y + (area.h - rows * bh) / 2 + Math.floor(i / cols) * bh + bh / 2;
-          ctx.drawImage(img, cx - iw / 2, cy - ih / 2, iw, ih);
-        });
-      } else {
-        const names = (S.club.sponsors || []).filter(Boolean);
-        ctx.fillStyle = S.c2;
-        const list = names.length ? names : ['Tes partenaires ici'];
-        const rowH = Math.min(70 * s, area.h / list.length);
-        list.slice(0, 6).forEach((nme, i) => fitCaps(ctx, nme, W / 2, area.y + rowH * (i + 0.75), 48 * s, area.w, 'center', 800));
-      }
       watermark(S);
     },
   };
@@ -775,7 +794,7 @@ const PCT = (() => {
     },
   };
 
-  // Engagés du week-end
+  // Engagés du week-end : titre à gauche, liste de coureurs en lignes translucides
   TPL.engages = {
     nom: 'Engagés', desc: 'Qui court ce week-end', photos: 1,
     fields: [
@@ -785,23 +804,53 @@ const PCT = (() => {
     draw(S) {
       const { ctx, W, H, s, m } = S;
       background(S, 0, 'bas');
-      logoTop(S, S.top, 64 * s);
+      const k = Math.min(1, S.style.force * 1.3);
+      if (S.land) { ctx.fillStyle = shade(S.col, 0.3, 0.3 * k); ctx.fillRect(0, 0, W, H); }
+      else ramp(ctx, 0, H * 0.28, W, H * 0.72, [[0, shade(S.col, 0.3, 0)], [0.5, shade(S.col, 0.35, 0.4 * k)], [1, shade(S.col, 0.45, 0.5 * k)]]);
+      logoTop(S, S.ty, S.lg, m, 'left');
+      const chosen = (S.club.riders || []).filter((r) => (S.v.selected || []).includes(`${r.first}|${r.last}`)).slice(0, 14);
+      const n = chosen.length;
+      const L = S.land
+        ? { tx: m, tw: W * 0.36 - m, rx: W * 0.4, rw: W - W * 0.4 - m, ry0: S.ty, ry1: S.by }
+        : { tx: m, tw: W - 2 * m, rx: m, rw: W - 2 * m, ry0: S.ty + S.lg + H * 0.3, ry1: S.by };
+      const avail = L.ry1 - L.ry0; const gapR = 12 * s;
+      const cols = n > 1 && avail / n < 78 * s ? 2 : 1;
+      const per = Math.max(1, Math.ceil(n / cols));
+      const rh = Math.min(104 * s, avail / Math.max(per, 3));
+      const listH = per * rh - gapR; const y0 = L.ry1 - listH;
+      const cgap = 16 * s; const cw = (L.rw - cgap * (cols - 1)) / cols;
+      // titre
       ctx.fillStyle = '#fff'; shadow(ctx, s);
-      const th = Math.min(H * 0.15, 200 * s);
-      stack(ctx, S.t('titre'), { x: m, y: S.top + 110 * s, w: W - 2 * m, h: th }, { anchor: 'top' });
-      fitCaps(ctx, S.t('course'), W / 2, S.top + 150 * s + th, 40 * s, W - 2 * m, 'center', 600);
-      const chosen = (S.club.riders || []).filter((r) => (S.v.selected || []).includes(`${r.first}|${r.last}`));
-      const y0 = S.top + 210 * s + th; const y1 = H - S.bottom - 20 * s;
-      const cols = chosen.length > 6 ? 2 : 1; const per = Math.ceil(chosen.length / cols) || 1;
-      const rh = Math.min(110 * s, (y1 - y0) / per); const cw = (W - 2 * m) / cols;
+      const titleBottom = S.land ? S.by : y0 - 44 * s;
+      const th = S.land ? H * 0.3 : Math.min(H * 0.12, 170 * s);
+      const pillH = S.t('course') ? 28 * s * 1.9 + 28 * s : 0;
+      const ttop = S.land ? S.ty + S.lg + 40 * s : Math.max(S.ty + S.lg + 20 * s, titleBottom - th - pillH);
+      const hh = stackAuto(ctx, S.t('titre'), { x: L.tx, y: ttop + pillH, w: L.tw, h: S.land ? th : titleBottom - ttop - pillH }, { anchor: S.land ? 'top' : 'bottom', align: 'left', max: 170 * s });
+      shadow(ctx, s, false);
+      if (S.t('course')) pill(S, S.t('course'), L.tx, S.land ? ttop : titleBottom - hh - pillH, 28 * s, L.tw);
       chosen.forEach((r, i) => {
         const c = Math.floor(i / per); const row = i % per;
-        const x = m + c * cw; const y = y0 + row * rh;
-        fitCaps(ctx, `${r.first} ${r.last}`, cols === 1 ? W / 2 : x + 20 * s, y + rh * 0.62, rh * 0.56, cw - 40 * s, cols === 1 ? 'center' : 'left', 800);
+        const x = L.rx + c * (cw + cgap); const y = y0 + row * rh; const h = rh - gapR;
+        const rr = Math.min(16 * s, h / 2);
+        ctx.fillStyle = 'rgba(8,10,16,.62)';
+        ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, cw, h, rr) : ctx.rect(x, y, cw, h); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = Math.max(1, 1.5 * s); ctx.stroke();
+        // fine barre d'accent à gauche
+        ctx.fillStyle = lift(S.c1);
+        ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x + 14 * s, y + h * 0.22, 6 * s, h * 0.56, 3 * s) : ctx.rect(x + 14 * s, y + h * 0.22, 6 * s, h * 0.56); ctx.fill();
+        const nx = x + 40 * s;
+        let rw = 0; const cat = cols === 1 ? (r.cat || '') : '';
+        if (cat) { ctx.fillStyle = 'rgba(255,255,255,.7)'; rw = label(S, cat, x + cw - 26 * s, y + h / 2 + h * 0.1, h * 0.26, { max: cw * 0.3, align: 'right', weight: 600, sp: 0.12 }); }
+        const nameW = x + cw - nx - 22 * s - (rw ? rw + 24 * s : 0);
+        const first = (r.first || '').toUpperCase(); const last = (r.last || '').toUpperCase();
+        let z = h * 0.56;
+        for (; z > 10; z -= 1) { T(ctx, z, 500); const a1 = ctx.measureText(first ? `${first} ` : '').width; T(ctx, z, 800); if (a1 + ctx.measureText(last).width <= nameW) break; }
+        T(ctx, z, 500); const fw = ctx.measureText(first ? `${first} ` : '').width;
+        ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+        ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillText(first ? `${first} ` : '', nx, y + h / 2 + z * 0.34);
+        T(ctx, z, 800); ctx.fillStyle = '#fff'; ctx.fillText(last, nx + fw, y + h / 2 + z * 0.34);
       });
-      shadow(ctx, s, false);
-      if (!chosen.length) { ctx.fillStyle = 'rgba(255,255,255,.7)'; X(ctx, 30 * s, 600); ctx.textAlign = 'center'; ctx.fillText('Coche les coureurs engagés', W / 2, y0 + 60 * s); ctx.textAlign = 'left'; }
-      partnersLine(S, H - S.bottom + 20 * s);
+      if (!n) { ctx.fillStyle = 'rgba(255,255,255,.7)'; X(ctx, 30 * s, 600); ctx.textAlign = 'left'; ctx.fillText('Coche les coureurs engagés', L.rx, L.ry1 - 20 * s); }
       watermark(S);
     },
   };

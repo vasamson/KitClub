@@ -121,7 +121,7 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline, sec
 /* ---------- Tarifs ---------- */
 .plan { position: relative; display: flex; flex-direction: column; padding: 40px 36px; }
 .plan--main { box-shadow: 0 0 0 2px var(--blue); }
-.plan__tag { position: absolute; top: 40px; right: 36px; font-size: 12px; font-weight: 600; letter-spacing: -.01em; color: #b64400; }
+.plan__tag { position: absolute; top: 38px; right: 32px; padding: 4px 11px; border-radius: 980px; font-size: 12px; font-weight: 600; letter-spacing: -.01em; color: #fff; background: var(--blue); }
 .plan__name { font-size: 24px; font-weight: 600; letter-spacing: -.02em; }
 .plan__desc { margin-top: 4px; font-size: 14px; letter-spacing: -.016em; color: var(--grey); }
 .plan__price { margin-top: 36px; font-family: var(--display); font-size: 56px; font-weight: 700; line-height: 1; letter-spacing: -.035em; }
