@@ -8,7 +8,7 @@ if ('IntersectionObserver' in window && !reduce) {
       if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
     });
   }, { threshold: 0.15 });
-  document.querySelectorAll('section:not(.hero) .headline, section:not(.hero) .display, .lede, .tile, .kinds, .compare, .plan, .plan-orga, .road li, .faq')
+  document.querySelectorAll('section:not(.hero) .headline, section:not(.hero) .display, .lede, .stats, .try, .tile, .kinds, .compare, .plan, .plan-orga, .road li, .faq')
     .forEach((el) => { el.classList.add('reveal'); io.observe(el); });
 }
 
@@ -87,4 +87,71 @@ if (typeof PCT !== 'undefined') {
     }), { rootMargin: '600px 0px' });
     later.forEach((cv) => lazy.observe(cv));
   } else later.forEach(paint);
+  // 6. Essai en direct : le visiteur colle un classement et voit son visuel se dessiner
+  const tryForm = document.getElementById('try-form');
+  if (tryForm) {
+    const $ = (id) => document.getElementById(id);
+    const clubIn = $('try-club'); const pasteIn = $('try-paste'); const found = $('try-found'); const canvas = $('try-canvas');
+    const sample = (club) => `1  MARTIN Léo  ${club}\n2  BERNARD Tom  AC Voisin\n3  PETIT Hugo  ${club}\n4  ROUX Adam  UC Région\n5  DURAND Noé  ${club}\n6  LEROY Jules  VS Vallée`;
+    const st = { club: clubIn.value, c1: '#2f55d4', c2: '#0f1b3d', tpl: 'podium', format: 'post', edited: false };
+    pasteIn.value = sample(st.club);
+
+    // Groupes de boutons à choix unique (couleurs, visuel, format)
+    const radios = (id, pick) => {
+      const box = $(id);
+      box.addEventListener('click', (e) => {
+        const b = e.target.closest('button'); if (!b) return;
+        box.querySelectorAll('button').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+        pick(b.dataset); draw();
+      });
+      // Flèches du clavier, comme un vrai groupe radio
+      box.addEventListener('keydown', (e) => {
+        if (!['ArrowRight', 'ArrowLeft'].includes(e.key)) return;
+        const all = [...box.querySelectorAll('button')]; const i = all.indexOf(document.activeElement);
+        const n = all[(i + (e.key === 'ArrowRight' ? 1 : -1) + all.length) % all.length];
+        n.focus(); n.click(); e.preventDefault();
+      });
+    };
+    radios('try-colors', (d) => { st.c1 = d.c1; st.c2 = d.c2; });
+    radios('try-tpl', (d) => { st.tpl = d.tpl; });
+    radios('try-format', (d) => { st.format = d.format; });
+
+    clubIn.addEventListener('input', () => {
+      const name = clubIn.value.trim() || 'Mon club';
+      // Tant que le visiteur n'a pas touché au classement, l'exemple suit le nom du club
+      if (!st.edited) pasteIn.value = sample(name);
+      st.club = name; draw();
+    });
+    pasteIn.addEventListener('input', () => { st.edited = true; draw(); });
+
+    let queued = false; let started = false;
+    function draw() {
+      if (!started || queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        const club = { club: st.club, c1: st.c1, c2: st.c2, logo: '', watermark: false, sponsors: [], partnerLogos: [], riders: [] };
+        const view = { tpl: st.tpl, format: st.format, photos: [], style: {}, paste: pasteIn.value, selected: [], text: { ...PCT.defaults(st.tpl), course: 'GP de la Ville · Élite' } };
+        PCT.render(canvas, view, club, st.format === 'facebook' ? 0.6 : 0.5).catch(() => {});
+        const mine = PCT.parseRanking(pasteIn.value, [], st.club).filter((e) => e.club);
+        found.innerHTML = '';
+        if (mine.length) {
+          found.append(`${mine.length} coureur${mine.length > 1 ? 's' : ''} du club repéré${mine.length > 1 ? 's' : ''} : `);
+          mine.slice(0, 4).forEach((e, i) => {
+            const b = document.createElement('b'); b.textContent = `${e.first} ${e.last}`;
+            found.append(i ? ', ' : '', b, ` (${PCT.ordinal(e.rank)})`);
+          });
+        } else {
+          found.textContent = `Aucun coureur de « ${st.club} » repéré. Le nom du club doit apparaître dans le classement.`;
+        }
+        try { sessionStorage.setItem('kitclub-essai', JSON.stringify({ club: st.club, c1: st.c1, c2: st.c2, tpl: st.tpl, format: st.format, paste: pasteIn.value })); } catch { /* navigation privée */ }
+      });
+    }
+    // Premier dessin à l'approche de la section, pour ne pas ralentir l'arrivée sur la page
+    const go = () => { started = true; draw(); };
+    if ('IntersectionObserver' in window) {
+      const io2 = new IntersectionObserver((en) => { if (en[0].isIntersecting) { io2.disconnect(); go(); } }, { rootMargin: '400px 0px' });
+      io2.observe(tryForm);
+    } else go();
+  }
 }
