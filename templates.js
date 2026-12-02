@@ -45,21 +45,53 @@ const PCT = (() => {
     const up = (w) => /[A-ZÀ-Ý]/.test(w) && w === w.toUpperCase() && w.replace(/[^A-Za-zÀ-ÿ]/g, '').length > 1;
     const last = words.filter(up); const first = words.filter((w) => !up(w));
     if (last.length && first.length) return { first: first.join(' '), last: cap(last.join(' ')) };
-    if (words.length >= 2) return { first: words.slice(1).join(' '), last: cap(words[0]) };
+    // Sans majuscules pour repérer le nom : on suppose « Prénom Nom », comme dans la presse
+    if (words.length >= 2) return { first: words[0], last: cap(words.slice(1).join(' ')) };
     return { first: '', last: cap(raw) };
+  }
+  // Lit un classement collé depuis DirectVelo, la FFC (PDF), la presse (Le Télégramme, Ouest-France…) ou un tableau
+  const RANK = /^(\d{1,3})\s*(?:[.)°\-–]|er\b|e\b|ème\b)?\s+(.+)$/i;
+  const isTime = (t) => /^(\d+\s*h.*|\d+[:'’"].*|m\.?t\.?|s\.?t\.?|à|a|mt|ab|abd|dnf|np|nc)$/i.test(t.trim());
+  const isUpper = (t) => /^[A-ZÀ-ÖØ-Þ][A-ZÀ-ÖØ-Þ'’\-]+$/.test(t);
+  const isCapWord = (t) => /^[A-ZÀ-ÖØ-Þ][a-zß-öø-ÿ'’\-]+$/.test(t);
+  function splitEntry(rest) {
+    rest = rest.replace(/^\d{1,6}[\s\t]+(?=\D)/, '').trim(); // n° de dossard ou de licence
+    let name = rest; let team = '';
+    if (rest.includes('(')) {
+      name = rest.slice(0, rest.indexOf('('));
+      team = (rest.slice(rest.indexOf('(') + 1).match(/^[^)]*/) || [''])[0];
+    } else {
+      const parts = rest.split(/\t+|\s{2,}|\s[-–|]\s/).map((x) => x.trim()).filter(Boolean);
+      if (parts.length > 1) {
+        name = parts[0];
+        team = parts.slice(1).find((x) => !isTime(x) && !/^\d+$/.test(x)) || '';
+      } else {
+        // Tout sur une ligne, séparé par des espaces simples : NOM Prénom Équipe 2:52:00
+        const tk = rest.split(/\s+/);
+        let k = 0;
+        if (isUpper(tk[0])) { while (k < tk.length && isUpper(tk[k])) k++; while (k < tk.length && isCapWord(tk[k])) k++; }
+        else if (isCapWord(tk[0])) { k = 1; while (k < tk.length && isCapWord(tk[k]) && !isUpper(tk[k])) k++; if (k < tk.length && isUpper(tk[k])) k++; }
+        else k = Math.min(2, tk.length);
+        name = tk.slice(0, k).join(' ');
+        const rt = []; for (const t of tk.slice(k)) { if (isTime(t)) break; rt.push(t); }
+        team = rt.join(' ');
+      }
+    }
+    return { name: name.replace(/[,;.]+$/, '').trim(), team: team.replace(/[,;.)\s]+$/, '').trim() };
   }
   function parseRanking(text, riders = [], clubName = '') {
     const club = norm(clubName);
-    return (text || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((line) => {
-      const m = line.match(/^(\d{1,3})\s*(?:[.)°\-–]|er|e|ème)?\s+(.+)$/i);
-      if (!m) return null;
-      const parts = m[2].split(/\t+|\s{2,}|\s[-–|]\s|\s*\(/);
-      const team = (parts[1] || '').replace(/\)\s*$/, '').trim();
-      const l = norm(line);
-      const rider = riders.find((r) => new RegExp(`\\b${esc(norm(r.last))}\\b`).test(l));
-      const name = rider ? { first: rider.first, last: cap(rider.last) } : splitName(parts[0]);
-      return { rank: +m[1], ...name, team, club: !!rider || (club.length > 2 && norm(team).includes(club)), cat: rider ? rider.cat : '' };
-    }).filter(Boolean).sort((a, b) => a.rank - b.rank);
+    return (text || '').split(/\r?\n/)
+      // Presse : « 1. Léo Martin (VC) ; 2. Tom Bernard (AC) ; … » sur une seule ligne
+      .flatMap((l) => l.split(/\s*[;•]\s*(?=\d{1,3}\s*(?:[.)°]|er\b|e\b|ème\b))/i))
+      .map((l) => l.trim()).filter(Boolean).map((line) => {
+        const m = line.match(RANK);
+        if (!m) return null;
+        const { name: raw, team } = splitEntry(m[2]);
+        const rider = riders.find((r) => r.last && new RegExp(`\\b${esc(norm(r.last))}\\b`).test(norm(raw)));
+        const name = rider ? { first: rider.first, last: cap(rider.last) } : splitName(raw);
+        return { rank: +m[1], ...name, team, club: !!rider || (club.length > 2 && norm(team).includes(club)), cat: rider ? rider.cat : '' };
+      }).filter(Boolean).sort((a, b) => a.rank - b.rank);
   }
 
   /* ================= Chargements ================= */
@@ -391,13 +423,12 @@ const PCT = (() => {
     const style = { overlay: 'auto', color: 'c2', force: 0.75, logoWhite: true, ...(v.style || {}) };
     const c1 = club.c1 || '#2f55d4'; const c2 = club.c2 || '#0f1b3d';
     const col = style.color === 'c1' ? c1 : style.color === 'noir' ? '#08090c' : c2;
-    const ids = (v.photos || []).map((p) => p && p.id);
     const cutIds = (v.photos || []).map((p) => (p && p.cut && style.behind ? p.cut : null));
     const [logo, ...imgs] = await Promise.all([loadSrc(club.logo), ...(v.photos || []).map((p) => (p && p.src ? loadSrc(p.src) : photo(p && p.id)))]);
     const cuts = await Promise.all(cutIds.map(photo));
     return {
       ctx, W, H, s, land, tall, v, club, style, c1, c2, col, logo, imgs, cuts, P: v.photos || [], ph: !!v.placeholder,
-      m: (land ? 72 : 72) * s,
+      m: 72 * s,
       top: tall ? H * 0.11 : 56 * s,
       ty: tall ? H * 0.09 : 72 * s, // haut de la zone utile (logo)
       by: H - (tall ? H * 0.12 : 72 * s), // bas de la zone utile

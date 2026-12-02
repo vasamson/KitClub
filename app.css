@@ -153,11 +153,10 @@
 .table-wrap { padding: 0; overflow: hidden; }
 .table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .table th { padding: 12px 24px; text-align: left; font-size: 12px; font-weight: 500; color: var(--grey-2); background: var(--bg); border-bottom: 1px solid var(--line); }
-.table td { padding: 10px 24px; border-bottom: 1px solid var(--line); }
+.table td { padding: 10px 24px; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .table tr:last-child td { border-bottom: 0; }
 .table tbody tr { transition: background var(--t); }
 .table tbody tr:hover { background: #fafafc; }
-.table td { vertical-align: middle; }
 .table td:first-child { font-weight: 600; white-space: nowrap; }
 .table .avatar { display: inline-grid; width: 28px; height: 28px; margin-right: 12px; vertical-align: middle; font-size: 11px; }
 .t-right { text-align: right !important; }

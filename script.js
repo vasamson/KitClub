@@ -60,7 +60,7 @@ const paintNav = () => nav.classList.toggle('is-scrolled', scrollY > 4);
 addEventListener('scroll', paintNav, { passive: true });
 paintNav();
 
-// 5. Vitrine du haut de page : visuels d'un club fictif, dessinés par templates.js
+// 5. Visuels du haut de page : un club fictif, dessinés par templates.js
 if (typeof PCT !== 'undefined') {
   const KIT = {
     club: 'Club', c1: '#2f55d4', c2: '#0f1b3d', logo: 'assets/demo/logo-1.svg', watermark: false,
@@ -78,46 +78,18 @@ if (typeof PCT !== 'undefined') {
   const ph = (f, o = {}) => [{ src: `assets/demo/${f}.jpg`, ...o }];
   const st = (o = {}) => ({ force: 0.6, ...o });
   const DEMOS = {
-    podium: { tpl: 'podium', photos: ph('peloton2'), style: st(), text: { course: 'Boucles de la Vilaine · Élite' } },
-    podium2: { tpl: 'victoire', photos: ph('portrait', { y: 0.3 }), style: st({ color: 'c1' }), text: { titre: 'Victoire !', coureur: 'Tom Leroy', course: 'Grand Prix de Saint-Méen · Open 2' } },
-    resultats: { tpl: 'resultats', photos: ph('peloton'), style: st({ force: 0.7 }), text: { titre: 'Nos résultats', course: 'Grand Prix de Saint-Méen · Élite' } },
-    engages: { tpl: 'engages', photos: ph('groupe'), style: st(), selected: ['Léo|Martin', 'Hugo|Petit', 'Noé|Durand', 'Tom|Leroy'] },
-    annonce: { tpl: 'affiche', photos: ph('virage', { x: 0.4 }), style: st({ color: 'noir' }), text: { haut: 'Boucles de la Vilaine', texte: 'Les 9 et\n10 mai\n2027', bas: 'Départ 13h30 · Place de l\'Église' } },
-    recrutement: { tpl: 'merci', photos: ph('groupe'), style: st({ color: 'noir' }), text: { titre: 'Rejoins le club', sous: 'Saison 2027 · Toutes catégories' } },
-    story: { tpl: 'affiche', format: 'story', photos: ph('virage', { x: 0.4 }), style: st(), text: { haut: 'Boucles de la Vilaine', texte: 'C\'est\naujourd\'hui', bas: 'Départ 13h30 · Place de l\'Église' } },
-    partenaires: { tpl: 'partenaires', photos: ph('race'), style: st() },
-    saison: { tpl: 'chiffre', photos: ph('action'), style: st(), text: { haut: 'Cette saison', nombre: '12', bas: 'Victoires' } },
     'fan-affiche': { tpl: 'affiche', photos: ph('race', { x: 0.45 }), style: st(), text: { haut: 'Boucles de la Vilaine', texte: 'Les 9 et\n10 mai\n2027', bas: 'Départ 13h30 · Place de l\'Église' } },
     'fan-resultats': { tpl: 'resultats', photos: ph('peloton', { x: 0.4 }), style: st({ force: 0.7 }), text: { titre: 'Nos résultats', course: 'Grand Prix de Saint-Méen · Élite' } },
     'fan-victoire': { tpl: 'victoire', photos: ph('sprint', { x: 0.7 }), style: st({ color: 'c1' }), text: { titre: 'Victoire !', coureur: 'Léo Martin', course: 'Boucles de la Vilaine · Élite' } },
     'fan-bilan': { tpl: 'chiffre', photos: ph('action', { x: 0.35 }), style: st({ color: 'c1' }), text: { haut: 'Cette saison', nombre: '31', bas: 'Podiums' } },
     'fan-merci': { tpl: 'merci', photos: ph('groupe', { x: 0.5 }), style: st({ force: 0.5 }), text: { titre: 'Rejoins le club', sous: 'Saison 2027 · Toutes catégories' } },
-    bilan: { tpl: 'chiffre', photos: ph('action'), style: st({ color: 'c1' }), text: { haut: 'Cette saison', nombre: '31', bas: 'Podiums' } },
   };
-  // Chaque visuel n'est dessiné qu'une fois par taille, puis recopié partout où il apparaît
-  const cache = new Map();
-  const drawn = (key, scale, ck = 'bleu') => {
-    const id = `${key}@${ck}@${scale}`;
-    if (!cache.has(id)) {
-      const d = DEMOS[key] || DEMOS.podium;
-      const c = document.createElement('canvas');
-      cache.set(id, PCT.render(c, { format: 'post', photos: [], paste: rankingOf((CLUBS[ck] || KIT).club), selected: [], ...d, style: { ...(d.style || {}) }, text: { ...PCT.defaults(d.tpl), ...(d.text || {}) } }, CLUBS[ck] || KIT, scale).then(() => c));
-    }
-    return cache.get(id);
-  };
-  const paint = (cv) => {
-    drawn(cv.dataset.demo, cv.closest('.fan') ? 0.6 : 0.45, cv.dataset.club).then((src) => {
+  document.querySelectorAll('canvas[data-demo]').forEach((cv) => {
+    const d = DEMOS[cv.dataset.demo];
+    const kit = CLUBS[cv.dataset.club] || KIT;
+    PCT.render(document.createElement('canvas'), { format: 'post', photos: [], paste: rankingOf(kit.club), selected: [], ...d, style: { ...d.style }, text: { ...PCT.defaults(d.tpl), ...d.text } }, kit, 0.6).then((src) => {
       cv.width = src.width; cv.height = src.height;
       cv.getContext('2d').drawImage(src, 0, 0);
     }).catch(() => {});
-  };
-  // Haut de page : tout de suite ; plus bas : à l'approche du défilement
-  const later = [];
-  document.querySelectorAll('canvas[data-demo]').forEach((cv) => (cv.closest('.hero') ? paint(cv) : later.push(cv)));
-  if ('IntersectionObserver' in window) {
-    const lazy = new IntersectionObserver((entries) => entries.forEach((e) => {
-      if (e.isIntersecting) { paint(e.target); lazy.unobserve(e.target); }
-    }), { rootMargin: '600px 0px' });
-    later.forEach((cv) => lazy.observe(cv));
-  } else later.forEach(paint);
+  });
 }

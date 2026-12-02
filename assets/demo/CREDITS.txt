@@ -4,6 +4,3 @@ peloton.jpg  https://www.pexels.com/photo/24244151/
 sprint.jpg   https://www.pexels.com/photo/5970278/
 action.jpg   https://www.pexels.com/photo/34060326/
 groupe.jpg   https://www.pexels.com/photo/5807683/
-peloton2.jpg https://www.pexels.com/photo/7093810/
-portrait.jpg https://www.pexels.com/photo/5687420/
-virage.jpg   https://www.pexels.com/photo/33347973/

@@ -37,7 +37,6 @@ function flash(text, bad) {
   flashT = setTimeout(() => { el.textContent = ''; }, 2400);
 }
 const initials = (s) => { const w = (s || '?').trim().split(/\s+/); return /^[A-Z]{2,3}$/.test(w[0]) ? w[0] : (w.map((x) => x[0]).join('').slice(0, 2).toUpperCase() || '?'); };
-const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const clubName = () => data.club || 'Mon club';
 
 /* ---------- Navigation entre les écrans ---------- */
