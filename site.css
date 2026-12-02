@@ -31,6 +31,11 @@ section { padding: 140px 0; }
 .platforms li { display: inline-flex; align-items: center; gap: 7px; }
 .platforms svg { width: 18px; height: 18px; fill: currentColor; }
 .platforms svg.pf-line { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pf--insta svg.pf-line { stroke: url(#pf-ig); }
+.pf--fb svg { color: #1877f2; }
+.pf--wa svg { color: #25d366; }
+.pf--x svg { color: #000; }
+.pf--li svg { color: #0a66c2; }
 .platforms .platforms__label { flex-basis: 100%; justify-content: center; font-size: 12px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--grey-2); }
 
 /* Vitrine : ordinateur portable (l'éditeur), téléphone (Instagram), visuel flottant */
