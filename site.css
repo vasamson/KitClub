@@ -39,17 +39,20 @@ section { padding: 140px 0; }
 .platforms .platforms__label { flex-basis: 100%; justify-content: center; font-size: 12px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--grey-2); }
 
 /* Vitrine : éventail de visuels aux couleurs de clubs différents */
-.fan { --w: 245px; position: relative; width: 100%; max-width: 1180px; height: 520px; margin: 40px auto 0; overflow: visible; }
-.fan__card { position: absolute; left: 50%; bottom: 130px; display: block; width: var(--w); height: auto; margin-left: calc(var(--w) / -2); border-radius: 18px; background: #fff;
-  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .35), 0 0 0 1px rgba(0, 0, 0, .04); transform-origin: 50% 200%;
-  transform: translate(var(--x), var(--y, 0)) rotate(var(--r)); animation: fan-out 1s var(--d) var(--ease) both; transition: translate .4s var(--ease); }
-.fan__card--1 { --r: -10deg; --x: calc(var(--w) * -1.67); --y: 40px; --d: .3s; z-index: 1; }
-.fan__card--2 { --r: -5deg; --x: calc(var(--w) * -.93); --y: 14px; --d: .2s; z-index: 2; }
-.fan__card--3 { --r: 0deg; --x: 0px; --y: 0px; --d: .1s; z-index: 6; width: calc(var(--w) * 1.14); margin-left: calc(var(--w) * -.57); }
-.fan__card--4 { --r: 5deg; --x: calc(var(--w) * .93); --y: 14px; --d: .2s; z-index: 3; }
-.fan__card--5 { --r: 10deg; --x: calc(var(--w) * 1.67); --y: 40px; --d: .3s; z-index: 4; }
-@keyframes fan-out { from { opacity: 0; transform: translate(0, 90px) rotate(0deg) scale(.9); } }
-@media (hover: hover) { .fan__card:hover { translate: 0 -14px; } }
+.fan { --w: 330px; position: relative; width: 100%; max-width: 1180px; height: 540px; margin: 32px auto 0; }
+/* Un grand visuel au centre, les autres de plus en plus petits vers l'extérieur, centrés sur la même ligne */
+.fan__card { --s: 1; position: absolute; left: 50%; top: 46%; display: block; width: calc(var(--w) * var(--s)); height: auto;
+  margin: calc(var(--w) * var(--s) * -.625) 0 0 calc(var(--w) * var(--s) * -.5); border-radius: calc(20px * var(--s)); background: #fff;
+  box-shadow: 0 calc(34px * var(--s)) calc(70px * var(--s)) -24px rgba(0, 0, 0, .38), 0 0 0 1px rgba(0, 0, 0, .04);
+  transform: translateX(var(--x, 0)); animation: fan-out 1s var(--d, 0s) var(--ease) both; transition: translate .4s var(--ease); }
+.fan__card--3 { z-index: 5; --d: .05s; }
+.fan__card--2 { --s: .8; --x: calc(var(--w) * -.84); z-index: 4; --d: .15s; }
+.fan__card--4 { --s: .8; --x: calc(var(--w) * .84); z-index: 4; --d: .15s; }
+.fan__card--1 { --s: .64; --x: calc(var(--w) * -1.52); z-index: 3; --d: .25s; }
+.fan__card--5 { --s: .64; --x: calc(var(--w) * 1.52); z-index: 3; --d: .25s; }
+@keyframes fan-out { from { opacity: 0; transform: translateX(0) scale(.92); } }
+@media (hover: hover) { .fan__card:hover { translate: 0 -10px; } }
+@media (max-width: 1200px) { .fan { --w: 270px; height: 460px; } }
 
 /* Titres de section centrés, comme sur les pages produit Apple (sauf les questions) */
 section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline, section:not(#faq) > .wrap--mid > .eyebrow, section:not(#faq) > .wrap--mid > .headline { text-align: center; margin-inline: auto; }
@@ -243,8 +246,7 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline, sec
   .hero { margin-top: -48px; padding: 112px 16px 0; }
   .hero__cta { flex-direction: column; width: 100%; max-width: 360px; }
   .hero__cta .pill { width: 100%; }
-  .fan { --w: 185px; height: 440px; margin-top: 24px; }
-  .fan__card { bottom: 90px; }
+  .fan { --w: 260px; height: 420px; margin-top: 24px; }
   .headline { margin-bottom: 40px; }
   .compare__row { grid-template-columns: 1.3fr 1fr 1fr; gap: 12px; margin: 0 20px; font-size: 14px; }
   .plan-orga { grid-template-columns: 1fr; gap: 24px; }
@@ -262,11 +264,11 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline, sec
   .legal__facts li { grid-template-columns: 1fr; gap: 2px; }
 }
 @media (max-width: 560px) {
-  .fan { --w: 140px; height: 325px; margin-top: 16px; }
-  .fan__card { bottom: 70px; border-radius: 12px; }
+  .fan { --w: 200px; height: 320px; margin-top: 16px; }
+  .fan__card { border-radius: calc(14px * var(--s)); }
   .fan__card--1, .fan__card--5 { display: none; }
-  .fan__card--2 { --r: -7deg; --x: calc(var(--w) * -.8); --y: 12px; }
-  .fan__card--4 { --r: 7deg; --x: calc(var(--w) * .8); --y: 12px; }
+  .fan__card--2 { --x: calc(var(--w) * -.62); }
+  .fan__card--4 { --x: calc(var(--w) * .62); }
   .kinds { grid-template-columns: 1fr; }
   .sfoot { padding-top: 64px; }
   .sfoot__cols { grid-template-columns: 1fr 1fr; }
@@ -280,7 +282,7 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline, sec
 /* L'éventail déborde un peu sur les côtés : on coupe au bord de l'écran, pas au bord du cadre */
 .hero { overflow: clip; }
 /* Fondu au blanc sur le bas de l'éventail */
-.hero::after { content: ""; position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; height: 190px; pointer-events: none;
+.hero::after { content: ""; position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; height: 110px; pointer-events: none;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0), var(--white) 66%); }
-@media (max-width: 960px) { .hero::after { height: 140px; } }
-@media (max-width: 560px) { .hero::after { height: 100px; } }
+@media (max-width: 960px) { .hero::after { height: 90px; } }
+@media (max-width: 560px) { .hero::after { height: 60px; } }
