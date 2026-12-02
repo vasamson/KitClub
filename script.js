@@ -46,33 +46,35 @@ paintNav();
 // 5. Vitrine du haut de page : visuels d'un club fictif, dessinés par templates.js
 if (typeof PCT !== 'undefined') {
   const KIT = {
-    club: 'VC Exemple', c1: '#2f55d4', c2: '#0f1b3d', logo: '', watermark: false,
+    club: 'Club', c1: '#2f55d4', c2: '#0f1b3d', logo: 'assets/demo/logo-1.svg', watermark: false,
     sponsors: ['Boulangerie Martin', 'Garage du Centre', 'Mairie'], partnerLogos: [],
     riders: [{ first: 'Léo', last: 'Martin', cat: 'Élite' }, { first: 'Hugo', last: 'Petit', cat: 'Open 1' }, { first: 'Noé', last: 'Durand', cat: 'Junior' }, { first: 'Tom', last: 'Leroy', cat: 'Open 2' }],
   };
   const CLUBS = {
     bleu: KIT,
-    rouge: { ...KIT, club: 'UC Vallée', c1: '#e0322b', c2: '#3a0b0b' },
-    vert: { ...KIT, club: 'AC Forêt', c1: '#1f9d55', c2: '#06291a' },
-    jaune: { ...KIT, club: 'Team Soleil', c1: '#ff8a00', c2: '#7a2500' },
-    violet: { ...KIT, club: 'CC Lac', c1: '#7b3fe4', c2: '#1b0f3a' },
+    rouge: { ...KIT, logo: 'assets/demo/logo-2.svg', c1: '#e0322b', c2: '#3a0b0b' },
+    vert: { ...KIT, logo: 'assets/demo/logo-3.svg', c1: '#1f9d55', c2: '#06291a' },
+    jaune: { ...KIT, logo: 'assets/demo/logo-4.svg', c1: '#ff8a00', c2: '#7a2500' },
+    violet: { ...KIT, logo: 'assets/demo/logo-5.svg', c1: '#7b3fe4', c2: '#1b0f3a' },
   };
   const rankingOf = (club) => `1  MARTIN Léo  ${club}\n2  BERNARD Tom  AC Voisin\n3  PETIT Hugo  ${club}\n4  ROUX Adam  UC Région\n5  DURAND Noé  ${club}`;
+  const ph = (f, o = {}) => [{ src: `assets/demo/${f}.jpg`, ...o }];
+  const st = (o = {}) => ({ force: 0.6, ...o });
   const DEMOS = {
-    podium: { tpl: 'podium', text: { course: 'GP de la Ville · Élite' } },
-    podium2: { tpl: 'victoire', style: { color: 'c1' }, text: { titre: 'Victoire !', coureur: 'Tom Leroy', course: 'Ronde de printemps · Open 2' } },
-    resultats: { tpl: 'resultats', text: { titre: 'Nos résultats', course: 'GP de la Ville · Élite' } },
-    engages: { tpl: 'engages', selected: ['Léo|Martin', 'Hugo|Petit', 'Noé|Durand', 'Tom|Leroy'] },
-    annonce: { tpl: 'affiche', style: { color: 'noir' }, text: { haut: 'Prix du Club', texte: 'Les 9 et\n10 mai\n2027', bas: 'Départ 14h · Place de la Mairie' } },
-    recrutement: { tpl: 'merci', style: { color: 'noir' }, text: { titre: 'Rejoins le club', sous: 'Saison 2027 · Toutes catégories' } },
-    partenaires: { tpl: 'partenaires' },
-    saison: { tpl: 'chiffre', text: { haut: 'Cette saison', nombre: '12', bas: 'Victoires' } },
-    'fan-affiche': { tpl: 'affiche', text: { haut: 'Prix du Club', texte: 'Les 9 et\n10 mai\n2027', bas: 'Départ 14h · Place de la Mairie' } },
-    'fan-resultats': { tpl: 'resultats', text: { titre: 'Nos résultats', course: 'GP de la Ville · Élite' } },
-    'fan-victoire': { tpl: 'victoire', style: { color: 'c1' }, text: { titre: 'Victoire !', coureur: 'Tom Leroy', course: 'Ronde de printemps · Open 2' } },
-    'fan-bilan': { tpl: 'chiffre', style: { color: 'c1' }, text: { haut: 'Cette saison', nombre: '31', bas: 'Podiums' } },
-    'fan-merci': { tpl: 'merci', text: { titre: 'Rejoins le club', sous: 'Saison 2027 · Toutes catégories' } },
-    bilan: { tpl: 'chiffre', style: { color: 'c1' }, text: { haut: 'Cette saison', nombre: '31', bas: 'Podiums' } },
+    podium: { tpl: 'podium', photos: ph('peloton2'), style: st(), text: { course: 'Boucles de la Vilaine · Élite' } },
+    podium2: { tpl: 'victoire', photos: ph('portrait', { y: 0.3 }), style: st({ color: 'c1' }), text: { titre: 'Victoire !', coureur: 'Tom Leroy', course: 'Grand Prix de Saint-Méen · Open 2' } },
+    resultats: { tpl: 'resultats', photos: ph('peloton'), style: st({ force: 0.7 }), text: { titre: 'Nos résultats', course: 'Grand Prix de Saint-Méen · Élite' } },
+    engages: { tpl: 'engages', photos: ph('groupe'), style: st(), selected: ['Léo|Martin', 'Hugo|Petit', 'Noé|Durand', 'Tom|Leroy'] },
+    annonce: { tpl: 'affiche', photos: ph('virage', { x: 0.4 }), style: st({ color: 'noir' }), text: { haut: 'Boucles de la Vilaine', texte: 'Les 9 et\n10 mai\n2027', bas: 'Départ 13h30 · Place de l\'Église' } },
+    recrutement: { tpl: 'merci', photos: ph('groupe'), style: st({ color: 'noir' }), text: { titre: 'Rejoins le club', sous: 'Saison 2027 · Toutes catégories' } },
+    partenaires: { tpl: 'partenaires', photos: ph('race'), style: st() },
+    saison: { tpl: 'chiffre', photos: ph('action'), style: st(), text: { haut: 'Cette saison', nombre: '12', bas: 'Victoires' } },
+    'fan-affiche': { tpl: 'affiche', photos: ph('race', { x: 0.45 }), style: st(), text: { haut: 'Boucles de la Vilaine', texte: 'Les 9 et\n10 mai\n2027', bas: 'Départ 13h30 · Place de l\'Église' } },
+    'fan-resultats': { tpl: 'resultats', photos: ph('peloton', { x: 0.4 }), style: st({ force: 0.7 }), text: { titre: 'Nos résultats', course: 'Grand Prix de Saint-Méen · Élite' } },
+    'fan-victoire': { tpl: 'victoire', photos: ph('sprint', { x: 0.7 }), style: st({ color: 'c1' }), text: { titre: 'Victoire !', coureur: 'Léo Martin', course: 'Boucles de la Vilaine · Élite' } },
+    'fan-bilan': { tpl: 'chiffre', photos: ph('action', { x: 0.35 }), style: st({ color: 'c1' }), text: { haut: 'Cette saison', nombre: '31', bas: 'Podiums' } },
+    'fan-merci': { tpl: 'merci', photos: ph('groupe', { x: 0.5 }), style: st({ force: 0.5 }), text: { titre: 'Rejoins le club', sous: 'Saison 2027 · Toutes catégories' } },
+    bilan: { tpl: 'chiffre', photos: ph('action'), style: st({ color: 'c1' }), text: { haut: 'Cette saison', nombre: '31', bas: 'Podiums' } },
   };
   // Chaque visuel n'est dessiné qu'une fois par taille, puis recopié partout où il apparaît
   const cache = new Map();

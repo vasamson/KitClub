@@ -1,0 +1,1 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="280" viewBox="0 0 240 280"><defs><clipPath id="s"><path d="M20 20h200v120c0 66-44 110-100 128C64 250 20 206 20 140z"/></clipPath></defs><path d="M20 20h200v120c0 66-44 110-100 128C64 250 20 206 20 140z" fill="none" stroke="#fff" stroke-width="14"/><path d="M0 230 240 50v50L0 280z" fill="#fff" clip-path="url(#s)"/></svg>

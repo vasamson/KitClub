@@ -271,7 +271,7 @@ const PCT = (() => {
     const col = style.color === 'c1' ? c1 : style.color === 'noir' ? '#08090c' : c2;
     const ids = (v.photos || []).map((p) => p && p.id);
     const cutIds = (v.photos || []).map((p) => (p && p.cut && style.behind ? p.cut : null));
-    const [logo, ...imgs] = await Promise.all([loadSrc(club.logo), ...ids.map(photo)]);
+    const [logo, ...imgs] = await Promise.all([loadSrc(club.logo), ...(v.photos || []).map((p) => (p && p.src ? loadSrc(p.src) : photo(p && p.id)))]);
     const cuts = await Promise.all(cutIds.map(photo));
     return {
       ctx, W, H, s, land, tall, v, club, style, c1, c2, col, logo, imgs, cuts, P: v.photos || [], ph: !!v.placeholder,
