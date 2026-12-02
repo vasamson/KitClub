@@ -50,7 +50,14 @@ if (typeof PCT !== 'undefined') {
     sponsors: ['Boulangerie Martin', 'Garage du Centre', 'Mairie'], partnerLogos: [],
     riders: [{ first: 'Léo', last: 'Martin', cat: 'Élite' }, { first: 'Hugo', last: 'Petit', cat: 'Open 1' }, { first: 'Noé', last: 'Durand', cat: 'Junior' }, { first: 'Tom', last: 'Leroy', cat: 'Open 2' }],
   };
-  const RANKING = '1  MARTIN Léo  VC Exemple\n2  BERNARD Tom  AC Voisin\n3  PETIT Hugo  VC Exemple\n4  ROUX Adam  UC Région\n5  DURAND Noé  VC Exemple';
+  const CLUBS = {
+    bleu: KIT,
+    rouge: { ...KIT, club: 'UC Vallée', c1: '#e0322b', c2: '#3a0b0b' },
+    vert: { ...KIT, club: 'AC Forêt', c1: '#1f9d55', c2: '#06291a' },
+    jaune: { ...KIT, club: 'Team Soleil', c1: '#ff8a00', c2: '#7a2500' },
+    violet: { ...KIT, club: 'CC Lac', c1: '#7b3fe4', c2: '#1b0f3a' },
+  };
+  const rankingOf = (club) => `1  MARTIN Léo  ${club}\n2  BERNARD Tom  AC Voisin\n3  PETIT Hugo  ${club}\n4  ROUX Adam  UC Région\n5  DURAND Noé  ${club}`;
   const DEMOS = {
     podium: { tpl: 'podium', text: { course: 'GP de la Ville · Élite' } },
     podium2: { tpl: 'victoire', style: { color: 'c1' }, text: { titre: 'Victoire !', coureur: 'Tom Leroy', course: 'Ronde de printemps · Open 2' } },
@@ -60,21 +67,26 @@ if (typeof PCT !== 'undefined') {
     recrutement: { tpl: 'merci', style: { color: 'noir' }, text: { titre: 'Rejoins le club', sous: 'Saison 2027 · Toutes catégories' } },
     partenaires: { tpl: 'partenaires' },
     saison: { tpl: 'chiffre', text: { haut: 'Cette saison', nombre: '12', bas: 'Victoires' } },
+    'fan-affiche': { tpl: 'affiche', text: { haut: 'Prix du Club', texte: 'Les 9 et\n10 mai\n2027', bas: 'Départ 14h · Place de la Mairie' } },
+    'fan-resultats': { tpl: 'resultats', text: { titre: 'Nos résultats', course: 'GP de la Ville · Élite' } },
+    'fan-victoire': { tpl: 'victoire', style: { color: 'c1' }, text: { titre: 'Victoire !', coureur: 'Tom Leroy', course: 'Ronde de printemps · Open 2' } },
+    'fan-bilan': { tpl: 'chiffre', style: { color: 'c1' }, text: { haut: 'Cette saison', nombre: '31', bas: 'Podiums' } },
+    'fan-merci': { tpl: 'merci', text: { titre: 'Rejoins le club', sous: 'Saison 2027 · Toutes catégories' } },
     bilan: { tpl: 'chiffre', style: { color: 'c1' }, text: { haut: 'Cette saison', nombre: '31', bas: 'Podiums' } },
   };
   // Chaque visuel n'est dessiné qu'une fois par taille, puis recopié partout où il apparaît
   const cache = new Map();
-  const drawn = (key, scale) => {
-    const id = `${key}@${scale}`;
+  const drawn = (key, scale, ck = 'bleu') => {
+    const id = `${key}@${ck}@${scale}`;
     if (!cache.has(id)) {
       const d = DEMOS[key] || DEMOS.podium;
       const c = document.createElement('canvas');
-      cache.set(id, PCT.render(c, { format: 'post', photos: [], paste: RANKING, selected: [], ...d, style: { ...(d.style || {}) }, text: { ...PCT.defaults(d.tpl), ...(d.text || {}) } }, KIT, scale).then(() => c));
+      cache.set(id, PCT.render(c, { format: 'post', photos: [], paste: rankingOf((CLUBS[ck] || KIT).club), selected: [], ...d, style: { ...(d.style || {}) }, text: { ...PCT.defaults(d.tpl), ...(d.text || {}) } }, CLUBS[ck] || KIT, scale).then(() => c));
     }
     return cache.get(id);
   };
   const paint = (cv) => {
-    drawn(cv.dataset.demo, cv.closest('.lp__stage') ? 0.9 : cv.closest('.ig__grid, .lp__tpls') ? 0.3 : 0.45).then((src) => {
+    drawn(cv.dataset.demo, cv.closest('.fan') ? 0.6 : 0.45, cv.dataset.club).then((src) => {
       cv.width = src.width; cv.height = src.height;
       cv.getContext('2d').drawImage(src, 0, 0);
     }).catch(() => {});

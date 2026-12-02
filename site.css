@@ -38,45 +38,18 @@ section { padding: 140px 0; }
 .pf--li svg { color: #0a66c2; }
 .platforms .platforms__label { flex-basis: 100%; justify-content: center; font-size: 12px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--grey-2); }
 
-/* Vitrine : ordinateur portable (l'éditeur), téléphone (Instagram), visuel flottant */
-.showcase { position: relative; width: 100%; max-width: 1180px; height: 660px; margin: 64px auto 0; overflow: hidden;
-  -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 96%); mask-image: linear-gradient(180deg, #000 62%, transparent 96%); }
-.showcase canvas { display: block; }
-@keyframes rise { from { opacity: 0; transform: translateY(40px); } }
-
-.laptop { position: absolute; z-index: 1; left: calc(50% - 80px); top: 20px; width: 780px; transform: translateX(-50%); animation: rise 1s .1s var(--ease) both; }
-.laptop__screen { padding: 14px 14px 18px; border-radius: 20px 20px 0 0; background: #1d1f25; box-shadow: inset 0 0 0 1.5px #3a3d45, 0 40px 80px -30px rgba(13, 23, 51, .4); }
-.laptop__base { position: relative; width: 920px; height: 20px; margin-left: -70px; border-radius: 0 0 16px 16px; background: linear-gradient(180deg, #e4e5e9, #b4b8c1); box-shadow: 0 20px 40px -16px rgba(13, 23, 51, .35); }
-.laptop__base::before { content: ""; position: absolute; left: 50%; top: 0; width: 130px; height: 7px; transform: translateX(-50%); border-radius: 0 0 8px 8px; background: #a5a9b2; }
-.lp { aspect-ratio: 16 / 10; display: flex; flex-direction: column; overflow: hidden; border-radius: 6px; background: var(--bg); text-align: left; }
-.lp__bar { flex: none; display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; background: #fff; border-bottom: 1px solid var(--line); }
-.lp__bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--light); }
-.lp__bar span { margin-left: 10px; font-size: 11px; font-weight: 700; color: var(--ink); }
-.lp__bar b { margin-left: auto; padding: 4px 12px; border-radius: 980px; font-size: 10px; font-weight: 600; color: #fff; background: var(--blue); }
-.lp__body { flex: 1; min-height: 0; display: grid; grid-template-columns: 38% 1fr; grid-template-rows: minmax(0, 1fr); gap: 10px; padding: 10px; }
-.lp__side { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
-.lp__side { padding: 12px; }
-.lp__label { font-size: 9px; font-weight: 700; color: var(--ink); }
-.lp__tpls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 4px; }
-.lp__tpls canvas { width: 100%; height: auto; border-radius: 3px; }
-.lp__tpls canvas:first-child { box-shadow: 0 0 0 2px var(--blue); }
-.lp__field { display: block; padding: 6px 8px; border-radius: 4px; font-size: 9px; color: var(--grey); box-shadow: inset 0 0 0 1px var(--line-strong); }
-.lp__stage { position: relative; height: 100%; overflow: hidden; border-radius: 8px; background: #fff radial-gradient(circle, #e0e1e5 1px, transparent 1.2px) 0 0 / 12px 12px; box-shadow: inset 0 0 0 1px var(--line); }
-.lp__stage canvas { position: absolute; top: 16px; bottom: 16px; left: 50%; height: calc(100% - 32px); width: auto; aspect-ratio: 4 / 5; transform: translateX(-50%); border-radius: 3px; box-shadow: 0 10px 24px -10px rgba(13, 23, 51, .45); }
-
-.phone { position: absolute; z-index: 3; left: calc(50% + 290px); top: 120px; width: 250px; aspect-ratio: 9 / 19.5; padding: 9px; border-radius: 42px; background: #1d1f25;
-  box-shadow: inset 0 0 0 1.5px #3a3d45, 0 50px 90px -30px rgba(13, 23, 51, .5); animation: rise 1s .2s var(--ease) both; }
-.phone::before { content: ""; position: absolute; z-index: 3; top: 17px; left: 50%; width: 72px; height: 21px; transform: translateX(-50%); border-radius: 20px; background: #0c0d10; }
-.phone__screen { position: relative; height: 100%; overflow: hidden; border-radius: 34px; background: #fff; }
-.phone canvas { width: 100%; height: auto; }
-.ig__bar { height: 54px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 7px; font-size: 12px; font-weight: 700; }
-.ig__head { display: flex; align-items: center; gap: 10px; padding: 8px 12px 12px; text-align: left; }
-.ig__avatar { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 800; color: #fff; background: var(--blue); box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--blue); }
-.ig__id { display: flex; flex-direction: column; }
-.ig__id b { font-size: 13px; }
-.ig__id span { font-size: 11px; color: var(--grey-2); }
-.ig__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding-top: 2px; border-top: 1px solid var(--line); }
-
+/* Vitrine : éventail de visuels aux couleurs de clubs différents */
+.fan { --w: 300px; position: relative; width: 100%; max-width: 1180px; height: 530px; margin: 40px auto 0; overflow: visible; }
+.fan__card { position: absolute; left: 50%; bottom: 70px; display: block; width: var(--w); height: auto; margin-left: calc(var(--w) / -2); border-radius: 18px; background: #fff;
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .35), 0 0 0 1px rgba(0, 0, 0, .04); transform-origin: 50% 200%;
+  transform: translate(var(--x), var(--y, 0)) rotate(var(--r)); animation: fan-out 1s var(--d) var(--ease) both; transition: translate .4s var(--ease); }
+.fan__card--1 { --r: -10deg; --x: calc(var(--w) * -1.18); --y: 40px; --d: .3s; z-index: 1; }
+.fan__card--2 { --r: -5deg; --x: calc(var(--w) * -.66); --y: 14px; --d: .2s; z-index: 2; }
+.fan__card--3 { --r: 0deg; --x: 0px; --y: 0px; --d: .1s; z-index: 4; width: calc(var(--w) * 1.14); margin-left: calc(var(--w) * -.57); }
+.fan__card--4 { --r: 5deg; --x: calc(var(--w) * .66); --y: 14px; --d: .2s; z-index: 3; }
+.fan__card--5 { --r: 10deg; --x: calc(var(--w) * 1.18); --y: 40px; --d: .3s; z-index: 1; }
+@keyframes fan-out { from { opacity: 0; transform: translate(0, 90px) rotate(0deg) scale(.9); } }
+@media (hover: hover) { .fan__card:hover { translate: 0 -14px; } }
 
 /* Titres de section centrés, comme sur les pages produit Apple (sauf les questions) */
 section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline, section:not(#faq) > .wrap--mid > .eyebrow, section:not(#faq) > .wrap--mid > .headline { text-align: center; margin-inline: auto; }
@@ -254,11 +227,6 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline, sec
 .legal-body .foot__row { padding-top: 0; border-top: 0; }
 
 /* ---------- Mobile ---------- */
-@media (max-width: 1100px) {
-  .laptop { width: 600px; left: calc(50% - 90px); }
-  .laptop__base { width: 720px; margin-left: -60px; }
-  .phone { left: calc(50% + 218px); width: 200px; top: 110px; }
-}
 @media (max-width: 960px) {
   .stats { grid-template-columns: 1fr 1fr; row-gap: 32px; }
   .kinds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -275,9 +243,8 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline, sec
   .hero { margin-top: -48px; padding: 112px 16px 0; }
   .hero__cta { flex-direction: column; width: 100%; max-width: 360px; }
   .hero__cta .pill { width: 100%; }
-  .showcase { height: 500px; margin-top: 40px; display: flex; justify-content: center; }
-  .laptop { display: none; }
-  .phone { position: relative; left: auto; top: 0; width: 250px; }
+  .fan { --w: 220px; height: 400px; margin-top: 24px; }
+  .fan__card { bottom: 50px; }
   .headline { margin-bottom: 40px; }
   .compare__row { grid-template-columns: 1.3fr 1fr 1fr; gap: 12px; margin: 0 20px; font-size: 14px; }
   .plan-orga { grid-template-columns: 1fr; gap: 24px; }
@@ -295,12 +262,20 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline, sec
   .legal__facts li { grid-template-columns: 1fr; gap: 2px; }
 }
 @media (max-width: 560px) {
+  .fan { --w: 150px; height: 290px; margin-top: 16px; }
+  .fan__card { bottom: 36px; border-radius: 12px; }
+  .fan__card--1, .fan__card--5 { display: none; }
+  .fan__card--2 { --r: -7deg; --x: calc(var(--w) * -.62); --y: 12px; }
+  .fan__card--4 { --r: 7deg; --x: calc(var(--w) * .62); --y: 12px; }
   .kinds { grid-template-columns: 1fr; }
   .sfoot { padding-top: 64px; }
   .sfoot__cols { grid-template-columns: 1fr 1fr; }
   .sfoot__cols .sfoot__contact { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero__inner > *, .phone, .laptop { animation: none; }
+  .hero__inner > *, .fan__card { animation: none; }
   .story__text .w { color: var(--ink); }
 }
+
+/* L'éventail déborde un peu sur les côtés : on coupe au bord de l'écran, pas au bord du cadre */
+.hero { overflow: clip visible; }

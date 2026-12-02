@@ -46,7 +46,7 @@
   }
   </script>
   <link rel="stylesheet" href="styles.css?v=20">
-  <link rel="stylesheet" href="site.css?v=26">
+  <link rel="stylesheet" href="site.css?v=29">
 </head>
 <body class="site-body">
 <a class="skip" href="#contenu">Aller au contenu</a>
@@ -112,45 +112,13 @@
       </ul>
     </div>
 
-    <!-- Vitrine : l'éditeur et le profil Instagram d'un club fictif, visuels dessinés par templates.js -->
-    <div class="showcase" aria-hidden="true">
-      <div class="laptop">
-        <div class="laptop__screen">
-          <div class="lp">
-            <div class="lp__bar"><i></i><i></i><i></i><span>KitClub · Éditeur</span><b>Télécharger</b></div>
-            <div class="lp__body">
-              <div class="lp__side">
-                <p class="lp__label">Le modèle</p>
-                <div class="lp__tpls">
-                  <canvas aria-hidden="true" data-demo="podium2"></canvas><canvas aria-hidden="true" data-demo="annonce"></canvas><canvas aria-hidden="true" data-demo="recrutement"></canvas>
-                  <canvas aria-hidden="true" data-demo="bilan"></canvas><canvas aria-hidden="true" data-demo="podium"></canvas><canvas aria-hidden="true" data-demo="resultats"></canvas>
-                </div>
-                <p class="lp__label">Les textes</p>
-                <span class="lp__field">Victoire !</span>
-                <span class="lp__field">Tom Leroy</span>
-              </div>
-              <div class="lp__stage"><canvas aria-hidden="true" data-demo="podium2"></canvas></div>
-            </div>
-          </div>
-        </div>
-        <div class="laptop__base"></div>
-      </div>
-
-      <div class="phone">
-        <div class="phone__screen">
-          <div class="ig__bar"><span>vcexemple</span></div>
-          <div class="ig__head">
-            <span class="ig__avatar">VC</span>
-            <div class="ig__id"><b>VC Exemple</b><span>Club cycliste · Saison 2027</span></div>
-          </div>
-          <div class="ig__grid">
-            <canvas aria-hidden="true" data-demo="podium"></canvas><canvas aria-hidden="true" data-demo="engages"></canvas><canvas aria-hidden="true" data-demo="annonce"></canvas>
-            <canvas aria-hidden="true" data-demo="saison"></canvas><canvas aria-hidden="true" data-demo="recrutement"></canvas><canvas aria-hidden="true" data-demo="podium2"></canvas>
-            <canvas aria-hidden="true" data-demo="partenaires"></canvas><canvas aria-hidden="true" data-demo="bilan"></canvas><canvas aria-hidden="true" data-demo="resultats"></canvas>
-          </div>
-        </div>
-      </div>
-
+    <!-- Vitrine : un éventail de visuels, chacun aux couleurs d'un club fictif (dessinés par templates.js) -->
+    <div class="fan" aria-hidden="true">
+      <canvas class="fan__card fan__card--1" data-demo="fan-affiche" data-club="jaune"></canvas>
+      <canvas class="fan__card fan__card--2" data-demo="fan-resultats" data-club="vert"></canvas>
+      <canvas class="fan__card fan__card--3" data-demo="fan-victoire" data-club="bleu"></canvas>
+      <canvas class="fan__card fan__card--4" data-demo="fan-bilan" data-club="rouge"></canvas>
+      <canvas class="fan__card fan__card--5" data-demo="fan-merci" data-club="violet"></canvas>
     </div>
   </section>
 
@@ -460,6 +428,6 @@
 </footer>
 
 <script src="templates.js?v=8"></script>
-<script src="script.js?v=13"></script>
+<script src="script.js?v=15"></script>
 </body>
 </html>
