@@ -8,7 +8,7 @@ if ('IntersectionObserver' in window && !reduce) {
       if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
     });
   }, { threshold: 0.15 });
-  document.querySelectorAll('section:not(.hero) .headline, section:not(.hero) .display, .lede, .stats, .tile, .kinds, .compare, .plan, .plan-orga, .road li, .faq')
+  document.querySelectorAll('section:not(.hero) .headline, section:not(.hero) .display, .lede, .stats, .tile, .kinds, .compare, .plan, .plan-orga, .faq')
     .forEach((el) => { el.classList.add('reveal'); io.observe(el); });
 }
 
