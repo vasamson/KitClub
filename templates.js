@@ -29,6 +29,10 @@ const PCT = (() => {
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   }
   function darken(hex, k) { const [r, g, b] = rgb(hex).map((c) => Math.round(c * (1 - k))); return `rgb(${r},${g},${b})`; }
+  function mixHex(a, b, k) { const A = rgb(a); const B = rgb(b); return `rgb(${A.map((v, i) => Math.round(v * (1 - k) + B[i] * k)).join(',')})`; }
+  const shade = (hex, k, a = 1) => { const [r, g, b] = rgb(hex).map((c) => Math.round(c * (1 - k))); return `rgba(${r},${g},${b},${a})`; };
+  // Couleur d'accent lisible sur fond sombre (éclaircie si le c1 est très foncé)
+  const lift = (hex) => (lum(hex) < 0.07 ? mixHex(hex, '#ffffff', 0.45) : hex);
   const dateLong = (iso, day) => {
     if (!iso) return '';
     const d = new Date(`${iso}T12:00:00`);
@@ -103,19 +107,34 @@ const PCT = (() => {
     ctx.drawImage(img, x + (w - iw) * fx, y + (h - ih) * fy, iw, ih);
     ctx.restore();
   }
-  // Fond sans photo : dégradé aux couleurs du club, lumière et lignes de vitesse
-  function backdrop(ctx, x, y, w, h, c1, c2) {
-    const g = ctx.createLinearGradient(x, y, x + w, y + h);
-    g.addColorStop(0, darken(c2, 0.15)); g.addColorStop(1, c1);
-    ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
-    const r = ctx.createRadialGradient(x + w * 0.75, y + h * 0.2, 0, x + w * 0.75, y + h * 0.2, w * 0.8);
-    r.addColorStop(0, 'rgba(255,255,255,.28)'); r.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = r; ctx.fillRect(x, y, w, h);
-    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
-    ctx.strokeStyle = 'rgba(255,255,255,.07)'; ctx.lineWidth = w * 0.012;
-    for (let i = -6; i < 14; i++) { ctx.beginPath(); ctx.moveTo(x + i * w * 0.12, y + h); ctx.lineTo(x + i * w * 0.12 + h * 0.5, y); ctx.stroke(); }
-    ctx.restore();
+  // Grain fin (tuile de bruit répétée) : donne de la matière aux aplats de couleur
+  let grainPat;
+  function grain(ctx, x, y, w, h, a = 0.05) {
+    if (!grainPat) {
+      const c = document.createElement('canvas'); c.width = c.height = 192;
+      const g = c.getContext('2d'); const d = g.createImageData(192, 192);
+      for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() < 0.5 ? 0 : 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 10 + Math.random() * 40; }
+      g.putImageData(d, 0, 0); grainPat = g.createPattern(c, 'repeat');
+    }
+    if (!grainPat) return;
+    ctx.save(); ctx.globalAlpha = a / 0.05 * 0.35; ctx.fillStyle = grainPat; ctx.fillRect(x, y, w, h); ctx.restore();
   }
+  // Fond sans photo : dégradé profond aux couleurs du club, lumière douce, grain fin
+  function backdrop(ctx, x, y, w, h, c1, c2) {
+    const g = ctx.createLinearGradient(x, y, x + w * 0.35, y + h);
+    g.addColorStop(0, mixHex(c1, c2, 0.15)); g.addColorStop(0.55, mixHex(c1, c2, 0.62)); g.addColorStop(1, darken(c2, 0.35));
+    ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    const r = ctx.createRadialGradient(x + w * 0.8, y + h * 0.18, 0, x + w * 0.8, y + h * 0.18, Math.max(w, h) * 0.75);
+    r.addColorStop(0, 'rgba(255,255,255,.22)'); r.addColorStop(0.5, 'rgba(255,255,255,.05)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = r; ctx.fillRect(x, y, w, h);
+    const r2 = ctx.createRadialGradient(x + w * 0.1, y + h * 0.95, 0, x + w * 0.1, y + h * 0.95, Math.max(w, h) * 0.6);
+    r2.addColorStop(0, rgba(c1, 0.35)); r2.addColorStop(1, rgba(c1, 0));
+    ctx.fillStyle = r2; ctx.fillRect(x, y, w, h);
+    ctx.restore();
+    grain(ctx, x, y, w, h, 0.05);
+  }
+
   // Aperçu de modèle (miniatures) : zone photo grise avec une icône d'image,
   // pour montrer qu'une photo viendra ici. Jamais utilisé pour le visuel téléchargé.
   function placeholder(ctx, x, y, w, h) {
@@ -169,26 +188,40 @@ const PCT = (() => {
     sx.fillStyle = r; sx.fillRect(0, 0, W, H);
     ctx.drawImage(sharp, 0, 0, W, H);
   }
-  // Teinte et dégradés par-dessus la photo
-  function overlay(ctx, x, y, w, h, mode, col, force, col2) {
+  // Dégradé qui monte du bas (ou part de la gauche en paysage) : photo vive en haut, texte lisible en bas
+  function ramp(ctx, x, y, w, h, stops, horizontal) {
+    const g = horizontal ? ctx.createLinearGradient(x, 0, x + w, 0) : ctx.createLinearGradient(0, y, 0, y + h);
+    stops.forEach(([t, c]) => g.addColorStop(t, c));
+    ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+  }
+  // Voile par-dessus la photo : sombre là où il y a du texte, la photo reste naturelle ailleurs
+  function overlay(ctx, x, y, w, h, mode, col, force, col2, land) {
     if (mode === 'aucun') return;
-    if (mode === 'teinte' || mode === 'flou') {
-      // Dégradé de la couleur 1 (en haut) vers la couleur choisie (en bas), en mode « produit »
-      const tg = ctx.createLinearGradient(0, y, 0, y + h);
-      tg.addColorStop(0, col2 || col); tg.addColorStop(1, col);
-      ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = 0.3 + 0.5 * force;
-      ctx.fillStyle = tg; ctx.fillRect(x, y, w, h);
-      ctx.globalCompositeOperation = 'soft-light'; ctx.globalAlpha = 0.35 * force;
-      ctx.fillStyle = col2 || col; ctx.fillRect(x, y, w, h); ctx.restore();
-      const g = ctx.createLinearGradient(0, y, 0, y + h);
-      g.addColorStop(0, rgba(col, 0.55 * force)); g.addColorStop(0.35, rgba(col, 0)); g.addColorStop(0.62, rgba(col, 0)); g.addColorStop(1, rgba(col, 0.92 * force));
-      ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+    const a = Math.min(1, Math.max(0, force) * 1.3);
+    if (a <= 0) return;
+    const deep = (k, al) => shade(col, k, al);
+    if (mode === 'haut') {
+      ramp(ctx, x, y, w, h, [[0, deep(0.25, 0.96 * a)], [0.2, deep(0.25, 0.82 * a)], [0.38, deep(0.2, 0.4 * a)], [0.58, deep(0.2, 0)], [1, deep(0.2, 0)]]);
+      ramp(ctx, x, y + h * 0.7, w, h * 0.3, [[0, 'rgba(0,0,0,0)'], [1, `rgba(0,0,0,${0.35 * a})`]]);
       return;
     }
-    const g = ctx.createLinearGradient(0, y, 0, y + h);
-    if (mode === 'haut') { g.addColorStop(0, rgba(col, 0.95 * force)); g.addColorStop(0.55, rgba(col, 0)); }
-    else { g.addColorStop(0, rgba(col, 0.45 * force)); g.addColorStop(0.28, rgba(col, 0)); g.addColorStop(0.5, rgba(col, 0.1 * force)); g.addColorStop(1, rgba(col, 0.97 * force)); }
-    ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+    const tint = mode === 'teinte' || mode === 'flou';
+    if (tint) { // léger voile de couleur sur toute l'image
+      ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.globalAlpha = 0.5 * a;
+      ctx.fillStyle = col2 || col; ctx.fillRect(x, y, w, h); ctx.restore();
+    }
+    // vignette douce en haut (logo lisible)
+    ramp(ctx, x, y, w, h * 0.3, [[0, `rgba(0,0,0,${0.42 * a})`], [0.6, `rgba(0,0,0,${0.12 * a})`], [1, 'rgba(0,0,0,0)']]);
+    if (land) {
+      ramp(ctx, x, y, w, h, [[0, deep(0.3, 0.97 * a)], [0.3, deep(0.25, 0.9 * a)], [0.52, deep(0.2, 0.55 * a)], [0.78, deep(0.2, 0.12 * a)], [1, deep(0.2, 0)]], true);
+      ramp(ctx, x, y + h * 0.6, w, h * 0.4, [[0, 'rgba(0,0,0,0)'], [1, `rgba(0,0,0,${0.4 * a})`]]);
+      return;
+    }
+    const s0 = tint ? 0.3 : 0.36;
+    ramp(ctx, x, y, w, h, [
+      [0, deep(0.2, 0)], [s0, deep(0.2, 0)], [s0 + 0.1, deep(0.25, 0.4 * a)], [0.62, deep(0.3, 0.78 * a)], [0.8, deep(0.38, 0.93 * a)], [1, deep(0.45, 0.98 * a)],
+    ]);
+    if (tint && col2 && col2 !== col) ramp(ctx, x, y + h * 0.35, w, h * 0.65, [[0, rgba(col2, 0)], [0.7, rgba(col2, 0.16 * a)], [1, rgba(col2, 0.3 * a)]]);
   }
 
   // Lignes empilées qui remplissent toute la largeur (« LES 27 ET / 28 FÉVRIER / 2027 »)
@@ -197,6 +230,7 @@ const PCT = (() => {
     if (!lines.length) return 0;
     const lh = o.lh || 0.9; const cap = o.max || box.h;
     let sizes = lines.map((l) => { T(ctx, 100, o.weight || 900); return Math.min((box.w / Math.max(1, ctx.measureText(l).width)) * 100, cap); });
+    if (o.uniform) sizes = sizes.map(() => Math.min(...sizes));
     let total = sizes.reduce((a, z) => a + z * lh, 0);
     const k = total > box.h ? box.h / total : 1;
     sizes = sizes.map((z) => z * k); total *= k;
@@ -225,6 +259,92 @@ const PCT = (() => {
     caps(ctx, text, x, y, z, align, weight);
   }
 
+  // Coupe un titre en 1 à 3 lignes de même taille, en gardant la plus grande taille possible
+  function autoWrap(ctx, text, box, o = {}) {
+    const t = String(text || '').trim();
+    if (!t || t.includes('\n')) return t;
+    const words = t.split(/\s+/).reduce((a, w) => { if (a.length && /^[!?:;»]+$/.test(w)) a[a.length - 1] += ` ${w}`; else a.push(w); return a; }, []); if (words.length < 2) return t;
+    T(ctx, 100, o.weight || 900);
+    const wd = (a, b) => ctx.measureText(words.slice(a, b).join(' ').toUpperCase()).width;
+    const opts = [[words.join(' ')]];
+    for (let i = 1; i < words.length; i++) {
+      opts.push([words.slice(0, i).join(' '), words.slice(i).join(' ')]);
+      for (let j = i + 1; j < words.length; j++) opts.push([words.slice(0, i).join(' '), words.slice(i, j).join(' '), words.slice(j).join(' ')]);
+    }
+    let best = opts[0]; let bs = -1;
+    opts.forEach((ls) => {
+      let w = 0; let ix = 0;
+      ls.forEach((l) => { const n = l.split(' ').length; w = Math.max(w, wd(ix, ix + n)); ix += n; });
+      let size = Math.min((box.w / w) * 100, o.max || box.h);
+      const total = size * (o.lh || 0.9) * ls.length; if (total > box.h) size *= box.h / total;
+      if (size > bs * 1.1) { bs = size; best = ls; }
+    });
+    return best.join('\n');
+  }
+  const stackAuto = (ctx, text, box, o = {}) => stack(ctx, autoWrap(ctx, text, box, o), box, { uniform: true, ...o });
+
+  // Texte en capitales espacées (petites étiquettes) ; renvoie la largeur
+  function spaced(ctx, text, x, y, sp, align = 'left') {
+    const ch = [...text]; const ws = ch.map((c) => ctx.measureText(c).width);
+    const total = ws.reduce((a, b) => a + b, 0) + sp * Math.max(0, ch.length - 1);
+    let cx = align === 'center' ? x - total / 2 : align === 'right' ? x - total : x;
+    ctx.textAlign = 'left';
+    if (x != null && y != null) ch.forEach((c, i) => { ctx.fillText(c, cx, y); cx += ws[i] + sp; });
+    return total;
+  }
+  function label(S, text, x, y, size, o = {}) {
+    if (!text) return 0;
+    const { ctx } = S; const t = String(text).toUpperCase(); const wt = o.weight || 600;
+    let z = size; const max = o.max || S.W; const spk = o.sp ?? 0.16;
+    for (; z > 10; z -= 1) { T(ctx, z, wt, false); if (spaced(ctx, t, null, null, z * spk) <= max) break; }
+    T(ctx, z, wt, false);
+    if (o.color) ctx.fillStyle = o.color;
+    return spaced(ctx, t, x, y, z * spk, o.align || 'left');
+  }
+  // Pastille aux couleurs du club ; (x, y) = coin haut-gauche ; renvoie la hauteur
+  function pill(S, text, x, y, size, max, align = 'left') {
+    if (!text) return 0;
+    const { ctx } = S; const t = String(text).toUpperCase();
+    let z = size; let w; const spk = 0.14;
+    for (; z > 12; z -= 1) { T(ctx, z, 700, false); w = spaced(ctx, t, null, null, z * spk) + z * 1.5; if (w <= max) break; }
+    const h = z * 1.9; const px = align === 'center' ? x - w / 2 : x;
+    ctx.save(); shadow(ctx, S.s, false);
+    ctx.fillStyle = S.c1; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(px, y, w, h, h / 2) : ctx.rect(px, y, w, h); ctx.fill();
+    ctx.fillStyle = lum(S.c1) > 0.33 ? '#0b0d12' : '#fff';
+    T(ctx, z, 700, false); spaced(ctx, t, px + z * 0.75, y + h / 2 + z * 0.34, z * spk);
+    ctx.restore();
+    return h;
+  }
+  function bar(S, x, y, w = 120, h = 8) {
+    const { ctx, s } = S;
+    ctx.save(); shadow(ctx, s, false); ctx.fillStyle = lift(S.c1);
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w * s, h * s, (h * s) / 2) : ctx.rect(x, y, w * s, h * s); ctx.fill(); ctx.restore();
+  }
+  // Ligne d'infos « A · B » avec des losanges aux couleurs du club
+  function infoLine(S, text, x, y, size, max, align = 'left') {
+    const segs = String(text || '').split(/\s*[·•|]\s*/).map((t) => t.trim().toUpperCase()).filter(Boolean);
+    if (!segs.length) return;
+    const { ctx } = S; let z = size; let total; let ws; const gap = () => z * 1.3;
+    for (; z > 10; z -= 1) {
+      T(ctx, z, 600, false);
+      ws = segs.map((t) => spaced(ctx, t, null, null, z * 0.1));
+      total = ws.reduce((a, b) => a + b, 0) + gap() * 2 * (segs.length - 1);
+      if (total <= max) break;
+    }
+    let cx = align === 'center' ? x - total / 2 : x;
+    segs.forEach((t, i) => {
+      ctx.fillStyle = 'rgba(255,255,255,.95)'; T(ctx, z, 600, false); spaced(ctx, t, cx, y, z * 0.1); cx += ws[i];
+      if (i < segs.length - 1) {
+        cx += gap(); ctx.fillStyle = lift(S.c1); const d = z * 0.2; const cy = y - z * 0.33;
+        ctx.beginPath(); ctx.moveTo(cx, cy - d); ctx.lineTo(cx + d, cy); ctx.lineTo(cx, cy + d); ctx.lineTo(cx - d, cy); ctx.closePath(); ctx.fill();
+        cx += gap();
+      }
+    });
+    ctx.textAlign = 'left';
+  }
+  // Fine ligne claire
+  function rule(S, x, y, w, a = 0.28) { const { ctx, s } = S; ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.fillRect(x, y, w, Math.max(1, 2 * s)); }
+
   // Logo du club en haut, en blanc s'il est détouré ; sinon le nom du club
   function logoTop(S, y, h, x = S.W / 2, align = 'center') {
     const { ctx } = S;
@@ -245,15 +365,17 @@ const PCT = (() => {
   function watermark(S) {
     if (!S.club.watermark) return;
     const { ctx, W, H, s } = S;
-    X(ctx, 20 * s, 600); ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.textAlign = 'right';
+    X(ctx, 20 * s, 600); ctx.fillStyle = 'rgba(255,255,255,.78)'; ctx.textAlign = 'right';
     ctx.fillText('Créé avec KitClub', W - 28 * s, H - 26 * s); ctx.textAlign = 'left';
   }
-  function partnersLine(S, y) {
+  // Partenaires : une ligne fine, centrée par défaut (ou calée à gauche)
+  function partnersLine(S, y, align = 'center', x = S.W / 2, maxW) {
     const names = (S.club.sponsors || []).filter(Boolean);
-    if (!names.length || S.v.sponsors === false) return;
-    const { ctx, W, s } = S;
-    ctx.fillStyle = 'rgba(255,255,255,.85)';
-    fitCaps(ctx, names.join('  ·  '), W / 2, y, 30 * s, W - S.m * 2, 'center', 600);
+    if (!names.length || S.v.sponsors === false) return false;
+    const { ctx, s } = S;
+    ctx.fillStyle = 'rgba(255,255,255,.72)';
+    label(S, names.join('   ·   '), x, y, 26 * s, { max: maxW || S.W - S.m * 2, align, weight: 600, sp: 0.12 });
+    return true;
   }
 
   /* ================= Mise en page commune ================= */
@@ -275,8 +397,12 @@ const PCT = (() => {
     const cuts = await Promise.all(cutIds.map(photo));
     return {
       ctx, W, H, s, land, tall, v, club, style, c1, c2, col, logo, imgs, cuts, P: v.photos || [], ph: !!v.placeholder,
-      m: (land ? 56 : 72) * s,
+      m: (land ? 72 : 72) * s,
       top: tall ? H * 0.11 : 56 * s,
+      ty: tall ? H * 0.09 : 72 * s, // haut de la zone utile (logo)
+      by: H - (tall ? H * 0.12 : 72 * s), // bas de la zone utile
+      bw: land ? Math.min(W * 0.6, W - 144 * s) : W - 144 * s, // largeur du bloc de texte
+      lg: 108 * s, // hauteur du logo
       bottom: tall ? H * 0.15 : 56 * s,
       clubName: club.club || 'Mon club',
       t: (k) => ((v.text || {})[k] ?? ''),
@@ -295,7 +421,7 @@ const PCT = (() => {
     if (mode === 'flou' && !empty) zoomBlur(ctx, W, H, W / 2, H * 0.55, 0.5);
     // Sur la zone grise : un simple voile sombre (pas de teinte) pour que le texte reste lisible
     if (empty) overlay(ctx, b.x, b.y, b.w, b.h, mode === 'haut' ? 'haut' : 'bas', '#14161c', 0.7);
-    else overlay(ctx, b.x, b.y, b.w, b.h, mode, S.col, img ? S.style.force : S.style.force * 0.6, S.c1);
+    else overlay(ctx, b.x, b.y, b.w, b.h, mode, S.col, img ? S.style.force : S.style.force * 0.6, S.c1, S.land && b.w === W);
     // Copie du fond teinté : le coureur détouré y sera découpé pour garder exactement la même teinte
     if (S.cuts && S.cuts[i]) S.snap = snapshot(ctx);
   }
@@ -317,7 +443,7 @@ const PCT = (() => {
   /* ================= Les modèles ================= */
   const TPL = {};
 
-  // Victoire : photo, gros titre en bas, nom du coureur
+  // Victoire : photo, gros titre, nom du coureur, course
   TPL.victoire = {
     nom: 'Victoire', desc: 'Une photo, un gros titre', photos: 1,
     fields: [
@@ -326,24 +452,25 @@ const PCT = (() => {
       { key: 'course', label: 'Course', def: 'GP de la Ville · Élite' },
     ],
     draw(S) {
-      const { ctx, W, H, s, m } = S;
+      const { ctx, H, s, m, bw } = S;
       background(S, 0, 'bas');
-      logoTop(S, S.top, 70 * s);
+      logoTop(S, S.ty, S.lg, m, 'left');
+      let y = S.by;
+      ctx.fillStyle = 'rgba(255,255,255,.82)'; shadow(ctx, s);
+      if (S.t('course')) { label(S, S.t('course'), m, y, 34 * s, { max: bw, weight: 600 }); y -= 34 * s + 34 * s; }
+      ctx.fillStyle = '#fff';
+      if (S.t('coureur')) { fitCaps(ctx, S.t('coureur'), m, y, 78 * s, bw, 'left', 800); y -= 78 * s + 34 * s; }
+      shadow(ctx, s, false); bar(S, m, y - 8 * s, 120); y -= 8 * s + 40 * s;
       ctx.fillStyle = '#fff'; shadow(ctx, s);
-      const yb = H - S.bottom - 40 * s;
-      const nameH = 96 * s;
-      stack(ctx, S.t('titre'), { x: m, y: H * 0.36, w: W - 2 * m, h: yb - 70 * s - nameH - H * 0.36 }, { anchor: 'bottom', max: 330 * s });
+      const top = S.land ? S.ty + S.lg + 20 * s : H * 0.3;
+      stackAuto(ctx, S.t('titre'), { x: m, y: top, w: bw, h: Math.max(80 * s, y - top) }, { anchor: 'bottom', align: 'left', max: 330 * s });
       shadow(ctx, s, false);
       front(S);
-      ctx.fillStyle = '#fff'; shadow(ctx, s);
-      fitCaps(ctx, S.t('course'), W / 2, yb, 40 * s, W - 2 * m, 'center', 600);
-      stack(ctx, S.t('coureur'), { x: m, y: yb - 50 * s - nameH, w: W - 2 * m, h: nameH }, { anchor: 'bottom', weight: 800 });
-      shadow(ctx, s, false);
       watermark(S);
     },
   };
 
-  // Affiche / date : grosses lignes empilées au centre
+  // Affiche / date : nom de la course, date en grand, ligne d'infos
   TPL.affiche = {
     nom: 'Affiche', desc: 'Date, annonce de course', photos: 1,
     fields: [
@@ -352,21 +479,25 @@ const PCT = (() => {
       { key: 'bas', label: 'En dessous', def: 'Départ 14h · Place de la Mairie' },
     ],
     draw(S) {
-      const { ctx, W, H, s, m } = S;
+      const { ctx, H, s, m, bw } = S;
       background(S, 0, 'teinte');
-      logoTop(S, S.top, 70 * s);
-      ctx.fillStyle = '#fff'; shadow(ctx, s);
-      const y0 = S.top + 150 * s; const y1 = H - S.bottom - 110 * s;
-      fitCaps(ctx, S.t('haut'), W / 2, y0, 46 * s, W - 2 * m, 'center', 700);
-      stack(ctx, S.t('texte'), { x: m, y: y0 + 30 * s, w: W - 2 * m, h: y1 - y0 - 60 * s }, { anchor: 'center' });
-      shadow(ctx, s, false); front(S); ctx.fillStyle = '#fff'; shadow(ctx, s);
-      fitCaps(ctx, S.t('bas'), W / 2, H - S.bottom - 40 * s, 40 * s, W - 2 * m, 'center', 600);
+      logoTop(S, S.ty, S.lg, m, 'left');
+      let y = S.by;
+      shadow(ctx, s);
+      if (S.t('bas')) { infoLine(S, S.t('bas'), m, y, 36 * s, bw); y -= 36 * s + 30 * s; rule(S, m, y, bw); y -= 44 * s; }
+      ctx.fillStyle = '#fff';
+      const top = S.land ? S.ty + S.lg + 40 * s : H * 0.3;
+      const ph = S.t('haut') ? 56 * s * 1.9 + 34 * s : 0;
+      const box = { x: m, y: top + ph, w: bw, h: Math.max(80 * s, y - top - ph) };
+      const hh = stack(ctx, autoWrap(ctx, S.t('texte'), box, { max: 250 * s }), box, { anchor: 'bottom', align: 'left', uniform: true, max: 250 * s, lh: 0.92 });
       shadow(ctx, s, false);
+      if (S.t('haut')) pill(S, S.t('haut'), m, y - hh - 34 * s - 56 * s * 1.9, 30 * s, bw);
+      front(S);
       watermark(S);
     },
   };
 
-  // Merci : un mot géant
+  // Merci : un mot géant, une ligne dessous, les partenaires
   TPL.merci = {
     nom: 'Merci', desc: 'Bénévoles, supporters…', photos: 1,
     fields: [
@@ -375,28 +506,39 @@ const PCT = (() => {
       { key: 'place', label: 'Position du texte', type: 'select', def: 'bas', options: [['bas', 'En bas'], ['haut', 'En haut']] },
     ],
     draw(S) {
-      const { ctx, W, H, s, m } = S;
+      const { ctx, W, H, s, m, bw } = S;
       const low = S.t('place') !== 'haut';
       background(S, 0, low ? 'teinte' : 'haut');
-      logoTop(S, low ? S.top : H - S.bottom - 70 * s, 70 * s);
-      ctx.fillStyle = '#fff'; shadow(ctx, s);
-      const big = Math.min(H * 0.24, 360 * s);
+      const hasP = (S.club.sponsors || []).some(Boolean) && S.v.sponsors !== false;
       if (low) {
-        const yb = H - S.bottom - 30 * s;
-        T(ctx, 60 * s, 700); fitCaps(ctx, S.t('sous'), W / 2, yb, 64 * s, W - 2 * m, 'center', 700);
-        stack(ctx, S.t('titre'), { x: m, y: yb - 80 * s - big, w: W - 2 * m, h: big }, { anchor: 'bottom' });
+        logoTop(S, S.ty, S.lg, m, 'left');
+        let y = S.by;
+        const pw = S.club.watermark ? bw - 220 * s : bw;
+        if (hasP) { partnersLine(S, y, 'left', m, pw); y -= 24 * s + 26 * s; rule(S, m, y, bw); y -= 46 * s; }
+        ctx.fillStyle = '#fff'; shadow(ctx, s);
+        if (S.t('sous')) { fitCaps(ctx, S.t('sous'), m, y, 54 * s, bw, 'left', 700); y -= 54 * s + 34 * s; }
+        shadow(ctx, s, false); bar(S, m, y - 8 * s, 120); y -= 8 * s + 40 * s;
+        ctx.fillStyle = '#fff'; shadow(ctx, s);
+        const top = S.land ? S.ty + S.lg + 20 * s : H * 0.28;
+        stackAuto(ctx, S.t('titre'), { x: m, y: top, w: bw, h: Math.max(80 * s, y - top) }, { anchor: 'bottom', align: 'left', max: 380 * s });
         shadow(ctx, s, false); front(S);
       } else {
-        const h = stack(ctx, S.t('titre'), { x: m * 0.6, y: S.top - 10 * s, w: W - 1.2 * m, h: big }, { anchor: 'top' });
-        shadow(ctx, s, false); front(S); ctx.fillStyle = '#fff'; shadow(ctx, s);
-        fitCaps(ctx, S.t('sous'), m, S.top + h + 40 * s, 40 * s, W * 0.5, 'left', 700);
+        ctx.fillStyle = '#fff'; shadow(ctx, s);
+        const big = Math.min(H * 0.26, 340 * s);
+        const h = stackAuto(ctx, S.t('titre'), { x: m, y: S.ty, w: S.land ? bw : W - 2 * m, h: big }, { anchor: 'top', align: 'left', max: 380 * s });
+        shadow(ctx, s, false); front(S);
+        let y = S.ty + h + 40 * s;
+        bar(S, m, y, 120); y += 8 * s + 62 * s;
+        ctx.fillStyle = '#fff'; shadow(ctx, s);
+        if (S.t('sous')) fitCaps(ctx, S.t('sous'), m, y, 54 * s, bw, 'left', 700);
+        shadow(ctx, s, false);
+        logoTop(S, S.by - S.lg, S.lg, m, 'left');
       }
-      shadow(ctx, s, false);
       watermark(S);
     },
   };
 
-  // Chiffre : un nombre géant sur fond « effet vitesse »
+  // Chiffre : un nombre géant, une étiquette, le logo
   TPL.chiffre = {
     nom: 'Chiffre', desc: 'Abonnés, victoires, kilomètres…', photos: 1,
     fields: [
@@ -405,16 +547,21 @@ const PCT = (() => {
       { key: 'bas', label: 'En dessous', def: 'À nous suivre' },
     ],
     draw(S) {
-      const { ctx, W, H, s, m } = S;
-      background(S, 0, 'flou');
+      const { ctx, H, s, m, bw } = S;
+      background(S, 0, 'bas');
+      logoTop(S, S.ty, S.lg, m, 'left');
+      let y = S.by;
       ctx.fillStyle = '#fff'; shadow(ctx, s);
-      const y0 = S.top + 50 * s;
-      fitCaps(ctx, S.t('haut'), W / 2, y0, 50 * s, W - 2 * m, 'center', 600);
-      const h = stack(ctx, S.t('nombre'), { x: m * 0.7, y: y0 + 10 * s, w: W - 1.4 * m, h: H * 0.24 }, { anchor: 'top' });
-      shadow(ctx, s, false); front(S); ctx.fillStyle = '#fff'; shadow(ctx, s);
-      fitCaps(ctx, S.t('bas'), W / 2, y0 + h + 60 * s, 50 * s, W - 2 * m, 'center', 600);
+      if (S.t('bas')) { fitCaps(ctx, S.t('bas'), m, y, 76 * s, bw, 'left', 800); y -= 76 * s + 30 * s; }
+      shadow(ctx, s, false); bar(S, m, y - 8 * s, 120); y -= 8 * s + 34 * s;
+      ctx.fillStyle = '#fff'; shadow(ctx, s);
+      const top = S.land ? S.ty + S.lg + 10 * s : H * 0.3;
+      const ph = S.t('haut') ? 30 * s * 1.9 + 24 * s : 0;
+      const box = { x: m, y: top + ph, w: bw, h: Math.max(80 * s, y - top - ph) };
+      const hh = stack(ctx, S.t('nombre'), box, { anchor: 'bottom', align: 'left', max: 560 * s, lh: 0.86 });
       shadow(ctx, s, false);
-      logoTop(S, H - S.bottom - 70 * s, 64 * s);
+      if (S.t('haut')) pill(S, S.t('haut'), m, y - hh - 24 * s - 30 * s * 1.9, 30 * s, bw);
+      front(S);
       watermark(S);
     },
   };
@@ -520,38 +667,45 @@ const PCT = (() => {
     draw(S) {
       const { ctx, W, H, s, m } = S;
       background(S, 0, 'teinte');
-      logoTop(S, S.top, 64 * s);
+      if (S.land) { ctx.fillStyle = shade(S.col, 0.4, 0.4 * Math.min(1, S.style.force * 1.3)); ctx.fillRect(0, 0, W, H); }
+      logoTop(S, S.ty, S.lg, m, 'left');
       const rk = parseRanking(S.v.paste, S.club.riders, S.club.club);
       const top3 = [2, 1, 3].map((r) => rk.find((e) => e.rank === r));
       let title = S.t('titre');
       if (!title) title = rk.some((e) => e.rank === 1 && e.club) ? 'Victoire !' : rk.some((e) => e.rank <= 3 && e.club) ? 'Sur le podium !' : 'Le podium';
+      // zone des marches : en bas (portrait) ou à droite (paysage)
+      const area = S.land ? { x: W * 0.44, w: W - W * 0.44 - m } : { x: m, w: W - 2 * m };
+      const base = S.by; const gap = 14 * s; const cw = (area.w - 2 * gap) / 3;
+      const tw = S.land ? W * 0.36 - m : W - 2 * m;
+      const h1 = S.land ? H * 0.46 : Math.min(H * 0.2, 290 * s);
+      const pillH = S.t('course') ? 28 * s * 1.9 + 28 * s : 0;
       ctx.fillStyle = '#fff'; shadow(ctx, s);
-      fitCaps(ctx, S.t('course'), W / 2, S.top + 130 * s, 40 * s, W - 2 * m, 'center', 600);
-      const th = Math.min(H * 0.16, 210 * s);
-      stack(ctx, title, { x: m, y: S.top + 150 * s, w: W - 2 * m, h: th }, { anchor: 'top' });
+      const th = S.land ? H * 0.3 : Math.min(H * 0.12, 170 * s);
+      const tBottom = S.land ? S.by : base - h1 - 150 * s;
+      const tTop = S.land ? S.ty + S.lg + 40 * s : tBottom - th;
+      const hh = stackAuto(ctx, title, { x: m, y: S.land ? tTop + pillH : tTop, w: tw, h: th }, { anchor: S.land ? 'top' : 'bottom', align: 'left', max: 190 * s });
       shadow(ctx, s, false);
-      // marches
-      const base = H - S.bottom - 30 * s; const gap = 16 * s; const cw = (W - 2 * m - 2 * gap) / 3;
-      const h1 = Math.min(H * 0.3, base - (S.top + 150 * s + th + 150 * s));
+      if (S.t('course')) pill(S, S.t('course'), m, S.land ? tTop : tBottom - hh - pillH + 6 * s, 28 * s, tw);
       const hs = [h1 * 0.72, h1, h1 * 0.56];
       top3.forEach((e, i) => {
-        const x = m + i * (cw + gap); const h = hs[i]; const y = base - h;
-        const first = i === 1;
-        ctx.fillStyle = first ? S.c1 : 'rgba(255,255,255,.16)';
-        ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, cw, h, 18 * s) : ctx.rect(x, y, cw, h); ctx.fill();
-        if (!first) { ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 2 * s; ctx.stroke(); }
-        ctx.fillStyle = '#fff';
-        T(ctx, Math.min(cw * 0.7, h * 0.7), 900); ctx.textAlign = 'center';
-        ctx.fillText(String([2, 1, 3][i]), x + cw / 2, y + Math.min(cw * 0.7, h * 0.7) * 0.95);
+        const x = area.x + i * (cw + gap); const h = hs[i]; const y = base - h;
+        const first = i === 1; const r = 16 * s;
+        const g = ctx.createLinearGradient(0, y, 0, y + h);
+        if (first) { g.addColorStop(0, S.c1); g.addColorStop(1, shade(S.c1, 0.4, 0.95)); } else { g.addColorStop(0, 'rgba(255,255,255,.2)'); g.addColorStop(1, 'rgba(255,255,255,.05)'); }
+        ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, cw, h, [r, r, 0, 0]) : ctx.rect(x, y, cw, h); ctx.fill();
+        ctx.fillStyle = first ? 'rgba(255,255,255,.85)' : 'rgba(255,255,255,.35)'; ctx.fillRect(x + r * 0.5, y, cw - r, Math.max(2, 3 * s));
+        const ns = Math.min(cw * 0.62, h * 0.62);
+        ctx.fillStyle = first && lum(S.c1) > 0.33 ? '#0b0d12' : '#fff'; ctx.globalAlpha = first ? 1 : 0.85;
+        T(ctx, ns, 900); ctx.textAlign = 'center'; ctx.fillText(String([2, 1, 3][i]), x + cw / 2, y + ns * 1.02 + 14 * s); ctx.globalAlpha = 1;
         if (e) {
-          ctx.globalAlpha = e.club ? 1 : 0.7; shadow(ctx, s);
-          T(ctx, 32 * s, 600); ctx.fillText(e.first || '', x + cw / 2, y - 62 * s);
-          fitCaps(ctx, e.last, x + cw / 2, y - 16 * s, 54 * s, cw - 8 * s, 'center', 800);
+          ctx.fillStyle = '#fff'; ctx.globalAlpha = e.club ? 1 : 0.72; shadow(ctx, s);
+          T(ctx, 30 * s, 600, false); ctx.textAlign = 'center'; ctx.fillText((e.first || '').toUpperCase(), x + cw / 2, y - 60 * s);
+          fitCaps(ctx, e.last, x + cw / 2, y - 16 * s, 54 * s, cw - 4 * s, 'center', 800);
           shadow(ctx, s, false); ctx.globalAlpha = 1;
         }
         ctx.textAlign = 'left';
       });
-      if (!rk.length) { ctx.fillStyle = 'rgba(255,255,255,.7)'; X(ctx, 30 * s, 600); ctx.textAlign = 'center'; ctx.fillText('Colle le classement pour remplir le podium', W / 2, base - h1 - 60 * s); ctx.textAlign = 'left'; }
+      if (!rk.length) { ctx.fillStyle = 'rgba(255,255,255,.7)'; X(ctx, 30 * s, 600); ctx.textAlign = 'center'; ctx.fillText('Colle le classement pour remplir le podium', area.x + area.w / 2, base - h1 - 90 * s); ctx.textAlign = 'left'; }
       watermark(S);
     },
   };
@@ -566,30 +720,57 @@ const PCT = (() => {
     draw(S) {
       const { ctx, W, H, s, m } = S;
       background(S, 0, 'bas');
-      overlay(ctx, 0, 0, W, H, 'bas', S.col, S.style.force * 0.6);
-      logoTop(S, S.top, 64 * s);
-      ctx.fillStyle = '#fff'; shadow(ctx, s);
-      const th = Math.min(H * 0.13, 180 * s);
-      fitCaps(ctx, S.t('course'), m, S.top + 130 * s, 40 * s, W - 2 * m, 'left', 600);
-      stack(ctx, S.t('titre'), { x: m, y: S.top + 150 * s, w: W * 0.7, h: th }, { anchor: 'top', align: 'left' });
+      // voile plus profond : les lignes de classement doivent rester lisibles
+      if (S.land) { ctx.fillStyle = shade(S.col, 0.3, 0.3 * Math.min(1, S.style.force * 1.3)); ctx.fillRect(0, 0, W, H); }
+      else ramp(ctx, 0, H * 0.28, W, H * 0.72, [[0, shade(S.col, 0.3, 0)], [0.5, shade(S.col, 0.35, 0.4 * Math.min(1, S.style.force * 1.3))], [1, shade(S.col, 0.45, 0.5 * Math.min(1, S.style.force * 1.3))]]);
+      logoTop(S, S.ty, S.lg, m, 'left');
       let rows = parseRanking(S.v.paste, S.club.riders, S.club.club).filter((e) => e.club);
       if (!rows.length) rows = parseRanking(S.v.paste, S.club.riders, S.club.club).slice(0, 5);
       rows = rows.slice(0, 7);
-      const y0 = S.top + 200 * s + th; const y1 = H - S.bottom - 20 * s;
-      const rh = Math.min(150 * s, (y1 - y0) / Math.max(rows.length, 3));
-      rows.forEach((e, i) => {
-        const y = y1 - (rows.length - i) * rh;
-        ctx.fillStyle = 'rgba(255,255,255,.12)';
-        ctx.beginPath(); ctx.roundRect ? ctx.roundRect(m, y + rh * 0.08, W - 2 * m, rh * 0.84, 16 * s) : ctx.rect(m, y, W - 2 * m, rh * 0.84); ctx.fill();
-        ctx.fillStyle = lum(S.c1) > 0.5 ? '#fff' : '#fff';
-        T(ctx, rh * 0.62, 900); ctx.textBaseline = 'middle';
-        ctx.fillText(ordinal(e.rank).toUpperCase(), m + 26 * s, y + rh / 2 + 2 * s);
-        ctx.fillStyle = '#fff';
-        fitCaps(ctx, `${e.first} ${e.last}`, m + rh * 1.7, y + rh / 2 + rh * 0.16, rh * 0.42, W - 2 * m - rh * 1.9, 'left', 800);
-        ctx.textBaseline = 'alphabetic';
-      });
+      const L = S.land
+        ? { tx: m, tw: W * 0.4 - m, rx: W * 0.44, rw: W - W * 0.44 - m, ry0: S.ty, ry1: S.by }
+        : { tx: m, tw: W - 2 * m, rx: m, rw: W - 2 * m, ry0: 0, ry1: S.by };
+      const n = Math.max(rows.length, 3);
+      const rh = S.land ? Math.min(104 * s, (L.ry1 - L.ry0) / n) : Math.min(112 * s, 1500 * s / n);
+      const gapR = 12 * s; const listH = rows.length * rh;
+      const y0 = L.ry1 - listH;
+      // titre
+      ctx.fillStyle = '#fff'; shadow(ctx, s);
+      const titleBottom = S.land ? S.by : y0 - 44 * s;
+      const th = S.land ? H * 0.3 : Math.min(H * 0.12, 170 * s);
+      const pillH = S.t('course') ? 28 * s * 1.9 + 28 * s : 0;
+      const ttop = S.land ? S.ty + S.lg + 40 * s : Math.max(S.ty + S.lg + 20 * s, titleBottom - th - pillH);
+      const hh = stackAuto(ctx, S.t('titre'), { x: L.tx, y: ttop + pillH, w: L.tw, h: S.land ? th : titleBottom - ttop - pillH }, { anchor: S.land ? 'top' : 'bottom', align: 'left', max: 170 * s });
       shadow(ctx, s, false);
-      if (!rows.length) { ctx.fillStyle = 'rgba(255,255,255,.7)'; X(ctx, 30 * s, 600); ctx.fillText('Colle le classement : tes coureurs seront repérés', m, y0 + 60 * s); }
+      if (S.t('course')) pill(S, S.t('course'), L.tx, S.land ? ttop : titleBottom - hh - pillH + 0, 28 * s, L.tw);
+      rows.forEach((e, i) => {
+        const y = y0 + i * rh; const h = rh - gapR; const x = L.rx; const w = L.rw;
+        const r = Math.min(16 * s, h / 2);
+        ctx.fillStyle = e.club ? 'rgba(8,10,16,.62)' : 'rgba(8,10,16,.5)';
+        ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = Math.max(1, 1.5 * s); ctx.stroke();
+        // pastille de rang
+        const bs = h - 20 * s; const bx = x + 10 * s; const by = y + 10 * s;
+        const top = e.rank <= 3;
+        ctx.fillStyle = top ? S.c1 : 'rgba(255,255,255,.14)';
+        ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, bs, bs, r * 0.7) : ctx.rect(bx, by, bs, bs); ctx.fill();
+        ctx.fillStyle = top && lum(S.c1) > 0.33 ? '#0b0d12' : '#fff';
+        const rs = bs * 0.74; T(ctx, rs, 900); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+        ctx.fillText(String(e.rank), bx + bs / 2, by + bs / 2 + rs * 0.33); ctx.textAlign = 'left';
+        // nom et catégorie
+        const nx = bx + bs + 26 * s;
+        const right = (e.cat || (e.team && !e.club ? e.team : '')) || '';
+        let rw = 0;
+        if (right) { ctx.fillStyle = 'rgba(255,255,255,.7)'; rw = label(S, right, x + w - 26 * s, y + h / 2 + h * 0.1, h * 0.26, { max: w * 0.3, align: 'right', weight: 600, sp: 0.12 }); }
+        ctx.fillStyle = '#fff';
+        const nameW = x + w - nx - 26 * s - (rw ? rw + 24 * s : 0);
+        const fs = h * 0.56; let z = fs; const first = (e.first || '').toUpperCase(); const last = (e.last || '').toUpperCase();
+        for (; z > 10; z -= 1) { T(ctx, z, 500); const a1 = ctx.measureText(first ? `${first} ` : '').width; T(ctx, z, 800); if (a1 + ctx.measureText(last).width <= nameW) break; }
+        T(ctx, z, 500); const fw = ctx.measureText(first ? `${first} ` : '').width;
+        ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillText(first ? `${first} ` : '', nx, y + h / 2 + z * 0.34);
+        T(ctx, z, 800); ctx.fillStyle = '#fff'; ctx.fillText(last, nx + fw, y + h / 2 + z * 0.34);
+      });
+      if (!rows.length) { ctx.fillStyle = 'rgba(255,255,255,.7)'; X(ctx, 30 * s, 600); ctx.fillText('Colle le classement : tes coureurs seront repérés', L.rx, y0 + 60 * s); }
       watermark(S);
     },
   };
