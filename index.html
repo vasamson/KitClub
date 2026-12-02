@@ -25,8 +25,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,600;1,700;1,800;1,900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=16">
-  <link rel="stylesheet" href="site.css?v=16">
+  <link rel="stylesheet" href="styles.css?v=17">
+  <link rel="stylesheet" href="site.css?v=17">
 </head>
 <body class="site-body">
 
@@ -54,7 +54,6 @@
     <a href="#top" class="gnav__brand">KitClub</a>
     <nav class="gnav__links" id="menu" aria-label="Menu">
       <a href="#comment">Comment ça marche</a>
-      <a href="#essai">Essayer</a>
       <a href="#visuels">Visuels</a>
       <a href="#tarifs">Tarifs</a>
       <a href="#faq">Questions</a>
@@ -77,7 +76,7 @@
       <p class="hero__sub">Les visuels Instagram et Facebook de ton club cycliste, à ses couleurs, en deux minutes.</p>
       <div class="hero__cta">
         <a href="connexion.html#creer" class="pill pill--big">Créer le compte du club</a>
-        <a href="#essai" class="pill pill--line pill--big">Essayer sans compte</a>
+        <a href="#tarifs" class="pill pill--line pill--big">Voir les tarifs</a>
       </div>
       <p class="hero__note">3 visuels offerts · Sans carte bancaire</p>
     </div>
@@ -166,57 +165,8 @@
     </div>
   </section>
 
-  <!-- ESSAI EN DIRECT : le vrai moteur de visuels, dans la page -->
-  <section class="white" id="essai">
-    <div class="wrap wrap--mid">
-      <p class="eyebrow">À toi de jouer</p>
-      <h2 class="headline">Essaie avec ton club.<br><span class="muted">Sans créer de compte.</span></h2>
-      <div class="try">
-        <form class="try__ctrl" id="try-form" autocomplete="off" onsubmit="return false">
-          <div class="field">
-            <input id="try-club" name="club" value="VC Exemple" maxlength="40">
-            <label for="try-club">Nom du club</label>
-          </div>
-          <fieldset class="try__group">
-            <legend>Couleur du maillot</legend>
-            <div class="swatches" id="try-colors" role="radiogroup" aria-label="Couleur du maillot">
-              <button type="button" role="radio" aria-checked="true" aria-label="Bleu" style="--sw:#2f55d4" data-c1="#2f55d4" data-c2="#0f1b3d"></button>
-              <button type="button" role="radio" aria-checked="false" aria-label="Rouge" style="--sw:#d62828" data-c1="#d62828" data-c2="#2a0b0b"></button>
-              <button type="button" role="radio" aria-checked="false" aria-label="Vert" style="--sw:#1f8a4c" data-c1="#1f8a4c" data-c2="#0a2618"></button>
-              <button type="button" role="radio" aria-checked="false" aria-label="Orange" style="--sw:#f07d1a" data-c1="#f07d1a" data-c2="#2b1505"></button>
-              <button type="button" role="radio" aria-checked="false" aria-label="Violet" style="--sw:#6d3fd4" data-c1="#6d3fd4" data-c2="#170c33"></button>
-              <button type="button" role="radio" aria-checked="false" aria-label="Jaune" style="--sw:#f2c200" data-c1="#f2c200" data-c2="#1d1d1f"></button>
-              <button type="button" role="radio" aria-checked="false" aria-label="Noir" style="--sw:#1d1d1f" data-c1="#3a3a3c" data-c2="#000000"></button>
-            </div>
-          </fieldset>
-          <fieldset class="try__group">
-            <legend>Visuel</legend>
-            <div class="segmented" id="try-tpl" role="radiogroup" aria-label="Visuel">
-              <button type="button" role="radio" aria-checked="true" data-tpl="podium">Podium</button>
-              <button type="button" role="radio" aria-checked="false" data-tpl="resultats">Résultats</button>
-            </div>
-          </fieldset>
-          <div class="field">
-            <textarea id="try-paste" class="paste" rows="5" spellcheck="false"></textarea>
-            <label for="try-paste">Classement collé</label>
-          </div>
-          <p class="try__found" id="try-found" aria-live="polite"></p>
-        </form>
-        <div class="try__stage">
-          <div class="segmented segmented--sm" id="try-format" role="radiogroup" aria-label="Format">
-            <button type="button" role="radio" aria-checked="true" data-format="post">Post</button>
-            <button type="button" role="radio" aria-checked="false" data-format="story">Story</button>
-            <button type="button" role="radio" aria-checked="false" data-format="facebook">Facebook</button>
-          </div>
-          <div class="try__frame"><canvas id="try-canvas" role="img" aria-label="Aperçu du visuel"></canvas></div>
-          <a href="connexion.html#creer" class="pill" id="try-cta">Créer ce visuel pour mon club</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- LES VISUELS -->
-  <section class="light" id="visuels">
+  <section class="white" id="visuels">
     <div class="wrap">
       <p class="eyebrow">Les visuels</p>
       <h2 class="headline">Tout ce que ton club publie.<br><span class="muted">Toute la saison.</span></h2>
@@ -234,7 +184,7 @@
   </section>
 
   <!-- COMPARATIF -->
-  <section class="white">
+  <section class="light">
     <div class="wrap">
       <p class="eyebrow">Comparer</p>
       <h2 class="headline">À la main, ou avec KitClub.</h2>
@@ -274,7 +224,7 @@
   </section>
 
   <!-- TARIFS : chaque bouton mène à l'inscription avec l'offre choisie -->
-  <section class="light" id="tarifs">
+  <section class="white" id="tarifs">
     <div class="wrap">
       <p class="eyebrow">Tarifs</p>
       <h2 class="headline">Quel forfait pour ton club&nbsp;?</h2>
@@ -344,7 +294,7 @@
   </section>
 
   <!-- FEUILLE DE ROUTE -->
-  <section class="white" id="saison">
+  <section class="light" id="saison">
     <div class="wrap">
       <p class="eyebrow">Feuille de route</p>
       <h2 class="headline">La saison 2027.</h2>
@@ -358,7 +308,7 @@
   </section>
 
   <!-- FAQ -->
-  <section class="light" id="faq">
+  <section class="white" id="faq">
     <div class="wrap faq-grid">
       <div class="faq-grid__head">
         <p class="eyebrow">Questions</p>
@@ -457,6 +407,6 @@
 </footer>
 
 <script src="templates.js?v=8"></script>
-<script src="script.js?v=11"></script>
+<script src="script.js?v=12"></script>
 </body>
 </html>

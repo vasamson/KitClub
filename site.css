@@ -100,32 +100,6 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline, sec
 .tile h3 { margin: 56px 0 8px; font-size: 24px; font-weight: 600; line-height: 1.17; letter-spacing: -.02em; }
 .tile p:last-child { font-size: 17px; color: var(--grey); }
 
-/* ---------- Essai en direct ---------- */
-.try { display: grid; grid-template-columns: 380px minmax(0, 1fr); overflow: hidden; border-radius: var(--r-xl); background: var(--bg); }
-.try__ctrl { display: grid; align-content: start; gap: 24px; padding: 40px 36px; background: var(--white); margin: 8px 0 8px 8px; border-radius: 22px; }
-.try__group { margin: 0; padding: 0; border: 0; min-width: 0; }
-.try__group legend { margin-bottom: 10px; padding: 0; font-size: 14px; font-weight: 600; letter-spacing: -.016em; }
-.try .paste { min-height: 132px; font: 13px/1.7 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: 0; }
-.try__found { min-height: 40px; margin-top: -8px; font-size: 14px; line-height: 1.43; letter-spacing: -.016em; color: var(--grey); }
-.try__found b { font-weight: 600; color: var(--ink); }
-.try__stage { display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 32px 32px 40px; min-width: 0; }
-.try__frame { flex: 1; width: 100%; min-height: 480px; display: grid; place-items: center; }
-.try__frame canvas { display: block; max-width: 100%; max-height: 500px; width: auto; height: auto; border-radius: 12px; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .35); transition: opacity .2s; }
-
-/* Pastilles de couleur, comme le choix de coloris sur apple.com */
-.swatches { display: flex; flex-wrap: wrap; gap: 12px; }
-.swatches button { width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; background: var(--sw);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); transition: box-shadow .2s var(--ease), transform .2s var(--ease); }
-.swatches button:hover { transform: scale(1.08); }
-.swatches button[aria-checked="true"] { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12), 0 0 0 2px var(--white), 0 0 0 4px var(--blue); }
-
-/* Contrôle segmenté iOS */
-.segmented { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 2px; border-radius: 10px; background: #e3e3e8; }
-.try__ctrl .segmented { display: grid; }
-.segmented button { height: 32px; padding: 0 16px; border: 0; border-radius: 8px; background: none; font-size: 14px; font-weight: 500; letter-spacing: -.016em; color: var(--ink); cursor: pointer; transition: background .2s, box-shadow .2s; }
-.segmented button[aria-checked="true"] { background: var(--white); box-shadow: 0 3px 8px rgba(0, 0, 0, .12), 0 3px 1px rgba(0, 0, 0, .04); font-weight: 600; }
-.segmented--sm button { height: 28px; font-size: 13px; }
-
 /* ---------- Types de visuels ---------- */
 .kinds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
 .kinds li { display: flex; flex-direction: column; gap: 4px; padding: 32px 28px; }
@@ -263,9 +237,6 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline, sec
 }
 @media (max-width: 960px) {
   .stats { grid-template-columns: 1fr 1fr; row-gap: 32px; }
-  .try { grid-template-columns: 1fr; }
-  .try__ctrl { margin: 8px 8px 0; }
-  .try__frame { min-height: 0; }
   .kinds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .road { grid-template-columns: 1fr 1fr; padding-top: 0; }
   .road::before, .road li::before { display: none; }
@@ -293,9 +264,6 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline, sec
   .legal__facts li { grid-template-columns: 1fr; gap: 2px; }
 }
 @media (max-width: 560px) {
-  .swatches { gap: 8px; }
-  .swatches button { width: 30px; height: 30px; }
-  .try__ctrl { padding: 28px 22px; }
   .kinds { grid-template-columns: 1fr; }
   .sfoot { padding-top: 64px; }
   .sfoot__cols { grid-template-columns: 1fr 1fr; }

@@ -84,11 +84,6 @@ document.querySelectorAll('.field input').forEach((input) => {
   input.addEventListener('input', () => input.closest('.field').classList.remove('is-error'));
 });
 
-/* ---------- Essai fait sur la page d'accueil : on reprend le nom et la couleur du club ---------- */
-let essai = null;
-try { essai = JSON.parse(sessionStorage.getItem('kitclub-essai') || 'null'); } catch { essai = null; }
-if (essai && essai.club && panels.signup.club && !panels.signup.club.value) panels.signup.club.value = essai.club;
-
 /* ---------- Offre choisie sur le site (connexion.html?offre=club) ---------- */
 const offreKey = new URLSearchParams(location.search).get('offre');
 const offre = typeof PELOCOMM !== 'undefined' && PELOCOMM.offres[offreKey] ? PELOCOMM.offres[offreKey] : null;
@@ -104,18 +99,6 @@ function enter() {
   location.href = offre && offreKey !== 'decouverte'
     ? `tableau-de-bord.html?offre=${offreKey}#abonnement`
     : 'tableau-de-bord.html#accueil';
-}
-// Inscription après l'essai de la page d'accueil : le visuel essayé s'ouvre dans l'éditeur, déjà rempli
-function enterAfterTrial() {
-  const paid = offre && offreKey !== 'decouverte';
-  const tpls = ['podium', 'resultats']; const formats = ['post', 'story', 'facebook'];
-  if (paid || !essai || !essai.paste || !tpls.includes(essai.tpl)) return enter();
-  try {
-    localStorage.setItem('pelocomm-session', '1');
-    sessionStorage.setItem('pelocomm-paste', essai.paste);
-    sessionStorage.removeItem('kitclub-essai');
-  } catch { return enter(); }
-  location.href = `editeur.html?type=${essai.tpl}&format=${formats.includes(essai.format) ? essai.format : 'post'}`;
 }
 
 panels.login.addEventListener('submit', (e) => {
@@ -150,10 +133,9 @@ panels.signup.addEventListener('submit', (e) => {
     saved.club = panels.signup.club.value.trim();
     saved.name = panels.signup.name.value.trim();
     saved.email = panels.signup.email.value.trim();
-    if (essai && /^#[0-9a-f]{6}$/i.test(essai.c1 || '') && /^#[0-9a-f]{6}$/i.test(essai.c2 || '')) { saved.c1 = essai.c1; saved.c2 = essai.c2; saved.colorsSet = true; }
     localStorage.setItem('pelocomm', JSON.stringify(saved));
   } catch { /* stockage indisponible : on continue quand même */ }
-  enterAfterTrial();
+  enter();
 });
 
 // Mot de passe oublié : l'envoi de l'e-mail arrivera avec les vrais comptes (Supabase)
