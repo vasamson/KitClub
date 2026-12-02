@@ -53,13 +53,14 @@ if (typeof PCT !== 'undefined') {
   const RANKING = '1  MARTIN Léo  VC Exemple\n2  BERNARD Tom  AC Voisin\n3  PETIT Hugo  VC Exemple\n4  ROUX Adam  UC Région\n5  DURAND Noé  VC Exemple';
   const DEMOS = {
     podium: { tpl: 'podium', text: { course: 'GP de la Ville · Élite' } },
-    podium2: { tpl: 'victoire', text: { titre: 'Victoire !', coureur: 'Tom Leroy', course: 'Ronde de printemps · Open 2' } },
+    podium2: { tpl: 'victoire', style: { color: 'c1' }, text: { titre: 'Victoire !', coureur: 'Tom Leroy', course: 'Ronde de printemps · Open 2' } },
     resultats: { tpl: 'resultats', text: { titre: 'Nos résultats', course: 'GP de la Ville · Élite' } },
     engages: { tpl: 'engages', selected: ['Léo|Martin', 'Hugo|Petit', 'Noé|Durand', 'Tom|Leroy'] },
-    annonce: { tpl: 'affiche', text: { haut: 'Prix du Club', texte: 'Les 9 et\n10 mai\n2027', bas: 'Départ 14h · Place de la Mairie' } },
-    recrutement: { tpl: 'merci', text: { titre: 'Rejoins le club', sous: 'Saison 2027 · Toutes catégories' } },
+    annonce: { tpl: 'affiche', style: { color: 'noir' }, text: { haut: 'Prix du Club', texte: 'Les 9 et\n10 mai\n2027', bas: 'Départ 14h · Place de la Mairie' } },
+    recrutement: { tpl: 'merci', style: { color: 'noir' }, text: { titre: 'Rejoins le club', sous: 'Saison 2027 · Toutes catégories' } },
     partenaires: { tpl: 'partenaires' },
-    bilan: { tpl: 'chiffre', text: { haut: 'Cette saison', nombre: '31', bas: 'Podiums' } },
+    saison: { tpl: 'chiffre', text: { haut: 'Cette saison', nombre: '12', bas: 'Victoires' } },
+    bilan: { tpl: 'chiffre', style: { color: 'c1' }, text: { haut: 'Cette saison', nombre: '31', bas: 'Podiums' } },
   };
   // Chaque visuel n'est dessiné qu'une fois par taille, puis recopié partout où il apparaît
   const cache = new Map();
@@ -68,12 +69,12 @@ if (typeof PCT !== 'undefined') {
     if (!cache.has(id)) {
       const d = DEMOS[key] || DEMOS.podium;
       const c = document.createElement('canvas');
-      cache.set(id, PCT.render(c, { format: 'post', photos: [], style: {}, paste: RANKING, selected: [], ...d, text: { ...PCT.defaults(d.tpl), ...(d.text || {}) } }, KIT, scale).then(() => c));
+      cache.set(id, PCT.render(c, { format: 'post', photos: [], paste: RANKING, selected: [], ...d, style: { ...(d.style || {}) }, text: { ...PCT.defaults(d.tpl), ...(d.text || {}) } }, KIT, scale).then(() => c));
     }
     return cache.get(id);
   };
   const paint = (cv) => {
-    drawn(cv.dataset.demo, cv.closest('.ig__grid, .lp__tpls') ? 0.2 : 0.45).then((src) => {
+    drawn(cv.dataset.demo, cv.closest('.lp__stage') ? 0.9 : cv.closest('.ig__grid, .lp__tpls') ? 0.3 : 0.45).then((src) => {
       cv.width = src.width; cv.height = src.height;
       cv.getContext('2d').drawImage(src, 0, 0);
     }).catch(() => {});
