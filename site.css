@@ -183,15 +183,17 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline, sec
 
 /* ---------- Dernier appel : carte noire avec deux vrais visuels ---------- */
 .join { padding: 20px 0 100px; background: var(--white); }
-.join__card { position: relative; overflow: hidden; padding: 120px 32px; border-radius: var(--r-xl); text-align: center; color: #f5f5f7; background: #000; }
-.join__body { position: relative; z-index: 2; max-width: 560px; margin-inline: auto; }
-.join .display { color: #f5f5f7; }
-.join .lede { margin-inline: auto; color: #a1a1a6; }
-.join__shot { position: absolute; z-index: 1; top: 50%; width: 220px; height: auto; border-radius: 14px; box-shadow: 0 30px 60px rgba(0, 0, 0, .5); opacity: .9; }
-.join__shot--l { left: -70px; transform: translateY(-50%) rotate(-10deg); }
-.join__shot--r { right: -70px; transform: translateY(-50%) rotate(9deg); }
+.join__card { position: relative; overflow: hidden; padding: 88px 32px 0; border-radius: var(--r-xl); text-align: center; color: var(--ink); background: var(--bg); }
+.join__body { max-width: 560px; margin-inline: auto; }
+.join__title { font-size: clamp(34px, 4.4vw, 52px); font-weight: 700; line-height: 1.08; letter-spacing: -.03em; text-wrap: balance; }
+.join .lede { margin-inline: auto; color: var(--grey); }
+.join__shots { margin-top: 56px; display: flex; justify-content: center; align-items: flex-end; }
+.join__shot { display: block; width: 220px; height: auto; border-radius: 14px; box-shadow: 0 20px 40px -16px rgba(0, 0, 0, .25); }
+.join__shot--l { position: relative; z-index: 1; margin-right: -36px; margin-bottom: -28px; transform: rotate(-6deg); transform-origin: bottom center; }
+.join__shot--c { position: relative; z-index: 2; margin-bottom: -16px; }
+.join__shot--r { position: relative; z-index: 1; margin-left: -36px; margin-bottom: -28px; transform: rotate(6deg); transform-origin: bottom center; }
 .join__cta { margin-top: 36px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
-.join__login { font-size: 17px; color: #2997ff; }
+.join__login { font-size: 17px; color: var(--link); }
 .join__login::after { content: " ›"; }
 .join__login:hover { text-decoration: underline; text-underline-offset: 2px; }
 
@@ -250,9 +252,6 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline, sec
   .laptop__base { width: 760px; margin-left: -60px; }
   .phone { left: calc(50% + 190px); width: 210px; }
   .float { display: none; }
-  .join__shot { width: 200px; }
-  .join__shot--l { left: -80px; }
-  .join__shot--r { right: -80px; }
 }
 @media (max-width: 960px) {
   .stats { grid-template-columns: 1fr 1fr; row-gap: 32px; }
@@ -261,7 +260,9 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline, sec
   .road::before, .road li::before { display: none; }
   .faq-grid, .sfoot__top { grid-template-columns: 1fr; gap: 40px; }
   .faq-grid__head { position: static; }
-  .join__shot { display: none; }
+  .join__shot { width: 170px; }
+  .join__shot--l { margin-right: -28px; }
+  .join__shot--r { margin-left: -28px; }
 }
 @media (max-width: 860px) {
   section, .story { padding: 100px 0; }
@@ -278,7 +279,12 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline, sec
   .plan-orga__price { align-items: flex-start; text-align: left; }
   .plan-orga__price .pill { width: 100%; }
   .road { grid-template-columns: 1fr; }
-  .join__card { padding: 80px 24px; }
+  .join__card { padding: 64px 20px 0; }
+  .join__shots { margin-top: 40px; }
+  .join__shot { width: 112px; border-radius: 10px; }
+  .join__shot--l { margin-right: -18px; margin-bottom: -16px; }
+  .join__shot--r { margin-left: -18px; margin-bottom: -16px; }
+  .join__shot--c { margin-bottom: -8px; }
   .legal .wrap { padding: 36px 24px; }
   .legal__facts li { grid-template-columns: 1fr; gap: 2px; }
 }
