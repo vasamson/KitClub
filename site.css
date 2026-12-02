@@ -99,12 +99,21 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline, sec
 /* ---------- Comparatif ---------- */
 .compare { overflow: hidden; border-radius: var(--r-xl); background: var(--white); }
 .white .compare { background: var(--bg); }
-.compare__row { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 24px; align-items: center; min-height: 68px; margin: 0 36px; padding: 0; border-top: 1px solid var(--line-strong); font-size: 17px; }
+.compare__row { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: center; min-height: 68px; margin: 0 36px; padding: 0; border-top: 1px solid var(--line-strong); font-size: 17px; }
 .compare__row > span:not(:first-child) { align-self: stretch; display: grid; place-items: center; text-align: center; color: var(--grey-2); }
 .compare__head { min-height: 64px; border-top: 0; }
 .compare__head > span { font-size: 14px; font-weight: 600; letter-spacing: -.016em; color: var(--grey) !important; }
 .compare .compare__us { font-weight: 600; color: var(--ink) !important; }
 .compare__head .compare__us { color: var(--blue) !important; }
+/* Colonne KitClub mise en avant : bande bleutée continue, texte avec coche */
+.compare__row { border-top: 0; box-shadow: inset 0 1px 0 var(--line-strong); }
+.compare__head { box-shadow: none; }
+.compare .compare__us { position: relative; display: flex !important; align-items: center; justify-content: center; gap: 8px; background: color-mix(in srgb, var(--blue) 7%, transparent); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--blue) 14%, transparent); }
+.compare__head .compare__us { margin-top: 20px; border-radius: 18px 18px 0 0; box-shadow: none; font-size: 17px; font-weight: 700; }
+.compare__row:last-child .compare__us { margin-bottom: 20px; border-radius: 0 0 18px 18px; }
+.compare .compare__us .ic { width: 18px; height: 18px; flex: none; }
+.compare__row--key .compare__us { font-size: 21px; font-weight: 700; color: var(--blue) !important; }
+.compare__row--key > span:nth-child(2) { font-size: 17px; }
 .ic { width: 22px; height: 22px; stroke-width: 2; }
 .ic--yes { color: var(--blue); }
 .ic--no { color: #c7c7cc; }
@@ -250,7 +259,13 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline, sec
   .hero__cta .pill { width: 100%; }
   .fan { --w: 260px; height: 420px; margin-top: 24px; }
   .headline { margin-bottom: 40px; }
-  .compare__row { grid-template-columns: 1.3fr 1fr 1fr; gap: 12px; margin: 0 20px; font-size: 14px; }
+  .compare__row { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin: 0 16px; font-size: 14px; }
+  .compare .compare__us { padding: 10px 6px; font-size: 14px; text-align: center; }
+  .compare .compare__us .ic--lead { display: none; }
+  .compare__row--key .compare__us { font-size: 17px; }
+  .compare__row--key > span:nth-child(2) { font-size: 14px; }
+  .compare__head .compare__us { margin-top: 14px; font-size: 15px; }
+  .compare__row:last-child .compare__us { margin-bottom: 14px; }
   .plan-orga { grid-template-columns: 1fr; gap: 24px; }
   .plan-orga__list { padding: 24px 0 0; border-left: 0; border-top: 1px solid var(--line); }
   .plan-orga__price { align-items: flex-start; text-align: left; }
