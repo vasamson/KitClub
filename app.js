@@ -1,5 +1,5 @@
 // KitClub — tableau de bord
-// Les données du club sont gardées dans ce navigateur en attendant les comptes en ligne (Supabase).
+// Les données du club sont gardées dans ce navigateur.
 
 // Pas connecté : retour à la page de connexion
 if (!localStorage.getItem('pelocomm-session')) location.replace('connexion.html');
@@ -248,7 +248,7 @@ function pay(key) {
   const linkKey = key === 'club' ? `club_${billing}` : key;
   const link = PELOCOMM.stripe[linkKey];
   if (!link) {
-    payMsg('Le paiement en ligne ouvre très bientôt. En attendant, écris-nous pour activer ton forfait.');
+    payMsg('Pour activer ce forfait, écris à samson.valentin2005@gmail.com ou appelle le 07 69 51 71 40.');
     console.warn(`KitClub : lien Stripe « ${linkKey} » manquant dans config.js`);
     return;
   }
@@ -275,7 +275,7 @@ function offerCard(key) {
 
 function paintPlan() {
   const cur = OFFRES[data.plan] || OFFRES.decouverte;
-  $('#side-plan').textContent = data.plan === 'testeur' ? 'Club testeur' : data.plan === 'admin' ? 'Administrateur' : `Forfait ${cur.nom}`;
+  $('#side-plan').textContent = data.plan === 'testeur' ? 'Club fondateur' : data.plan === 'admin' ? 'Administrateur' : `Forfait ${cur.nom}`;
   $('#cur-name').textContent = cur.nom;
   $('#cur-price').innerHTML = `${cur.prix.replace(' ', '&nbsp;')}<small> ${cur.detail}</small>`;
   const ul = $('#cur-list');
@@ -315,7 +315,7 @@ $('#code-form').addEventListener('submit', (e) => {
     data.plan = 'testeur';
     save();
     paintAll();
-    payMsg('Bienvenue parmi les clubs testeurs ! Tes visuels sont illimités.', 'ok');
+    payMsg('Bienvenue parmi les clubs fondateurs ! Tes visuels sont illimités.', 'ok');
   } else {
     msg.className = 'form-note is-error';
     msg.textContent = 'Ce code ne fonctionne pas. Vérifie l’e-mail reçu.';

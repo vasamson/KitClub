@@ -1,5 +1,5 @@
 // KitClub — réglages communs à toutes les pages.
-// C'est le seul fichier à remplir avant le lancement.
+// Liens de paiement, codes et offres.
 
 const PELOCOMM = {
   // Paiement : colle ici tes liens de paiement Stripe (Stripe › Liens de paiement).
@@ -12,10 +12,10 @@ const PELOCOMM = {
     organisateur: '',
   },
 
-  // Codes donnés aux clubs testeurs (forfait Club à 9 € par mois, à vie)
+  // Codes club fondateur (forfait Club à 9 € par mois, à vie)
   testerCodes: ['PELOTEST27'],
 
-  // Code administrateur : tout illimité, pour toi (à garder pour toi, à changer avant le lancement)
+  // Code administrateur : tout illimité (à garder pour toi)
   adminCodes: ['PELO-ADMIN-2027'],
 
   // Visuels offerts avec le forfait Découverte
@@ -33,7 +33,7 @@ const PELOCOMM = {
       liste: ['Affiche de la course', 'Liste des engagés', 'Résultats par catégorie', 'Visuels partenaires'] },
     admin: { nom: 'Administrateur', prix: '0 €', detail: 'accès complet', illimite: true,
       liste: ['Tout illimité', 'Tous les modèles et formats', 'Sans filigrane', 'Accès à toutes les fonctions'] },
-    testeur: { nom: 'Club testeur', prix: '9 €', detail: 'par mois, à vie', illimite: true,
+    testeur: { nom: 'Club fondateur', prix: '9 €', detail: 'par mois, à vie', illimite: true,
       liste: ['Tout le forfait Club', 'Prix fondateur garanti à vie'] },
   },
 };

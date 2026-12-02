@@ -1,6 +1,6 @@
 // KitClub — photothèque du club.
 // Les photos sont compressées puis rangées dans IndexedDB (la base de données du navigateur),
-// en attendant le stockage en ligne (Supabase Storage).
+// (IndexedDB).
 
 const PCPhotos = (() => {
   const DB = 'pelocomm-photos';
