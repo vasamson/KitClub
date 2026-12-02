@@ -76,7 +76,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round
 .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 
 /* ---------- Textes ---------- */
-.eyebrow { margin-bottom: 8px; font-size: 21px; font-weight: 600; letter-spacing: .011em; color: var(--grey); }
+.eyebrow { margin-bottom: 8px; font-size: 21px; font-weight: 600; letter-spacing: .011em; color: var(--blue); }
 .display, .headline { font-family: var(--display); font-weight: 700; line-height: 1.07; letter-spacing: -.028em; }
 .display { font-size: clamp(44px, 6.4vw, 80px); line-height: 1.05; letter-spacing: -.035em; }
 .headline { max-width: 820px; margin-bottom: 64px; font-size: clamp(36px, 4.6vw, 56px); }
@@ -133,7 +133,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round
 /* ---------- Logo ---------- */
 .gnav__brand, .side__brand { display: inline-flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 600; letter-spacing: -.022em; color: var(--ink); }
 .gnav__brand::before, .side__brand::before { content: "K"; width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; flex: none;
-  font-size: 13px; font-weight: 700; letter-spacing: 0; color: #fff; background: var(--ink); }
+  font-size: 13px; font-weight: 700; letter-spacing: 0; color: #fff; background: linear-gradient(180deg, #2b8cff, #0066dd); }
 
 /* ---------- Barre de navigation : pleine largeur, translucide ---------- */
 .gnav { position: sticky; top: 0; z-index: 30; width: 100%; height: 52px;

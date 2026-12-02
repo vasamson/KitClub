@@ -17,7 +17,7 @@ section { padding: 140px 0; }
 .hero__inner > :nth-child(4) { animation-delay: .24s; }
 .hero__inner > :nth-child(5) { animation-delay: .32s; }
 @keyframes heroIn { from { opacity: 0; transform: translateY(20px); } }
-.hero__kicker { margin-bottom: 12px; font-size: 21px; font-weight: 600; letter-spacing: .011em; color: var(--grey); }
+.hero__kicker { margin-bottom: 12px; font-size: 21px; font-weight: 600; letter-spacing: .011em; color: var(--blue); }
 .hero__title { font-family: var(--display); font-size: clamp(48px, 8vw, 96px); font-weight: 700; line-height: 1.04; letter-spacing: -.04em; color: var(--ink); }
 /* Deuxième ligne en bleu, comme les titres produits Apple */
 .hero .mark { color: var(--blue); }
@@ -94,8 +94,11 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline, sec
 
 /* ---------- Étapes ---------- */
 .tile { position: relative; overflow: hidden; padding: 40px 36px 44px; }
-.tile__icon { display: block; color: var(--blue); }
-.tile__icon svg { width: 32px; height: 32px; stroke-width: 1.5; }
+.tile, .kinds li { --c-blue: #0071e3; --c-green: #1a9d4b; --c-orange: #e8740c; --c-violet: #8e44d6; --c-pink: #e0306a; --c-indigo: #4b4acf; --c-teal: #0f8fa8; --c-red: #d93a2f; --c: var(--c-blue); }
+.grid3 .tile:nth-child(2) { --c: var(--c-orange); }
+.grid3 .tile:nth-child(3) { --c: var(--c-green); }
+.tile__icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 13px; color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); }
+.tile__icon svg { width: 26px; height: 26px; stroke-width: 1.5; }
 .tile__step { position: absolute; top: 40px; right: 36px; font-size: 14px; font-weight: 600; letter-spacing: -.016em; color: var(--grey-2); }
 .tile h3 { margin: 56px 0 8px; font-size: 24px; font-weight: 600; line-height: 1.17; letter-spacing: -.02em; }
 .tile p:last-child { font-size: 17px; color: var(--grey); }
@@ -103,7 +106,9 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline, sec
 /* ---------- Types de visuels ---------- */
 .kinds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
 .kinds li { display: flex; flex-direction: column; gap: 4px; padding: 32px 28px; }
-.kinds svg { width: 30px; height: 30px; margin-bottom: 40px; color: var(--blue); stroke-width: 1.5; }
+.kinds li svg { box-sizing: content-box; width: 26px; height: 26px; padding: 11px; margin-bottom: 40px; border-radius: 13px; color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); stroke-width: 1.5; }
+.kinds li:nth-child(1) { --c: var(--c-blue); } .kinds li:nth-child(2) { --c: var(--c-green); } .kinds li:nth-child(3) { --c: var(--c-orange); } .kinds li:nth-child(4) { --c: var(--c-violet); }
+.kinds li:nth-child(5) { --c: var(--c-pink); } .kinds li:nth-child(6) { --c: var(--c-indigo); } .kinds li:nth-child(7) { --c: var(--c-teal); } .kinds li:nth-child(8) { --c: var(--c-red); }
 .kinds b { font-size: 19px; font-weight: 600; letter-spacing: -.02em; }
 .kinds span { font-size: 14px; letter-spacing: -.016em; color: var(--grey); }
 
@@ -213,7 +218,7 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline, sec
 .legal__back:hover { color: var(--blue); }
 .legal { padding: 56px 0 96px; }
 .legal .wrap { padding: 56px; border-radius: var(--r-xl); background: var(--white); }
-.legal__kicker { margin-bottom: 8px; font-size: 17px; font-weight: 600; color: var(--grey); }
+.legal__kicker { margin-bottom: 8px; font-size: 17px; font-weight: 600; color: var(--blue); }
 .legal h1 { font-family: var(--display); font-size: clamp(36px, 5vw, 48px); font-weight: 700; line-height: 1.08; letter-spacing: -.03em; }
 .legal__lead { margin-top: 16px; font-size: 21px; line-height: 1.55; color: var(--grey); }
 .legal h2 { margin: 48px 0 16px; font-size: 24px; font-weight: 600; letter-spacing: -.02em; scroll-margin-top: 100px; }
