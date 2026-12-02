@@ -210,7 +210,7 @@
 .members .avatar { width: 36px; height: 36px; font-size: 13px; }
 .members div { display: flex; flex-direction: column; }
 .members b { font-weight: 600; }
-.members span { font-size: 13px; color: var(--grey-2); }
+.members div span { font-size: 13px; color: var(--grey-2); }
 
 /* ---------- Photothèque ---------- */
 .photos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 16px; }

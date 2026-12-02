@@ -61,8 +61,30 @@ if (typeof PCT !== 'undefined') {
     partenaires: { tpl: 'partenaires' },
     bilan: { tpl: 'chiffre', text: { haut: 'Cette saison', nombre: '31', bas: 'Podiums' } },
   };
-  document.querySelectorAll('canvas[data-demo]').forEach((cv) => {
-    const d = DEMOS[cv.dataset.demo] || DEMOS.podium;
-    PCT.render(cv, { format: 'post', photos: [], style: {}, paste: RANKING, selected: [], ...d, text: { ...PCT.defaults(d.tpl), ...(d.text || {}) } }, KIT, cv.closest('.ig__grid, .lp__tpls') ? 0.2 : 0.45).catch(() => {});
-  });
+  // Chaque visuel n'est dessiné qu'une fois par taille, puis recopié partout où il apparaît
+  const cache = new Map();
+  const drawn = (key, scale) => {
+    const id = `${key}@${scale}`;
+    if (!cache.has(id)) {
+      const d = DEMOS[key] || DEMOS.podium;
+      const c = document.createElement('canvas');
+      cache.set(id, PCT.render(c, { format: 'post', photos: [], style: {}, paste: RANKING, selected: [], ...d, text: { ...PCT.defaults(d.tpl), ...(d.text || {}) } }, KIT, scale).then(() => c));
+    }
+    return cache.get(id);
+  };
+  const paint = (cv) => {
+    drawn(cv.dataset.demo, cv.closest('.ig__grid, .lp__tpls') ? 0.2 : 0.45).then((src) => {
+      cv.width = src.width; cv.height = src.height;
+      cv.getContext('2d').drawImage(src, 0, 0);
+    }).catch(() => {});
+  };
+  // Haut de page : tout de suite ; plus bas : à l'approche du défilement
+  const later = [];
+  document.querySelectorAll('canvas[data-demo]').forEach((cv) => (cv.closest('.hero') ? paint(cv) : later.push(cv)));
+  if ('IntersectionObserver' in window) {
+    const lazy = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting) { paint(e.target); lazy.unobserve(e.target); }
+    }), { rootMargin: '600px 0px' });
+    later.forEach((cv) => lazy.observe(cv));
+  } else later.forEach(paint);
 }
