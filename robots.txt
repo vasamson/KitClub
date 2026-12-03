@@ -2,3 +2,5 @@ User-agent: *
 Allow: /
 Disallow: /tableau-de-bord.html
 Disallow: /editeur.html
+
+Sitemap: https://kitclub.fr/sitemap.xml

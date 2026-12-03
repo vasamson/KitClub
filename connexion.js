@@ -143,5 +143,5 @@ document.getElementById('forgot').addEventListener('click', (e) => {
   e.preventDefault();
   const msg = panels.login.querySelector('.auth__msg');
   msg.className = 'auth__msg';
-  msg.textContent = 'Écris à samson.valentin2005@gmail.com ou appelle le 07 69 51 71 40 : on te renvoie un accès.';
+  msg.textContent = 'Écris à contact@kitclub.fr ou appelle le 07 69 51 71 40 : on te renvoie un accès.';
 });

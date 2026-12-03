@@ -247,7 +247,7 @@ function pay(key) {
   const linkKey = key === 'club' ? `club_${billing}` : key;
   const link = PELOCOMM.stripe[linkKey];
   if (!link) {
-    payMsg('Pour activer ce forfait, écris à samson.valentin2005@gmail.com ou appelle le 07 69 51 71 40.');
+    payMsg('Pour activer ce forfait, écris à contact@kitclub.fr ou appelle le 07 69 51 71 40.');
     console.warn(`KitClub : lien Stripe « ${linkKey} » manquant dans config.js`);
     return;
   }
