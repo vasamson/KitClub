@@ -309,6 +309,8 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline { te
 .ldoc__terms b { font-size: 17px; }
 .ldoc__terms span { font-size: 15px; line-height: 1.55; color: var(--grey); }
 .ldoc__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.ldoc__facts + p { margin-top: 18px; }
+.ldoc__cards--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ldoc__cards li { display: flex; flex-direction: column; gap: 6px; padding: 22px 20px; border-radius: var(--r-s); background: var(--bg); }
 .ldoc__cards b { font-size: 17px; color: var(--ink); }
 .ldoc__cards span { font-size: 14px; line-height: 1.45; color: var(--grey); }

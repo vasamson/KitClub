@@ -85,8 +85,6 @@ function paintClub() {
     $('#logo-remove').hidden = true;
   }
   $('#hello-name').textContent = data.name ? `, ${data.name}` : '';
-  $('#me-name').textContent = data.name || 'Toi';
-  $('#me-avatar').textContent = initials(data.name || 'Toi');
 }
 
 /* ---------- Accueil ---------- */
@@ -241,6 +239,8 @@ async function paintTeam() {
   let t;
   try { t = await KC.team(); } catch { return; }
   teamCount = t.members.length + t.invites.length;
+  $('#team-n').textContent = `${teamCount}/${seats() >= 1000 ? '∞' : seats()}`;
+  $('#team-sub').textContent = data.plan === 'decouverte' ? 'Le forfait Découverte inclut 1 utilisateur. Le forfait Club en inclut 3.' : seats() >= 1000 ? 'Utilisateurs illimités.' : `Ton forfait inclut ${seats()} utilisateurs.`;
   const ul = $('#members');
   ul.innerHTML = '';
   const isAdmin = data.role === 'admin';
@@ -283,6 +283,27 @@ $('#invite-form').addEventListener('submit', async (e) => {
     inviteMsg(`C’est noté ! Dis à ${email} de créer son compte sur kitclub.fr avec cette adresse : il rejoindra ton club automatiquement.`, 'ok');
     paintTeam();
   } catch (err) { inviteMsg(err.message.includes('déjà') ? err.message : 'Invitation impossible. Réessaie.', 'error'); }
+});
+
+/* ---------- Suppression du compte ---------- */
+$('#delete-account').addEventListener('click', async () => {
+  const msg = $('#delete-msg');
+  const admin = data.role === 'admin';
+  const what = admin
+    ? `Tout le compte de ${clubName()} sera supprimé : kit, effectif, visuels, photos, et l’accès des bénévoles. C’est définitif.`
+    : 'Ton compte sera supprimé et tu n’auras plus accès au club. Les visuels du club restent en place.';
+  const typed = prompt(`${what}\n\nPour confirmer, écris SUPPRIMER :`);
+  if (typed === null) return;
+  if (typed.trim().toUpperCase() !== 'SUPPRIMER') { msg.className = 'form-note is-error'; msg.textContent = 'Suppression annulée : il fallait écrire SUPPRIMER.'; return; }
+  msg.className = 'form-note'; msg.textContent = 'Suppression en cours…';
+  try {
+    await KC.deleteAccount(admin);
+    location.replace('index.html');
+  } catch (err) {
+    console.error(err);
+    msg.className = 'form-note is-error';
+    msg.textContent = 'La suppression n’a pas abouti. Écris à contact@kitclub.fr, on s’en occupe sous 48 h.';
+  }
 });
 
 /* ---------- Abonnement ---------- */

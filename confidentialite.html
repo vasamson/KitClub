@@ -10,12 +10,10 @@
   <link rel="manifest" href="site.webmanifest">
   <meta name="apple-mobile-web-app-title" content="KitClub">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="Politique de confidentialité de KitClub : données collectées, usage, durée de conservation et tes droits.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta name="description" content="Politique de confidentialité de KitClub : données collectées, hébergement en Europe, durée de conservation et tes droits.">
+  <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="styles.css?v=23">
-  <link rel="stylesheet" href="site.css?v=62">
+  <link rel="stylesheet" href="site.css?v=64">
 </head>
 <body class="site-body legal-body legal-page">
 <a class="skip" href="#contenu">Aller au contenu</a>
@@ -30,9 +28,9 @@
 <main id="contenu" class="legal legal-doc">
   <header class="ldoc__head">
     <div class="wrap wrap--narrow">
-      <nav class="ldoc__tabs" aria-label="Pages légales"><a href="mentions-legales.html">Mentions légales</a><a href="confidentialite.html" aria-current="page">Confidentialité</a></nav>
+      <nav class="ldoc__tabs" aria-label="Pages légales"><a href="mentions-legales.html">Mentions légales</a><a href="confidentialite.html" aria-current="page">Confidentialité</a><a href="conditions.html">Conditions</a></nav>
       <h1>Confidentialité</h1>
-      <p class="legal__lead">KitClub collecte le moins de données possible, et ne les vend à personne. Voici lesquelles, pourquoi, et comment les faire supprimer.</p>
+      <p class="legal__lead">KitClub collecte le moins de données possible et ne les vend à personne. Voici lesquelles, pourquoi, où elles sont rangées, et comment les faire supprimer.</p>
       <p class="ldoc__date">Mise à jour le 3 décembre 2026</p>
     </div>
   </header>
@@ -40,25 +38,55 @@
   <div class="wrap wrap--narrow ldoc__body">
     <section class="ldoc__sec">
       <h2><span class="ldoc__num">01</span>Les données utilisées</h2>
-      <ul class="ldoc__cards">
-        <li><b>Ton compte</b><span>Prénom, nom du club, e-mail</span><em>Faire fonctionner ton compte</em></li>
-        <li><b>Ton effectif</b><span>Noms et catégories des coureurs</span><em>Les repérer dans les classements</em></li>
-        <li><b>Ton kit</b><span>Logo, couleurs, partenaires, visuels créés</span><em>Créer les visuels du club</em></li>
+      <ul class="ldoc__cards ldoc__cards--2">
+        <li><b>Ton compte</b><span>Prénom, nom du club, adresse e-mail, mot de passe (enregistré chiffré, illisible même pour nous)</span><em>Faire fonctionner ton compte</em></li>
+        <li><b>L’effectif</b><span>Prénoms, noms et catégories des coureurs ajoutés par le club</span><em>Les repérer dans les classements</em></li>
+        <li><b>Le kit et les visuels</b><span>Logo, couleurs, partenaires, photos importées et visuels créés</span><em>Créer les visuels du club</em></li>
+        <li><b>Le paiement</b><span>Géré par Stripe : KitClub ne voit jamais ton numéro de carte</span><em>Encaisser les forfaits payants</em></li>
       </ul>
-      <p class="ldoc__callout">Ces données restent <b>uniquement dans ton navigateur</b>, sur ton appareil. Si leur stockage change, cette page sera mise à jour avant.</p>
+      <p class="ldoc__callout">Tes données ne sont <b>ni vendues, ni louées, ni utilisées pour de la publicité</b>. Elles servent uniquement à faire fonctionner KitClub.</p>
     </section>
     <section class="ldoc__sec">
-      <h2><span class="ldoc__num">02</span>Les coureurs mineurs</h2>
-      <p>Si l'effectif compte des mineurs, le club doit avoir l'accord de leurs parents avant d'ajouter leur nom ou leur photo.</p>
+      <h2><span class="ldoc__num">02</span>Qui en est responsable</h2>
+      <p>L’éditeur de KitClub (voir les <a href="mentions-legales.html">mentions légales</a>) est responsable des données de ton compte. Il les traite pour fournir le service que tu as demandé, et pour respecter ses obligations légales (les factures, par exemple).</p>
+      <p>Pour les données des coureurs et les photos, c’est le club qui décide de ce qu’il ajoute : il en est responsable, et KitClub les traite uniquement pour son compte, pour fabriquer ses visuels.</p>
     </section>
     <section class="ldoc__sec">
-      <h2><span class="ldoc__num">03</span>Cookies et services tiers</h2>
-      <p>KitClub n'utilise ni cookie publicitaire ni outil de mesure d'audience. Les polices de caractères sont chargées depuis Google Fonts : ton adresse IP est donc transmise à Google à l'affichage des pages.</p>
+      <h2><span class="ldoc__num">03</span>Où elles sont stockées</h2>
+      <dl class="ldoc__facts">
+        <div><dt>Comptes, données et photos</dt><dd>Supabase<br><small>Serveurs en Irlande (Union européenne)</small></dd></div>
+        <div><dt>E-mails du service</dt><dd>IONOS<br><small>Serveurs dans l’Union européenne</small></dd></div>
+        <div><dt>Paiements</dt><dd>Stripe<br><small>Stripe Payments Europe, Irlande</small></dd></div>
+        <div><dt>Pages du site</dt><dd>GitHub Pages<br><small>Ne stocke aucune donnée de ton club</small></dd></div>
+      </dl>
+      <p>Certains de ces prestataires sont des entreprises américaines. Les éventuels transferts hors de l’Union européenne sont encadrés par les garanties prévues par le RGPD (clauses contractuelles types de la Commission européenne).</p>
     </section>
     <section class="ldoc__sec">
-      <h2><span class="ldoc__num">04</span>Tes droits</h2>
-      <p>Tu peux demander à consulter, corriger ou supprimer tes données à tout moment, en écrivant à <a href="mailto:contact@kitclub.fr">contact@kitclub.fr</a>. Tu peux aussi tout effacer toi-même en vidant les données du site dans ton navigateur.</p>
-      <p>Si tu estimes que tes droits ne sont pas respectés, tu peux saisir la <a href="https://www.cnil.fr/fr/plaintes">CNIL</a>.</p>
+      <h2><span class="ldoc__num">04</span>Combien de temps</h2>
+      <ul class="ldoc__terms">
+        <li><b>Tant que le compte existe</b><span>Les données du club sont gardées tant que le compte est actif.</span></li>
+        <li><b>À la suppression du compte</b><span>Tout est effacé immédiatement : kit, effectif, visuels et photos.</span></li>
+        <li><b>Compte inactif</b><span>Un compte sans connexion pendant 3 ans est supprimé, après un e-mail de prévenance.</span></li>
+        <li><b>Factures</b><span>Conservées 10 ans, comme la loi l’impose.</span></li>
+      </ul>
+    </section>
+    <section class="ldoc__sec">
+      <h2><span class="ldoc__num">05</span>Les coureurs mineurs</h2>
+      <p>Si l’effectif compte des mineurs, le club doit avoir l’accord de leurs parents avant d’ajouter leur nom ou leur photo.</p>
+    </section>
+    <section class="ldoc__sec">
+      <h2><span class="ldoc__num">06</span>Cookies</h2>
+      <p>KitClub n’utilise <b>aucun cookie publicitaire ni outil de mesure d’audience</b>. Seule ta session de connexion est gardée dans ton navigateur, pour que tu restes connecté : elle est indispensable au service et ne demande donc pas de consentement.</p>
+      <p>Les polices de caractères sont hébergées sur le site lui-même : aucune donnée n’est envoyée à Google à l’affichage des pages.</p>
+    </section>
+    <section class="ldoc__sec">
+      <h2><span class="ldoc__num">07</span>Tes droits</h2>
+      <p>Tu peux à tout moment consulter, corriger, exporter ou supprimer tes données, et t’opposer à leur traitement.</p>
+      <ul class="ldoc__terms">
+        <li><b>Supprimer ton compte toi-même</b><span>Dans ton tableau de bord, rubrique Équipe › Supprimer le compte.</span></li>
+        <li><b>Toute autre demande</b><span>Écris à <a href="mailto:contact@kitclub.fr">contact@kitclub.fr</a> : réponse sous un mois maximum.</span></li>
+        <li><b>Réclamation</b><span>Si tu estimes que tes droits ne sont pas respectés, tu peux saisir la <a href="https://www.cnil.fr/fr/plaintes">CNIL</a>.</span></li>
+      </ul>
     </section>
   </div>
 </main>
@@ -66,7 +94,7 @@
 <footer class="foot">
   <div class="wrap foot__row">
     <span>© 2027 KitClub.</span>
-    <span><a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a></span>
+    <span><a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a> · <a href="conditions.html">Conditions</a></span>
   </div>
 </footer>
 

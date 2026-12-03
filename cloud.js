@@ -216,13 +216,29 @@ const KC = (() => {
     sb.storage.from(BUCKET).remove([data.path, thumbPath(data.path)]);
   }
 
+  /* ---------- Suppression du compte (droit à l'effacement) ---------- */
+  // Admin : on efface d'abord les fichiers du club, puis la base supprime le club et le compte.
+  async function deleteAccount(isAdmin) {
+    if (isAdmin) {
+      for (;;) {
+        const { data } = await sb.storage.from(BUCKET).list(clubId, { limit: 1000 });
+        if (!data || !data.length) break;
+        const { error } = await sb.storage.from(BUCKET).remove(data.map((f) => `${clubId}/${f.name}`));
+        if (error) throw error;
+      }
+    }
+    const { error } = await sb.rpc('delete_account');
+    fail(error);
+    await sb.auth.signOut();
+  }
+
   /* ---------- Connexion / inscription ---------- */
   async function signOut() { await sb.auth.signOut(); }
 
   return {
     sb, base, session, load, saveKit, setLogo, clearLogo, saveVisual, deleteVisual,
     team, invite, cancelInvite, removeMember, redeem,
-    addPhoto, listPhotos, photoUrl, thumbUrl, removePhoto, signOut,
+    addPhoto, listPhotos, photoUrl, thumbUrl, removePhoto, signOut, deleteAccount,
     get clubId() { return clubId; },
   };
 })();
