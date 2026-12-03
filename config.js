@@ -4,7 +4,7 @@ if (window.top !== window.self) { try { window.top.location.replace(window.locat
 // KitClub — réglages communs à toutes les pages.
 // Liens de paiement, codes et offres.
 
-const PELOCOMM = {
+const KITCLUB = {
   // Paiement : colle ici tes liens de paiement Stripe (Stripe › Liens de paiement).
   // Dans chaque lien, règle « Après le paiement » sur une redirection vers :
   //   https://kitclub.fr/tableau-de-bord.html?paiement=1
@@ -38,4 +38,4 @@ const PELOCOMM = {
 };
 
 // Quel forfait active chaque lien de paiement
-PELOCOMM.paiements = { club_mois: 'club', club_an: 'club', pro: 'pro', organisateur: 'organisateur' };
+KITCLUB.paiements = { club_mois: 'club', club_an: 'club', pro: 'pro', organisateur: 'organisateur' };

@@ -5,8 +5,8 @@
 const defaults = { club: '', name: '', email: '', c1: '#2f55d4', c2: '#0f1b3d', colorsSet: false, logo: '', sponsors: [], partnerLogos: [], riders: [], members: [], visuals: [], plan: 'decouverte', created: 0 };
 
 /* ---------- Forfaits (définis dans config.js) ---------- */
-const FREE_LIMIT = PELOCOMM.freeLimit;
-const isFree = () => !(PELOCOMM.offres[data.plan] || PELOCOMM.offres.decouverte).illimite;
+const FREE_LIMIT = KITCLUB.freeLimit;
+const isFree = () => !(KITCLUB.offres[data.plan] || KITCLUB.offres.decouverte).illimite;
 const usedCount = () => Math.max(data.created || 0, (data.visuals || []).length);
 let data;
 try { data = { ...defaults, ...(await KC.load()) }; } catch (err) {
@@ -307,14 +307,14 @@ $('#delete-account').addEventListener('click', async () => {
 });
 
 /* ---------- Abonnement ---------- */
-const OFFRES = PELOCOMM.offres;
+const OFFRES = KITCLUB.offres;
 let billing = 'mois'; // forfait Club : au mois ou à l'année
 const payMsg = (text, kind) => { const m = $('#pay-msg'); m.className = `form-note${kind ? ` is-${kind}` : ''}`; m.textContent = text; };
 
 // Ouvre le lien de paiement Stripe de l'offre (réglé dans config.js)
 function pay(key) {
   const linkKey = key === 'club' ? `club_${billing}` : key;
-  const link = PELOCOMM.stripe[linkKey];
+  const link = KITCLUB.stripe[linkKey];
   if (!link) {
     payMsg('Pour activer ce forfait, écris à contact@kitclub.fr ou appelle le 07 69 51 71 40.');
     console.warn(`KitClub : lien Stripe « ${linkKey} » manquant dans config.js`);

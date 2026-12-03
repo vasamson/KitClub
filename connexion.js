@@ -86,7 +86,7 @@ document.querySelectorAll('.field input').forEach((input) => {
 
 /* ---------- Offre choisie sur le site (connexion.html?offre=club) ---------- */
 const offreKey = new URLSearchParams(location.search).get('offre');
-const offre = typeof PELOCOMM !== 'undefined' && PELOCOMM.offres[offreKey] ? PELOCOMM.offres[offreKey] : null;
+const offre = typeof KITCLUB !== 'undefined' && KITCLUB.offres[offreKey] ? KITCLUB.offres[offreKey] : null;
 const chosen = document.getElementById('chosen');
 if (offre && chosen) {
   chosen.hidden = false;

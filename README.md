@@ -1,32 +1,41 @@
 # KitClub
 
-KitClub — la com des clubs cyclistes. Les visuels Instagram et Facebook des clubs, à leurs couleurs.
+Les visuels Instagram et Facebook des clubs cyclistes, à leurs couleurs, en 2 minutes.
+Site statique (HTML, CSS, JavaScript sans framework) servi par GitHub Pages sur https://kitclub.fr, avec Supabase pour les comptes et les données.
 
 ## Les pages
 
-- `index.html` : le site vitrine, avec l'essai en direct
-- `connexion.html` : connexion et création de compte
-- `tableau-de-bord.html` : l'application du club (accueil, effectif, kit du club, abonnement…)
-- `editeur.html` : l'éditeur de visuels
-- `mentions-legales.html`, `confidentialite.html` : pages légales (brouillons, champs « à compléter »)
+| Page | Rôle |
+| --- | --- |
+| `index.html` | Page d'attente publique (« Bientôt ») |
+| `apercu.html` | Vrai site vitrine, caché (noindex) jusqu'au lancement |
+| `connexion.html` | Connexion, création de compte, mot de passe oublié |
+| `tableau-de-bord.html` | L'application du club (accueil, effectif, kit du club, équipe, abonnement) |
+| `editeur.html` | L'éditeur de visuels |
+| `affiche-course-cycliste.html`, `communication-club-cycliste.html`, `resultats-course-velo-instagram.html`, `visuel-podium-cyclisme.html` | Guides pour le référencement (noindex jusqu'au lancement) |
+| `mentions-legales.html`, `confidentialite.html`, `conditions.html` | Pages légales |
+| `404.html` | Page introuvable |
 
 ## Les fichiers
 
-- `styles.css` : base commune (boutons, champs, mise en page)
-- `site.css` : style du site vitrine et des pages légales (chargé après `styles.css`)
-- `app.css` : style de l'application (connexion, tableau de bord, éditeur)
-- `config.js` : **les réglages à remplir avant le lancement** (liens de paiement Stripe, offres)
-- `templates.js` : le moteur des visuels et ses 9 modèles (Victoire, Affiche, Merci, Chiffre, Trio, Partenaires, Podium, Résultats, Engagés)
-- `photos.js` : la photothèque du club (photos compressées, gardées dans le navigateur avec IndexedDB)
-- `detourage.js` : le détourage du coureur pour passer le texte derrière lui (MediaPipe de Google, licence Apache 2.0, chargé depuis Internet au premier usage)
-- `script.js`, `connexion.js`, `app.js`, `editeur.js` : le code de chaque page
-- `favicon.svg` : l'icône d'onglet
-- `og-image.png` : l'image d'aperçu quand on partage le lien du site (Facebook, WhatsApp, LinkedIn…)
+- `styles.css` : base commune (boutons, champs, barre de navigation, logo).
+- `site.css` : site vitrine, guides et pages légales.
+- `app.css` : application (connexion, tableau de bord, éditeur).
+- `config.js` : réglages communs (liens de paiement Stripe, offres) et protection anti-iframe.
+- `cloud.js` : lien avec Supabase (comptes, club, photos, quotas).
+- `templates.js` : moteur des visuels et ses 15 modèles.
+- `photos.js` : photothèque du club.
+- `detourage.js` : détourage du coureur (MediaPipe, hébergé dans `vendor/mediapipe/`).
+- `protect.js` : bloque le clic droit et le glisser sur les images.
+- `script.js`, `connexion.js`, `app.js`, `editeur.js` : le code de chaque page.
+- `logos/` : le logo KitClub dans toutes ses versions (voir `logos/LISEZMOI.txt`).
+- `assets/` : photos de démo, exemples de visuels, logos des sources de résultats.
+- `fonts/` : polices Inter et Barlow Condensed, hébergées sur le site.
+- `vendor/` : bibliothèques Supabase et MediaPipe, hébergées sur le site.
+- `supabase/` : base de données (`schema.sql`), modèles d'e-mails, webhook Stripe. Voir `SUPABASE.md`.
 
 ## À savoir
 
-- Le parcours est relié : une offre choisie sur le site mène à l'inscription, puis au paiement de cette offre.
-- Paiement : colle les liens de paiement Stripe dans `config.js`. Dans Stripe, la page après paiement doit renvoyer vers `tableau-de-bord.html?paiement=club_mois` (ou `club_an`, `pro`, `organisateur`).
-- Les comptes et les données du club sont encore gardés dans le navigateur. Le branchement sur Supabase est préparé dans `supabase/` (base de données, sécurité, webhook Stripe) : voir `SUPABASE.md` pour les étapes.
-
-Pour voir le site : utilise l'extension **Live Server** dans VS Code (clic droit sur `index.html` › Open with Live Server). Ouvert directement en fichier, certains navigateurs ne gardent pas les photos.
+- Chaque page porte une politique de sécurité (balise `Content-Security-Policy`) et charge `protect.js`. Tout nouveau service externe (Stripe, statistiques, CDN) doit être ajouté à cette balise sur **toutes** les pages.
+- Après une modification d'un fichier CSS ou JS, augmenter son numéro `?v=` dans les pages qui le chargent, sinon les navigateurs gardent l'ancienne version.
+- Pour tester en local : `python3 -m http.server 5511` dans le dossier, puis http://localhost:5511.

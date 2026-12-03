@@ -15,8 +15,8 @@ data = { club: '', c1: '#2f55d4', c2: '#0f1b3d', logo: '', sponsors: [], partner
 if (!Array.isArray(data.visuals)) data.visuals = [];
 
 /* ---------- Forfait : 3 visuels offerts ---------- */
-const FREE_LIMIT = PELOCOMM.freeLimit;
-const isFree = () => !(PELOCOMM.offres[data.plan] || PELOCOMM.offres.decouverte).illimite;
+const FREE_LIMIT = KITCLUB.freeLimit;
+const isFree = () => !(KITCLUB.offres[data.plan] || KITCLUB.offres.decouverte).illimite;
 const usedCount = () => Math.max(data.created || 0, data.visuals.length);
 const blocked = () => isFree() && !v.id && usedCount() >= FREE_LIMIT;
 
@@ -42,9 +42,8 @@ if (existing) {
   v = {
     tpl, format: asked === 'jourdecourse' ? 'story' : (PCT.FORMATS[params.get('format')] ? params.get('format') : 'post'),
     photos: [], text: PCT.defaults(tpl), style: { ...STYLE },
-    paste: sessionStorage.getItem('pelocomm-paste') || '', selected: [], sponsors: true,
+    paste: '', selected: [], sponsors: true,
   };
-  sessionStorage.removeItem('pelocomm-paste');
 }
 // Carrousel : chaque diapo a son modèle, ses photos et ses textes ; format et style sont communs
 if (!Array.isArray(v.slides) || !v.slides.length) {
