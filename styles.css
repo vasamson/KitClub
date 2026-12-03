@@ -128,8 +128,8 @@ table, .plan__price, .sub__price, .usage__big, .stat-line b { font-variant-numer
 
 /* ---------- Logo ---------- */
 .gnav__brand, .side__brand { display: inline-flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 600; letter-spacing: -.022em; color: var(--ink); }
-.gnav__brand::before, .side__brand::before { content: "K"; width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; flex: none;
-  font-size: 13px; font-weight: 700; letter-spacing: 0; color: #fff; background: linear-gradient(180deg, #2b8cff, #0066dd); }
+.gnav__brand::before, .side__brand::before { content: ""; width: 24px; height: 26px; flex: none;
+  background: url("logos/3-symbole/kitclub-symbole-couleur.svg") center / contain no-repeat; }
 
 /* ---------- Barre de navigation : pleine largeur, translucide ---------- */
 .gnav { position: sticky; top: 0; z-index: 30; width: 100%; height: 52px;

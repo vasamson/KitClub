@@ -1,0 +1,31 @@
+KITCLUB · LOGOS
+
+Tous les fichiers .svg sont vectoriels : ils s'agrandissent sans limite et sans flou
+(impression, banderole, maillot, site). Les dossiers png/ contiennent les mêmes images
+en PNG à fond transparent, pour les outils qui n'acceptent pas le SVG.
+
+Versions
+- couleur : sur fond blanc ou clair (version principale)
+- sombre  : sur fond bleu nuit ou photo sombre
+- blanc   : une seule couleur, sur fond foncé ou sur photo
+- noir    : une seule couleur bleu nuit, sur fond clair (impression 1 couleur, tampon)
+- bleu    : une seule couleur bleu KitClub
+
+Dossiers
+1-logo-vertical    symbole au-dessus du nom (avec ou sans « Visuels de club cycliste »)
+2-logo-horizontal  symbole à gauche du nom (en-têtes, signatures de mail)
+3-symbole          le plateau seul avec le K
+4-icones           icônes d'appli (carrées) et favicon
+5-reseaux-sociaux  photos de profil 1080 x 1080 et bannières Facebook, LinkedIn, X
+
+Couleurs
+Bleu KitClub   #0071E3   (facettes #2B8CFF / #0058C4)
+Bleu nuit      #0C1B33
+Crème          #F4EFE6
+
+Typographie : Inter (ExtraBold pour KITCLUB, Medium espacé pour le slogan)
+
+Règles
+- Garder une marge vide autour du logo, au moins la largeur du K.
+- Ne pas déformer, pivoter, changer les couleurs ni ajouter d'ombre.
+- En dessous de 24 px, utiliser le symbole seul.
