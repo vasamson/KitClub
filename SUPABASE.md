@@ -1,6 +1,6 @@
 # Brancher KitClub sur Supabase
 
-> **État au 3 décembre 2026 : branché.** Projet `KitClub` (région West EU, Irlande), schéma installé, codes créés, comptes testés (inscription, confirmation, mot de passe oublié). L'appli utilise `cloud.js` et `vendor/supabase.js`. Reste à faire : l'envoi des mails depuis contact@kitclub.fr (SMTP Ionos) avec des textes en français, puis Stripe.
+> **État au 3 décembre 2026 : branché.** Projet `KitClub` (région West EU, Irlande), schéma installé, codes créés, comptes testés (inscription, confirmation, mot de passe oublié). L'appli utilise `cloud.js` et `vendor/supabase.js`. Mails : SMTP Ionos (smtp.ionos.fr:465, contact@kitclub.fr), limite 50 mails/h, modèles en français dans `supabase/emails/` (collés dans Authentication › Emails › Templates). Si le mot de passe de la boîte mail change, le changer aussi dans Authentication › Emails › SMTP Settings. Reste à faire : Stripe.
 >
 > Ajouter un code : SQL Editor › `insert into public.access_codes (code, plan, max_uses) values ('NOUVEAU-CODE', 'testeur', 30);`
 
