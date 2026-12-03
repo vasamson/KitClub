@@ -95,7 +95,15 @@
     .card { --w: clamp(170px, 19vw, 260px); position: absolute; width: var(--w); aspect-ratio: 810 / 1013; left: calc(var(--w) / -2); border-radius: 18px; overflow: hidden; background: #e8ebf0;
       box-shadow: 0 1px 0 rgba(255,255,255,.4) inset, 0 34px 60px -24px rgba(0,30,80,.45);
       transform: translateX(var(--x)) translateY(var(--y)) rotate(var(--r)) scale(var(--s)); animation: float 7s var(--ease) infinite alternate; animation-delay: var(--d); }
-    .card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .card img { display: block; width: 100%; height: 100%; object-fit: cover; filter: blur(14px) saturate(1.15); transform: scale(1.12); }
+    .card--3 img { filter: blur(7px) saturate(1.15); }
+    /* Badge « bientôt débloqué » posé sur l'éventail flouté */
+    .lock { position: absolute; left: 50%; top: clamp(110px, 15vh, 170px); z-index: 5; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 14px 24px 14px 14px; border-radius: 999px; white-space: nowrap;
+      background: rgba(255,255,255,.72); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); box-shadow: 0 18px 50px -12px rgba(0,30,80,.35), inset 0 0 0 1px rgba(255,255,255,.7); }
+    .lock__ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--ink); color: #fff; }
+    .lock__ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .lock b { display: block; font-size: 17px; font-weight: 700; letter-spacing: -.02em; color: var(--ink); }
+    .lock small { display: block; margin-top: 1px; font-size: 13px; font-weight: 500; color: var(--grey); letter-spacing: -.01em; }
     .card--1 { --x: -170%; --y: 80px; --r: -9deg; --s: .8; --d: -1s; z-index: 1; }
     .card--2 { --x: -88%;  --y: 30px; --r: -4.5deg; --s: .9; --d: -3s; z-index: 2; }
     .card--3 { --x: 0;     --y: 0;    --r: 0deg; --s: 1; --d: -2s; z-index: 3; }
@@ -175,6 +183,7 @@
   </main>
 
   <section class="fan rise d4" aria-label="Exemples de visuels créés avec KitClub">
+    <div class="lock"><span class="lock__ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></span><span><b>Bientôt débloqué</b><small>Les visuels arrivent le 1er janvier</small></span></div>
     <div class="fan__in">
       <div class="card card--1"><img src="assets/exemples/programme-club-cycliste.jpg" alt="Visuel du programme des courses du club" loading="lazy"></div>
       <div class="card card--2"><img src="assets/exemples/citation-coureur-cycliste.jpg" alt="Visuel avec la citation du vainqueur" loading="lazy"></div>
