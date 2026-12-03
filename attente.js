@@ -1,0 +1,39 @@
+// Page d'attente : inscription à la liste « prévenez-moi au lancement » (table Supabase waitlist, insertion seule)
+(() => {
+  const URL_ = 'https://wkjymrujrrhzxrfsrojm.supabase.co/rest/v1/waitlist';
+  const KEY = 'sb_publishable_LL6ohnE_GIzylc_JO8Z8WQ_7KUnzalF';
+  const form = document.getElementById('join');
+  const email = document.getElementById('email');
+  const club = document.getElementById('club');
+  const btn = document.getElementById('join-btn');
+  const msg = document.getElementById('join-msg');
+  const hero = document.getElementById('hero');
+  if (!form) return;
+
+  const say = (html) => { msg.innerHTML = html; msg.hidden = !html; };
+  const ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  if (localStorage.getItem('kc-attente') === '1') hero.classList.add('is-done');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const mail = email.value.trim().toLowerCase();
+    if (!ok.test(mail)) { say('Vérifie ton adresse e-mail.'); email.focus(); return; }
+    say(''); btn.disabled = true;
+    try {
+      const r = await fetch(URL_, {
+        method: 'POST',
+        headers: { apikey: KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ email: mail, club: club.value.trim().slice(0, 120) || null }),
+      });
+      // 409 : adresse déjà inscrite, c'est bon aussi
+      if (!r.ok && r.status !== 409) throw new Error(String(r.status));
+      localStorage.setItem('kc-attente', '1');
+      hero.classList.add('is-done');
+    } catch {
+      const sujet = encodeURIComponent('Préviens-moi au lancement de KitClub');
+      const corps = encodeURIComponent(`Bonjour, je veux être prévenu au lancement.\n\nAdresse : ${mail}\nClub : ${club.value.trim()}`);
+      say(`Oups, l’inscription n’est pas passée. <a href="mailto:contact@kitclub.fr?subject=${sujet}&amp;body=${corps}" style="text-decoration:underline">Écris-nous directement</a>, on t’ajoute à la main.`);
+    } finally { btn.disabled = false; }
+  });
+})();

@@ -505,3 +505,22 @@ grant execute on function public.delete_account()          to authenticated;
 
 -- 4. Les prochaines fonctions créées ne seront plus ouvertes à tous par défaut
 alter default privileges in schema public revoke execute on functions from public, anon;
+
+-- ============================================================
+-- Liste d'attente de la page d'accueil (« Me prévenir au lancement »)
+-- Le site peut seulement AJOUTER une adresse : impossible de lire, modifier ou supprimer la liste depuis le navigateur.
+-- Pour la consulter : Table Editor › waitlist.
+-- ============================================================
+create table if not exists public.waitlist (
+  id         uuid primary key default gen_random_uuid(),
+  email      text not null check (char_length(email) between 6 and 254 and email ~* '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]{2,}$'),
+  club       text check (club is null or char_length(club) <= 120),
+  created_at timestamptz not null default now()
+);
+create unique index if not exists waitlist_email_unique on public.waitlist (lower(email));
+alter table public.waitlist enable row level security;
+revoke all on public.waitlist from anon, authenticated;
+grant insert (email, club) on public.waitlist to anon, authenticated;
+drop policy if exists "waitlist_insert" on public.waitlist;
+create policy "waitlist_insert" on public.waitlist for insert to anon, authenticated
+  with check (char_length(email) <= 254 and (club is null or char_length(club) <= 120));
