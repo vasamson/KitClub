@@ -123,7 +123,31 @@ const KC = (() => {
     return queue;
   }
 
+  // Un SVG peut contenir du code caché : on le transforme en image PNG avant de l'envoyer
+  function svgToPng(file, max = 1200) {
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = async () => {
+        // Proportions lues dans le fichier (viewBox), sinon la taille donnée par le navigateur
+        let w0 = img.naturalWidth || 1000; let h0 = img.naturalHeight || 1000;
+        try {
+          const vb = (await file.text()).match(/viewBox\s*=\s*["']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/i);
+          if (vb && +vb[1] > 0 && +vb[2] > 0) { w0 = +vb[1]; h0 = +vb[2]; }
+        } catch { /* taille par défaut */ }
+        const k = max / Math.max(w0, h0);
+        const c = document.createElement('canvas');
+        c.width = Math.round(w0 * k); c.height = Math.round(h0 * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob((b) => (b ? res(b) : rej(new Error('Logo illisible'))), 'image/png');
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Logo SVG illisible. Essaie en PNG.')); };
+      img.src = url;
+    });
+  }
   async function setLogo(file) {
+    if (file.type === 'image/svg+xml' || /\.svg$/i.test(file.name || '')) file = await svgToPng(file);
     const old = logoPath;
     const ext = (file.type.split('/')[1] || 'png').replace('svg+xml', 'svg').replace('jpeg', 'jpg');
     const path = await upload(`logo-${Date.now().toString(36)}.${ext}`, file);

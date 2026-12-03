@@ -152,10 +152,10 @@ drop policy if exists "fichiers supprimés par le club" on storage.objects;
 create policy "fichiers supprimés par le club" on storage.objects for delete to authenticated
   using (bucket_id = 'club-media' and (storage.foldername(name))[1] ~ '^[0-9a-f-]{36}$' and public.is_member(((storage.foldername(name))[1])::uuid));
 
--- ---------- 5. Fichiers : 5 Mo maximum, images seulement ----------
+-- ---------- 5. Fichiers : 5 Mo maximum, images seulement (PNG, JPEG, WebP) ----------
 update storage.buckets
    set file_size_limit = 5242880,
-       allowed_mime_types = array['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'],
+       allowed_mime_types = array['image/png', 'image/jpeg', 'image/webp'],  -- plus de SVG : l'appli les convertit en PNG
        public = false
  where id = 'club-media';
 
