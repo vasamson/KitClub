@@ -336,7 +336,8 @@ function paintPlan() {
   const wanted = new URLSearchParams(location.search).get('offre');
   const card = wanted && grid.querySelector(`[data-offre="${wanted}"]`);
   if (card) card.classList.add('is-wanted');
-  $('#code-panel').hidden = !isFree();
+  // Encadré « Tu as un code ? » caché aux clubs : il n'apparaît qu'avec l'adresse tableau-de-bord.html?code#abonnement
+  $('#code-panel').hidden = !(isFree() && new URLSearchParams(location.search).has('code'));
 }
 
 // Retour de Stripe : le forfait est activé côté serveur par le webhook (supabase/functions/stripe-webhook)
