@@ -106,10 +106,13 @@ const busy = (form, on) => { const b = form.querySelector('[type="submit"]'); b.
 
 // Messages de Supabase traduits pour les clubs
 function why(error) {
+  if (error) console.warn('Supabase :', error.message);
   const m = (error && error.message) || '';
   if (/invalid login credentials/i.test(m)) return 'E-mail ou mot de passe incorrect.';
   if (/email not confirmed/i.test(m)) return 'Confirme d’abord ton adresse : clique sur le lien reçu par e-mail.';
   if (/already registered|already exists/i.test(m)) return 'Un compte existe déjà avec cet e-mail. Connecte-toi.';
+  if (/security purposes|after \d+ seconds/i.test(m)) return 'Patiente une minute avant de redemander un e-mail.';
+  if (/error sending/i.test(m)) return 'L’e-mail n’a pas pu être envoyé. Réessaie dans quelques minutes, ou écris à contact@kitclub.fr.';
   if (/rate limit|too many/i.test(m)) return 'Trop de tentatives. Patiente quelques minutes et réessaie.';
   if (/password/i.test(m) && /least|short|weak/i.test(m)) return 'Mot de passe trop faible : 8 caractères minimum, avec des lettres et des chiffres.';
   if (/fetch|network/i.test(m)) return 'Pas de connexion internet. Vérifie ton réseau et réessaie.';
