@@ -53,8 +53,11 @@
     .hero { position: relative; z-index: 2; text-align: center; padding: clamp(48px, 9vh, 104px) 24px 0; max-width: 1120px; }
     .eyebrow { margin: 0 0 16px; font-size: 17px; font-weight: 600; color: var(--blue); letter-spacing: 0; }
     h1 { margin: 0; font-size: clamp(44px, 8.2vw, 96px); line-height: 1.02; font-weight: 700; letter-spacing: -.045em; }
-    h1 .shine { display: inline-block; background: linear-gradient(90deg, #0071e3 0%, #2b8cff 30%, #6d8bff 50%, #2b8cff 70%, #0071e3 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 6s linear infinite; padding-bottom: .06em; }
-    @keyframes shine { to { background-position: -200% 0; } }
+    /* Dégradé fixe : un dégradé animé sur du texte disparaît par moments dans Safari */
+    h1 .shine { display: inline-block; color: #0071e3; padding-bottom: .06em; }
+    @supports (-webkit-background-clip: text) or (background-clip: text) {
+      h1 .shine { background: linear-gradient(90deg, #0071e3 0%, #2b8cff 55%, #6d8bff 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+    }
     .lede { margin: 22px auto 0; max-width: 640px; text-wrap: balance; font-size: clamp(18px, 2.1vw, 22px); line-height: 1.42; color: var(--grey); }
     .lede b { color: var(--ink); font-weight: 600; }
 
