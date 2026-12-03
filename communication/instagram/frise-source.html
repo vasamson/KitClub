@@ -23,26 +23,29 @@ body{position:relative;font-family:Inter,sans-serif;color:#1d1d1f;letter-spacing
 
 .tile{position:absolute;top:0;width:1080px;height:1350px}
 .t1{left:0}.t2{left:1080px}.t3{left:2160px}
-/* fil conducteur : une ligne fine, 3 étapes */
-.rail{position:absolute;left:120px;right:120px;top:176px;height:2px;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.12) 6%,rgba(0,0,0,.12) 94%,rgba(0,0,0,0))}
-.step{position:absolute;top:150px;display:flex;align-items:center;gap:20px;padding-right:26px;font-size:26px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#6e6e73;background:transparent}
-.step b{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;font-size:22px;letter-spacing:0;color:#fff;background:#fff;box-shadow:inset 0 0 0 2px rgba(0,0,0,.15)}
-.step.on b{background:#0071e3;box-shadow:0 0 0 10px rgba(0,113,227,.18)}
+/* fil conducteur : 3 étapes en étiquettes de verre reliées par un trait dégradé */
+.rail{position:absolute;left:180px;right:180px;top:181px;height:3px;border-radius:3px;background:linear-gradient(90deg,rgba(0,113,227,.0),rgba(0,113,227,.45) 8%,rgba(109,139,255,.45) 92%,rgba(109,139,255,0))}
+.step{position:absolute;top:128px;display:flex;align-items:center;gap:20px;padding:14px 34px 14px 14px;border-radius:999px;
+ background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(20px);box-shadow:0 24px 50px -18px rgba(10,40,100,.28),inset 0 0 0 2px rgba(255,255,255,.95)}
+.step .ic{display:grid;place-items:center;width:78px;height:78px;border-radius:50%;background:linear-gradient(140deg,#2b8cff,#0058c4);box-shadow:0 10px 24px -6px rgba(0,88,196,.55),inset 0 1px 0 rgba(255,255,255,.35)}
+.step .ic svg{width:36px;height:36px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.step small{display:block;font-size:20px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#0071e3}
+.step b{display:block;margin-top:2px;font-size:34px;font-weight:700;letter-spacing:-.025em;color:#1d1d1f}
 .brand{position:absolute;left:120px;top:1186px;display:flex;align-items:center;gap:16px;font-size:38px;font-weight:700;letter-spacing:-.02em;color:#1d1d1f}
 .brand img{width:42px;height:45px}
 h1{margin:0;font-weight:700;font-size:128px;line-height:1.0;letter-spacing:-.05em}
 .lead{font-size:40px;line-height:1.35;font-weight:400;color:#6e6e73;letter-spacing:-.015em}
 .lead strong{color:#1d1d1f;font-weight:600}
-.t1 h1{position:absolute;left:116px;top:330px}
+.t1 h1{position:absolute;left:116px;top:345px}
 .t1 .lead{position:absolute;left:120px;top:640px;width:780px}
 /* le classement brut, en texte */
 .raw{position:absolute;left:120px;top:830px;width:800px;padding:34px 40px;border-radius:28px;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(24px);box-shadow:0 30px 70px -20px rgba(10,40,100,.22),inset 0 0 0 2px rgba(255,255,255,.9);
  font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:27px;line-height:1.75;letter-spacing:0;color:#1d1d1f;white-space:pre}
 .raw span{color:#a1a1a6}
 /* centre : téléphone + deux visuels */
-.side{position:absolute;width:380px;border-radius:26px;overflow:hidden;box-shadow:0 40px 90px rgba(10,30,70,.22)}
+.side{position:absolute;width:310px;border-radius:24px;overflow:hidden;box-shadow:0 40px 80px -20px rgba(10,30,70,.40),0 0 0 2px rgba(255,255,255,.7)}
 .side img{display:block;width:100%}
-.phone{position:absolute;left:1370px;top:262px;width:500px;height:1000px;border-radius:84px;background:#05070c;padding:18px;
+.phone{position:absolute;left:1410px;top:290px;width:420px;height:880px;border-radius:84px;background:#05070c;padding:18px;
  box-shadow:0 0 0 3px #3a3f4a,0 0 0 5px #10131a,0 70px 140px rgba(10,30,70,.30)}
 .screen{position:relative;width:100%;height:100%;border-radius:68px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
 .island{position:absolute;left:50%;top:20px;width:150px;height:44px;margin-left:-75px;border-radius:24px;background:#05070c;z-index:3}
@@ -56,10 +59,10 @@ h1{margin:0;font-weight:700;font-size:128px;line-height:1.0;letter-spacing:-.05e
 .ig-bar .save{margin-left:auto}
 .ig-likes{padding:0 24px 6px;font-size:19px;font-weight:600;color:#111}
 .ig-time{padding:8px 24px 0;font-size:15px;color:#8e8e93;letter-spacing:.02em;text-transform:uppercase}
-.ig-txt{padding:0 26px;font-size:20px;line-height:1.4;color:#111}
+.ig-txt{padding:0 24px;font-size:18px;line-height:1.4;color:#111}
 .ig-txt b{font-weight:600}
 /* droite */
-.t3 h1{position:absolute;left:116px;top:330px;background:linear-gradient(90deg,#0071e3 0%,#2b8cff 55%,#6d8bff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:14px}
+.t3 h1{position:absolute;left:116px;top:345px;background:linear-gradient(90deg,#0071e3 0%,#2b8cff 55%,#6d8bff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:14px}
 .t3 .lead{position:absolute;left:120px;top:640px;width:800px}
 .formats{position:absolute;left:120px;top:830px;display:flex;gap:14px}
 .formats span{padding:16px 26px;border-radius:999px;font-size:28px;font-weight:500;color:#1d1d1f;background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 2px rgba(0,0,0,.08),0 10px 30px -12px rgba(10,40,100,.25)}
@@ -80,13 +83,13 @@ h1{margin:0;font-weight:700;font-size:128px;line-height:1.0;letter-spacing:-.05e
 <div class="giant">KITCLUB</div>
 <div class="grain"></div>
 <div class="rail"></div>
-<div class="step on" style="left:120px"><b>1</b>Colle</div>
-<div class="step on" style="left:1200px"><b>2</b>Choisis</div>
-<div class="step on" style="left:2280px"><b>3</b>Publie</div>
+<div class="step" style="left:120px"><span class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="4.5" width="12" height="16" rx="2.5"/><path d="M9.5 4.5V3.8c0-.7.5-1.3 1.2-1.3h2.6c.7 0 1.2.6 1.2 1.3v.7M9 10h6M9 13.5h6M9 17h3.5"/></svg></span><span><small>Étape 1</small><b>Colle le classement</b></span></div>
+<div class="step" style="left:1200px"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><path d="M17 13.5v7M13.5 17h7"/></svg></span><span><small>Étape 2</small><b>Choisis ton modèle</b></span></div>
+<div class="step" style="left:2280px"><span class="ic"><svg viewBox="0 0 24 24"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/></svg></span><span><small>Étape 3</small><b>Publie</b></span></div>
 
 <div class="tile t1">
  <h1>Colle ton<br>classement.</h1>
- <div class="lead">Copie les résultats depuis le site de la course. <strong>C’est tout.</strong></div>
+ <div class="lead">Copie-le depuis le site de la course.<br><strong>KitClub repère tes coureurs.</strong></div>
  <div class="raw">1  MARTIN Léo      <span>VC Vilaine   2h41'12</span>
 2  BERNARD Tom     <span>UC Rance     m.t.</span>
 3  PETIT Hugo      <span>VC Vilaine   à 4"</span>
@@ -94,11 +97,11 @@ h1{margin:0;font-weight:700;font-size:128px;line-height:1.0;letter-spacing:-.05e
  <div class="brand"><img src="file:///Users/valentinsamson/Downloads/KitClub/logos/3-symbole/kitclub-symbole-couleur.svg">KitClub</div>
 </div>
 
-<div class="side" style="left:985px;top:400px;transform:perspective(1600px) rotateY(14deg)"><img src="file:///Users/valentinsamson/Downloads/KitClub/assets/exemples/podium-cyclisme.jpg"></div>
-<div class="side" style="left:1855px;top:400px;transform:perspective(1600px) rotateY(-14deg)"><img src="file:///Users/valentinsamson/Downloads/KitClub/assets/exemples/resultats-course-velo.jpg"></div>
+<div class="side" style="left:1118px;top:500px;transform:rotate(-4deg)"><img src="visuels/gauche.jpg"></div>
+<div class="side" style="left:1812px;top:500px;transform:rotate(4deg)"><img src="visuels/droite.jpg"></div>
 <div class="phone"><div class="screen"><div class="island"></div>
  <div class="ig-top"><i></i><div>vc.vilaine<small>Boucles de la Vilaine</small></div></div>
- <img class="shot" src="file:///Users/valentinsamson/Downloads/KitClub/assets/exemples/victoire-club-cycliste.jpg">
+ <img class="shot" src="visuels/centre.jpg">
  <div class="ig-bar">
   <svg viewBox="0 0 24 24" class="like"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 7 4.5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.6 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>
   <svg viewBox="0 0 24 24"><path d="M20.5 11.6a8.4 8.4 0 0 1-12.3 7.5L3.5 20.5l1.4-4.6A8.4 8.4 0 1 1 20.5 11.6z"/></svg>
@@ -106,13 +109,13 @@ h1{margin:0;font-weight:700;font-size:128px;line-height:1.0;letter-spacing:-.05e
   <svg viewBox="0 0 24 24" class="save"><path d="M19 21l-7-5-7 5V4.5A1.5 1.5 0 0 1 6.5 3h11A1.5 1.5 0 0 1 19 4.5z"/></svg>
  </div>
  <div class="ig-likes">214 J’aime</div>
- <div class="ig-txt"><b>vc.vilaine</b> Victoire de Léo aux Boucles de la Vilaine 🏆 Bravo champion !</div>
+ <div class="ig-txt"><b>vc.vilaine</b> Léo s’impose au GP de la Ville 🏆 Quelle course, bravo champion !</div>
  <div class="ig-time">Il y a 2 minutes</div>
 </div></div>
 
 <div class="tile t3">
  <h1>Ton post<br>est prêt.</h1>
- <div class="lead">Aux couleurs de ton club, en <strong>2 minutes</strong>. Prêt à publier.</div>
+ <div class="lead">Logo, couleurs et partenaires du club.<br><strong>En 2 minutes chrono.</strong></div>
  <div class="formats"><span>Post</span><span>Story</span><span>Facebook</span><span>Carrousel</span></div>
  <div class="launch"><p>Ouverture</p><h2>Le 1er janvier <em>2027</em></h2></div>
  <div class="url">kitclub.fr</div>
