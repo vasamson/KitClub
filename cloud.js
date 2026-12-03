@@ -51,7 +51,8 @@ const KC = (() => {
   }
   async function upload(name, blob) {
     const path = `${clubId}/${name}`;
-    const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: blob.type, upsert: true });
+    // Les noms de fichiers sont uniques : le navigateur peut les garder en cache un an (moins de bande passante)
+    const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: blob.type, upsert: true, cacheControl: '31536000' });
     fail(error);
     return path;
   }
@@ -185,10 +186,12 @@ const KC = (() => {
   }
 
   /* ---------- Photothèque (utilisée par photos.js) ---------- */
-  async function addPhoto(blob, kind, w, h) {
+  const thumbPath = (path) => path.replace(/\.(jpg|png)$/, '-t.jpg');
+  async function addPhoto(blob, kind, w, h, thumb) {
     const id = crypto.randomUUID();
     const ext = blob.type === 'image/png' ? 'png' : 'jpg';
     const path = await upload(`${id}.${ext}`, blob);
+    if (thumb) await upload(`${id}-t.jpg`, thumb).catch(() => {});
     const { error } = await sb.from('photos').insert({ id, club_id: clubId, kind, path, width: w, height: h });
     if (error) { removeFile(path); throw error; }
     return id;
@@ -202,11 +205,15 @@ const KC = (() => {
     const { data } = await sb.from('photos').select('path').eq('id', id).maybeSingle();
     return data ? download(data.path) : '';
   }
+  // Miniature pour les grilles de photos (environ 30 Ko au lieu de 400) ; la photo entière si elle n'existe pas
+  async function thumbUrl(row) {
+    return (await download(thumbPath(row.path))) || download(row.path);
+  }
   async function removePhoto(id) {
     const { data } = await sb.from('photos').select('path').eq('id', id).maybeSingle();
     if (!data) return;
     fail((await sb.from('photos').delete().eq('id', id)).error);
-    removeFile(data.path);
+    sb.storage.from(BUCKET).remove([data.path, thumbPath(data.path)]);
   }
 
   /* ---------- Connexion / inscription ---------- */
@@ -215,7 +222,7 @@ const KC = (() => {
   return {
     sb, base, session, load, saveKit, setLogo, clearLogo, saveVisual, deleteVisual,
     team, invite, cancelInvite, removeMember, redeem,
-    addPhoto, listPhotos, photoUrl, removePhoto, signOut,
+    addPhoto, listPhotos, photoUrl, thumbUrl, removePhoto, signOut,
     get clubId() { return clubId; },
   };
 })();

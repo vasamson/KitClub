@@ -474,7 +474,7 @@ async function paintPhotos() {
   list.forEach((p) => {
     const fig = document.createElement('figure'); fig.className = 'photo';
     const img = document.createElement('img'); img.alt = ''; img.loading = 'lazy';
-    PCPhotos.url(p.id).then((u) => { if (u) img.src = u; });
+    PCPhotos.thumb(p).then((u) => { if (u) img.src = u; });
     const del = document.createElement('button'); del.type = 'button'; del.className = 'photo__del';
     del.setAttribute('aria-label', 'Supprimer la photo'); del.innerHTML = '<svg><use href="#i-trash"/></svg>';
     del.addEventListener('click', async () => {

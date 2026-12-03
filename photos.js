@@ -3,23 +3,24 @@
 // le club les retrouve sur tous ses appareils.
 
 const PCPhotos = (() => {
-  const MAX = 1800; // côté le plus long, en pixels
+  const MAX = 1600; // côté le plus long, en pixels (les visuels font 1080 px de large)
+  const THUMB = 420; // miniature pour la photothèque
   const KINDS = { photo: 'photo', logo: 'logo', cut: 'detourage', detourage: 'detourage' };
 
   // Réduit la photo et la convertit en JPEG (ou PNG si elle a de la transparence, pour les logos)
-  function compress(file, keepAlpha) {
+  function compress(file, keepAlpha, max = MAX, quality = 0.84) {
     return new Promise((res, rej) => {
       const url = URL.createObjectURL(file);
       const img = new Image();
       img.onload = () => {
-        const r = Math.min(1, MAX / Math.max(img.width, img.height));
+        const r = Math.min(1, max / Math.max(img.width, img.height));
         const c = document.createElement('canvas');
         c.width = Math.round(img.width * r);
         c.height = Math.round(img.height * r);
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
         URL.revokeObjectURL(url);
         c.toBlob((b) => (b ? res({ blob: b, w: c.width, h: c.height }) : rej(new Error('compression'))),
-          keepAlpha ? 'image/png' : 'image/jpeg', 0.85);
+          keepAlpha ? 'image/png' : 'image/jpeg', quality);
       };
       img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Image illisible.')); };
       img.src = url;
@@ -33,15 +34,19 @@ const PCPhotos = (() => {
     // Ajoute une photo. kind = 'photo' (photos de course), 'logo' (logos partenaires) ou 'cut' (détourage)
     async add(file, kind = 'photo') {
       if (!/^image\//.test(file.type)) throw new Error('Ce fichier n’est pas une image.');
-      const keepAlpha = kind !== 'photo' || file.type === 'image/png' || file.type === 'image/svg+xml';
+      // Photos de course toujours en JPEG (un PNG de photo pèserait 5 à 10 fois plus lourd)
+      const keepAlpha = kind !== 'photo';
       const { blob, w, h } = await compress(file, keepAlpha);
+      const thumb = kind === 'photo' ? (await compress(file, false, THUMB, 0.72).catch(() => null)) : null;
       try {
-        return await KC.addPhoto(blob, KINDS[kind] || 'photo', w, h);
+        return await KC.addPhoto(blob, KINDS[kind] || 'photo', w, h, thumb && thumb.blob);
       } catch {
         throw new Error('L’envoi de la photo a échoué. Vérifie ta connexion et réessaie.');
       }
     },
-    // Liste des photos, les plus récentes d'abord : [{ id }]
+    // Miniature d'une photo de la liste, pour les grilles
+    thumb(p) { return KC.thumbUrl(p); },
+    // Liste des photos, les plus récentes d'abord : [{ id, path }]
     async list(kind = 'photo') {
       return KC.listPhotos(KINDS[kind] || 'photo');
     },

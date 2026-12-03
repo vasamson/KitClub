@@ -198,7 +198,7 @@ async function paintLibrary() {
     const b = el('button', 'lib-item'); b.type = 'button';
     const img = el('img'); img.alt = p.name || '';
     img.loading = 'lazy';
-    PCPhotos.url(p.id).then((u) => { if (u) img.src = u; });
+    PCPhotos.thumb(p).then((u) => { if (u) img.src = u; });
     b.append(img);
     b.addEventListener('click', () => { setPhoto(libTarget, p.id); closeLibrary(); });
     grid.append(b);
