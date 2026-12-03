@@ -92,6 +92,7 @@ const KC = (() => {
       visuals: visuals.data.map((r) => ({ ...r.content, id: r.id, createdAt: r.created_at, updatedAt: r.updated_at })),
       plan: sub.data.plan,
       created: c.visuals_created,
+      style: c.style || null,
     };
   }
 
@@ -146,6 +147,12 @@ const KC = (() => {
       img.src = url;
     });
   }
+  // Style mémorisé du club (palette, police, filtre…), partagé par tous ses membres
+  async function saveStyle(st) {
+    const { error } = await sb.from('clubs').update({ style: st }).eq('id', clubId);
+    fail(error);
+  }
+
   async function setLogo(file) {
     if (file.type === 'image/svg+xml' || /\.svg$/i.test(file.name || '')) file = await svgToPng(file);
     const old = logoPath;
@@ -260,7 +267,7 @@ const KC = (() => {
   async function signOut() { await sb.auth.signOut(); }
 
   return {
-    sb, base, session, load, saveKit, setLogo, clearLogo, saveVisual, deleteVisual,
+    sb, base, session, load, saveKit, saveStyle, setLogo, clearLogo, saveVisual, deleteVisual,
     team, invite, cancelInvite, removeMember, redeem,
     addPhoto, listPhotos, photoUrl, thumbUrl, removePhoto, signOut, deleteAccount,
     get clubId() { return clubId; },

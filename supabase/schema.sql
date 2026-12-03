@@ -524,3 +524,9 @@ grant insert (email, club) on public.waitlist to anon, authenticated;
 drop policy if exists "waitlist_insert" on public.waitlist;
 create policy "waitlist_insert" on public.waitlist for insert to anon, authenticated
   with check (char_length(email) <= 254 and (club is null or char_length(club) <= 120));
+
+-- ============================================================
+-- Style mémorisé du club (palette, police, filtre… choisis dans l'éditeur), partagé par ses membres
+-- ============================================================
+alter table public.clubs add column if not exists style jsonb
+  check (style is null or (jsonb_typeof(style) = 'object' and pg_column_size(style) < 4000));

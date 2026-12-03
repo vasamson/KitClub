@@ -26,12 +26,15 @@ const club = () => ({
 });
 
 /* ---------- Le visuel en cours ---------- */
-const STYLE = { overlay: 'auto', color: 'c2', force: 0.75, logoWhite: true, filtre: 'naturel', cadre: 'aucun' };
+const STYLE = { overlay: 'auto', color: 'c2', force: 0.75, logoWhite: true, filtre: 'naturel', cadre: 'aucun', titreCouleur: 'blanc', logoPos: 'gauche' };
 // Style mémorisé (sur cet appareil, par club) : appliqué aux nouveaux visuels
 const STYLE_KEY = `kc-style-${data.clubId || 'club'}`;
-const savedStyle = () => { try { return JSON.parse(localStorage.getItem(STYLE_KEY)) || null; } catch { return null; } };
+// Style du club : enregistré en ligne (tout le club), sinon sur cet appareil
+const savedStyle = () => { if (data.style) return data.style; try { return JSON.parse(localStorage.getItem(STYLE_KEY)) || null; } catch { return null; } };
 const params = new URLSearchParams(location.search);
-const existing = data.visuals.find((x) => x.id === params.get('id'));
+// ?copie=<id> : nouveau visuel qui reprend un visuel existant (même style, mêmes textes)
+const copyOf = data.visuals.find((x) => x.id === params.get('copie'));
+const existing = data.visuals.find((x) => x.id === params.get('id')) || (copyOf && JSON.parse(JSON.stringify(copyOf)));
 let v;
 if (existing) {
   v = { ...existing };
@@ -56,7 +59,8 @@ if (!Array.isArray(v.slides) || !v.slides.length) {
 let ci = 0; // diapo affichée
 let sl = v.slides[0];
 const view = (i = ci) => PCT.slide(v, i);
-let dirty = !existing;
+if (copyOf) { delete v.id; delete v.createdAt; delete v.updatedAt; }
+let dirty = !existing || !!copyOf;
 let slot = 0; // case photo sélectionnée
 
 /* ---------- Aperçu ---------- */
@@ -380,21 +384,37 @@ function paintStyle() {
   chips('#filtres', Object.entries(PCT.FILTERS).map(([k, f]) => [k, f.label]), 'filtre');
   chips('#cadres', Object.entries(PCT.FRAMES), 'cadre');
   $('#grain').checked = !!v.style.grain;
+  chips('#tcols', Object.entries(PCT.TITLE_COLORS), 'titreCouleur');
+  chips('#logopos', Object.entries(PCT.LOGO_POS), 'logoPos');
+  $('#tsize').value = v.style.titreTaille || 1;
+  $('#lsize').value = v.style.logoTaille || 1;
   $('#force').value = v.style.force;
   $('#logo-white').checked = v.style.logoWhite !== false;
   $('#sponsors').checked = v.sponsors !== false;
 }
+$('#tsize').addEventListener('input', (e) => { v.style.titreTaille = +e.target.value; changed(true); });
+$('#lsize').addEventListener('input', (e) => { v.style.logoTaille = +e.target.value; changed(true); });
 $('#grain').addEventListener('change', (e) => { v.style.grain = e.target.checked; changed(true); });
 const styleNote = (t) => { const n = $('#style-note'); n.textContent = t; n.classList.add('is-ok'); setTimeout(() => n.classList.remove('is-ok'), 2500); };
-$('#style-save').addEventListener('click', () => {
+async function storeStyle(st) {
+  try {
+    await KC.saveStyle(st); data.style = st; localStorage.removeItem(STYLE_KEY);
+    return true;
+  } catch (err) {
+    console.warn('Style du club non enregistré en ligne :', err.message);
+    if (st) localStorage.setItem(STYLE_KEY, JSON.stringify(st)); else localStorage.removeItem(STYLE_KEY);
+    return false;
+  }
+}
+$('#style-save').addEventListener('click', async () => {
   const { behind, ...keep } = v.style;
-  localStorage.setItem(STYLE_KEY, JSON.stringify(keep));
-  styleNote('Style mémorisé : tes prochains visuels partiront de ces réglages.');
+  const club = await storeStyle(keep);
+  styleNote(club ? 'Style mémorisé pour tout le club : les prochains visuels partiront de ces réglages.' : 'Style mémorisé sur cet appareil.');
 });
-$('#style-reset').addEventListener('click', () => {
+$('#style-reset').addEventListener('click', async () => {
   v.style = { ...STYLE, behind: v.style.behind };
-  localStorage.removeItem(STYLE_KEY);
   paintStyle(); changed(true);
+  await storeStyle(null);
   styleNote('Style remis à zéro (couleurs et police du club).');
 });
 $('#force').addEventListener('input', (e) => { v.style.force = +e.target.value; changed(true); });

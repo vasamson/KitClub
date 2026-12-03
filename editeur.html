@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="fonts/titres.css?v=1">
   <link rel="stylesheet" href="styles.css?v=24">
-  <link rel="stylesheet" href="app.css?v=30">
+  <link rel="stylesheet" href="app.css?v=31">
 </head>
 <body class="app-body editor-body">
 
@@ -84,32 +84,45 @@
 
     <section class="ctrl__group">
       <h2>4. Le style</h2>
-      <p class="ctrl__label">Palette</p>
+      <h3 class="ctrl__sub">Couleurs</h3>
       <div class="pals" id="palettes" role="radiogroup" aria-label="Palette de couleurs"></div>
       <div class="pick-row">
         <label class="pick"><input type="color" id="pick-c1"><span>Couleur principale</span></label>
         <label class="pick"><input type="color" id="pick-c2"><span>Couleur de fond</span></label>
       </div>
-      <p class="ctrl__label">Police des titres</p>
-      <div class="chips-row" id="fonts" role="radiogroup" aria-label="Police des titres"></div>
-      <label class="switch"><input type="checkbox" id="italic" checked><span class="switch__ui" aria-hidden="true"></span><span>Titres en italique</span></label>
-      <p class="ctrl__label">Effet sur la photo</p>
+
+      <h3 class="ctrl__sub">Titre</h3>
+      <div class="chips-row" id="fonts" role="radiogroup" aria-label="Police du titre"></div>
+      <p class="ctrl__label">Couleur du titre</p>
+      <div class="chips-row" id="tcols" role="radiogroup" aria-label="Couleur du titre"></div>
+      <label class="range"><span>Taille du titre</span><input type="range" id="tsize" min="0.55" max="1" step="0.05"></label>
+      <label class="switch"><input type="checkbox" id="italic" checked><span class="switch__ui" aria-hidden="true"></span><span>Titre en italique</span></label>
+
+      <h3 class="ctrl__sub">Photo</h3>
+      <p class="ctrl__label">Effet</p>
       <div class="chips-row" id="overlays" role="radiogroup" aria-label="Effet sur la photo"></div>
       <p class="ctrl__label">Couleur de l'effet</p>
       <div class="chips-row" id="colors" role="radiogroup" aria-label="Couleur de l'effet"></div>
       <label class="range"><span>Intensité</span><input type="range" id="force" min="0" max="1" step="0.01"></label>
-      <p class="ctrl__label">Filtre photo</p>
+      <p class="ctrl__label">Filtre</p>
       <div class="chips-row" id="filtres" role="radiogroup" aria-label="Filtre photo"></div>
+
+      <h3 class="ctrl__sub">Logo</h3>
+      <div class="chips-row" id="logopos" role="radiogroup" aria-label="Position du logo"></div>
+      <label class="range"><span>Taille du logo</span><input type="range" id="lsize" min="0.5" max="1.6" step="0.05"></label>
+      <label class="switch"><input type="checkbox" id="logo-white" checked><span class="switch__ui" aria-hidden="true"></span><span>Logo en blanc</span></label>
+
+      <h3 class="ctrl__sub">Finitions</h3>
       <p class="ctrl__label">Cadre</p>
       <div class="chips-row" id="cadres" role="radiogroup" aria-label="Cadre"></div>
       <label class="switch"><input type="checkbox" id="grain"><span class="switch__ui" aria-hidden="true"></span><span>Grain argentique</span></label>
-      <label class="switch"><input type="checkbox" id="logo-white" checked><span class="switch__ui" aria-hidden="true"></span><span>Logo en blanc</span></label>
       <label class="switch"><input type="checkbox" id="sponsors" checked><span class="switch__ui" aria-hidden="true"></span><span>Afficher les partenaires</span></label>
+
       <div class="style-act">
         <button type="button" class="pill pill--line pill--sm" id="style-save">Mémoriser ce style</button>
         <button type="button" class="pill pill--line pill--sm" id="style-reset">Réinitialiser</button>
       </div>
-      <p class="ctrl__hint" id="style-note">Le style mémorisé sera appliqué à tes prochains visuels sur cet appareil.</p>
+      <p class="ctrl__hint" id="style-note">Le style mémorisé s’applique aux prochains visuels de tout le club.</p>
       <p class="ctrl__hint">Logo, couleurs par défaut et partenaires viennent du <a href="tableau-de-bord.html#kit" class="more more--plain">kit du club</a>.</p>
     </section>
   </aside>
@@ -164,11 +177,11 @@
 
 <script src="vendor/supabase.js?v=2120"></script>
 <script src="config.js?v=13"></script>
-<script src="cloud.js?v=5"></script>
+<script src="cloud.js?v=6"></script>
 <script src="photos.js?v=11"></script>
-<script src="templates.js?v=21"></script>
+<script src="templates.js?v=22"></script>
 <script src="detourage.js?v=9"></script>
-<script src="editeur.js?v=17"></script>
+<script src="editeur.js?v=18"></script>
 <script src="protect.js?v=1" defer></script>
 </body>
 </html>

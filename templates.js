@@ -23,8 +23,12 @@ const PCT = (() => {
     froid: { label: 'Froid', f: 'saturate(.8) contrast(1.12) brightness(1.04) hue-rotate(-8deg)' },
     vintage: { label: 'Vintage', f: 'sepia(.5) contrast(.92) saturate(.8) brightness(1.06)' },
   };
+  const LOGO_POS = { gauche: 'À gauche', centre: 'Au centre', droite: 'À droite', aucun: 'Masqué' };
+  const TITLE_COLORS = { blanc: 'Blanc', principale: 'Couleur principale', contour: 'Contour' };
   const FRAMES = { aucun: 'Aucun', lisere: 'Liseré', bande: 'Bande', coins: 'Coins' };
   let FILT = ''; // filtre photo du visuel en cours de dessin
+  let TSZ = 1; // taille des titres (1 = automatique)
+  let TCOL = ''; // couleur des titres : '' = blanc, une couleur, ou 'contour'
   let FT = FONTS.barlow; // police de titre du visuel en cours de dessin
   let ITAL = true;
   const TEXT = '"Inter", -apple-system, Arial, sans-serif';
@@ -325,7 +329,14 @@ const PCT = (() => {
       y += z * lh;
       const w = ctx.measureText(l).width;
       const x = o.align === 'left' ? box.x : o.align === 'right' ? box.x + box.w - w : box.x + (box.w - w) / 2;
-      ctx.fillText(l, x, y - z * 0.1);
+      if (o.title && TCOL === 'contour') {
+        ctx.save(); ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = Math.max(2, z * 0.035); ctx.lineJoin = 'round';
+        ctx.strokeText(l, x, y - z * 0.1); ctx.restore();
+      } else {
+        if (o.title && TCOL) { ctx.save(); ctx.fillStyle = TCOL; }
+        ctx.fillText(l, x, y - z * 0.1);
+        if (o.title && TCOL) ctx.restore();
+      }
     });
     return total;
   }
@@ -365,7 +376,12 @@ const PCT = (() => {
     });
     return best.join('\n');
   }
-  const stackAuto = (ctx, text, box, o = {}) => stack(ctx, autoWrap(ctx, text, box, o), box, { uniform: true, ...o });
+  // Titres : taille réglable (TSZ) et rendu (blanc, couleur principale ou contour) choisis dans l'éditeur
+  const stackAuto = (ctx, text, box, o = {}) => {
+    const k = TSZ; const b = k < 1 ? { ...box, w: box.w * k } : box;
+    const oo = { uniform: true, ...o, max: (o.max || box.h) * k, title: true };
+    return stack(ctx, autoWrap(ctx, text, b, oo), b, oo);
+  };
 
   // Texte en capitales espacées (petites étiquettes) ; renvoie la largeur
   function spaced(ctx, text, x, y, sp, align = 'left') {
@@ -432,13 +448,20 @@ const PCT = (() => {
   // Logo du club en haut, en blanc s'il est détouré ; sinon le nom du club
   function logoTop(S, y, h, x = S.W / 2, align = 'center') {
     const { ctx } = S;
+    const pos = S.style.logoPos || 'gauche';
+    if (pos === 'aucun') return;
+    h *= Math.min(1.6, Math.max(0.5, +S.style.logoTaille || 1));
+    // Logo du haut (calé à gauche dans les modèles) : déplaçable au centre ou à droite
+    const main = align === 'left' && x === S.m;
+    if (main && pos === 'centre') { x = S.W / 2; align = 'center'; }
+    if (main && pos === 'droite') { x = S.W - S.m; align = 'right'; }
     if (S.logo) {
       let lh = h; let lw = (S.logo.width / S.logo.height) * lh;
       if (lw > S.W * 0.42) { lw = S.W * 0.42; lh = (S.logo.height / S.logo.width) * lw; }
       const t = document.createElement('canvas'); t.width = Math.ceil(lw); t.height = Math.ceil(lh);
       const tx = t.getContext('2d'); tx.drawImage(S.logo, 0, 0, lw, lh);
       if (S.style.logoWhite !== false && hasAlpha(S.logo)) { tx.globalCompositeOperation = 'source-in'; tx.fillStyle = '#fff'; tx.fillRect(0, 0, lw, lh); }
-      const lx = align === 'left' ? x : x - lw / 2;
+      const lx = align === 'left' ? x : align === 'right' ? x - lw : x - lw / 2;
       shadow(ctx, S.s); ctx.drawImage(t, lx, y + (h - lh) / 2); shadow(ctx, S.s, false);
       return;
     }
@@ -1311,9 +1334,11 @@ const PCT = (() => {
     S.ctx.clearRect(0, 0, S.W, S.H);
     FT = FONTS[S.style.font] || FONTS.barlow; ITAL = S.style.italic !== false;
     FILT = (FILTERS[S.style.filtre] || FILTERS.naturel).f;
-    try { (TPL[v.tpl] || TPL.victoire).draw(S); finish(S); } finally { FT = FONTS.barlow; ITAL = true; FILT = ''; }
+    TSZ = Math.min(1.15, Math.max(0.55, +S.style.titreTaille || 1));
+    TCOL = S.style.titreCouleur === 'principale' ? lift(S.c1) : S.style.titreCouleur === 'contour' ? 'contour' : '';
+    try { (TPL[v.tpl] || TPL.victoire).draw(S); finish(S); } finally { FT = FONTS.barlow; ITAL = true; FILT = ''; TSZ = 1; TCOL = ''; }
     return canvas;
   }
 
-  return { FORMATS, FONTS, FILTERS, FRAMES, TPL, LIST, CATS, NEW, render, sample, parseRanking, ordinal, defaults, migrate, slide, season };
+  return { FORMATS, FONTS, FILTERS, FRAMES, LOGO_POS, TITLE_COLORS, TPL, LIST, CATS, NEW, render, sample, parseRanking, ordinal, defaults, migrate, slide, season };
 })();

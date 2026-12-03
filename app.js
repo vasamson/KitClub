@@ -440,7 +440,10 @@ function paintLibrary() {
         .then(() => { data.visuals.splice(data.visuals.indexOf(vis), 1); paintAll(); })
         .catch(() => flash('Suppression impossible. Réessaie.', true));
     });
-    actions.append(open, del);
+    const copy = document.createElement('a');
+    copy.href = `editeur.html?copie=${encodeURIComponent(vis.id)}`;
+    copy.textContent = 'Dupliquer';
+    actions.append(open, copy, del);
     card.append(actions);
     lib.append(card);
   });
