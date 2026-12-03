@@ -365,3 +365,7 @@ section.guide-hero:not(#faq) > .wrap > .eyebrow { text-align: left; margin-inlin
 .prose li::marker { color: var(--blue); }
 .prose ul + p, .prose ol + p, .prose table + p { margin-top: 18px; }
 .guide-faq .headline { margin-left: 0; }
+/* Pied de page : lien Instagram sous la marque */
+.sfoot__ig { display: inline-flex; align-items: center; gap: 9px; margin-top: 18px; font-size: 14px; font-weight: 500; color: var(--ink); }
+.sfoot__ig .ig { width: 26px; height: 26px; border-radius: 8px; }
+.sfoot__ig:hover span { text-decoration: underline; }

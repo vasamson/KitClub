@@ -195,3 +195,9 @@ table, .plan__price, .sub__price, .usage__big, .stat-line b { font-variant-numer
 .offers__note + .paylogos { justify-content: flex-start; margin-top: 10px; }
 .paylogos svg * { stroke: none; }
 .fineprint:has(+ .paylogos) { text-align: center; }
+/* Lien Instagram (icône aux couleurs officielles) */
+.ig { display: inline-grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 6px; background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%); vertical-align: -5px; }
+.ig svg { width: 72%; height: 72%; fill: none; stroke: #fff; stroke-width: 2.1; }
+.ig svg .ig__dot { fill: #fff; stroke: none; }
+.ig-link { display: inline-flex !important; align-items: center; gap: 6px; vertical-align: middle; }
+.ig-link .ig { width: 17px; height: 17px; border-radius: 5px; vertical-align: 0; }
