@@ -3,37 +3,37 @@
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:3240px;height:1350px;overflow:hidden}
-body{position:relative;font-family:Inter,sans-serif;color:#f5f5f7;letter-spacing:-.025em;-webkit-font-smoothing:antialiased;
+body{position:relative;font-family:Inter,sans-serif;color:#1d1d1f;letter-spacing:-.025em;-webkit-font-smoothing:antialiased;
  background:
-  radial-gradient(1400px 900px at 1620px 640px, rgba(0,113,227,.30), transparent 65%),
-  radial-gradient(900px 600px at 300px 1300px, rgba(43,140,255,.10), transparent 70%),
-  radial-gradient(900px 600px at 3000px 80px, rgba(109,139,255,.12), transparent 70%),
-  linear-gradient(180deg,#070b16 0%,#0b1326 55%,#070b16 100%)}
+  radial-gradient(1300px 850px at 1620px 680px, rgba(0,113,227,.13), transparent 65%),
+  radial-gradient(900px 600px at 250px 1250px, rgba(43,140,255,.06), transparent 70%),
+  radial-gradient(900px 600px at 3000px 120px, rgba(109,139,255,.08), transparent 70%),
+  #ffffff}
 /* trame très fine pour la matière */
-body:after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px);background-size:6px 6px;pointer-events:none}
+
 .tile{position:absolute;top:0;width:1080px;height:1350px}
 .t1{left:0}.t2{left:1080px}.t3{left:2160px}
 /* fil conducteur : une ligne fine, 3 étapes */
-.rail{position:absolute;left:120px;right:120px;top:176px;height:2px;background:linear-gradient(90deg,rgba(255,255,255,.0),rgba(255,255,255,.22) 6%,rgba(255,255,255,.22) 94%,rgba(255,255,255,0))}
-.step{position:absolute;top:150px;display:flex;align-items:center;gap:20px;padding-right:26px;font-size:26px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:rgba(245,245,247,.62);background:transparent}
-.step b{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;font-size:22px;letter-spacing:0;color:#fff;background:#0b1326;box-shadow:inset 0 0 0 2px rgba(255,255,255,.28)}
+.rail{position:absolute;left:120px;right:120px;top:176px;height:2px;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.12) 6%,rgba(0,0,0,.12) 94%,rgba(0,0,0,0))}
+.step{position:absolute;top:150px;display:flex;align-items:center;gap:20px;padding-right:26px;font-size:26px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#6e6e73;background:transparent}
+.step b{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;font-size:22px;letter-spacing:0;color:#fff;background:#fff;box-shadow:inset 0 0 0 2px rgba(0,0,0,.15)}
 .step.on b{background:#0071e3;box-shadow:0 0 0 10px rgba(0,113,227,.18)}
-.brand{position:absolute;left:120px;top:1186px;display:flex;align-items:center;gap:16px;font-size:38px;font-weight:700;letter-spacing:-.02em;color:#f5f5f7}
+.brand{position:absolute;left:120px;top:1186px;display:flex;align-items:center;gap:16px;font-size:38px;font-weight:700;letter-spacing:-.02em;color:#1d1d1f}
 .brand img{width:42px;height:45px}
 h1{margin:0;font-weight:700;font-size:128px;line-height:1.0;letter-spacing:-.05em}
-.lead{font-size:40px;line-height:1.35;font-weight:400;color:rgba(245,245,247,.62);letter-spacing:-.015em}
-.lead strong{color:#f5f5f7;font-weight:600}
+.lead{font-size:40px;line-height:1.35;font-weight:400;color:#6e6e73;letter-spacing:-.015em}
+.lead strong{color:#1d1d1f;font-weight:600}
 .t1 h1{position:absolute;left:116px;top:330px}
 .t1 .lead{position:absolute;left:120px;top:640px;width:780px}
 /* le classement brut, en texte */
-.raw{position:absolute;left:120px;top:830px;width:800px;padding:34px 40px;border-radius:28px;background:rgba(255,255,255,.045);box-shadow:inset 0 0 0 2px rgba(255,255,255,.08);
- font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:27px;line-height:1.75;letter-spacing:0;color:rgba(245,245,247,.72);white-space:pre}
-.raw span{color:rgba(245,245,247,.38)}
+.raw{position:absolute;left:120px;top:830px;width:800px;padding:34px 40px;border-radius:28px;background:#f5f5f7;box-shadow:inset 0 0 0 2px rgba(0,0,0,.04);
+ font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:27px;line-height:1.75;letter-spacing:0;color:#1d1d1f;white-space:pre}
+.raw span{color:#a1a1a6}
 /* centre : téléphone + deux visuels */
-.side{position:absolute;width:380px;border-radius:26px;overflow:hidden;opacity:.9;box-shadow:0 50px 100px rgba(0,0,0,.5)}
+.side{position:absolute;width:380px;border-radius:26px;overflow:hidden;box-shadow:0 40px 90px rgba(10,30,70,.22)}
 .side img{display:block;width:100%}
 .phone{position:absolute;left:1370px;top:262px;width:500px;height:1000px;border-radius:84px;background:#05070c;padding:18px;
- box-shadow:0 0 0 3px #2a2f3a,0 0 0 5px #10131a,0 80px 160px rgba(0,0,0,.65),0 0 140px rgba(0,113,227,.25)}
+ box-shadow:0 0 0 3px #3a3f4a,0 0 0 5px #10131a,0 70px 140px rgba(10,30,70,.30)}
 .screen{position:relative;width:100%;height:100%;border-radius:68px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
 .island{position:absolute;left:50%;top:20px;width:150px;height:44px;margin-left:-75px;border-radius:24px;background:#05070c;z-index:3}
 .ig-top{height:140px;padding:78px 24px 0;display:flex;align-items:center;gap:14px;color:#111;font-size:22px;font-weight:600;letter-spacing:-.01em}
@@ -49,15 +49,15 @@ h1{margin:0;font-weight:700;font-size:128px;line-height:1.0;letter-spacing:-.05e
 .ig-txt{padding:0 26px;font-size:20px;line-height:1.4;color:#111}
 .ig-txt b{font-weight:600}
 /* droite */
-.t3 h1{position:absolute;left:116px;top:330px;background:linear-gradient(95deg,#4da3ff 0%,#7fb6ff 50%,#a9b9ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:14px}
+.t3 h1{position:absolute;left:116px;top:330px;background:linear-gradient(90deg,#0071e3 0%,#2b8cff 55%,#6d8bff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:14px}
 .t3 .lead{position:absolute;left:120px;top:640px;width:800px}
 .formats{position:absolute;left:120px;top:830px;display:flex;gap:14px}
-.formats span{padding:16px 26px;border-radius:999px;font-size:28px;font-weight:500;color:rgba(245,245,247,.82);box-shadow:inset 0 0 0 2px rgba(255,255,255,.16)}
-.launch{position:absolute;left:120px;top:1000px;width:840px;padding-top:40px;border-top:2px solid rgba(255,255,255,.12)}
-.launch p{margin:0;font-size:30px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:rgba(245,245,247,.55)}
+.formats span{padding:16px 26px;border-radius:999px;font-size:28px;font-weight:500;color:#1d1d1f;box-shadow:inset 0 0 0 2px rgba(0,0,0,.12)}
+.launch{position:absolute;left:120px;top:1000px;width:840px;padding-top:40px;border-top:2px solid rgba(0,0,0,.08)}
+.launch p{margin:0;font-size:30px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:#86868b}
 .launch h2{margin:10px 0 0;font-size:64px;font-weight:700;letter-spacing:-.04em}
-.launch h2 em{font-style:normal;color:#4da3ff}
-.url{position:absolute;right:120px;top:1196px;font-size:34px;font-weight:600;color:rgba(245,245,247,.75);letter-spacing:-.01em}
+.launch h2 em{font-style:normal;color:#0071e3}
+.url{position:absolute;right:120px;top:1196px;font-size:34px;font-weight:600;color:#6e6e73;letter-spacing:-.01em}
 </style></head><body>
 <div class="rail"></div>
 <div class="step on" style="left:120px"><b>1</b>Colle</div>
@@ -71,7 +71,7 @@ h1{margin:0;font-weight:700;font-size:128px;line-height:1.0;letter-spacing:-.05e
 2  BERNARD Tom     <span>UC Rance     m.t.</span>
 3  PETIT Hugo      <span>VC Vilaine   à 4"</span>
 4  DURAND Noé      <span>AC Brocéliande</span></div>
- <div class="brand"><img src="file:///Users/valentinsamson/Downloads/KitClub/logos/3-symbole/kitclub-symbole-sombre.svg">KitClub</div>
+ <div class="brand"><img src="file:///Users/valentinsamson/Downloads/KitClub/logos/3-symbole/kitclub-symbole-couleur.svg">KitClub</div>
 </div>
 
 <div class="side" style="left:985px;top:400px;transform:perspective(1600px) rotateY(14deg)"><img src="file:///Users/valentinsamson/Downloads/KitClub/assets/exemples/podium-cyclisme.jpg"></div>
