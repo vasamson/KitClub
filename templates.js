@@ -163,7 +163,29 @@ const PCT = (() => {
     const r2 = ctx.createRadialGradient(x + w * 0.1, y + h * 0.95, 0, x + w * 0.1, y + h * 0.95, Math.max(w, h) * 0.6);
     r2.addColorStop(0, rgba(c1, 0.35)); r2.addColorStop(1, rgba(c1, 0));
     ctx.fillStyle = r2; ctx.fillRect(x, y, w, h);
+    // Écharpe de maillot : deux bandes diagonales aux couleurs du club, qui traversent le haut
+    const D = Math.max(w, h);
+    ctx.translate(x + w * 0.62, y + h * 0.3); ctx.rotate(-0.42);
+    const band = (off, bw, a) => {
+      const g2 = ctx.createLinearGradient(0, off - bw / 2, 0, off + bw / 2);
+      g2.addColorStop(0, rgba(lift(c1), 0)); g2.addColorStop(0.18, rgba(lift(c1), a)); g2.addColorStop(0.82, rgba(lift(c1), a * 0.75)); g2.addColorStop(1, rgba(lift(c1), 0));
+      ctx.fillStyle = g2; ctx.fillRect(-D, off - bw / 2, D * 2, bw);
+    };
+    band(0, D * 0.2, 0.55); band(D * 0.17, D * 0.05, 0.35); band(-D * 0.15, D * 0.025, 0.28);
+    // Lignes de vitesse fines, parallèles à l'écharpe
+    let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    for (let i = 0; i < 26; i++) {
+      const yy = (rnd() - 0.5) * D * 1.4; const len = D * (0.15 + rnd() * 0.5); const xx = (rnd() - 0.5) * D * 1.6;
+      const lg = ctx.createLinearGradient(xx, 0, xx + len, 0);
+      const al = 0.04 + rnd() * 0.1;
+      lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(0.5, `rgba(255,255,255,${al})`); lg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = lg; ctx.fillRect(xx, yy, len, Math.max(1, D * (0.0015 + rnd() * 0.003)));
+    }
     ctx.restore();
+    // Le bas reste profond pour le texte
+    const b = ctx.createLinearGradient(0, y + h * 0.45, 0, y + h);
+    b.addColorStop(0, 'rgba(0,0,0,0)'); b.addColorStop(1, 'rgba(0,0,0,.35)');
+    ctx.fillStyle = b; ctx.fillRect(x, y, w, h);
     grain(ctx, x, y, w, h, 0.05);
   }
 
@@ -1159,11 +1181,12 @@ const PCT = (() => {
 
   // Ordre d'affichage, et filtres pour trouver le bon modèle
   const LIST = ['victoire', 'podium', 'resultats', 'citation', 'bilan', 'affiche', 'engages', 'programme', 'info', 'bienvenue', 'recrute', 'trio', 'chiffre', 'merci', 'partenaires'];
+  const NEW = ['citation', 'bilan', 'programme', 'info', 'bienvenue', 'recrute'];
   const CATS = [
     { id: 'resultats', nom: 'Résultats', tpls: ['victoire', 'podium', 'resultats', 'citation', 'bilan'] },
     { id: 'annonces', nom: 'Annonces', tpls: ['affiche', 'engages', 'programme', 'info'] },
     { id: 'club', nom: 'Vie du club', tpls: ['bienvenue', 'recrute', 'trio', 'chiffre', 'bilan'] },
-    { id: 'merci', nom: 'Remerciements', tpls: ['merci', 'partenaires'] },
+    { id: 'merci', nom: 'Merci', tpls: ['merci', 'partenaires'] },
   ];
 
   // Anciens visuels (avant les modèles photo) → modèle équivalent
@@ -1237,5 +1260,5 @@ const PCT = (() => {
     return canvas;
   }
 
-  return { FORMATS, TPL, LIST, CATS, render, sample, parseRanking, ordinal, defaults, migrate, slide, season };
+  return { FORMATS, TPL, LIST, CATS, NEW, render, sample, parseRanking, ordinal, defaults, migrate, slide, season };
 })();

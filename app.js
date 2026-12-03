@@ -473,17 +473,26 @@ $('#logout').addEventListener('click', async (e) => {
 /* ---------- Démarrage ---------- */
 /* ---------- Créer un visuel : les modèles, avec leur aperçu ---------- */
 let kindCat = 'tous';
+let kindsKey = '';
+// Échelle de rendu : nette sur écran Retina, sans dessiner plus grand que nécessaire
+const thumbScale = (w) => Math.min(0.6, Math.max(0.22, ((w || 300) * (window.devicePixelRatio || 1)) / 1080));
 function paintKinds() {
   const box = $('#kinds-app');
+  const kit = kitFor();
+  const key = JSON.stringify([kit.club, kit.c1, kit.c2, kit.logo, kit.sponsors, (kit.riders || []).length]);
+  if (key === kindsKey && box.children.length) { paintQuick(kit, key); return; }
+  kindsKey = key;
   box.innerHTML = '';
   const inCat = (id) => kindCat === 'tous' || (PCT.CATS.find((c) => c.id === kindCat) || { tpls: [] }).tpls.includes(id);
   // Filtres : Tous, Résultats, Annonces, Vie du club, Remerciements
   const cats = $('#kinds-cats');
   if (cats) {
     cats.innerHTML = '';
-    [{ id: 'tous', nom: 'Tous' }, ...PCT.CATS].forEach((c) => {
+    [{ id: 'tous', nom: 'Tous', tpls: PCT.LIST }, ...PCT.CATS].forEach((c) => {
       const f = document.createElement('button');
-      f.type = 'button'; f.className = 'chip'; f.textContent = c.nom;
+      f.type = 'button'; f.className = 'chip';
+      f.append(c.nom);
+      const n = document.createElement('small'); n.textContent = c.tpls.length; f.append(n);
       f.setAttribute('aria-pressed', String(c.id === kindCat));
       f.addEventListener('click', () => {
         kindCat = c.id;
@@ -493,17 +502,35 @@ function paintKinds() {
       cats.append(f);
     });
   }
-  PCT.LIST.forEach((id) => {
+  PCT.LIST.forEach((id, i) => {
     const t = PCT.TPL[id];
     const b = document.createElement('button');
     b.type = 'button'; b.dataset.openNew = id; b.hidden = !inCat(id);
+    b.style.setProperty('--i', i);
+    const fig = document.createElement('span'); fig.className = 'kind__fig';
     const cv = document.createElement('canvas');
+    fig.append(cv);
+    const go = document.createElement('i'); go.className = 'kind__go'; go.textContent = 'Utiliser'; fig.append(go);
     const name = document.createElement('b'); name.textContent = t.nom;
+    if ((PCT.NEW || []).includes(id)) { const nb = document.createElement('em'); nb.className = 'kind__new'; nb.textContent = 'Nouveau'; name.append(nb); }
     const desc = document.createElement('span'); desc.textContent = t.desc;
-    b.append(cv, name, desc);
+    b.append(fig, name, desc);
     box.append(b);
-    const ex = PCT.sample(id, kitFor());
-    PCT.render(cv, ex.v, ex.club, 0.3).catch(() => {});
+    const ex = PCT.sample(id, kit);
+    PCT.render(cv, ex.v, ex.club, thumbScale(box.clientWidth / 4)).then(() => cv.classList.add('is-ready')).catch(() => {});
+  });
+  paintQuick(kit, key);
+}
+// Accueil : « Créer rapidement » avec une vraie miniature de chaque modèle
+let quickKey = '';
+function paintQuick(kit, key) {
+  if (key === quickKey) return;
+  quickKey = key;
+  document.querySelectorAll('.quick [data-open-new]').forEach((b) => {
+    let cv = b.querySelector('canvas');
+    if (!cv) { cv = document.createElement('canvas'); b.prepend(cv); b.classList.add('has-thumb'); }
+    const ex = PCT.sample(b.dataset.openNew, kit);
+    PCT.render(cv, ex.v, ex.club, thumbScale(b.clientWidth || 160)).then(() => cv.classList.add('is-ready')).catch(() => {});
   });
 }
 

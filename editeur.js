@@ -69,6 +69,8 @@ function changed(soft) {
 async function draw() {
   await PCT.render(canvas, view(), club());
   paintSlideThumb(ci);
+  // Pas encore de photo : on invite à en ajouter une, directement sur l'aperçu
+  $('#stage-add').hidden = (sl.photos || []).some(Boolean);
   const f = PCT.FORMATS[v.format];
   $('#meta').textContent = `${f.label} · ${f.w} × ${f.h} px`;
 }
@@ -102,14 +104,19 @@ function paintTemplates() {
     b.setAttribute('role', 'radio');
     b.classList.toggle('is-on', id === sl.tpl);
     b.setAttribute('aria-checked', String(id === sl.tpl));
+    const fig = el('span', 'tpl__fig');
     const cv = el('canvas');
+    fig.append(cv);
     const name = el('b', null, t.nom);
-    const desc = el('span', null, t.desc);
-    b.append(cv, name, desc);
+    if ((PCT.NEW || []).includes(id)) { const d = el('em', 'tpl__new'); d.title = 'Nouveau'; d.setAttribute('aria-label', 'Nouveau'); name.append(d); }
+    const desc = el('span', 'tpl__desc', t.desc);
+    b.append(fig, name, desc);
     b.addEventListener('click', () => chooseTemplate(id));
     tplsEl.append(b);
     const ex = PCT.sample(id, club(), { ...view(), text: id === sl.tpl ? sl.text : PCT.defaults(id) });
-    PCT.render(cv, ex.v, ex.club, 0.25).catch(() => {});
+    // Nette sur écran Retina : la miniature fait environ un tiers du panneau
+    const sc = Math.min(0.45, Math.max(0.22, ((tplsEl.clientWidth || 480) / 3) * (window.devicePixelRatio || 1) / 1080));
+    PCT.render(cv, ex.v, ex.club, sc).then(() => cv.classList.add('is-ready')).catch(() => {});
   });
 }
 function chooseTemplate(id) {
@@ -204,6 +211,18 @@ $('#cut-btn').addEventListener('click', async () => {
 $('#behind').addEventListener('change', (e) => { v.style.behind = e.target.checked; changed(true); });
 [['#c-z', 'z'], ['#c-x', 'x'], ['#c-y', 'y']].forEach(([sel, k]) => {
   $(sel).addEventListener('input', (e) => { const p = sl.photos[slot]; if (!p) return; p[k] = +e.target.value; changed(true); });
+});
+
+/* Ajouter une photo depuis l'aperçu (bouton, ou glisser-déposer sur l'aperçu) */
+const firstEmpty = () => { const n = PCT.TPL[sl.tpl].photos; for (let i = 0; i < n; i++) if (!sl.photos[i]) return i; return 0; };
+$('#stage-add').addEventListener('click', () => openLibrary(firstEmpty()));
+const frame = $('#frame');
+frame.addEventListener('dragover', (e) => { e.preventDefault(); frame.classList.add('is-over'); });
+frame.addEventListener('dragleave', (e) => { if (!frame.contains(e.relatedTarget)) frame.classList.remove('is-over'); });
+frame.addEventListener('drop', async (e) => {
+  e.preventDefault(); frame.classList.remove('is-over');
+  const f = e.dataTransfer.files[0];
+  if (f) { try { const id = await PCPhotos.add(f); setPhoto(firstEmpty(), id); } catch (err) { alert(err.message); } }
 });
 
 /* Photothèque */
