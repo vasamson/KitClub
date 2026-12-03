@@ -5,8 +5,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://wkjymrujrrhzxrfsrojm.supabase.co; font-src 'self'; connect-src 'self' https://wkjymrujrrhzxrfsrojm.supabase.co wss://wkjymrujrrhzxrfsrojm.supabase.co; worker-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>KitClub — Les visuels Instagram des clubs cyclistes · Bientôt</title>
-  <meta name="description" content="Colle le classement de ta course, ton post Instagram est prêt en 2 minutes, aux couleurs de ton club. KitClub arrive pour la saison 2027 : inscris-toi pour être prévenu au lancement.">
+  <title>KitClub — Les visuels Instagram des clubs cyclistes · Ouverture le 1er janvier</title>
+  <meta name="description" content="Colle le classement de ta course, ton post Instagram est prêt en 2 minutes, aux couleurs de ton club. KitClub ouvre le 1er janvier 2027 : inscris-toi pour être prévenu à l’ouverture.">
   <link rel="canonical" href="https://kitclub.fr/">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -17,7 +17,7 @@
   <meta property="og:site_name" content="KitClub">
   <meta property="og:locale" content="fr_FR">
   <meta property="og:title" content="KitClub — Colle ton classement. Ton post est prêt.">
-  <meta property="og:description" content="Les visuels Instagram et Facebook des clubs cyclistes, à leurs couleurs, en 2 minutes. Lancement pour la saison 2027.">
+  <meta property="og:description" content="Les visuels Instagram et Facebook des clubs cyclistes, à leurs couleurs, en 2 minutes. Ouverture le 1er janvier 2027.">
   <meta property="og:image" content="https://kitclub.fr/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -45,6 +45,7 @@
     .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 600; letter-spacing: -.02em; }
     .brand img { height: 32px; width: auto; }
     .status { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--grey); padding: 7px 14px; border-radius: 999px; background: rgba(245,245,247,.85); backdrop-filter: blur(10px); }
+    .status #countdown { color: var(--ink); font-weight: 600; white-space: nowrap; }
     .status i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: ping 2s infinite; }
     @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(26,157,75,.5); } 70%, 100% { box-shadow: 0 0 0 7px rgba(26,157,75,0); } }
 
@@ -133,7 +134,7 @@
 
   <header class="top">
     <span class="brand"><img src="logos/3-symbole/kitclub-symbole-couleur.svg" alt="" width="29" height="32">KitClub</span>
-    <span class="status"><i></i>Lancement saison 2027</span>
+    <span class="status"><i></i><span>Ouverture le 1er&nbsp;janvier<b id="countdown"></b></span></span>
   </header>
 
   <main class="hero" id="hero">
@@ -153,11 +154,11 @@
         </button>
       </div>
       <p class="join__msg" id="join-msg" role="alert" hidden></p>
-      <p class="join__note">Un seul e-mail, le jour du lancement. Pas de pub. <a href="confidentialite.html">Confidentialité</a></p>
+      <p class="join__note">Un seul e-mail, le 1er janvier, pour l’ouverture. Pas de pub. <a href="confidentialite.html">Confidentialité</a></p>
     </form>
     <div class="done" role="status" aria-live="polite">
       <b>C’est noté&nbsp;!</b>
-      <span>Tu seras parmi les premiers prévenus au lancement de KitClub.</span>
+      <span>On t’écrit le 1er janvier, le jour de l’ouverture de KitClub.</span>
     </div>
   </main>
 
@@ -182,7 +183,7 @@
     <span><a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a> · <a href="conditions.html">Conditions</a></span>
   </footer>
 </div>
-<script src="attente.js?v=1" defer></script>
+<script src="attente.js?v=2" defer></script>
 <script src="protect.js?v=1" defer></script>
 </body>
 </html>

@@ -10,6 +10,13 @@
   const hero = document.getElementById('hero');
   if (!form) return;
 
+  // Compte à rebours jusqu'à l'ouverture (1er janvier 2027, heure de Paris)
+  const cd = document.getElementById('countdown');
+  if (cd) {
+    const days = Math.ceil((new Date('2027-01-01T00:00:00+01:00') - Date.now()) / 86400000);
+    cd.textContent = days > 1 ? ` · J-${days}` : days === 1 ? ' · demain' : '';
+  }
+
   const say = (html) => { msg.innerHTML = html; msg.hidden = !html; };
   const ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 

@@ -3,6 +3,7 @@ exclude:
   - README.md
   - SUPABASE.md
   - supabase
+  - communication
   - .gitignore
 # Dossiers commençant par un point à publier quand même
 include:
