@@ -1,5 +1,9 @@
 # Brancher KitClub sur Supabase
 
+> **État au 3 décembre 2026 : branché.** Projet `KitClub` (région West EU, Irlande), schéma installé, codes créés, comptes testés (inscription, confirmation, mot de passe oublié). L'appli utilise `cloud.js` et `vendor/supabase.js`. Reste à faire : l'envoi des mails depuis contact@kitclub.fr (SMTP Ionos) avec des textes en français, puis Stripe.
+>
+> Ajouter un code : SQL Editor › `insert into public.access_codes (code, plan, max_uses) values ('NOUVEAU-CODE', 'testeur', 30);`
+
 Aujourd'hui, les comptes et les données des clubs sont gardés dans le navigateur. Résultat : un club qui change d'ordinateur perd tout, n'importe qui peut s'activer un forfait payant en tapant une adresse, et les codes testeur et admin sont lisibles dans `config.js`.
 
 Supabase règle les trois problèmes : de vrais comptes, une base de données en ligne, un stockage pour les logos et les photos, et des règles de sécurité vérifiées côté serveur. C'est gratuit jusqu'à un usage confortable (largement de quoi lancer).
@@ -12,7 +16,7 @@ Le travail est déjà préparé dans le dossier `supabase/` :
 ## Ce que tu fais (environ 20 minutes)
 
 ### 1. Créer le projet Supabase
-1. Crée un compte sur https://supabase.com. Idéalement, crée d'abord une organisation au nom de ta société mère, puis le projet dedans.
+1. Crée un compte sur https://supabase.com. Supabase te fait créer une organisation : appelle-la `KitClub`, plan **Free**.
 2. **New project**, nom : `kitclub`.
 3. Région : **Europe (Paris ou Francfort)**. Les données des clubs restent en Europe, ce qui est plus simple pour le RGPD.
 4. Choisis un mot de passe de base de données solide et garde-le dans ton gestionnaire de mots de passe.
@@ -26,8 +30,8 @@ Le schéma n'a pas pu être testé avant (pas de base de données sur ton Mac). 
 
 ### 3. Régler la connexion
 Dans **Authentication › URL Configuration** :
-- **Site URL** : l'adresse du site une fois en ligne (en attendant : `http://127.0.0.1:5500` pour Live Server).
-- **Redirect URLs** : ajoute la même adresse suivie de `/tableau-de-bord.html`.
+- **Site URL** : `https://kitclub.fr`
+- **Redirect URLs** : ajoute `https://kitclub.fr/**` et `http://localhost:5511/**` (pour les tests en local).
 
 Dans **Authentication › Providers › Email** : laisse **Confirm email** activé. Les clubs confirmeront leur adresse.
 

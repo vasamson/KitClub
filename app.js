@@ -1,10 +1,7 @@
 // KitClub — tableau de bord
-// Les données du club sont gardées dans ce navigateur.
+// Les données du club sont rangées en ligne (Supabase, voir cloud.js).
 
-// Pas connecté : retour à la page de connexion
-if (!localStorage.getItem('pelocomm-session')) location.replace('connexion.html');
-
-const KEY = 'pelocomm';
+(async () => {
 const defaults = { club: '', name: '', email: '', c1: '#2f55d4', c2: '#0f1b3d', colorsSet: false, logo: '', sponsors: [], partnerLogos: [], riders: [], members: [], visuals: [], plan: 'decouverte', created: 0 };
 
 /* ---------- Forfaits (définis dans config.js) ---------- */
@@ -12,20 +9,27 @@ const FREE_LIMIT = PELOCOMM.freeLimit;
 const isFree = () => !(PELOCOMM.offres[data.plan] || PELOCOMM.offres.decouverte).illimite;
 const usedCount = () => Math.max(data.created || 0, (data.visuals || []).length);
 let data;
-try { data = { ...defaults, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { data = { ...defaults }; }
+try { data = { ...defaults, ...(await KC.load()) }; } catch (err) {
+  if (err.message !== 'non connecté') {
+    console.error(err);
+    document.body.insertAdjacentHTML('afterbegin', '<p style="position:fixed;inset:auto 16px 16px;z-index:99;padding:14px 18px;border-radius:14px;background:#1d1d1f;color:#fff;font-size:14px">Impossible de charger ton club. Vérifie ta connexion internet puis recharge la page.</p>');
+  }
+  return;
+}
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
 
+// Enregistre en ligne, regroupé : une frappe au clavier ne déclenche pas un envoi à chaque lettre
+let saveT;
 function save(note) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(data));
-    if (note) flash(note);
-    return true;
-  } catch {
-    flash("Impossible d'enregistrer : le logo est peut-être trop lourd.", true);
-    return false;
-  }
+  clearTimeout(saveT);
+  saveT = setTimeout(() => {
+    KC.saveKit(data)
+      .then(() => { if (note) flash(note); paintRiders(); })
+      .catch((err) => { console.error(err); flash('Enregistrement impossible. Vérifie ta connexion.', true); });
+  }, 400);
+  return true;
 }
 let flashT;
 function flash(text, bad) {
@@ -187,21 +191,20 @@ const drop = $('#drop');
 function readLogo(file) {
   if (!file) return;
   if (!/^image\//.test(file.type)) { flash('Choisis une image (PNG, SVG ou JPG).', true); return; }
-  if (file.size > 1024 * 1024) { flash('Le logo dépasse 1 Mo.', true); return; }
-  const reader = new FileReader();
-  reader.onload = () => {
-    const old = data.logo;
-    data.logo = reader.result;
-    if (!save('Logo enregistré.')) data.logo = old;
-    paintAll();
-  };
-  reader.readAsDataURL(file);
+  if (file.size > 2 * 1024 * 1024) { flash('Le logo dépasse 2 Mo.', true); return; }
+  flash('Envoi du logo…');
+  KC.setLogo(file)
+    .then((url) => { data.logo = url; flash('Logo enregistré.'); paintAll(); })
+    .catch((err) => { console.error(err); flash('Envoi du logo impossible. Réessaie.', true); });
 }
 logoInput.addEventListener('change', () => readLogo(logoInput.files[0]));
 ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('is-over'); }));
 ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('is-over'); }));
 drop.addEventListener('drop', (e) => readLogo(e.dataTransfer.files[0]));
-$('#logo-remove').addEventListener('click', () => { data.logo = ''; logoInput.value = ''; save('Logo retiré.'); paintAll(); });
+$('#logo-remove').addEventListener('click', () => {
+  data.logo = ''; logoInput.value = ''; paintAll();
+  KC.clearLogo().then(() => flash('Logo retiré.')).catch(() => flash('Impossible de retirer le logo.', true));
+});
 
 function paintSponsors() {
   const ul = $('#sponsors');
@@ -230,11 +233,56 @@ $('#sponsor-form').addEventListener('submit', (e) => {
 });
 
 /* ---------- Équipe ---------- */
-$('#invite-form').addEventListener('submit', (e) => {
+const SEATS = { decouverte: 1, admin: 1000 };
+const seats = () => SEATS[data.plan] || 3;
+const inviteMsg = (text, kind) => { const m = $('#invite-msg'); m.className = `form-note${kind ? ` is-${kind}` : ''}`; m.textContent = text; };
+let teamCount = 1;
+async function paintTeam() {
+  let t;
+  try { t = await KC.team(); } catch { return; }
+  teamCount = t.members.length + t.invites.length;
+  const ul = $('#members');
+  ul.innerHTML = '';
+  const isAdmin = data.role === 'admin';
+  const row = (avatar, name, role, onRemove, label) => {
+    const li = document.createElement('li');
+    const av = document.createElement('span'); av.className = 'avatar'; av.textContent = avatar;
+    const box = document.createElement('div');
+    const b = document.createElement('b'); b.textContent = name;
+    const r = document.createElement('span'); r.textContent = role;
+    box.append(b, r); li.append(av, box);
+    if (onRemove && isAdmin) {
+      const del = document.createElement('button'); del.type = 'button'; del.className = 'icon-btn';
+      del.setAttribute('aria-label', label); del.innerHTML = '<svg><use href="#i-x"/></svg>';
+      del.style.marginLeft = 'auto';
+      del.addEventListener('click', async () => { if (!confirm(`${label} ?`)) return; try { await onRemove(); } catch { inviteMsg('Action impossible. Réessaie.', 'error'); } paintTeam(); });
+      li.append(del);
+    }
+    ul.append(li);
+  };
+  t.members.forEach((m) => {
+    const nm = m.me ? `${m.first_name || data.name || 'Toi'} (toi)` : (m.first_name || 'Bénévole');
+    row(initials(m.first_name || (m.me ? data.name : '') || '?'), nm, m.role === 'admin' ? 'Administrateur' : 'Bénévole',
+      m.me ? null : () => KC.removeMember(m.user_id), `Retirer ${m.first_name || 'ce bénévole'} du club`);
+  });
+  t.invites.forEach((i) => row('@', i.email, 'Invitation en attente', () => KC.cancelInvite(i.id), `Annuler l’invitation de ${i.email}`));
+}
+$('#invite-form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const msg = $('#invite-msg');
-  msg.className = 'form-note is-error';
-  msg.textContent = 'Le forfait Découverte inclut 1 utilisateur. Passe au forfait Club pour inviter 2 bénévoles.';
+  const input = $('#inv-email');
+  const email = input.value.trim();
+  if (data.role !== 'admin') { inviteMsg('Seul l’administrateur du club peut inviter des bénévoles.', 'error'); return; }
+  if (teamCount >= seats()) {
+    inviteMsg(data.plan === 'decouverte' ? 'Le forfait Découverte inclut 1 utilisateur. Passe au forfait Club pour inviter 2 bénévoles.' : `Ton forfait inclut ${seats()} utilisateurs : retire quelqu’un pour en inviter un autre.`, 'error');
+    return;
+  }
+  if (!email || !input.checkValidity()) { inviteMsg('Écris une adresse e-mail valide.', 'error'); return; }
+  try {
+    await KC.invite(email);
+    input.value = '';
+    inviteMsg(`C’est noté ! Dis à ${email} de créer son compte sur kitclub.fr avec cette adresse : il rejoindra ton club automatiquement.`, 'ok');
+    paintTeam();
+  } catch (err) { inviteMsg(err.message.includes('déjà') ? err.message : 'Invitation impossible. Réessaie.', 'error'); }
 });
 
 /* ---------- Abonnement ---------- */
@@ -253,6 +301,7 @@ function pay(key) {
   }
   const url = new URL(link);
   if (data.email) url.searchParams.set('prefilled_email', data.email);
+  url.searchParams.set('client_reference_id', data.clubId); // le webhook Stripe sait ainsi quel club activer
   location.href = url.toString();
 }
 
@@ -290,34 +339,26 @@ function paintPlan() {
   $('#code-panel').hidden = !isFree();
 }
 
-// Retour de Stripe : tableau-de-bord.html?paiement=club_mois
-// (à sécuriser avec une vérification côté serveur quand Supabase sera branché)
-const paid = new URLSearchParams(location.search).get('paiement');
-if (paid && PELOCOMM.paiements[paid]) {
-  data.plan = PELOCOMM.paiements[paid];
-  save();
+// Retour de Stripe : le forfait est activé côté serveur par le webhook (supabase/functions/stripe-webhook)
+if (new URLSearchParams(location.search).has('paiement')) {
   history.replaceState(null, '', location.pathname + '#abonnement');
-  setTimeout(() => payMsg(`Paiement reçu, merci ! Ton forfait ${OFFRES[data.plan].nom} est actif.`, 'ok'));
+  setTimeout(() => payMsg(data.plan === 'decouverte' ? 'Paiement reçu, merci ! Ton forfait sera actif dans quelques instants : recharge la page.' : `Paiement reçu, merci ! Ton forfait ${OFFRES[data.plan].nom} est actif.`, 'ok'));
 }
 
-$('#code-form').addEventListener('submit', (e) => {
+$('#code-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const input = $('#code');
   const msg = $('#code-msg');
-  const code = input.value.trim().toUpperCase();
-  if ((PELOCOMM.adminCodes || []).includes(code)) {
-    data.plan = 'admin';
-    save();
+  msg.className = 'form-note'; msg.textContent = '';
+  if (data.role !== 'admin') { msg.className = 'form-note is-error'; msg.textContent = 'Seul l’administrateur du club peut utiliser un code.'; return; }
+  try {
+    data.plan = await KC.redeem(input.value);
+    input.value = '';
     paintAll();
-    payMsg('Accès administrateur activé : tout est illimité.', 'ok');
-  } else if (PELOCOMM.testerCodes.includes(code)) {
-    data.plan = 'testeur';
-    save();
-    paintAll();
-    payMsg('Bienvenue parmi les clubs fondateurs ! Tes visuels sont illimités.', 'ok');
-  } else {
+    payMsg(data.plan === 'admin' ? 'Accès administrateur activé : tout est illimité.' : 'Bienvenue parmi les clubs fondateurs ! Tes visuels sont illimités.', 'ok');
+  } catch (err) {
     msg.className = 'form-note is-error';
-    msg.textContent = 'Ce code ne fonctionne pas. Vérifie l’e-mail reçu.';
+    msg.textContent = err.message;
   }
 });
 
@@ -373,9 +414,9 @@ function paintLibrary() {
     del.innerHTML = '<svg><use href="#i-trash"/></svg>';
     del.addEventListener('click', () => {
       if (!confirm('Supprimer ce visuel ?')) return;
-      data.visuals.splice(i, 1);
-      save();
-      paintAll();
+      KC.deleteVisual(vis.id)
+        .then(() => { data.visuals.splice(data.visuals.indexOf(vis), 1); paintAll(); })
+        .catch(() => flash('Suppression impossible. Réessaie.', true));
     });
     actions.append(open, del);
     card.append(actions);
@@ -401,7 +442,11 @@ function paintLibrary() {
 }
 
 /* ---------- Déconnexion ---------- */
-$('#logout').addEventListener('click', () => { localStorage.removeItem('pelocomm-session'); });
+$('#logout').addEventListener('click', async (e) => {
+  e.preventDefault();
+  await KC.signOut();
+  location.href = 'index.html';
+});
 
 /* ---------- Démarrage ---------- */
 /* ---------- Créer un visuel : les modèles, avec leur aperçu ---------- */
@@ -428,7 +473,8 @@ async function paintPhotos() {
   grid.innerHTML = '';
   list.forEach((p) => {
     const fig = document.createElement('figure'); fig.className = 'photo';
-    const img = document.createElement('img'); img.alt = p.name || ''; img.src = URL.createObjectURL(p.blob);
+    const img = document.createElement('img'); img.alt = ''; img.loading = 'lazy';
+    PCPhotos.url(p.id).then((u) => { if (u) img.src = u; });
     const del = document.createElement('button'); del.type = 'button'; del.className = 'photo__del';
     del.setAttribute('aria-label', 'Supprimer la photo'); del.innerHTML = '<svg><use href="#i-trash"/></svg>';
     del.addEventListener('click', async () => {
@@ -443,7 +489,7 @@ $('#ph-file').addEventListener('change', async (e) => {
   const msg = $('#ph-msg'); msg.className = 'form-note'; msg.textContent = 'Ajout en cours…';
   for (const f of e.target.files) { try { await PCPhotos.add(f); } catch (err) { msg.className = 'form-note is-error'; msg.textContent = err.message; } }
   e.target.value = '';
-  if (!msg.classList.contains('is-error')) msg.textContent = (await PCPhotos.isPersistent()) ? 'Photos ajoutées.' : 'Photos ajoutées pour cette session : ouvre le site avec Live Server pour qu’elles soient gardées.';
+  if (!msg.classList.contains('is-error')) msg.textContent = 'Photos ajoutées.';
   paintPhotos();
 });
 
@@ -471,6 +517,7 @@ $('#logo-files').addEventListener('change', async (e) => {
   paintLogos();
 });
 
-function paintAll() { paintClub(); paintHome(); paintRiders(); paintSponsors(); paintLibrary(); paintPlan(); paintKinds(); paintPhotos(); paintLogos(); }
+function paintAll() { paintClub(); paintHome(); paintRiders(); paintSponsors(); paintLibrary(); paintPlan(); paintKinds(); paintPhotos(); paintLogos(); paintTeam(); }
 paintAll();
 go(location.hash.slice(1) || 'accueil');
+})();

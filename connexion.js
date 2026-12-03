@@ -1,5 +1,5 @@
 // KitClub — page de connexion / création de compte
-// Rien n'est encore envoyé : à brancher plus tard (Supabase, Firebase…).
+// Les comptes sont gérés par Supabase (voir cloud.js).
 
 const seg = document.querySelector('.seg');
 const tabs = { login: document.getElementById('tab-login'), signup: document.getElementById('tab-signup') };
@@ -94,54 +94,103 @@ if (offre && chosen) {
   chosen.querySelector('span').textContent = offre.detail;
 }
 // Après la connexion : vers le paiement de l'offre choisie, sinon vers l'accueil du tableau de bord
-function enter() {
-  try { localStorage.setItem('pelocomm-session', '1'); } catch { /* navigation privée */ }
-  location.href = offre && offreKey !== 'decouverte'
-    ? `tableau-de-bord.html?offre=${offreKey}#abonnement`
-    : 'tableau-de-bord.html#accueil';
+const target = () => (offre && offreKey !== 'decouverte' ? `tableau-de-bord.html?offre=${offreKey}#abonnement` : 'tableau-de-bord.html#accueil');
+function enter() { location.href = target(); }
+
+const say = (form, text, kind) => {
+  const msg = form.querySelector('.auth__msg');
+  msg.className = `auth__msg${kind ? ` is-${kind}` : ''}`;
+  msg.textContent = text;
+};
+const busy = (form, on) => { const b = form.querySelector('[type="submit"]'); b.disabled = on; b.style.opacity = on ? '.6' : ''; };
+
+// Messages de Supabase traduits pour les clubs
+function why(error) {
+  const m = (error && error.message) || '';
+  if (/invalid login credentials/i.test(m)) return 'E-mail ou mot de passe incorrect.';
+  if (/email not confirmed/i.test(m)) return 'Confirme d’abord ton adresse : clique sur le lien reçu par e-mail.';
+  if (/already registered|already exists/i.test(m)) return 'Un compte existe déjà avec cet e-mail. Connecte-toi.';
+  if (/rate limit|too many/i.test(m)) return 'Trop de tentatives. Patiente quelques minutes et réessaie.';
+  if (/password/i.test(m) && /least|short|weak/i.test(m)) return 'Mot de passe trop faible : 8 caractères minimum, avec des lettres et des chiffres.';
+  if (/fetch|network/i.test(m)) return 'Pas de connexion internet. Vérifie ton réseau et réessaie.';
+  return 'Une erreur est survenue. Réessaie, ou écris à contact@kitclub.fr.';
 }
 
-panels.login.addEventListener('submit', (e) => {
+// Déjà connecté : direction le tableau de bord (sauf retour de « mot de passe oublié »)
+let recovering = location.hash.includes('type=recovery');
+KC.sb.auth.onAuthStateChange((event) => {
+  if (event === 'PASSWORD_RECOVERY') { recovering = true; showReset(); }
+});
+KC.session().then((u) => { if (u && !recovering) enter(); });
+
+panels.login.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const msg = panels.login.querySelector('.auth__msg');
-  msg.className = 'auth__msg';
-  if (!check(panels.login)) {
-    msg.textContent = 'Vérifie ton e-mail et ton mot de passe.';
-    msg.classList.add('is-error');
-    return;
-  }
+  const f = panels.login;
+  if (!check(f)) { say(f, 'Vérifie ton e-mail et ton mot de passe.', 'error'); return; }
+  busy(f, true); say(f, 'Connexion…');
+  const { error } = await KC.sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value });
+  busy(f, false);
+  if (error) { say(f, why(error), 'error'); return; }
   enter();
 });
 
-panels.signup.addEventListener('submit', (e) => {
+panels.signup.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const msg = panels.signup.querySelector('.auth__msg');
-  msg.className = 'auth__msg';
-  const terms = panels.signup.querySelector('[name="terms"]');
-  if (!check(panels.signup)) {
-    msg.textContent = 'Il manque des informations, ou le mot de passe est trop court.';
-    msg.classList.add('is-error');
-    return;
+  const f = panels.signup;
+  if (!check(f)) { say(f, 'Il manque des informations, ou le mot de passe est trop court.', 'error'); return; }
+  if (!f.terms.checked) { say(f, 'Accepte les conditions pour continuer.', 'error'); return; }
+  busy(f, true); say(f, 'Création du compte…');
+  const email = f.email.value.trim();
+  const { data, error } = await KC.sb.auth.signUp({
+    email,
+    password: f.password.value,
+    options: {
+      data: { club: f.club.value.trim(), name: f.name.value.trim() },
+      emailRedirectTo: KC.base() + target(),
+    },
+  });
+  busy(f, false);
+  if (error) { say(f, why(error), 'error'); return; }
+  if (data.session) { enter(); return; }
+  // Supabase renvoie un compte sans identité quand l'adresse est déjà prise
+  if (data.user && Array.isArray(data.user.identities) && !data.user.identities.length) {
+    say(f, 'Un compte existe déjà avec cet e-mail. Connecte-toi.', 'error'); return;
   }
-  if (!terms.checked) {
-    msg.textContent = 'Accepte les conditions pour continuer.';
-    msg.classList.add('is-error');
-    return;
-  }
-  try {
-    const saved = JSON.parse(localStorage.getItem('pelocomm') || '{}');
-    saved.club = panels.signup.club.value.trim();
-    saved.name = panels.signup.name.value.trim();
-    saved.email = panels.signup.email.value.trim();
-    localStorage.setItem('pelocomm', JSON.stringify(saved));
-  } catch { /* stockage indisponible : on continue quand même */ }
-  enter();
+  say(f, `C’est presque fini : clique sur le lien envoyé à ${email} pour activer le compte. Pense à regarder dans les spams.`, 'ok');
 });
 
-// Mot de passe oublié : l'envoi de l'e-mail arrivera avec les vrais comptes (Supabase)
-document.getElementById('forgot').addEventListener('click', (e) => {
+// Mot de passe oublié : envoi d'un lien par e-mail
+document.getElementById('forgot').addEventListener('click', async (e) => {
   e.preventDefault();
-  const msg = panels.login.querySelector('.auth__msg');
-  msg.className = 'auth__msg';
-  msg.textContent = 'Écris à contact@kitclub.fr ou appelle le 07 69 51 71 40 : on te renvoie un accès.';
+  const f = panels.login;
+  const email = f.email.value.trim();
+  if (!email || !f.email.checkValidity()) {
+    f.email.closest('.field').classList.add('is-error');
+    say(f, 'Écris ton e-mail ci-dessus, puis clique à nouveau sur « Mot de passe oublié ».', 'error');
+    return;
+  }
+  const { error } = await KC.sb.auth.resetPasswordForEmail(email, { redirectTo: KC.base() + 'connexion.html' });
+  if (error) { say(f, why(error), 'error'); return; }
+  say(f, `Si un compte existe pour ${email}, un lien pour changer le mot de passe vient d’y être envoyé.`, 'ok');
+});
+
+// Retour du lien « mot de passe oublié » : choisir un nouveau mot de passe
+const reset = document.getElementById('reset');
+function showReset() {
+  Object.values(panels).forEach((p) => { p.hidden = true; });
+  seg.hidden = true; sw.hidden = true;
+  reset.hidden = false;
+  title.textContent = 'Choisis un nouveau mot de passe.';
+  sub.textContent = '8 caractères minimum.';
+  reset.password.focus();
+}
+reset.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!check(reset)) { say(reset, '8 caractères minimum.', 'error'); return; }
+  busy(reset, true);
+  const { error } = await KC.sb.auth.updateUser({ password: reset.password.value });
+  busy(reset, false);
+  if (error) { say(reset, why(error), 'error'); return; }
+  say(reset, 'Mot de passe changé. Direction ton tableau de bord…', 'ok');
+  setTimeout(() => { location.href = 'tableau-de-bord.html#accueil'; }, 1200);
 });

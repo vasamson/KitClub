@@ -1,0 +1,221 @@
+// KitClub — liaison avec Supabase (comptes, données du club, fichiers).
+// L'URL et la clé « publishable » sont faites pour être dans le site :
+// elles ne donnent accès qu'à ce que les règles de sécurité de la base autorisent.
+
+const KC = (() => {
+  const URL_ = 'https://wkjymrujrrhzxrfsrojm.supabase.co';
+  const KEY = 'sb_publishable_LL6ohnE_GIzylc_JO8Z8WQ_7KUnzalF';
+  const BUCKET = 'club-media';
+  const sb = supabase.createClient(URL_, KEY);
+
+  let user = null;
+  let clubId = null;
+  let riderIds = new Set(); // coureurs connus en base, pour repérer les suppressions
+
+  const fail = (error) => { if (error) throw error; };
+  const base = () => location.href.replace(/[^/]*([?#].*)?$/, '');
+
+  /* ---------- Session ---------- */
+  async function session() {
+    const { data } = await sb.auth.getSession();
+    user = data.session ? data.session.user : null;
+    return user;
+  }
+
+  // Trouve le club de l'utilisateur. S'il n'en a pas encore :
+  // il rejoint le club qui l'a invité, sinon on crée le sien.
+  async function ensureClub() {
+    const { data: rows, error } = await sb.from('club_members').select('club_id, role, first_name').eq('user_id', user.id).limit(1);
+    fail(error);
+    if (rows.length) return rows[0];
+    const meta = user.user_metadata || {};
+    const { data: invites } = await sb.from('club_invites').select('id').eq('email', (user.email || '').toLowerCase()).limit(1);
+    if (invites && invites.length) {
+      const { error: e2 } = await sb.rpc('accept_invite', { p_invite: invites[0].id, p_first_name: meta.name || null });
+      fail(e2);
+    } else {
+      const { error: e3 } = await sb.rpc('create_club', { p_name: meta.club || 'Mon club', p_first_name: meta.name || null });
+      fail(e3);
+    }
+    return ensureClub();
+  }
+
+  /* ---------- Fichiers ---------- */
+  const blobCache = new Map();
+  async function download(path) {
+    if (!path) return '';
+    if (!blobCache.has(path)) {
+      blobCache.set(path, sb.storage.from(BUCKET).download(path).then(({ data, error }) => (error ? '' : URL.createObjectURL(data))));
+    }
+    return blobCache.get(path);
+  }
+  async function upload(name, blob) {
+    const path = `${clubId}/${name}`;
+    const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: blob.type, upsert: true });
+    fail(error);
+    return path;
+  }
+  async function removeFile(path) {
+    if (path) await sb.storage.from(BUCKET).remove([path]);
+  }
+
+  /* ---------- Chargement de tout le club ---------- */
+  let logoPath = null;
+  async function load() {
+    if (!(await session())) { location.replace('connexion.html'); throw new Error('non connecté'); }
+    const me = await ensureClub();
+    clubId = me.club_id;
+    const [club, sub, riders, visuals] = await Promise.all([
+      sb.from('clubs').select('*').eq('id', clubId).single(),
+      sb.from('subscriptions').select('plan').eq('club_id', clubId).single(),
+      sb.from('riders').select('id, first_name, last_name, category').eq('club_id', clubId).order('last_name'),
+      sb.from('visuals').select('id, content, created_at, updated_at').eq('club_id', clubId).order('updated_at', { ascending: false }),
+    ]);
+    [club, sub, riders, visuals].forEach((r) => fail(r.error));
+    const c = club.data;
+    logoPath = c.logo_path;
+    riderIds = new Set(riders.data.map((r) => r.id));
+    return {
+      clubId,
+      role: me.role,
+      club: c.name,
+      name: me.first_name || '',
+      email: user.email,
+      c1: c.color1,
+      c2: c.color2,
+      colorsSet: c.colors_set,
+      logo: await download(c.logo_path),
+      sponsors: c.sponsors || [],
+      partnerLogos: c.partner_logos || [],
+      riders: riders.data.map((r) => ({ id: r.id, first: r.first_name, last: r.last_name, cat: r.category })),
+      visuals: visuals.data.map((r) => ({ ...r.content, id: r.id, createdAt: r.created_at, updatedAt: r.updated_at })),
+      plan: sub.data.plan,
+      created: c.visuals_created,
+    };
+  }
+
+  /* ---------- Enregistrement du kit et de l'effectif ---------- */
+  // Les enregistrements passent l'un après l'autre, pour ne jamais créer un coureur en double.
+  let queue = Promise.resolve();
+  function saveKit(d) {
+    const run = async () => {
+      const { error } = await sb.from('clubs').update({
+        name: (d.club || 'Mon club').slice(0, 120),
+        color1: d.c1, color2: d.c2, colors_set: !!d.colorsSet,
+        sponsors: d.sponsors, partner_logos: d.partnerLogos || [],
+      }).eq('id', clubId);
+      fail(error);
+      const kept = new Set(d.riders.filter((r) => r.id).map((r) => r.id));
+      const gone = [...riderIds].filter((id) => !kept.has(id));
+      if (gone.length) { const { error: e } = await sb.from('riders').delete().in('id', gone); fail(e); }
+      const fresh = d.riders.filter((r) => !r.id);
+      if (fresh.length) {
+        const { data, error: e } = await sb.from('riders')
+          .insert(fresh.map((r) => ({ club_id: clubId, first_name: r.first, last_name: r.last, category: r.cat })))
+          .select('id');
+        fail(e);
+        fresh.forEach((r, i) => { r.id = data[i].id; });
+      }
+      riderIds = new Set(d.riders.map((r) => r.id));
+    };
+    queue = queue.then(run, run);
+    return queue;
+  }
+
+  async function setLogo(file) {
+    const old = logoPath;
+    const ext = (file.type.split('/')[1] || 'png').replace('svg+xml', 'svg').replace('jpeg', 'jpg');
+    const path = await upload(`logo-${Date.now().toString(36)}.${ext}`, file);
+    const { error } = await sb.from('clubs').update({ logo_path: path }).eq('id', clubId);
+    fail(error);
+    logoPath = path;
+    removeFile(old);
+    return download(path);
+  }
+  async function clearLogo() {
+    const old = logoPath;
+    const { error } = await sb.from('clubs').update({ logo_path: null }).eq('id', clubId);
+    fail(error);
+    logoPath = null;
+    removeFile(old);
+  }
+
+  /* ---------- Visuels ---------- */
+  async function saveVisual(v) {
+    const { id, createdAt, updatedAt, ...content } = v;
+    const first = (v.slides && v.slides[0]) || {};
+    const tx = first.text || {};
+    const row = { template: first.tpl || 'victoire', format: v.format || 'post', title: tx.course || tx.titre || tx.haut || null, content };
+    if (id) {
+      const { data, error } = await sb.from('visuals').update(row).eq('id', id).select('id, created_at, updated_at').single();
+      fail(error);
+      return data;
+    }
+    const { data, error } = await sb.from('visuals').insert({ ...row, club_id: clubId }).select('id, created_at, updated_at').single();
+    fail(error);
+    return data;
+  }
+  async function deleteVisual(id) {
+    const { error } = await sb.from('visuals').delete().eq('id', id);
+    fail(error);
+  }
+
+  /* ---------- Équipe ---------- */
+  async function team() {
+    const [m, i] = await Promise.all([
+      sb.from('club_members').select('user_id, role, first_name').eq('club_id', clubId).order('created_at'),
+      sb.from('club_invites').select('id, email').eq('club_id', clubId).order('created_at'),
+    ]);
+    fail(m.error); fail(i.error);
+    return { members: m.data.map((x) => ({ ...x, me: x.user_id === user.id })), invites: i.data };
+  }
+  async function invite(email) {
+    const { error } = await sb.from('club_invites').insert({ club_id: clubId, email: email.trim().toLowerCase(), invited_by: user.id });
+    if (error && error.code === '23505') throw new Error('Cette personne est déjà invitée.');
+    fail(error);
+  }
+  async function cancelInvite(id) { fail((await sb.from('club_invites').delete().eq('id', id)).error); }
+  async function removeMember(uid) { fail((await sb.from('club_members').delete().eq('club_id', clubId).eq('user_id', uid)).error); }
+
+  /* ---------- Codes club ---------- */
+  async function redeem(code) {
+    const { data, error } = await sb.rpc('redeem_code', { p_club: clubId, p_code: code });
+    if (error) throw new Error(/inconnu|utilisé/i.test(error.message) ? 'Ce code ne fonctionne pas. Vérifie l’e-mail reçu.' : error.message);
+    return data;
+  }
+
+  /* ---------- Photothèque (utilisée par photos.js) ---------- */
+  async function addPhoto(blob, kind, w, h) {
+    const id = crypto.randomUUID();
+    const ext = blob.type === 'image/png' ? 'png' : 'jpg';
+    const path = await upload(`${id}.${ext}`, blob);
+    const { error } = await sb.from('photos').insert({ id, club_id: clubId, kind, path, width: w, height: h });
+    if (error) { removeFile(path); throw error; }
+    return id;
+  }
+  async function listPhotos(kind) {
+    const { data, error } = await sb.from('photos').select('id, kind, path, created_at').eq('club_id', clubId).eq('kind', kind).order('created_at', { ascending: false });
+    fail(error);
+    return data;
+  }
+  async function photoUrl(id) {
+    const { data } = await sb.from('photos').select('path').eq('id', id).maybeSingle();
+    return data ? download(data.path) : '';
+  }
+  async function removePhoto(id) {
+    const { data } = await sb.from('photos').select('path').eq('id', id).maybeSingle();
+    if (!data) return;
+    fail((await sb.from('photos').delete().eq('id', id)).error);
+    removeFile(data.path);
+  }
+
+  /* ---------- Connexion / inscription ---------- */
+  async function signOut() { await sb.auth.signOut(); }
+
+  return {
+    sb, base, session, load, saveKit, setLogo, clearLogo, saveVisual, deleteVisual,
+    team, invite, cancelInvite, removeMember, redeem,
+    addPhoto, listPhotos, photoUrl, removePhoto, signOut,
+    get clubId() { return clubId; },
+  };
+})();

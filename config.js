@@ -4,7 +4,8 @@
 const PELOCOMM = {
   // Paiement : colle ici tes liens de paiement Stripe (Stripe › Liens de paiement).
   // Dans chaque lien, règle « Après le paiement » sur une redirection vers :
-  //   https://TON-SITE/tableau-de-bord.html?paiement=club_mois   (puis club_an, pro, organisateur)
+  //   https://kitclub.fr/tableau-de-bord.html?paiement=1
+  // Le forfait est activé par le webhook Stripe (côté serveur), pas par cette adresse.
   stripe: {
     club_mois: '',
     club_an: '',
@@ -12,11 +13,8 @@ const PELOCOMM = {
     organisateur: '',
   },
 
-  // Codes club fondateur (forfait Club à 9 € par mois, à vie)
-  testerCodes: ['PELOTEST27'],
-
-  // Code administrateur : tout illimité (à garder pour toi)
-  adminCodes: ['PELO-ADMIN-2027'],
+  // Les codes club (fondateur, administrateur) sont vérifiés par la base Supabase :
+  // ils ne sont plus écrits ici. Pour en ajouter, voir SUPABASE.md.
 
   // Visuels offerts avec le forfait Découverte
   freeLimit: 3,

@@ -1,16 +1,16 @@
 // KitClub — éditeur de visuel (modèles avec photos)
-// Les visuels sont gardés dans ce navigateur (localStorage), les photos dans IndexedDB (photos.js).
+// Les visuels et les photos sont rangés en ligne (Supabase, voir cloud.js et photos.js).
 
-// Pas connecté : retour à la page de connexion
-if (!localStorage.getItem('pelocomm-session')) location.replace('connexion.html');
-
-const KEY = 'pelocomm';
+(async () => {
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
 let data;
-try { data = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { data = {}; }
+try { data = await KC.load(); } catch (err) {
+  if (err.message !== 'non connecté') { console.error(err); alert('Impossible de charger ton club. Vérifie ta connexion internet puis recharge la page.'); }
+  return;
+}
 data = { club: '', c1: '#2f55d4', c2: '#0f1b3d', logo: '', sponsors: [], partnerLogos: [], riders: [], visuals: [], plan: 'decouverte', created: 0, ...data };
 if (!Array.isArray(data.visuals)) data.visuals = [];
 
@@ -197,7 +197,8 @@ async function paintLibrary() {
   list.forEach((p) => {
     const b = el('button', 'lib-item'); b.type = 'button';
     const img = el('img'); img.alt = p.name || '';
-    img.src = URL.createObjectURL(p.blob);
+    img.loading = 'lazy';
+    PCPhotos.url(p.id).then((u) => { if (u) img.src = u; });
     b.append(img);
     b.addEventListener('click', () => { setPhoto(libTarget, p.id); closeLibrary(); });
     grid.append(b);
@@ -389,28 +390,23 @@ addEventListener('keydown', (e) => {
 });
 
 /* ---------- Enregistrer ---------- */
-function persist() {
+let saving = null;
+async function persist() {
   if (blocked()) { showLimit(); return false; }
-  const now = new Date().toISOString();
-  if (!v.id) {
-    data.created = usedCount() + 1;
-    v.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    v.createdAt = now;
-    data.visuals.unshift(v);
-  } else {
-    const i = data.visuals.findIndex((x) => x.id === v.id);
-    if (i >= 0) data.visuals[i] = v; else data.visuals.unshift(v);
-  }
-  v.updatedAt = now;
-  try {
-    const fresh = JSON.parse(localStorage.getItem(KEY) || '{}');
-    fresh.visuals = data.visuals;
-    fresh.created = data.created;
-    localStorage.setItem(KEY, JSON.stringify(fresh));
-  } catch {
-    $('#saved-state').textContent = 'Impossible d’enregistrer dans ce navigateur.';
+  if (saving) return saving; // un double clic n'enregistre pas deux fois
+  $('#saved-state').textContent = 'Enregistrement…';
+  saving = KC.saveVisual(v).then((row) => {
+    const isNew = !v.id;
+    v.id = row.id; v.createdAt = row.created_at; v.updatedAt = row.updated_at;
+    if (isNew) { data.created = usedCount() + 1; data.visuals.unshift(v); }
+    return true;
+  }).catch((err) => {
+    console.error(err);
+    if (/visuels offerts/.test(err.message || '')) { data.created = FREE_LIMIT; showLimit(); $('#saved-state').textContent = ''; return false; }
+    $('#saved-state').textContent = 'Enregistrement impossible. Vérifie ta connexion et réessaie.';
     return false;
-  }
+  }).finally(() => { saving = null; });
+  if (!(await saving)) return false;
   history.replaceState(null, '', `?id=${v.id}`);
   dirty = false;
   $('#saved-state').textContent = 'Enregistré';
@@ -439,7 +435,7 @@ async function downloadSlide(i, total) {
 $('#dl-btn').addEventListener('click', async () => {
   clearTimeout(timer);
   await draw();
-  if (!persist()) return;
+  if (!(await persist())) return;
   const n = v.slides.length;
   for (let i = 0; i < n; i++) {
     await downloadSlide(i, n);
@@ -456,3 +452,4 @@ paintTemplates();
 paintSlides();
 draw();
 if (blocked()) showLimit();
+})();
