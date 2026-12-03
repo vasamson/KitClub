@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="fonts/titres.css?v=1">
   <link rel="stylesheet" href="styles.css?v=24">
-  <link rel="stylesheet" href="app.css?v=29">
+  <link rel="stylesheet" href="app.css?v=30">
 </head>
 <body class="app-body editor-body">
 
@@ -98,8 +98,18 @@
       <p class="ctrl__label">Couleur de l'effet</p>
       <div class="chips-row" id="colors" role="radiogroup" aria-label="Couleur de l'effet"></div>
       <label class="range"><span>Intensité</span><input type="range" id="force" min="0" max="1" step="0.01"></label>
+      <p class="ctrl__label">Filtre photo</p>
+      <div class="chips-row" id="filtres" role="radiogroup" aria-label="Filtre photo"></div>
+      <p class="ctrl__label">Cadre</p>
+      <div class="chips-row" id="cadres" role="radiogroup" aria-label="Cadre"></div>
+      <label class="switch"><input type="checkbox" id="grain"><span class="switch__ui" aria-hidden="true"></span><span>Grain argentique</span></label>
       <label class="switch"><input type="checkbox" id="logo-white" checked><span class="switch__ui" aria-hidden="true"></span><span>Logo en blanc</span></label>
       <label class="switch"><input type="checkbox" id="sponsors" checked><span class="switch__ui" aria-hidden="true"></span><span>Afficher les partenaires</span></label>
+      <div class="style-act">
+        <button type="button" class="pill pill--line pill--sm" id="style-save">Mémoriser ce style</button>
+        <button type="button" class="pill pill--line pill--sm" id="style-reset">Réinitialiser</button>
+      </div>
+      <p class="ctrl__hint" id="style-note">Le style mémorisé sera appliqué à tes prochains visuels sur cet appareil.</p>
       <p class="ctrl__hint">Logo, couleurs par défaut et partenaires viennent du <a href="tableau-de-bord.html#kit" class="more more--plain">kit du club</a>.</p>
     </section>
   </aside>
@@ -156,9 +166,9 @@
 <script src="config.js?v=13"></script>
 <script src="cloud.js?v=5"></script>
 <script src="photos.js?v=11"></script>
-<script src="templates.js?v=20"></script>
+<script src="templates.js?v=21"></script>
 <script src="detourage.js?v=9"></script>
-<script src="editeur.js?v=16"></script>
+<script src="editeur.js?v=17"></script>
 <script src="protect.js?v=1" defer></script>
 </body>
 </html>

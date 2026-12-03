@@ -26,7 +26,10 @@ const club = () => ({
 });
 
 /* ---------- Le visuel en cours ---------- */
-const STYLE = { overlay: 'auto', color: 'c2', force: 0.75, logoWhite: true };
+const STYLE = { overlay: 'auto', color: 'c2', force: 0.75, logoWhite: true, filtre: 'naturel', cadre: 'aucun' };
+// Style mémorisé (sur cet appareil, par club) : appliqué aux nouveaux visuels
+const STYLE_KEY = `kc-style-${data.clubId || 'club'}`;
+const savedStyle = () => { try { return JSON.parse(localStorage.getItem(STYLE_KEY)) || null; } catch { return null; } };
 const params = new URLSearchParams(location.search);
 const existing = data.visuals.find((x) => x.id === params.get('id'));
 let v;
@@ -41,7 +44,7 @@ if (existing) {
   const tpl = PCT.TPL[asked] ? asked : PCT.migrate({ kind: asked }).tpl;
   v = {
     tpl, format: asked === 'jourdecourse' ? 'story' : (PCT.FORMATS[params.get('format')] ? params.get('format') : 'post'),
-    photos: [], text: PCT.defaults(tpl), style: { ...STYLE },
+    photos: [], text: PCT.defaults(tpl), style: { ...STYLE, ...(savedStyle() || {}) },
     paste: '', selected: [], sponsors: true,
   };
 }
@@ -374,10 +377,26 @@ const paintColors = () => chips('#colors', [['c2', 'Fond', colOf('c2')], ['c1', 
 function paintStyle() {
   paintPalettes(); paintFonts(); paintColors();
   chips('#overlays', OVERLAYS, 'overlay');
+  chips('#filtres', Object.entries(PCT.FILTERS).map(([k, f]) => [k, f.label]), 'filtre');
+  chips('#cadres', Object.entries(PCT.FRAMES), 'cadre');
+  $('#grain').checked = !!v.style.grain;
   $('#force').value = v.style.force;
   $('#logo-white').checked = v.style.logoWhite !== false;
   $('#sponsors').checked = v.sponsors !== false;
 }
+$('#grain').addEventListener('change', (e) => { v.style.grain = e.target.checked; changed(true); });
+const styleNote = (t) => { const n = $('#style-note'); n.textContent = t; n.classList.add('is-ok'); setTimeout(() => n.classList.remove('is-ok'), 2500); };
+$('#style-save').addEventListener('click', () => {
+  const { behind, ...keep } = v.style;
+  localStorage.setItem(STYLE_KEY, JSON.stringify(keep));
+  styleNote('Style mémorisé : tes prochains visuels partiront de ces réglages.');
+});
+$('#style-reset').addEventListener('click', () => {
+  v.style = { ...STYLE, behind: v.style.behind };
+  localStorage.removeItem(STYLE_KEY);
+  paintStyle(); changed(true);
+  styleNote('Style remis à zéro (couleurs et police du club).');
+});
 $('#force').addEventListener('input', (e) => { v.style.force = +e.target.value; changed(true); });
 $('#logo-white').addEventListener('change', (e) => { v.style.logoWhite = e.target.checked; changed(true); });
 $('#sponsors').addEventListener('change', (e) => { v.sponsors = e.target.checked; changed(true); });

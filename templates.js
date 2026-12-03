@@ -14,6 +14,17 @@ const PCT = (() => {
     archivo: { label: 'Large', fam: '"Archivo"', w: [600, 700, 800, 900] },
     playfair: { label: 'Élégant', fam: '"Playfair Display"', w: [700, 900] },
   };
+  // Filtres photo (filtre CSS appliqué en dessinant la photo)
+  const FILTERS = {
+    naturel: { label: 'Naturel', f: '' },
+    intense: { label: 'Intense', f: 'contrast(1.22) saturate(1.3)' },
+    nb: { label: 'Noir et blanc', f: 'grayscale(1) contrast(1.18) brightness(1.03)' },
+    chaud: { label: 'Chaud', f: 'sepia(.28) saturate(1.3) contrast(1.06)' },
+    froid: { label: 'Froid', f: 'saturate(.8) contrast(1.12) brightness(1.04) hue-rotate(-8deg)' },
+    vintage: { label: 'Vintage', f: 'sepia(.5) contrast(.92) saturate(.8) brightness(1.06)' },
+  };
+  const FRAMES = { aucun: 'Aucun', lisere: 'Liseré', bande: 'Bande', coins: 'Coins' };
+  let FILT = ''; // filtre photo du visuel en cours de dessin
   let FT = FONTS.barlow; // police de titre du visuel en cours de dessin
   let ITAL = true;
   const TEXT = '"Inter", -apple-system, Arial, sans-serif';
@@ -154,6 +165,7 @@ const PCT = (() => {
     const r = Math.max(w / img.width, h / img.height) * z;
     const iw = img.width * r; const ih = img.height * r;
     ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    if (FILT) ctx.filter = FILT;
     ctx.drawImage(img, x + (w - iw) * fx, y + (h - ih) * fy, iw, ih);
     ctx.restore();
   }
@@ -437,8 +449,9 @@ const PCT = (() => {
   function watermark(S) {
     if (!S.club.watermark) return;
     const { ctx, W, H, s } = S;
+    const o = S.style.cadre && S.style.cadre !== 'aucun' ? 30 * s : 0; // décalé pour ne pas toucher le cadre
     X(ctx, 20 * s, 600); ctx.fillStyle = 'rgba(255,255,255,.78)'; ctx.textAlign = 'right';
-    ctx.fillText('Créé avec KitClub', W - 28 * s, H - 26 * s); ctx.textAlign = 'left';
+    ctx.fillText('Créé avec KitClub', W - 28 * s - o, H - 26 * s - o); ctx.textAlign = 'left';
   }
   // Partenaires : une ligne fine, centrée par défaut (ou calée à gauche)
   function partnersLine(S, y, align = 'center', x = S.W / 2, maxW) {
@@ -1270,6 +1283,26 @@ const PCT = (() => {
     };
   }
 
+  // Finitions communes à tous les modèles : grain argentique et cadre aux couleurs choisies
+  function finish(S) {
+    const { ctx, W, H, s, style } = S;
+    if (style.grain) grain(ctx, 0, 0, W, H, 0.045);
+    const col = lift(S.c1);
+    ctx.save(); shadow(ctx, s, false);
+    if (style.cadre === 'lisere') {
+      const i = 26 * s; ctx.strokeStyle = col; ctx.lineWidth = 4 * s; ctx.strokeRect(i, i, W - i * 2, H - i * 2);
+    } else if (style.cadre === 'bande') {
+      const b = 18 * s; ctx.fillStyle = col;
+      ctx.fillRect(0, 0, W, b); ctx.fillRect(0, H - b, W, b); ctx.fillRect(0, 0, b, H); ctx.fillRect(W - b, 0, b, H);
+    } else if (style.cadre === 'coins') {
+      const i = 26 * s; const l = 70 * s; ctx.strokeStyle = col; ctx.lineWidth = 6 * s; ctx.lineCap = 'square';
+      [[i, i, 1, 1], [W - i, i, -1, 1], [i, H - i, 1, -1], [W - i, H - i, -1, -1]].forEach(([x, y, dx, dy]) => {
+        ctx.beginPath(); ctx.moveTo(x, y + l * dy); ctx.lineTo(x, y); ctx.lineTo(x + l * dx, y); ctx.stroke();
+      });
+    }
+    ctx.restore();
+  }
+
   // scale : 1 = taille réelle (téléchargement), moins pour les miniatures (plus léger et plus rapide)
   async function render(canvas, v0, club, scale = 1) {
     const v = migrate(v0);
@@ -1277,9 +1310,10 @@ const PCT = (() => {
     S.partnerLogos = await Promise.all((club.partnerLogos || []).map(photo));
     S.ctx.clearRect(0, 0, S.W, S.H);
     FT = FONTS[S.style.font] || FONTS.barlow; ITAL = S.style.italic !== false;
-    try { (TPL[v.tpl] || TPL.victoire).draw(S); } finally { FT = FONTS.barlow; ITAL = true; }
+    FILT = (FILTERS[S.style.filtre] || FILTERS.naturel).f;
+    try { (TPL[v.tpl] || TPL.victoire).draw(S); finish(S); } finally { FT = FONTS.barlow; ITAL = true; FILT = ''; }
     return canvas;
   }
 
-  return { FORMATS, FONTS, TPL, LIST, CATS, NEW, render, sample, parseRanking, ordinal, defaults, migrate, slide, season };
+  return { FORMATS, FONTS, FILTERS, FRAMES, TPL, LIST, CATS, NEW, render, sample, parseRanking, ordinal, defaults, migrate, slide, season };
 })();
