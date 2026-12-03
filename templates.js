@@ -3,7 +3,19 @@
 // grande typo condensée en italique, logos.
 
 const PCT = (() => {
-  const TITLE = '"Barlow Condensed", "Arial Narrow", sans-serif';
+  // Polices de titre au choix (fonts/titres.css) ; w : graisses disponibles
+  const FONTS = {
+    barlow: { label: 'Classique', fam: '"Barlow Condensed"', w: [500, 600, 700, 800, 900] },
+    anton: { label: 'Impact', fam: '"Anton"', w: [400] },
+    bebas: { label: 'Affiche', fam: '"Bebas Neue"', w: [400] },
+    oswald: { label: 'Moderne', fam: '"Oswald"', w: [500, 700] },
+    teko: { label: 'Sport', fam: '"Teko"', w: [500, 700] },
+    shoulders: { label: 'Stade', fam: '"Big Shoulders Display"', w: [700, 900] },
+    archivo: { label: 'Large', fam: '"Archivo"', w: [600, 700, 800, 900] },
+    playfair: { label: 'Élégant', fam: '"Playfair Display"', w: [700, 900] },
+  };
+  let FT = FONTS.barlow; // police de titre du visuel en cours de dessin
+  let ITAL = true;
   const TEXT = '"Inter", -apple-system, Arial, sans-serif';
 
   const FORMATS = {
@@ -95,6 +107,9 @@ const PCT = (() => {
   }
 
   /* ================= Chargements ================= */
+  const fontCache = {};
+  const loadTitle = (k) => (k === 'barlow' || !FONTS[k] || !document.fonts ? Promise.resolve() : fontCache[k] || (fontCache[k] = Promise.all(
+    FONTS[k].w.flatMap((w) => [`${w} 80px ${FONTS[k].fam}`, `italic ${w} 80px ${FONTS[k].fam}`]).map((f) => document.fonts.load(f))).catch(() => {})));
   let fontsP;
   const fonts = () => fontsP || (fontsP = document.fonts
     ? Promise.all(['italic 900', 'italic 800', 'italic 700', 'italic 600', '600', '700'].map((w) => document.fonts.load(`${w} 80px "Barlow Condensed"`))
@@ -122,7 +137,10 @@ const PCT = (() => {
   }
 
   /* ================= Dessin ================= */
-  const T = (ctx, size, weight = 900, italic = true) => { ctx.font = `${italic ? 'italic ' : ''}${weight} ${Math.round(size)}px ${TITLE}`; };
+  const T = (ctx, size, weight = 900, italic = true) => {
+    const w = FT.w.reduce((a, b) => (Math.abs(b - weight) < Math.abs(a - weight) ? b : a));
+    ctx.font = `${italic && ITAL ? 'italic ' : ''}${w} ${Math.round(size)}px ${FT.fam}, "Arial Narrow", sans-serif`;
+  };
   const X = (ctx, size, weight = 600) => { ctx.font = `${weight} ${Math.round(size)}px ${TEXT}`; };
   function shadow(ctx, s, on = true) {
     ctx.shadowColor = on ? 'rgba(0,0,0,.35)' : 'transparent';
@@ -434,7 +452,7 @@ const PCT = (() => {
 
   /* ================= Mise en page commune ================= */
   async function prepare(canvas, v, club, scale = 1) {
-    await fonts();
+    await Promise.all([fonts(), loadTitle((v.style || {}).font)]);
     const F = FORMATS[v.format] || FORMATS.post;
     const W = F.w; const H = F.h;
     canvas.width = Math.round(W * scale); canvas.height = Math.round(H * scale);
@@ -443,7 +461,9 @@ const PCT = (() => {
     const land = W > H; const tall = H / W > 1.5;
     const s = land ? H / 900 : W / 1080;
     const style = { overlay: 'auto', color: 'c2', force: 0.75, logoWhite: true, ...(v.style || {}) };
-    const c1 = club.c1 || '#2f55d4'; const c2 = club.c2 || '#0f1b3d';
+    // Couleurs du visuel : celles du club, ou la palette choisie dans l'éditeur
+    const hex = (x) => (/^#[0-9a-f]{6}$/i.test(x || '') ? x : null);
+    const c1 = hex(style.c1) || club.c1 || '#2f55d4'; const c2 = hex(style.c2) || club.c2 || '#0f1b3d';
     const col = style.color === 'c1' ? c1 : style.color === 'noir' ? '#08090c' : c2;
     const cutIds = (v.photos || []).map((p) => (p && p.cut && style.behind ? p.cut : null));
     const [logo, ...imgs] = await Promise.all([loadSrc(club.logo), ...(v.photos || []).map((p) => (p && p.src ? loadSrc(p.src) : photo(p && p.id)))]);
@@ -1256,9 +1276,10 @@ const PCT = (() => {
     const S = await prepare(canvas, v, club, scale);
     S.partnerLogos = await Promise.all((club.partnerLogos || []).map(photo));
     S.ctx.clearRect(0, 0, S.W, S.H);
-    (TPL[v.tpl] || TPL.victoire).draw(S);
+    FT = FONTS[S.style.font] || FONTS.barlow; ITAL = S.style.italic !== false;
+    try { (TPL[v.tpl] || TPL.victoire).draw(S); } finally { FT = FONTS.barlow; ITAL = true; }
     return canvas;
   }
 
-  return { FORMATS, TPL, LIST, CATS, NEW, render, sample, parseRanking, ordinal, defaults, migrate, slide, season };
+  return { FORMATS, FONTS, TPL, LIST, CATS, NEW, render, sample, parseRanking, ordinal, defaults, migrate, slide, season };
 })();

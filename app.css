@@ -342,6 +342,21 @@
 .chip.is-on { color: #fff; font-weight: 500; background: var(--blue); box-shadow: none; }
 .chip i { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); }
 .chip.is-on i { box-shadow: 0 0 0 1.5px #fff; }
+.chip--font { font-size: 15px; letter-spacing: .01em; }
+/* Palettes de couleurs de l'éditeur */
+.pals { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px 6px; }
+.pal { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; border: 0; background: none; cursor: pointer; min-width: 0; }
+.pal__sw { width: 34px; height: 34px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); transition: box-shadow var(--t), transform var(--t); }
+.pal:hover .pal__sw { transform: scale(1.06); }
+.pal.is-on .pal__sw { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--blue); }
+.pal small { font-size: 10.5px; color: var(--grey); line-height: 1.2; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.pal.is-on small { color: var(--ink); font-weight: 600; }
+.pick-row { display: flex; gap: 8px; margin-top: 10px; }
+.pick { flex: 1; display: flex; align-items: center; gap: 8px; padding: 6px 10px 6px 6px; border-radius: 12px; background: var(--bg); font-size: 13px; cursor: pointer; }
+.pick input { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; flex: none; }
+.pick input::-webkit-color-swatch-wrapper { padding: 0; }
+.pick input::-webkit-color-swatch { border: 0; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); }
+.pick input::-moz-color-swatch { border: 0; border-radius: 50%; }
 
 /* Interrupteurs */
 .switch { display: inline-flex; align-items: center; gap: 12px; font-size: 15px; cursor: pointer; }

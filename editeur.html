@@ -14,8 +14,9 @@
   <meta name="theme-color" content="#ffffff">
   <meta name="description" content="L'éditeur KitClub : personnalise ton visuel aux couleurs de ton club et télécharge-le.">
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
+  <link rel="stylesheet" href="fonts/titres.css?v=1">
   <link rel="stylesheet" href="styles.css?v=24">
-  <link rel="stylesheet" href="app.css?v=28">
+  <link rel="stylesheet" href="app.css?v=29">
 </head>
 <body class="app-body editor-body">
 
@@ -83,6 +84,15 @@
 
     <section class="ctrl__group">
       <h2>4. Le style</h2>
+      <p class="ctrl__label">Palette</p>
+      <div class="pals" id="palettes" role="radiogroup" aria-label="Palette de couleurs"></div>
+      <div class="pick-row">
+        <label class="pick"><input type="color" id="pick-c1"><span>Couleur principale</span></label>
+        <label class="pick"><input type="color" id="pick-c2"><span>Couleur de fond</span></label>
+      </div>
+      <p class="ctrl__label">Police des titres</p>
+      <div class="chips-row" id="fonts" role="radiogroup" aria-label="Police des titres"></div>
+      <label class="switch"><input type="checkbox" id="italic" checked><span class="switch__ui" aria-hidden="true"></span><span>Titres en italique</span></label>
       <p class="ctrl__label">Effet sur la photo</p>
       <div class="chips-row" id="overlays" role="radiogroup" aria-label="Effet sur la photo"></div>
       <p class="ctrl__label">Couleur de l'effet</p>
@@ -90,7 +100,7 @@
       <label class="range"><span>Intensité</span><input type="range" id="force" min="0" max="1" step="0.01"></label>
       <label class="switch"><input type="checkbox" id="logo-white" checked><span class="switch__ui" aria-hidden="true"></span><span>Logo en blanc</span></label>
       <label class="switch"><input type="checkbox" id="sponsors" checked><span class="switch__ui" aria-hidden="true"></span><span>Afficher les partenaires</span></label>
-      <p class="ctrl__hint">Logo, couleurs et partenaires viennent du <a href="tableau-de-bord.html#kit" class="more more--plain">kit du club</a>.</p>
+      <p class="ctrl__hint">Logo, couleurs par défaut et partenaires viennent du <a href="tableau-de-bord.html#kit" class="more more--plain">kit du club</a>.</p>
     </section>
   </aside>
 
@@ -146,9 +156,9 @@
 <script src="config.js?v=13"></script>
 <script src="cloud.js?v=5"></script>
 <script src="photos.js?v=11"></script>
-<script src="templates.js?v=19"></script>
+<script src="templates.js?v=20"></script>
 <script src="detourage.js?v=9"></script>
-<script src="editeur.js?v=15"></script>
+<script src="editeur.js?v=16"></script>
 <script src="protect.js?v=1" defer></script>
 </body>
 </html>

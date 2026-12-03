@@ -321,7 +321,7 @@ function paintPicks() {
 }
 
 /* ---------- 4. Style ---------- */
-const OVERLAYS = [['auto', 'Automatique'], ['bas', 'Dégradé bas'], ['haut', 'Dégradé haut'], ['teinte', 'Teinte club'], ['flou', 'Effet vitesse'], ['aucun', 'Aucun']];
+const OVERLAYS = [['auto', 'Automatique'], ['bas', 'Dégradé bas'], ['haut', 'Dégradé haut'], ['teinte', 'Teinte couleur'], ['flou', 'Effet vitesse'], ['aucun', 'Aucun']];
 function chips(boxSel, items, key, swatch) {
   const box = $(boxSel);
   box.innerHTML = '';
@@ -334,9 +334,46 @@ function chips(boxSel, items, key, swatch) {
     box.append(b);
   });
 }
+// Palettes prêtes : [nom, couleur principale, couleur de fond] ; « Club » = couleurs du kit
+const PALETTES = [
+  ['Club', null, null], ['Nuit et or', '#f5b700', '#0b1020'], ['Rouge', '#e0322b', '#1a0606'], ['Bleu', '#2f80ff', '#0a1633'],
+  ['Vert', '#1fbf6a', '#05200f'], ['Orange', '#ff7a00', '#1f0d00'], ['Violet', '#8b5cf6', '#160b2e'], ['Rose', '#ff3d8b', '#2a0716'],
+  ['Jaune', '#ffd400', '#111111'], ['Turquoise', '#00c2e0', '#03222a'], ['Mono', '#ffffff', '#0a0a0a'], ['Inversé', 'c2', 'c1'],
+];
+const colOf = (k) => v.style[k] || data[k];
+const palVal = ([, a, b]) => [a === 'c2' ? data.c2 : a === 'c1' ? data.c1 : a, b === 'c1' ? data.c1 : b === 'c2' ? data.c2 : b];
+function paintPalettes() {
+  const box = $('#palettes'); box.innerHTML = '';
+  PALETTES.forEach((p) => {
+    const [a, b] = palVal(p);
+    const on = (v.style.c1 || null) === a && (v.style.c2 || null) === b;
+    const btn = el('button', `pal${on ? ' is-on' : ''}`); btn.type = 'button';
+    btn.setAttribute('role', 'radio'); btn.setAttribute('aria-checked', String(on)); btn.title = p[0];
+    const sw = el('span', 'pal__sw'); sw.style.background = `linear-gradient(135deg, ${a || data.c1} 50%, ${b || data.c2} 50%)`;
+    btn.append(sw, el('small', null, p[0]));
+    btn.addEventListener('click', () => { v.style.c1 = a; v.style.c2 = b; if (!a) { delete v.style.c1; delete v.style.c2; } paintStyle(); changed(true); });
+    box.append(btn);
+  });
+  $('#pick-c1').value = colOf('c1'); $('#pick-c2').value = colOf('c2');
+}
+['c1', 'c2'].forEach((k) => $(`#pick-${k}`).addEventListener('input', (e) => { v.style[k] = e.target.value; paintPalettes(); paintColors(); changed(true); }));
+function paintFonts() {
+  const box = $('#fonts'); box.innerHTML = '';
+  const cur = PCT.FONTS[v.style.font] ? v.style.font : 'barlow';
+  Object.entries(PCT.FONTS).forEach(([k, f]) => {
+    const b = el('button', `chip chip--font${k === cur ? ' is-on' : ''}`, f.label); b.type = 'button';
+    b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(k === cur));
+    b.style.fontFamily = `${f.fam}, sans-serif`; b.style.fontWeight = Math.max(...f.w.filter((w) => w <= 800));
+    b.addEventListener('click', () => { if (k === 'barlow') delete v.style.font; else v.style.font = k; paintFonts(); changed(true); });
+    box.append(b);
+  });
+  $('#italic').checked = v.style.italic !== false;
+}
+$('#italic').addEventListener('change', (e) => { if (e.target.checked) delete v.style.italic; else v.style.italic = false; changed(true); });
+const paintColors = () => chips('#colors', [['c2', 'Fond', colOf('c2')], ['c1', 'Principale', colOf('c1')], ['noir', 'Noir', '#08090c']], 'color', true);
 function paintStyle() {
+  paintPalettes(); paintFonts(); paintColors();
   chips('#overlays', OVERLAYS, 'overlay');
-  chips('#colors', [['c2', 'Couleur 2', data.c2], ['c1', 'Couleur 1', data.c1], ['noir', 'Noir', '#08090c']], 'color', true);
   $('#force').value = v.style.force;
   $('#logo-white').checked = v.style.logoWhite !== false;
   $('#sponsors').checked = v.sponsors !== false;
