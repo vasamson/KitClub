@@ -8,7 +8,7 @@ if ('IntersectionObserver' in window && !reduce) {
       if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
     });
   }, { threshold: 0.15 });
-  document.querySelectorAll('section:not(.hero) .headline, section:not(.hero) .display, .lede, .stats, .tile, .kinds, .compare, .plan, .plan-orga, .faq')
+  document.querySelectorAll('section:not(.hero) .headline, section:not(.hero) .display, .lede, .stats, .tile, .compare, .plan, .plan-orga, .faq')
     .forEach((el) => { el.classList.add('reveal'); io.observe(el); });
 }
 
@@ -73,30 +73,25 @@ if (typeof PCT !== 'undefined') {
     orange: { ...KIT, club: 'CC Émeraude', logo: 'assets/demo/logo-4.svg', c1: '#ff8a00', c2: '#7a2500' },
     violet: { ...KIT, club: 'VS Argoat', logo: 'assets/demo/logo-5.svg', c1: '#7b3fe4', c2: '#1b0f3a' },
   };
-  CLUBS.jaune = CLUBS.orange;
-  // Textes propres à chaque démo (le reste vient des valeurs par défaut du modèle)
-  const TEXT = {
-    victoire: { titre: 'Victoire !', coureur: 'Léo Martin', course: 'Boucles de la Vilaine · Élite' },
-    podium: { titre: 'Le podium', course: 'Grand Prix de la Rance · Open 1' },
-    resultats: { titre: 'Nos résultats', course: 'Prix de Brocéliande · Open 2' },
-    affiche: { haut: 'Boucles de l’Émeraude', texte: 'Les 9 et\n10 mai\n2027', bas: 'Départ 13h30 · Place de l’Église' },
-    engages: { course: 'Prix de l’Argoat · Dimanche 9 mai' },
-    chiffre: { haut: 'Cette saison', nombre: '31', bas: 'Podiums' },
+  // Les 5 visuels de la vitrine : modèle, club, photo (et cadrage), textes
+  const ph = (f, x) => [{ src: `assets/demo/${f}.jpg`, x }];
+  const FAN = {
+    programme: { tpl: 'programme', club: 'bleu', photos: ph('race', 0.5) },
+    citation: { tpl: 'citation', club: 'violet', photos: ph('action', 0.45) },
+    bienvenue: { tpl: 'bienvenue', club: 'vert', photos: ph('sprint', 0.72) },
+    bilan: { tpl: 'bilan', club: 'orange', photos: ph('peloton', 0.5) },
+    abonnes: { tpl: 'chiffre', club: 'rouge', photos: ph('groupe', 0.5) },
   };
-  // Vitrine du haut : data-demo garde ses anciens noms
-  const FAN = { 'fan-affiche': 'affiche', 'fan-resultats': 'resultats', 'fan-victoire': 'victoire', 'fan-bilan': 'podium', 'fan-merci': 'engages' };
   const paint = (cv) => {
-    const tpl = cv.dataset.sample || FAN[cv.dataset.demo];
-    if (!tpl) return;
-    const kit = CLUBS[cv.dataset.club] || KIT;
-    const { v, club } = PCT.sample(tpl, kit, { text: TEXT[tpl] || {} });
-    PCT.render(document.createElement('canvas'), v, club, cv.dataset.sample ? 0.45 : 0.6).then((src) => {
+    const d = FAN[cv.dataset.demo];
+    if (!d) return;
+    const { v, club } = PCT.sample(d.tpl, CLUBS[d.club], { photos: d.photos, text: d.text || {} });
+    PCT.render(document.createElement('canvas'), v, club, 0.6).then((src) => {
       cv.width = src.width; cv.height = src.height;
       cv.getContext('2d').drawImage(src, 0, 0);
-      cv.classList.add('is-ready');
     }).catch(() => {});
   };
-  const all = document.querySelectorAll('canvas[data-demo], canvas[data-sample]');
+  const all = document.querySelectorAll('canvas[data-demo]');
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((list) => list.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); paint(e.target); } }), { rootMargin: '400px' });
     all.forEach((cv) => io.observe(cv));

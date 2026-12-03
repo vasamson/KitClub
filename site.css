@@ -89,9 +89,9 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline { te
 .stats small { margin-left: 6px; font-size: .36em; font-weight: 600; letter-spacing: -.01em; color: var(--blue); }
 
 /* ---------- Cartes : grandes, très arrondies, sans bordure ---------- */
-.tile, .kinds li, .plan, .plan-orga { border-radius: var(--r-xl); background: var(--white); transition: box-shadow .4s var(--ease), transform .4s var(--ease); }
-.white .tile, .white .kinds li, .white .plan, .white .plan-orga { background: var(--bg); }
-.tile:hover, .kinds li:hover { transform: scale(1.015); box-shadow: var(--shadow-2); }
+.tile, .plan, .plan-orga { border-radius: var(--r-xl); background: var(--white); transition: box-shadow .4s var(--ease), transform .4s var(--ease); }
+.white .tile, .white .plan, .white .plan-orga { background: var(--bg); }
+.tile:hover { transform: scale(1.015); box-shadow: var(--shadow-2); }
 
 /* ---------- Étapes ---------- */
 .tile { position: relative; overflow: hidden; padding: 40px 36px 44px; }
@@ -105,15 +105,7 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline { te
 .tile p:last-child { font-size: 17px; color: var(--grey); }
 
 /* ---------- Types de visuels ---------- */
-.kinds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
-.kinds li { display: flex; flex-direction: column; gap: 4px; padding: 12px 12px 22px; }
-.kinds__fig { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; margin-bottom: 14px; border-radius: 16px; background: linear-gradient(160deg, #dfe4ec, #c9d1de); box-shadow: 0 14px 30px -18px rgba(0, 30, 80, .45); }
-.kinds b, .kinds span { padding: 0 8px; }
-.kinds__more { max-width: 640px; margin: 36px auto 0; text-align: center; font-size: 17px; line-height: 1.45; color: var(--grey); }
-.kinds__more b { color: var(--ink); font-weight: 600; }
 
-.kinds b { font-size: 19px; font-weight: 600; letter-spacing: -.02em; }
-.kinds span { font-size: 14px; letter-spacing: -.016em; color: var(--grey); }
 
 /* ---------- Comparatif ---------- */
 .compare { overflow: hidden; border-radius: var(--r-xl); background: var(--white); }
@@ -227,7 +219,6 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline { te
 @media (max-width: 960px) {
   .stats { grid-template-columns: 1fr 1fr; gap: 12px; }
   .stats div { padding: 24px 20px; }
-  .kinds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .faq-grid, .sfoot__top { grid-template-columns: 1fr; gap: 40px; }
   .faq-grid__head { position: static; }
 }
@@ -257,11 +248,6 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline { te
   .fan__card--1, .fan__card--5 { display: none; }
   .fan__card--2 { --x: calc(var(--w) * -.62); }
   .fan__card--4 { --x: calc(var(--w) * .62); }
-  .kinds { gap: 12px; }
-  .kinds li { padding: 8px 8px 16px; border-radius: 20px; }
-  .kinds__fig { border-radius: 12px; margin-bottom: 10px; }
-  .kinds b { font-size: 16px; } .kinds span { font-size: 13px; }
-  .kinds b, .kinds span { padding: 0 4px; }
   .sfoot { padding-top: 64px; }
   .sfoot__cols { grid-template-columns: 1fr 1fr; }
   .sfoot__cols .sfoot__contact { grid-column: 1 / -1; }

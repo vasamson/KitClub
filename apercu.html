@@ -152,7 +152,7 @@
 ]
   </script>
   <link rel="stylesheet" href="styles.css?v=24">
-  <link rel="stylesheet" href="site.css?v=69">
+  <link rel="stylesheet" href="site.css?v=70">
 </head>
 <body class="site-body">
 <a class="skip" href="#contenu">Aller au contenu</a>
@@ -183,7 +183,6 @@
     <a href="#top" class="gnav__brand">KitClub</a>
     <nav class="gnav__links" id="menu" aria-label="Menu">
       <a href="#comment">Comment ça marche</a>
-      <a href="#visuels">Visuels</a>
       <a href="#tarifs">Tarifs</a>
       <a href="#faq">Questions</a>
       <a href="connexion.html">Se connecter</a>
@@ -220,11 +219,11 @@
 
     <!-- Vitrine : un éventail de visuels, chacun aux couleurs d'un club fictif (dessinés par templates.js) -->
     <div class="fan" aria-hidden="true">
-      <canvas class="fan__card fan__card--1" data-demo="fan-affiche" data-club="jaune"></canvas>
-      <canvas class="fan__card fan__card--2" data-demo="fan-resultats" data-club="vert"></canvas>
-      <canvas class="fan__card fan__card--3" data-demo="fan-victoire" data-club="bleu"></canvas>
-      <canvas class="fan__card fan__card--4" data-demo="fan-bilan" data-club="rouge"></canvas>
-      <canvas class="fan__card fan__card--5" data-demo="fan-merci" data-club="violet"></canvas>
+      <canvas class="fan__card fan__card--1" data-demo="programme"></canvas>
+      <canvas class="fan__card fan__card--2" data-demo="citation"></canvas>
+      <canvas class="fan__card fan__card--3" data-demo="bienvenue"></canvas>
+      <canvas class="fan__card fan__card--4" data-demo="bilan"></canvas>
+      <canvas class="fan__card fan__card--5" data-demo="abonnes"></canvas>
     </div>
   </section>
 
@@ -286,25 +285,6 @@
         <li><a href="https://www.fsgt.org" target="_blank" rel="noopener"><span class="sources__logo"><img src="assets/sources/fsgt.svg" alt="FSGT" loading="lazy" class="src--fsgt"></span><span class="sources__what">Courses FSGT</span></a></li>
       </ul>
       <p class="sources__note">Logos cités à titre indicatif, propriété de leurs titulaires. KitClub n'est affilié à aucune de ces organisations.</p>
-    </div>
-  </section>
-
-  <!-- LES VISUELS -->
-  <section class="light" id="visuels">
-    <div class="wrap">
-      <p class="eyebrow">Les visuels</p>
-      <h2 class="headline">Tout ce que ton club publie.<br><span class="muted">Toute la saison.</span></h2>
-      <ul class="kinds">
-        <li><canvas class="kinds__fig" data-sample="victoire" data-club="bleu" role="img" aria-label="Exemple de visuel Victoire"></canvas><b>Victoire</b><span>Le coureur du jour, en grand</span></li>
-        <li><canvas class="kinds__fig" data-sample="podium" data-club="rouge" role="img" aria-label="Exemple de visuel Podium"></canvas><b>Podium</b><span>Les 3 premiers, à tes couleurs</span></li>
-        <li><canvas class="kinds__fig" data-sample="resultats" data-club="vert" role="img" aria-label="Exemple de visuel Résultats"></canvas><b>Résultats</b><span>Tous tes coureurs classés</span></li>
-        <li><canvas class="kinds__fig" data-sample="affiche" data-club="orange" role="img" aria-label="Exemple d’affiche de course"></canvas><b>Affiche de course</b><span>Date, heure, lieu de départ</span></li>
-        <li><canvas class="kinds__fig" data-sample="engages" data-club="violet" role="img" aria-label="Exemple de visuel Engagés"></canvas><b>Engagés</b><span>Qui court ce week-end</span></li>
-        <li><canvas class="kinds__fig" data-sample="citation" data-club="bleu" role="img" aria-label="Exemple de visuel Citation"></canvas><b>Citation</b><span>Les mots du vainqueur</span></li>
-        <li><canvas class="kinds__fig" data-sample="bilan" data-club="rouge" role="img" aria-label="Exemple de bilan de saison"></canvas><b>Bilan de saison</b><span>Victoires, podiums, top 10</span></li>
-        <li><canvas class="kinds__fig" data-sample="recrute" data-club="vert" role="img" aria-label="Exemple de visuel Recrutement"></canvas><b>Recrutement</b><span>Pour la saison suivante</span></li>
-      </ul>
-      <p class="kinds__more">Et aussi&nbsp;: programme du week-end, bienvenue aux nouveaux, merci aux partenaires, info du club… <b>15 modèles</b>, en post, story ou format Facebook.</p>
     </div>
   </section>
 
@@ -493,8 +473,7 @@
         <div>
           <h4>Produit</h4>
           <a href="#comment">Comment ça marche</a>
-          <a href="#visuels">Visuels</a>
-          <a href="#tarifs">Tarifs</a>
+              <a href="#tarifs">Tarifs</a>
           <a href="#faq">Questions</a>
         </div>
         <div>
@@ -535,7 +514,7 @@
 </footer>
 
 <script src="templates.js?v=19"></script>
-<script src="script.js?v=23"></script>
+<script src="script.js?v=24"></script>
 <script src="protect.js?v=1" defer></script>
 </body>
 </html>
