@@ -152,7 +152,7 @@
 ]
   </script>
   <link rel="stylesheet" href="styles.css?v=24">
-  <link rel="stylesheet" href="site.css?v=68">
+  <link rel="stylesheet" href="site.css?v=69">
 </head>
 <body class="site-body">
 <a class="skip" href="#contenu">Aller au contenu</a>
@@ -235,7 +235,7 @@
       <p class="story__text" id="story">Dimanche, 20&nbsp;h. La course est finie. Il faut recopier le classement, retrouver le logo, refaire un visuel sur Canva. Avec KitClub, tu colles le résultat. Deux minutes plus tard, c'est publié.</p>
       <dl class="stats">
         <div><dt>Du classement collé au post prêt</dt><dd><span data-count="2">2</span><small>min</small></dd></div>
-        <div><dt>Podium, résultats, affiche, victoire…</dt><dd><span data-count="9">9</span><small>modèles</small></dd></div>
+        <div><dt>Podium, résultats, affiche, victoire…</dt><dd><span data-count="15">15</span><small>modèles</small></dd></div>
         <div><dt>Post, story et Facebook, d'un clic</dt><dd><span data-count="3">3</span><small>formats</small></dd></div>
         <div><dt>Pour commencer : 3 visuels offerts</dt><dd><span data-count="0">0</span><small>€</small></dd></div>
       </dl>
@@ -295,15 +295,16 @@
       <p class="eyebrow">Les visuels</p>
       <h2 class="headline">Tout ce que ton club publie.<br><span class="muted">Toute la saison.</span></h2>
       <ul class="kinds">
-        <li><svg><use href="#i-podium"/></svg><b>Podium</b><span>Les 3 premiers, à tes couleurs</span></li>
-        <li><svg><use href="#i-list"/></svg><b>Résultats</b><span>Tous tes coureurs classés</span></li>
-        <li><svg><use href="#i-users"/></svg><b>Engagés</b><span>Qui court ce week-end</span></li>
-        <li><svg><use href="#i-flag"/></svg><b>Annonce de course</b><span>Date, heure, lieu de départ</span></li>
-        <li><svg><use href="#i-phone"/></svg><b>Story jour de course</b><span>Au format vertical</span></li>
-        <li><svg><use href="#i-plus"/></svg><b>Recrutement</b><span>Pour la saison suivante</span></li>
-        <li><svg><use href="#i-star"/></svg><b>Partenaires</b><span>Remercier les sponsors</span></li>
-        <li><svg><use href="#i-chart"/></svg><b>Bilan de saison</b><span>Victoires et podiums</span></li>
+        <li><canvas class="kinds__fig" data-sample="victoire" data-club="bleu" role="img" aria-label="Exemple de visuel Victoire"></canvas><b>Victoire</b><span>Le coureur du jour, en grand</span></li>
+        <li><canvas class="kinds__fig" data-sample="podium" data-club="rouge" role="img" aria-label="Exemple de visuel Podium"></canvas><b>Podium</b><span>Les 3 premiers, à tes couleurs</span></li>
+        <li><canvas class="kinds__fig" data-sample="resultats" data-club="vert" role="img" aria-label="Exemple de visuel Résultats"></canvas><b>Résultats</b><span>Tous tes coureurs classés</span></li>
+        <li><canvas class="kinds__fig" data-sample="affiche" data-club="orange" role="img" aria-label="Exemple d’affiche de course"></canvas><b>Affiche de course</b><span>Date, heure, lieu de départ</span></li>
+        <li><canvas class="kinds__fig" data-sample="engages" data-club="violet" role="img" aria-label="Exemple de visuel Engagés"></canvas><b>Engagés</b><span>Qui court ce week-end</span></li>
+        <li><canvas class="kinds__fig" data-sample="citation" data-club="bleu" role="img" aria-label="Exemple de visuel Citation"></canvas><b>Citation</b><span>Les mots du vainqueur</span></li>
+        <li><canvas class="kinds__fig" data-sample="bilan" data-club="rouge" role="img" aria-label="Exemple de bilan de saison"></canvas><b>Bilan de saison</b><span>Victoires, podiums, top 10</span></li>
+        <li><canvas class="kinds__fig" data-sample="recrute" data-club="vert" role="img" aria-label="Exemple de visuel Recrutement"></canvas><b>Recrutement</b><span>Pour la saison suivante</span></li>
       </ul>
+      <p class="kinds__more">Et aussi&nbsp;: programme du week-end, bienvenue aux nouveaux, merci aux partenaires, info du club… <b>15 modèles</b>, en post, story ou format Facebook.</p>
     </div>
   </section>
 
@@ -534,7 +535,7 @@
 </footer>
 
 <script src="templates.js?v=19"></script>
-<script src="script.js?v=21"></script>
+<script src="script.js?v=23"></script>
 <script src="protect.js?v=1" defer></script>
 </body>
 </html>
