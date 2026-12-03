@@ -313,7 +313,7 @@ function offerCard(key) {
   const tag = key === 'club' ? '<p class="sub__tag sub__tag--blue">Recommandé</p>' : '<p class="sub__tag">&nbsp;</p>';
   const price = key === 'club'
     ? `<div class="billing" role="radiogroup" aria-label="Facturation"><button type="button" data-b="mois" class="${billing === 'mois' ? 'is-on' : ''}">Mensuel</button><button type="button" data-b="an" class="${billing === 'an' ? 'is-on' : ''}">Annuel <small>2 mois offerts</small></button></div>
-       <p class="sub__price">${billing === 'an' ? '650&nbsp;€<small> /an</small>' : '65&nbsp;€<small> /mois</small>'}</p>`
+       <p class="sub__price">${billing === 'an' ? '490&nbsp;€<small> /an</small>' : '49&nbsp;€<small> /mois</small>'}</p>`
     : `<p class="sub__price">${o.prix.replace(' ', '&nbsp;')}<small> ${o.detail.startsWith('par') ? '/' + o.detail.replace('par ', '') : ''}</small></p>`;
   card.innerHTML = `${tag}<h2>${o.nom}</h2>${price}<ul>${o.liste.map((t) => `<li>${t}</li>`).join('')}</ul><button class="pill${key === 'club' ? '' : ' pill--line'}" type="button">Choisir ${o.nom}</button>`;
   card.querySelectorAll('[data-b]').forEach((b) => b.addEventListener('click', () => { billing = b.dataset.b; paintPlan(); }));
@@ -323,7 +323,7 @@ function offerCard(key) {
 
 function paintPlan() {
   const cur = OFFRES[data.plan] || OFFRES.decouverte;
-  $('#side-plan').textContent = data.plan === 'testeur' ? 'Club fondateur' : data.plan === 'admin' ? 'Administrateur' : `Forfait ${cur.nom}`;
+  $('#side-plan').textContent = data.plan === 'admin' ? 'Administrateur' : `Forfait ${cur.nom}`;
   $('#cur-name').textContent = cur.nom;
   $('#cur-price').innerHTML = `${cur.prix.replace(' ', '&nbsp;')}<small> ${cur.detail}</small>`;
   const ul = $('#cur-list');
@@ -331,7 +331,7 @@ function paintPlan() {
   cur.liste.forEach((t) => { const li = document.createElement('li'); li.textContent = t; ul.append(li); });
   const grid = $('#offers');
   grid.innerHTML = '';
-  ['club', 'pro', 'organisateur'].filter((k) => data.plan !== 'admin' && k !== data.plan && !(k === 'club' && data.plan === 'testeur'))
+  ['club', 'pro', 'organisateur'].filter((k) => data.plan !== 'admin' && k !== data.plan)
     .forEach((k) => grid.append(offerCard(k)));
   const wanted = new URLSearchParams(location.search).get('offre');
   const card = wanted && grid.querySelector(`[data-offre="${wanted}"]`);
@@ -355,7 +355,7 @@ $('#code-form').addEventListener('submit', async (e) => {
     data.plan = await KC.redeem(input.value);
     input.value = '';
     paintAll();
-    payMsg(data.plan === 'admin' ? 'Accès administrateur activé : tout est illimité.' : 'Bienvenue parmi les clubs fondateurs ! Tes visuels sont illimités.', 'ok');
+    payMsg(data.plan === 'admin' ? 'Accès administrateur activé : tout est illimité.' : `Forfait ${(OFFRES[data.plan] || OFFRES.club).nom} activé.`, 'ok');
   } catch (err) {
     msg.className = 'form-note is-error';
     msg.textContent = err.message;

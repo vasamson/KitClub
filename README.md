@@ -15,7 +15,7 @@ KitClub — la com des clubs cyclistes. Les visuels Instagram et Facebook des cl
 - `styles.css` : base commune (boutons, champs, mise en page)
 - `site.css` : style du site vitrine et des pages légales (chargé après `styles.css`)
 - `app.css` : style de l'application (connexion, tableau de bord, éditeur)
-- `config.js` : **les réglages à remplir avant le lancement** (liens de paiement Stripe, codes club testeur, offres)
+- `config.js` : **les réglages à remplir avant le lancement** (liens de paiement Stripe, offres)
 - `templates.js` : le moteur des visuels et ses 9 modèles (Victoire, Affiche, Merci, Chiffre, Trio, Partenaires, Podium, Résultats, Engagés)
 - `photos.js` : la photothèque du club (photos compressées, gardées dans le navigateur avec IndexedDB)
 - `detourage.js` : le détourage du coureur pour passer le texte derrière lui (MediaPipe de Google, licence Apache 2.0, chargé depuis Internet au premier usage)

@@ -2,7 +2,7 @@
 
 > **État au 3 décembre 2026 : branché.** Projet `KitClub` (région West EU, Irlande), schéma installé, codes créés, comptes testés (inscription, confirmation, mot de passe oublié). L'appli utilise `cloud.js` et `vendor/supabase.js`. Mails : SMTP Ionos (smtp.ionos.fr:465, contact@kitclub.fr), limite 50 mails/h, modèles en français dans `supabase/emails/` (collés dans Authentication › Emails › Templates). Si le mot de passe de la boîte mail change, le changer aussi dans Authentication › Emails › SMTP Settings. Reste à faire : Stripe.
 >
-> Ajouter un code : SQL Editor › `insert into public.access_codes (code, plan, max_uses) values ('NOUVEAU-CODE', 'testeur', 30);`
+> Ajouter un code : SQL Editor › `insert into public.access_codes (code, plan, max_uses) values ('NOUVEAU-CODE', 'admin', 1);`
 
 Aujourd'hui, les comptes et les données des clubs sont gardés dans le navigateur. Résultat : un club qui change d'ordinateur perd tout, n'importe qui peut s'activer un forfait payant en tapant une adresse, et les codes testeur et admin sont lisibles dans `config.js`.
 

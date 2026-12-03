@@ -13,7 +13,7 @@ const PELOCOMM = {
     organisateur: '',
   },
 
-  // Les codes club (fondateur, administrateur) sont vérifiés par la base Supabase :
+  // Les codes club (administrateur) sont vérifiés par la base Supabase :
   // ils ne sont plus écrits ici. Pour en ajouter, voir SUPABASE.md.
 
   // Visuels offerts avec le forfait Découverte
@@ -23,16 +23,14 @@ const PELOCOMM = {
   offres: {
     decouverte: { nom: 'Découverte', prix: '0 €', detail: '3 visuels offerts, une seule fois', illimite: false,
       liste: ['3 visuels offerts', 'Petit filigrane KitClub', 'Tous les types de visuels', '1 utilisateur'] },
-    club: { nom: 'Club', prix: '65 €', detail: 'par mois, ou 650 € par an', illimite: true,
+    club: { nom: 'Club', prix: '49 €', detail: 'par mois, ou 490 € par an', illimite: true,
       liste: ['Visuels illimités, sans filigrane', 'Tous les modèles et formats', 'Effectif et import des résultats', '3 utilisateurs'] },
-    pro: { nom: 'Club Pro', prix: '99 €', detail: 'par mois', illimite: true,
+    pro: { nom: 'Club Pro', prix: '79 €', detail: 'par mois', illimite: true,
       liste: ['Tout le forfait Club', 'Vidéos automatiques, dès leur sortie', 'Publication directe, dès sa sortie', 'Aide prioritaire'] },
-    organisateur: { nom: 'Organisateur', prix: '199 €', detail: 'par course', illimite: true,
+    organisateur: { nom: 'Organisateur', prix: '149 €', detail: 'par course', illimite: true,
       liste: ['Affiche de la course', 'Liste des engagés', 'Résultats par catégorie', 'Visuels partenaires'] },
     admin: { nom: 'Administrateur', prix: '0 €', detail: 'accès complet', illimite: true,
       liste: ['Tout illimité', 'Tous les modèles et formats', 'Sans filigrane', 'Accès à toutes les fonctions'] },
-    testeur: { nom: 'Club fondateur', prix: '9 €', detail: 'par mois, à vie', illimite: true,
-      liste: ['Tout le forfait Club', 'Prix fondateur garanti à vie'] },
   },
 };
 
