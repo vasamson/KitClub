@@ -1,3 +1,6 @@
+// Sécurité : l'appli ne s'affiche jamais à l'intérieur d'un autre site (protection contre le « clickjacking »)
+if (window.top !== window.self) { try { window.top.location.replace(window.location.href); } catch { document.documentElement.style.display = 'none'; } }
+
 // KitClub — réglages communs à toutes les pages.
 // Liens de paiement, codes et offres.
 

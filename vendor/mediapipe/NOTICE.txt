@@ -1,0 +1,4 @@
+MediaPipe Tasks Vision 0.10.14 (Google, licence Apache 2.0 : https://www.apache.org/licenses/LICENSE-2.0)
+Source : https://www.npmjs.com/package/@mediapipe/tasks-vision/v/0.10.14
+Modèle DeepLab v3 : https://storage.googleapis.com/mediapipe-models/image_segmenter/deeplab_v3/float32/1/deeplab_v3.tflite
+Hébergés ici pour ne contacter aucun service extérieur pendant le détourage.

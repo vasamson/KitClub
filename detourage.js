@@ -3,8 +3,9 @@
 // qui reconnaît les personnes ET les vélos.
 
 const PCCut = (() => {
-  const BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
-  const MODEL = 'https://storage.googleapis.com/mediapipe-models/image_segmenter/deeplab_v3/float32/1/deeplab_v3.tflite';
+  // Fichiers hébergés sur le site (vendor/mediapipe) : aucun service extérieur n'est contacté
+  const BASE = new URL('vendor/mediapipe', location.href).href;
+  const MODEL = `${BASE}/deeplab_v3.tflite`;
   const PERSON = 15; // classes du modèle : 15 = personne, 2 = vélo
   const BIKE = 2;
   let segP;

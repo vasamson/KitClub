@@ -52,7 +52,7 @@ const KC = (() => {
   async function upload(name, blob) {
     const path = `${clubId}/${name}`;
     // Les noms de fichiers sont uniques : le navigateur peut les garder en cache un an (moins de bande passante)
-    const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: blob.type, upsert: true, cacheControl: '31536000' });
+    const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: blob.type, upsert: false, cacheControl: '31536000' });
     fail(error);
     return path;
   }
