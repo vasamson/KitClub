@@ -15,9 +15,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=23">
-  <link rel="stylesheet" href="site.css?v=60">
+  <link rel="stylesheet" href="site.css?v=62">
 </head>
-<body class="site-body legal-body">
+<body class="site-body legal-body legal-page">
 <a class="skip" href="#contenu">Aller au contenu</a>
 
 <header class="gnav is-scrolled">
@@ -27,41 +27,51 @@
   </div>
 </header>
 
-<main id="contenu" class="legal">
-  <div class="wrap wrap--narrow">
-    <p class="legal__kicker">Mise à jour · décembre 2026</p>
-    <h1>Mentions légales</h1>
-    <p class="legal__lead">Les informations sur l'éditeur et l'hébergeur de KitClub.</p>
+<main id="contenu" class="legal legal-doc">
+  <header class="ldoc__head">
+    <div class="wrap wrap--narrow">
+      <nav class="ldoc__tabs" aria-label="Pages légales"><a href="mentions-legales.html" aria-current="page">Mentions légales</a><a href="confidentialite.html">Confidentialité</a></nav>
+      <h1>Mentions légales</h1>
+      <p class="legal__lead">Qui édite KitClub, qui l'héberge, et les règles d'utilisation du service.</p>
+      <p class="ldoc__date">Mise à jour le 3 décembre 2026</p>
+    </div>
+  </header>
 
-    <h2>Éditeur du site</h2>
-    <ul class="legal__facts">
-      <li><b>Nom</b><span><mark class="todo">à compléter</mark></span></li>
-      <li><b>Statut</b><span>Micro-entrepreneur <mark class="todo">à compléter</mark></span></li>
-      <li><b>Adresse</b><span><mark class="todo">à compléter</mark></span></li>
-      <li><b>E-mail</b><span><a href="mailto:contact@kitclub.fr">contact@kitclub.fr</a></span></li>
-      <li><b>Téléphone</b><span><a href="tel:+33769517140">07 69 51 71 40</a></span></li>
-      <li><b>SIRET</b><span><mark class="todo">à compléter</mark></span></li>
-      <li><b>Directeur de la publication</b><span><mark class="todo">à compléter</mark></span></li>
-    </ul>
-
-    <h2>Hébergeur</h2>
-    <ul class="legal__facts">
-      <li><b>Nom</b><span>GitHub, Inc. (service GitHub Pages)</span></li>
-      <li><b>Adresse</b><span>88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis</span></li>
-      <li><b>Contact</b><span><a href="https://support.github.com">support.github.com</a></span></li>
-    </ul>
-
-    <h2>Propriété intellectuelle</h2>
-    <p>Les textes, le design et le code de KitClub appartiennent à son éditeur. Les logos, couleurs, photos et noms ajoutés par un club restent la propriété de ce club ou des personnes concernées.</p>
-
-    <h2 id="conditions">Conditions d'utilisation</h2>
-    <ol>
-      <li><b>Le compte.</b> Un compte correspond à un club. La personne qui le crée doit être autorisée par le club à le représenter.</li>
-      <li><b>Le contenu.</b> Le club est responsable de ce qu'il ajoute : logos, partenaires, noms et photos des coureurs. Il doit avoir l'accord des coureurs, et celui des parents pour les mineurs.</li>
-      <li><b>Les forfaits.</b> Le forfait Découverte donne 3 visuels offerts, une seule fois. Les forfaits payants sont sans engagement et se résilient à tout moment.</li>
-      <li><b>Le service.</b> KitClub évolue : des fonctions peuvent être ajoutées ou modifiées. En cas de maintenance, le service peut être interrompu quelques instants.</li>
-      <li><b>Les visuels.</b> Le club peut publier librement les visuels qu'il crée, sur ses propres comptes et supports.</li>
-    </ol>
+  <div class="wrap wrap--narrow ldoc__body">
+    <section class="ldoc__sec">
+      <h2><span class="ldoc__num">01</span>Éditeur du site</h2>
+      <dl class="ldoc__facts">
+        <div><dt>Nom</dt><dd><span class="todo">À compléter</span></dd></div>
+        <div><dt>Statut</dt><dd><span class="todo">À compléter</span></dd></div>
+        <div><dt>Adresse</dt><dd><span class="todo">À compléter</span></dd></div>
+        <div><dt>E-mail</dt><dd><a href="mailto:contact@kitclub.fr">contact@kitclub.fr</a></dd></div>
+        <div><dt>Téléphone</dt><dd><a href="tel:+33769517140">07 69 51 71 40</a></dd></div>
+        <div><dt>SIRET</dt><dd><span class="todo">À compléter</span></dd></div>
+        <div><dt>Directeur de la publication</dt><dd><span class="todo">À compléter</span></dd></div>
+      </dl>
+    </section>
+    <section class="ldoc__sec">
+      <h2><span class="ldoc__num">02</span>Hébergeur</h2>
+      <dl class="ldoc__facts">
+        <div><dt>Nom</dt><dd>GitHub, Inc.<br><small>Service GitHub Pages</small></dd></div>
+        <div><dt>Adresse</dt><dd>88 Colin P. Kelly Jr. Street<br>San Francisco, CA 94107, États-Unis</dd></div>
+        <div><dt>Contact</dt><dd><a href="https://support.github.com">support.github.com</a></dd></div>
+      </dl>
+    </section>
+    <section class="ldoc__sec">
+      <h2><span class="ldoc__num">03</span>Propriété intellectuelle</h2>
+      <p>Les textes, le design et le code de KitClub appartiennent à son éditeur. Les logos, couleurs, photos et noms ajoutés par un club restent la propriété de ce club ou des personnes concernées.</p>
+    </section>
+    <section class="ldoc__sec" id="conditions">
+      <h2><span class="ldoc__num">04</span>Conditions d'utilisation</h2>
+      <ul class="ldoc__terms">
+        <li><b>Le compte</b><span>Un compte correspond à un club. La personne qui le crée doit être autorisée par le club à le représenter.</span></li>
+        <li><b>Le contenu</b><span>Le club est responsable de ce qu'il ajoute : logos, partenaires, noms et photos des coureurs. Il doit avoir l'accord des coureurs, et celui des parents pour les mineurs.</span></li>
+        <li><b>Les forfaits</b><span>Le forfait Découverte donne 3 visuels offerts, une seule fois. Les forfaits payants sont sans engagement et se résilient à tout moment.</span></li>
+        <li><b>Le service</b><span>KitClub évolue : des fonctions peuvent être ajoutées ou modifiées. En cas de maintenance, le service peut être interrompu quelques instants.</span></li>
+        <li><b>Les visuels</b><span>Le club peut publier librement les visuels qu'il crée, sur ses propres comptes et supports.</span></li>
+      </ul>
+    </section>
   </div>
 </main>
 

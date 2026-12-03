@@ -280,3 +280,43 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline { te
   background: linear-gradient(180deg, rgba(255, 255, 255, 0), var(--white) 66%); }
 @media (max-width: 960px) { .hero::after { height: 90px; } }
 @media (max-width: 560px) { .hero::after { height: 60px; } }
+
+/* Pages légales */
+.legal-page { background: var(--white); }
+.legal-doc { padding: 0 0 120px; }
+.legal-doc .wrap { padding: 0; border-radius: 0; background: none; }
+.ldoc__head { padding: 72px 0 56px; background: linear-gradient(to bottom, var(--bg), var(--white)); }
+.ldoc__tabs { display: inline-flex; gap: 2px; padding: 3px; margin-bottom: 40px; border-radius: 999px; background: rgba(0,0,0,.05); }
+.legal .ldoc__tabs a { padding: 7px 16px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--grey); transition: color var(--t), background var(--t); }
+.legal .ldoc__tabs a:hover { color: var(--ink); }
+.legal .ldoc__tabs a[aria-current="page"] { color: var(--ink); background: var(--white); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+.legal-doc h1 { font-size: clamp(40px, 6vw, 56px); }
+.legal-doc .legal__lead { max-width: 560px; }
+.legal .ldoc__date { margin-top: 20px; font-size: 13px; color: var(--grey-2); }
+.ldoc__sec { padding: 48px 0; border-top: 1px solid var(--line); }
+.ldoc__sec:first-child { border-top: 0; padding-top: 16px; }
+.legal-doc h2 { display: flex; align-items: baseline; gap: 14px; margin: 0 0 24px; font-size: 28px; }
+.ldoc__num { font-size: 14px; font-weight: 600; color: var(--blue); font-variant-numeric: tabular-nums; }
+.ldoc__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.ldoc__facts div { padding: 18px 20px; border-radius: var(--r-s); background: var(--bg); }
+.ldoc__facts dt { margin-bottom: 4px; font-size: 12px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--grey-2); }
+.ldoc__facts dd { margin: 0; font-size: 17px; line-height: 1.45; color: var(--ink); overflow-wrap: anywhere; }
+.ldoc__facts div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.ldoc__facts small { font-size: 13px; color: var(--grey); }
+.ldoc__terms { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: t; }
+.ldoc__terms li { position: relative; display: grid; gap: 4px; padding: 18px 20px 18px 60px; border-radius: var(--r-s); background: var(--bg); counter-increment: t; }
+.ldoc__terms li::before { content: counter(t); position: absolute; left: 20px; top: 18px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-size: 13px; font-weight: 600; color: var(--blue); background: var(--white); }
+.ldoc__terms b { font-size: 17px; }
+.ldoc__terms span { font-size: 15px; line-height: 1.55; color: var(--grey); }
+.ldoc__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.ldoc__cards li { display: flex; flex-direction: column; gap: 6px; padding: 22px 20px; border-radius: var(--r-s); background: var(--bg); }
+.ldoc__cards b { font-size: 17px; color: var(--ink); }
+.ldoc__cards span { font-size: 14px; line-height: 1.45; color: var(--grey); }
+.ldoc__cards em { margin-top: auto; padding-top: 12px; font-size: 13px; font-style: normal; font-weight: 500; color: var(--blue); }
+.ldoc__callout { margin-top: 16px; padding: 16px 20px; border-radius: var(--r-s); background: var(--blue-soft); color: var(--ink) !important; }
+.legal-doc .todo { padding: 0; font-size: 15px; font-weight: 500; color: #a1a1a6; background: none; font-style: italic; }
+@media (max-width: 734px) {
+  .ldoc__head { padding: 48px 0 40px; }
+  .ldoc__facts, .ldoc__cards { grid-template-columns: 1fr; }
+  .legal-doc h2 { font-size: 24px; }
+}
