@@ -484,7 +484,8 @@ function paintKinds() {
     const desc = document.createElement('span'); desc.textContent = t.desc;
     b.append(cv, name, desc);
     box.append(b);
-    PCT.render(cv, { tpl: id, format: 'post', placeholder: true, photos: [], text: PCT.defaults(id), style: {}, paste: '1  MARTIN Léo  Club\n2  BERNARD Tom  AC\n3  PETIT Hugo  Club', selected: [] }, kitFor(), 0.3).catch(() => {});
+    const ex = PCT.sample(id, kitFor());
+    PCT.render(cv, ex.v, ex.club, 0.3).catch(() => {});
   });
 }
 

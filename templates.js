@@ -912,6 +912,41 @@ const PCT = (() => {
     return o;
   }
 
+  // Aperçu d'un modèle (choix du modèle) : rempli comme un vrai post, aux couleurs du club,
+  // avec des photos de course et des noms d'exemple. Les photos et le classement du club passent devant.
+  const DEMO = {
+    victoire: [['sprint', 0.7]], affiche: [['race', 0.45]], merci: [['groupe', 0.5]], chiffre: [['action', 0.35]],
+    trio: [['sprint', 0.72], ['groupe', 0.3], ['race', 0.62]], partenaires: [['peloton', 0.45]],
+    podium: [['action', 0.6]], resultats: [['peloton', 0.4]], engages: [['groupe', 0.5]],
+  };
+  const DEMO_RIDERS = [
+    { first: 'Léo', last: 'Martin', cat: 'Élite' }, { first: 'Hugo', last: 'Petit', cat: 'Open 1' },
+    { first: 'Noé', last: 'Durand', cat: 'Junior' }, { first: 'Tom', last: 'Leroy', cat: 'Open 2' },
+    { first: 'Jules', last: 'Moreau', cat: 'Open 2' },
+  ];
+  function sample(id, club, v = {}) {
+    const own = (club.riders || []).filter((r) => r.first && r.last);
+    const riders = own.length >= 3 ? own : DEMO_RIDERS;
+    const name = club.club || 'Mon club';
+    const line = (rank, r, team) => `${rank}  ${r.last.toUpperCase()} ${r.first}  ${team}`;
+    const paste = [
+      line(1, riders[0], name), '2  BERNARD Tom  AC Voisin', line(3, riders[1], name), '4  ROUX Adam  UC Région',
+      line(5, riders[2], name), riders[3] ? line(6, riders[3], name) : '', '7  BLANC Paul  EC Ouest',
+    ].filter(Boolean).join('\n');
+    const hasPhoto = (v.photos || []).some((p) => p && (p.id || p.src));
+    const photos = hasPhoto ? v.photos : (DEMO[id] || DEMO.victoire).map(([f, x]) => ({ src: `assets/demo/${f}.jpg`, x }));
+    return {
+      v: {
+        ...v, tpl: id, format: 'post', photos,
+        text: { ...defaults(id), ...(v.text || {}) },
+        paste: (v.paste || '').trim() ? v.paste : paste,
+        selected: (v.selected || []).length ? v.selected : riders.slice(0, 5).map((r) => `${r.first}|${r.last}`),
+        style: { overlay: 'auto', color: 'c2', force: 0.65, logoWhite: true, ...(v.style || {}) },
+      },
+      club: { ...club, riders, watermark: false },
+    };
+  }
+
   // scale : 1 = taille réelle (téléchargement), moins pour les miniatures (plus léger et plus rapide)
   async function render(canvas, v0, club, scale = 1) {
     const v = migrate(v0);
@@ -922,5 +957,5 @@ const PCT = (() => {
     return canvas;
   }
 
-  return { FORMATS, TPL, LIST, render, parseRanking, ordinal, defaults, migrate, slide, season };
+  return { FORMATS, TPL, LIST, render, sample, parseRanking, ordinal, defaults, migrate, slide, season };
 })();

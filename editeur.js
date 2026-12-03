@@ -89,7 +89,8 @@ function paintTemplates() {
     b.append(cv, name, desc);
     b.addEventListener('click', () => chooseTemplate(id));
     tplsEl.append(b);
-    PCT.render(cv, { ...view(), tpl: id, format: 'post', placeholder: true, text: id === sl.tpl ? sl.text : PCT.defaults(id) }, club(), 0.25).catch(() => {});
+    const ex = PCT.sample(id, club(), { ...view(), text: id === sl.tpl ? sl.text : PCT.defaults(id) });
+    PCT.render(cv, ex.v, ex.club, 0.25).catch(() => {});
   });
 }
 function chooseTemplate(id) {
