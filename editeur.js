@@ -75,11 +75,30 @@ async function draw() {
 
 /* ---------- 1. Modèles ---------- */
 const tplsEl = $('#tpls');
+// Filtres : Tous, Résultats, Annonces, Vie du club, Remerciements
+let cat = 'tous';
+const inCat = (id) => cat === 'tous' || (PCT.CATS.find((c) => c.id === cat) || { tpls: [] }).tpls.includes(id);
+function paintCats() {
+  const box = $('#tpl-cats');
+  box.innerHTML = '';
+  [{ id: 'tous', nom: 'Tous' }, ...PCT.CATS].forEach((c) => {
+    const b = el('button', 'chip', c.nom); b.type = 'button';
+    b.setAttribute('aria-pressed', String(c.id === cat));
+    b.addEventListener('click', () => {
+      cat = c.id;
+      $$('#tpl-cats .chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      $$('.tpl').forEach((x) => { x.hidden = !inCat(x.dataset.tpl); });
+    });
+    box.append(b);
+  });
+}
+paintCats();
 function paintTemplates() {
   tplsEl.innerHTML = '';
   PCT.LIST.forEach((id) => {
     const t = PCT.TPL[id];
     const b = el('button', 'tpl'); b.type = 'button';
+    b.dataset.tpl = id; b.hidden = !inCat(id);
     b.setAttribute('role', 'radio');
     b.classList.toggle('is-on', id === sl.tpl);
     b.setAttribute('aria-checked', String(id === sl.tpl));

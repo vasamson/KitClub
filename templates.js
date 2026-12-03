@@ -886,7 +886,285 @@ const PCT = (() => {
     },
   };
 
-  const LIST = ['victoire', 'affiche', 'merci', 'chiffre', 'trio', 'partenaires', 'podium', 'resultats', 'engages'];
+  // Texte courant sur plusieurs lignes, à la plus grande taille qui tient dans la boîte ; renvoie la hauteur
+  function para(ctx, text, box, o = {}) {
+    const font = o.font || ((z) => X(ctx, z, o.weight || 600));
+    const up = (t) => (o.upper ? t.toUpperCase() : t);
+    const lh = o.lh || 1.22;
+    const blocks = String(text || '').split('\n').map((l) => l.trim()).filter(Boolean);
+    if (!blocks.length) return 0;
+    const layout = (z) => {
+      font(z); const out = [];
+      blocks.forEach((b) => {
+        let line = '';
+        b.split(/\s+/).forEach((w) => {
+          const t = line ? `${line} ${w}` : w;
+          if (line && ctx.measureText(up(t)).width > box.w) { out.push(line); line = w; } else line = t;
+        });
+        if (line) out.push(line);
+      });
+      return out;
+    };
+    let z = o.max || 60; let lines = layout(z);
+    while (z > 12 && (lines.length * z * lh > box.h || lines.some((l) => ctx.measureText(up(l)).width > box.w))) { z -= 1; lines = layout(z); }
+    const total = lines.length * z * lh;
+    let y = o.anchor === 'bottom' ? box.y + box.h - total : o.anchor === 'center' ? box.y + (box.h - total) / 2 : box.y;
+    ctx.textAlign = o.align || 'left'; ctx.textBaseline = 'alphabetic';
+    const x = o.align === 'center' ? box.x + box.w / 2 : box.x;
+    lines.forEach((l) => { y += z * lh; font(z); ctx.fillText(up(l), x, y - z * (lh - 1) - z * 0.12); });
+    ctx.textAlign = 'left';
+    return total;
+  }
+  // Voile plus profond sur le bas (listes, textes longs)
+  function deepen(S, from = 0.28) {
+    const { ctx, W, H } = S; const k = Math.min(1, S.style.force * 1.3);
+    if (S.land) { ctx.fillStyle = shade(S.col, 0.3, 0.3 * k); ctx.fillRect(0, 0, W, H); }
+    else ramp(ctx, 0, H * from, W, H * (1 - from), [[0, shade(S.col, 0.3, 0)], [0.5, shade(S.col, 0.35, 0.4 * k)], [1, shade(S.col, 0.45, 0.55 * k)]]);
+  }
+  function tile(S, x, y, w, h, accent) {
+    const { ctx, s } = S; const r = Math.min(16 * s, h / 2);
+    ctx.fillStyle = 'rgba(8,10,16,.62)';
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = Math.max(1, 1.5 * s); ctx.stroke();
+    if (accent) { ctx.fillStyle = lift(S.c1); ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x + 14 * s, y + h * 0.22, 6 * s, h * 0.56, 3 * s) : ctx.rect(x + 14 * s, y + h * 0.22, 6 * s, h * 0.56); ctx.fill(); }
+  }
+
+  // Bienvenue : une nouvelle recrue
+  TPL.bienvenue = {
+    nom: 'Bienvenue', desc: 'Une nouvelle recrue', photos: 1,
+    fields: [
+      { key: 'sur', label: 'Au-dessus du titre', def: 'Nouvelle recrue' },
+      { key: 'titre', label: 'Titre', def: 'Bienvenue' },
+      { key: 'coureur', label: 'Coureur', def: 'Hugo Petit' },
+      { key: 'info', label: 'En dessous', def: 'Junior · Arrive de l’AC Voisin' },
+    ],
+    draw(S) {
+      const { ctx, H, s, m, bw } = S;
+      background(S, 0, 'bas');
+      logoTop(S, S.ty, S.lg, m, 'left');
+      let y = S.by;
+      shadow(ctx, s);
+      if (S.t('info')) { infoLine(S, S.t('info'), m, y, 34 * s, bw); y -= 34 * s + 34 * s; }
+      ctx.fillStyle = '#fff';
+      if (S.t('coureur')) { fitCaps(ctx, S.t('coureur'), m, y, 96 * s, bw, 'left', 800); y -= 96 * s + 34 * s; }
+      shadow(ctx, s, false); bar(S, m, y - 8 * s, 120); y -= 8 * s + 40 * s;
+      ctx.fillStyle = '#fff'; shadow(ctx, s);
+      const top = S.land ? S.ty + S.lg + 20 * s : H * 0.3;
+      const ph = S.t('sur') ? 30 * s * 1.9 + 24 * s : 0;
+      const hh = stackAuto(ctx, S.t('titre'), { x: m, y: top + ph, w: bw, h: Math.max(80 * s, y - top - ph) }, { anchor: 'bottom', align: 'left', max: 300 * s });
+      shadow(ctx, s, false);
+      if (S.t('sur')) pill(S, S.t('sur'), m, y - hh - 24 * s - 30 * s * 1.9, 30 * s, bw);
+      front(S);
+      watermark(S);
+    },
+  };
+
+  // Citation : les mots d'un coureur après la course
+  TPL.citation = {
+    nom: 'Citation', desc: 'Les mots d’un coureur', photos: 1,
+    fields: [
+      { key: 'texte', label: 'Citation', type: 'area', def: 'Une course parfaite. L’équipe a été énorme du début à la fin, cette victoire est pour eux.' },
+      { key: 'auteur', label: 'Qui parle', def: 'Léo Martin' },
+      { key: 'role', label: 'En dessous', def: 'Vainqueur du GP de la Ville' },
+    ],
+    draw(S) {
+      const { ctx, W, H, s, m, bw } = S;
+      background(S, 0, 'bas');
+      deepen(S, 0.2);
+      logoTop(S, S.ty, S.lg, m, 'left');
+      let y = S.by;
+      ctx.fillStyle = 'rgba(255,255,255,.78)'; shadow(ctx, s);
+      if (S.t('role')) { label(S, S.t('role'), m, y, 30 * s, { max: bw, weight: 600 }); y -= 30 * s + 26 * s; }
+      ctx.fillStyle = '#fff';
+      if (S.t('auteur')) { fitCaps(ctx, S.t('auteur'), m, y, 64 * s, bw, 'left', 800); y -= 64 * s + 30 * s; }
+      shadow(ctx, s, false); bar(S, m, y - 8 * s, 120); y -= 8 * s + 44 * s;
+      const top = S.land ? S.ty + S.lg + 120 * s : H * 0.34;
+      ctx.fillStyle = '#fff'; shadow(ctx, s);
+      const qh = para(ctx, S.t('texte'), { x: m, y: top, w: bw, h: Math.max(80 * s, y - top) }, { anchor: 'bottom', max: 78 * s, lh: 1.08, upper: true, font: (z) => T(ctx, z, 800) });
+      shadow(ctx, s, false);
+      // grand guillemet aux couleurs du club
+      const gz = Math.min(300 * s, W * 0.28);
+      ctx.fillStyle = lift(S.c1); ctx.font = `700 ${Math.round(gz)}px Georgia, 'Times New Roman', serif`;
+      ctx.fillText('“', m - gz * 0.04, y - qh + gz * 0.3 - 12 * s);
+      watermark(S);
+    },
+  };
+
+  // Bilan : trois chiffres de la saison
+  TPL.bilan = {
+    nom: 'Bilan', desc: 'Trois chiffres de la saison', photos: 1,
+    fields: [
+      { key: 'sur', label: 'Au-dessus du titre', def: 'Saison 2026' },
+      { key: 'titre', label: 'Titre', def: 'Le bilan' },
+      { key: 'n1', label: 'Chiffre 1', def: '12' }, { key: 'l1', label: 'Légende 1', def: 'Victoires' },
+      { key: 'n2', label: 'Chiffre 2', def: '31' }, { key: 'l2', label: 'Légende 2', def: 'Podiums' },
+      { key: 'n3', label: 'Chiffre 3', def: '64' }, { key: 'l3', label: 'Légende 3', def: 'Top 10' },
+    ],
+    draw(S) {
+      const { ctx, W, H, s, m } = S;
+      background(S, 0, 'bas');
+      deepen(S);
+      logoTop(S, S.ty, S.lg, m, 'left');
+      const items = [1, 2, 3].map((i) => [S.t(`n${i}`), S.t(`l${i}`)]).filter(([n]) => n);
+      const L = S.land
+        ? { tx: m, tw: W * 0.4 - m, rx: W * 0.46, rw: W - W * 0.46 - m, ry0: S.ty, ry1: S.by }
+        : { tx: m, tw: W - 2 * m, rx: m, rw: W - 2 * m, ry0: H * 0.5, ry1: S.by };
+      const gap = 14 * s; const n = Math.max(items.length, 1);
+      const rh = Math.min(S.land ? 200 * s : 150 * s, (L.ry1 - L.ry0 - gap * (n - 1)) / n);
+      const y0 = L.ry1 - (items.length * rh + (items.length - 1) * gap);
+      items.forEach(([num, lab], i) => {
+        const y = y0 + i * (rh + gap);
+        tile(S, L.rx, y, L.rw, rh, false);
+        const nw = L.rw * 0.42;
+        ctx.fillStyle = lift(S.c1);
+        stack(ctx, num, { x: L.rx + 30 * s, y: y + rh * 0.14, w: nw - 40 * s, h: rh * 0.74 }, { anchor: 'center', align: 'left', max: rh * 0.8, lh: 1 });
+        ctx.fillStyle = '#fff';
+        fitCaps(ctx, lab, L.rx + nw + 10 * s, y + rh / 2 + rh * 0.13, rh * 0.36, L.rw - nw - 40 * s, 'left', 800);
+      });
+      ctx.fillStyle = '#fff'; shadow(ctx, s);
+      const tb = S.land ? S.by : y0 - 44 * s;
+      const ph = S.t('sur') ? 30 * s * 1.9 + 24 * s : 0;
+      const top = S.land ? S.ty + S.lg + 40 * s : S.ty + S.lg + 30 * s;
+      const tH = Math.max(80 * s, S.land ? H * 0.4 : Math.min(220 * s, tb - top - ph));
+      const hh = stackAuto(ctx, S.t('titre'), { x: L.tx, y: S.land ? top + ph : tb - tH, w: L.tw, h: tH }, { anchor: S.land ? 'top' : 'bottom', align: 'left', max: 220 * s });
+      shadow(ctx, s, false);
+      if (S.t('sur')) pill(S, S.t('sur'), L.tx, S.land ? top : tb - hh - 24 * s - 30 * s * 1.9, 30 * s, L.tw);
+      watermark(S);
+    },
+  };
+
+  // Programme : les prochaines courses, une par ligne
+  TPL.programme = {
+    nom: 'Programme', desc: 'Les prochaines courses', photos: 1,
+    fields: [
+      { key: 'sur', label: 'Au-dessus du titre', def: 'Mars 2027' },
+      { key: 'titre', label: 'Titre', def: 'Au programme' },
+      { key: 'liste', label: 'Courses (une par ligne : date · course)', type: 'area', def: 'Sam. 14 · GP de Plélan\nDim. 15 · Boucles de la Rance\nDim. 22 · Prix de Dinan\nDim. 29 · Ronde de l’Argoat' },
+    ],
+    draw(S) {
+      const { ctx, W, H, s, m } = S;
+      background(S, 0, 'bas');
+      deepen(S);
+      logoTop(S, S.ty, S.lg, m, 'left');
+      const rows = S.t('liste').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 8).map((l) => {
+        const p = l.split(/\s*[·•|–-]\s+|\s+[·•|–-]\s*/);
+        return p.length > 1 ? [p[0], p.slice(1).join(' · ')] : ['', l];
+      });
+      const L = S.land
+        ? { tx: m, tw: W * 0.36 - m, rx: W * 0.4, rw: W - W * 0.4 - m, ry0: S.ty, ry1: S.by }
+        : { tx: m, tw: W - 2 * m, rx: m, rw: W - 2 * m, ry0: S.ty + S.lg + H * 0.28, ry1: S.by };
+      const gap = 12 * s; const n = Math.max(rows.length, 3);
+      const rh = Math.min(110 * s, (L.ry1 - L.ry0) / n);
+      const y0 = L.ry1 - rows.length * rh + gap;
+      const hasDate = rows.some(([d]) => d);
+      T(ctx, 100, 800); const dw0 = Math.max(0, ...rows.map(([d]) => ctx.measureText(d.toUpperCase()).width));
+      rows.forEach(([d, name], i) => {
+        const y = y0 + i * rh; const h = rh - gap;
+        tile(S, L.rx, y, L.rw, h, !hasDate);
+        let nx = L.rx + 40 * s;
+        if (hasDate) {
+          const dz = Math.min(h * 0.46, ((L.rw * 0.34) / Math.max(1, dw0)) * 100);
+          const dw = (dw0 * dz) / 100 + 36 * s; const r = Math.min(12 * s, h / 2);
+          ctx.fillStyle = S.c1; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(L.rx + 10 * s, y + 10 * s, dw, h - 20 * s, r) : ctx.rect(L.rx + 10 * s, y + 10 * s, dw, h - 20 * s); ctx.fill();
+          ctx.fillStyle = lum(S.c1) > 0.33 ? '#0b0d12' : '#fff';
+          if (d) caps(ctx, d, L.rx + 10 * s + dw / 2, y + h / 2 + dz * 0.34, dz, 'center', 800);
+          nx = L.rx + 10 * s + dw + 24 * s;
+        }
+        ctx.fillStyle = '#fff';
+        fitCaps(ctx, name, nx, y + h / 2 + h * 0.18, h * 0.5, L.rx + L.rw - nx - 24 * s, 'left', 800);
+      });
+      ctx.fillStyle = '#fff'; shadow(ctx, s);
+      const tb = S.land ? S.by : y0 - 44 * s;
+      const th = S.land ? H * 0.3 : Math.min(H * 0.12, 170 * s);
+      const pillH = S.t('sur') ? 28 * s * 1.9 + 28 * s : 0;
+      const ttop = S.land ? S.ty + S.lg + 40 * s : Math.max(S.ty + S.lg + 20 * s, tb - th - pillH);
+      const hh = stackAuto(ctx, S.t('titre'), { x: L.tx, y: ttop + pillH, w: L.tw, h: S.land ? th : tb - ttop - pillH }, { anchor: S.land ? 'top' : 'bottom', align: 'left', max: 170 * s });
+      shadow(ctx, s, false);
+      if (S.t('sur')) pill(S, S.t('sur'), L.tx, S.land ? ttop : tb - hh - pillH, 28 * s, L.tw);
+      if (!rows.length) { ctx.fillStyle = 'rgba(255,255,255,.7)'; X(ctx, 30 * s, 600); ctx.fillText('Écris les courses, une par ligne', L.rx, L.ry1 - 20 * s); }
+      watermark(S);
+    },
+  };
+
+  // Info : un message du club (sortie, réunion, changement d'horaire…)
+  TPL.info = {
+    nom: 'Info club', desc: 'Sortie, réunion, horaire…', photos: 1,
+    fields: [
+      { key: 'sur', label: 'Étiquette', def: 'Info club' },
+      { key: 'titre', label: 'Titre', def: 'Sortie reportée' },
+      { key: 'texte', label: 'Message', type: 'area', def: 'À cause de la météo, la sortie de dimanche est décalée à samedi 9h. Départ du local, comme d’habitude.' },
+    ],
+    draw(S) {
+      const { ctx, H, s, m, bw } = S;
+      background(S, 0, 'bas');
+      deepen(S, 0.24);
+      logoTop(S, S.ty, S.lg, m, 'left');
+      let y = S.by;
+      const top = S.land ? S.ty + S.lg + 30 * s : H * 0.3;
+      ctx.fillStyle = 'rgba(255,255,255,.9)'; shadow(ctx, s);
+      const th = para(ctx, S.t('texte'), { x: m, y: y - (S.land ? H * 0.28 : H * 0.2), w: bw, h: S.land ? H * 0.28 : H * 0.2 }, { anchor: 'bottom', max: 44 * s, lh: 1.3, weight: 500 });
+      y -= th + 36 * s;
+      shadow(ctx, s, false); bar(S, m, y - 8 * s, 120); y -= 8 * s + 40 * s;
+      ctx.fillStyle = '#fff'; shadow(ctx, s);
+      const ph = S.t('sur') ? 30 * s * 1.9 + 24 * s : 0;
+      const hh = stackAuto(ctx, S.t('titre'), { x: m, y: top + ph, w: bw, h: Math.max(80 * s, y - top - ph) }, { anchor: 'bottom', align: 'left', max: 240 * s });
+      shadow(ctx, s, false);
+      if (S.t('sur')) pill(S, S.t('sur'), m, y - hh - 24 * s - 30 * s * 1.9, 30 * s, bw);
+      watermark(S);
+    },
+  };
+
+  // Le club recrute : titre, points forts, contact
+  TPL.recrute = {
+    nom: 'Recrutement', desc: 'Le club recrute', photos: 1,
+    fields: [
+      { key: 'sur', label: 'Au-dessus du titre', def: 'Saison 2027' },
+      { key: 'titre', label: 'Titre', def: 'Rejoins le club' },
+      { key: 'points', label: 'Points forts (un par ligne)', type: 'area', def: 'Toutes catégories, dès 6 ans\nEntraînements mardi et jeudi\nSorties club le dimanche' },
+      { key: 'contact', label: 'Contact', def: 'Écris-nous en message privé' },
+    ],
+    draw(S) {
+      const { ctx, W, H, s, m, bw } = S;
+      background(S, 0, 'bas');
+      deepen(S);
+      logoTop(S, S.ty, S.lg, m, 'left');
+      const pts = S.t('points').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 5);
+      let y = S.by;
+      ctx.fillStyle = 'rgba(255,255,255,.82)'; shadow(ctx, s);
+      if (S.t('contact')) { label(S, S.t('contact'), m, y, 30 * s, { max: bw, weight: 600 }); y -= 30 * s + 36 * s; }
+      shadow(ctx, s, false);
+      const rh = Math.min(96 * s, (H * 0.36) / Math.max(pts.length, 3)); const gap = 12 * s;
+      const y0 = y - pts.length * rh + gap;
+      pts.forEach((p, i) => {
+        const ty = y0 + i * rh; const h = rh - gap;
+        tile(S, m, ty, bw, h, false);
+        // coche aux couleurs du club
+        const cz = h * 0.5; const cx = m + 22 * s; const cy = ty + (h - cz) / 2;
+        ctx.fillStyle = S.c1; ctx.beginPath(); ctx.arc(cx + cz / 2, cy + cz / 2, cz / 2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = lum(S.c1) > 0.33 ? '#0b0d12' : '#fff'; ctx.lineWidth = cz * 0.12; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(cx + cz * 0.28, cy + cz * 0.52); ctx.lineTo(cx + cz * 0.44, cy + cz * 0.68); ctx.lineTo(cx + cz * 0.74, cy + cz * 0.36); ctx.stroke();
+        ctx.fillStyle = '#fff';
+        fitCaps(ctx, p, cx + cz + 22 * s, ty + h / 2 + h * 0.17, h * 0.46, bw - cz - 70 * s, 'left', 700);
+      });
+      y = (pts.length ? y0 : y) - 44 * s;
+      ctx.fillStyle = '#fff'; shadow(ctx, s);
+      const top = S.land ? S.ty + S.lg + 20 * s : H * 0.24;
+      const ph = S.t('sur') ? 30 * s * 1.9 + 24 * s : 0;
+      const hh = stackAuto(ctx, S.t('titre'), { x: m, y: top + ph, w: S.land ? W * 0.6 : bw, h: Math.max(80 * s, y - top - ph) }, { anchor: 'bottom', align: 'left', max: 240 * s });
+      shadow(ctx, s, false);
+      if (S.t('sur')) pill(S, S.t('sur'), m, y - hh - 24 * s - 30 * s * 1.9, 30 * s, bw);
+      watermark(S);
+    },
+  };
+
+  // Ordre d'affichage, et filtres pour trouver le bon modèle
+  const LIST = ['victoire', 'podium', 'resultats', 'citation', 'bilan', 'affiche', 'engages', 'programme', 'info', 'bienvenue', 'recrute', 'trio', 'chiffre', 'merci', 'partenaires'];
+  const CATS = [
+    { id: 'resultats', nom: 'Résultats', tpls: ['victoire', 'podium', 'resultats', 'citation', 'bilan'] },
+    { id: 'annonces', nom: 'Annonces', tpls: ['affiche', 'engages', 'programme', 'info'] },
+    { id: 'club', nom: 'Vie du club', tpls: ['bienvenue', 'recrute', 'trio', 'chiffre', 'bilan'] },
+    { id: 'merci', nom: 'Remerciements', tpls: ['merci', 'partenaires'] },
+  ];
 
   // Anciens visuels (avant les modèles photo) → modèle équivalent
   // Contenu d'une diapo d'un carrousel (les réglages communs + ceux de la diapo)
@@ -918,6 +1196,8 @@ const PCT = (() => {
     victoire: [['sprint', 0.7]], affiche: [['race', 0.45]], merci: [['groupe', 0.5]], chiffre: [['action', 0.35]],
     trio: [['sprint', 0.72], ['groupe', 0.3], ['race', 0.62]], partenaires: [['peloton', 0.45]],
     podium: [['action', 0.6]], resultats: [['peloton', 0.4]], engages: [['groupe', 0.5]],
+    bienvenue: [['sprint', 0.72]], citation: [['action', 0.4]], bilan: [['peloton', 0.5]], programme: [['race', 0.5]],
+    info: [['groupe', 0.45]], recrute: [['race', 0.4]],
   };
   const DEMO_RIDERS = [
     { first: 'Léo', last: 'Martin', cat: 'Élite' }, { first: 'Hugo', last: 'Petit', cat: 'Open 1' },
@@ -957,5 +1237,5 @@ const PCT = (() => {
     return canvas;
   }
 
-  return { FORMATS, TPL, LIST, render, sample, parseRanking, ordinal, defaults, migrate, slide, season };
+  return { FORMATS, TPL, LIST, CATS, render, sample, parseRanking, ordinal, defaults, migrate, slide, season };
 })();

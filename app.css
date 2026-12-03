@@ -450,3 +450,14 @@
   .panel { padding: 20px; }
   .table th, .table td { padding-inline: 16px; }
 }
+
+/* Filtres des modèles (éditeur et « Créer un visuel ») */
+.tfilter { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.tfilter::-webkit-scrollbar { display: none; }
+.tfilter .chip { flex: none; }
+.tfilter .chip[aria-pressed="true"] { color: #fff; background: var(--ink); }
+.tfilter--big { margin: 0 0 24px; gap: 8px; }
+.tfilter--big .chip { height: 36px; padding: 0 18px; font-size: 14px; background: var(--white); }
+.tfilter--big .chip:hover { background: var(--light); }
+.tfilter--big .chip[aria-pressed="true"] { background: var(--ink); }
+.tpl[hidden], .kinds-app button[hidden] { display: none; }

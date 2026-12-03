@@ -472,13 +472,31 @@ $('#logout').addEventListener('click', async (e) => {
 
 /* ---------- Démarrage ---------- */
 /* ---------- Créer un visuel : les modèles, avec leur aperçu ---------- */
+let kindCat = 'tous';
 function paintKinds() {
   const box = $('#kinds-app');
   box.innerHTML = '';
+  const inCat = (id) => kindCat === 'tous' || (PCT.CATS.find((c) => c.id === kindCat) || { tpls: [] }).tpls.includes(id);
+  // Filtres : Tous, Résultats, Annonces, Vie du club, Remerciements
+  const cats = $('#kinds-cats');
+  if (cats) {
+    cats.innerHTML = '';
+    [{ id: 'tous', nom: 'Tous' }, ...PCT.CATS].forEach((c) => {
+      const f = document.createElement('button');
+      f.type = 'button'; f.className = 'chip'; f.textContent = c.nom;
+      f.setAttribute('aria-pressed', String(c.id === kindCat));
+      f.addEventListener('click', () => {
+        kindCat = c.id;
+        cats.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x === f)));
+        box.querySelectorAll('button').forEach((x) => { x.hidden = !inCat(x.dataset.openNew); });
+      });
+      cats.append(f);
+    });
+  }
   PCT.LIST.forEach((id) => {
     const t = PCT.TPL[id];
     const b = document.createElement('button');
-    b.type = 'button'; b.dataset.openNew = id;
+    b.type = 'button'; b.dataset.openNew = id; b.hidden = !inCat(id);
     const cv = document.createElement('canvas');
     const name = document.createElement('b'); name.textContent = t.nom;
     const desc = document.createElement('span'); desc.textContent = t.desc;
