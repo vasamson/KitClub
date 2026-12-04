@@ -1,0 +1,79 @@
+# KitClub · ce qu'il reste à faire
+
+Point fait le vendredi 4 décembre 2026, pour reprendre le lundi 7 décembre.
+Ouverture publique prévue le **1er janvier 2027**, donc dans environ 4 semaines.
+
+---
+
+## 1. À faire en premier lundi (rapide)
+
+- [ ] **Lancer le SQL de l'audit sécurité** si ce n'est pas déjà fait. Il est à la fin de `supabase/schema.sql`, dans la section « Renforcement audit sécurité 2026-12-04 ». Va dans Supabase › SQL Editor. Ce SQL crée `join_waitlist`, empêche de deviner quels e-mails sont inscrits et supprime la ligne de test `probe-enum@exemple-test.fr`.
+- [ ] Faire un tour sur kitclub.fr pour vérifier ce qui a été poussé vendredi :
+  - les nouveaux en-têtes colorés du tableau de bord ;
+  - la page Abonnement ;
+  - les tarifs avec les 3 formules ;
+  - le menu du compte sur ordinateur et sur téléphone ;
+  - la photo sur les visuels.
+- [ ] **Tester avec de vrais résultats de course** : créer quelques visuels de A à Z et noter ce qui coince.
+
+## 2. Mis de côté volontairement (à reprendre plus tard)
+
+- [ ] **Fin d'engagement automatique.** Pour l'instant, l'engagement de 12 mois est géré à la main. À faire :
+  - ajouter une colonne « date de fin d'engagement » sur `subscriptions` ;
+  - la remplir automatiquement par le webhook Stripe ;
+  - l'afficher sur la page Abonnement (« engagé jusqu'au … ») ;
+  - bloquer la résiliation avant cette date.
+- [ ] **Captcha anti-robots (Cloudflare Turnstile)** sur la liste d'attente et l'inscription. Il faudra ajouter son domaine à la CSP de **toutes** les pages.
+- [ ] Protection anti-iframe sur `index.html` et `apercu.html`. Risque faible, pas urgent.
+
+## 3. Quand le SIRET arrive (attendu d'ici 1 à 3 semaines)
+
+- [ ] Remplir les **mentions légales** (SIRET, adresse).
+- [ ] **Stripe** : créer le compte et les **7 liens de paiement** (détail dans `SUPABASE.md`) :
+  - Club : sans engagement 59 €/mois, engagé 12 mois 49 €/mois, annuel 490 €/an ;
+  - Club Pro : sans engagement 99 €/mois, engagé 12 mois 79 €/mois, annuel 790 €/an ;
+  - Organisateur : 179 € par course.
+
+  Les liens « engagé » doivent porter la métadonnée `engagement=12`. Ensuite, coller les liens dans `config.js` et faire un paiement test.
+- [ ] Si l'adresse pose problème (248 Lankleuzen ou 248 Kergloff Vihan), demander un certificat de numérotage à la mairie.
+
+## 4. Sécurité côté comptes (à faire soi-même)
+
+- [ ] Activer la double authentification sur GitHub, Supabase et Ionos.
+- [ ] Supabase : mot de passe d'au moins 8 caractères, avec des lettres et des chiffres.
+- [ ] GitHub Pages : cocher « Enforce HTTPS ».
+- [ ] Facultatif : DMARC en « quarantine » et un enregistrement CAA chez Ionos.
+
+## 5. Communication avant l'ouverture
+
+- [ ] Instagram @kitclub.fr :
+  - publier la frise de lancement (3 posts dans `communication/instagram/`, à publier dans l'ordre 3, 2, 1) ;
+  - préparer les **9 premiers posts**.
+- [ ] Créer la page Facebook.
+- [ ] Préparer la campagne Brevo pour le mail d'ouverture (modèle dans `communication/email-ouverture.html`).
+
+## 6. Le jour J (1er janvier 2027)
+
+- [ ] Déposer la marque **KitClub à l'INPI** juste avant : classes 09, 35 et 42, ou seulement la 42 (190 €) si le budget est serré.
+- [ ] Remplacer le teaser `index.html` par `apercu.html` (renommer apercu.html en index.html), enlever sa ligne robots noindex et remettre la balise canonical.
+- [ ] Enlever le noindex des 4 pages guides et les ajouter à `sitemap.xml` :
+  - communication-club-cycliste ;
+  - visuel-podium-cyclisme ;
+  - resultats-course-velo-instagram ;
+  - affiche-course-cycliste.
+- [ ] Search Console : soumettre à nouveau `https://kitclub.fr/sitemap.xml` et demander l'indexation de la page d'accueil.
+- [ ] Mail d'ouverture à la liste d'attente :
+  - exporter la table `waitlist` en CSV depuis Supabase ;
+  - l'importer dans Brevo et envoyer la campagne ;
+  - puis **supprimer les lignes de la waitlist**, comme promis dans la politique de confidentialité.
+- [ ] Passer Supabase en **Pro** dès les premiers clients payants, pour avoir les sauvegardes.
+
+---
+
+## À ne jamais faire
+
+- Ne jamais supprimer l'enregistrement TXT `google-site-verification` chez Ionos.
+- Ne jamais accepter le bouton « Connecter » chez Ionos : il coupe les mails.
+- Ne jamais donner la clé `service_role` de Supabase, le mot de passe de la base ni les clés secrètes Stripe, même à Claude.
+- Le code admin reste secret.
+- Tout nouveau service externe doit être ajouté à la CSP de **toutes** les pages.

@@ -1,6 +1,7 @@
 # GitHub Pages : ces fichiers restent dans le dépôt mais ne sont pas publiés sur kitclub.fr
 exclude:
   - README.md
+  - A-FAIRE.md
   - SUPABASE.md
   - supabase
   - communication
