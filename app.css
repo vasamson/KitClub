@@ -1208,3 +1208,39 @@ html.has-layer { overflow: hidden; }
 .sub__terms { margin-top: 4px; font-size: 13px; line-height: 1.45; color: var(--grey); }
 .sub__save { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--green); background: rgba(26,157,75,.1); }
 @media (max-width: 560px) { .billing--wide { width: 100%; grid-template-columns: repeat(3, 1fr); } .billing--wide button { padding: 0 6px; font-size: 12.5px; } }
+
+/* =========================================================
+   Abonnement : bandeau du forfait actuel + cartes des forfaits
+   ========================================================= */
+.cur { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; align-items: center; padding: 28px 32px; }
+.cur__tag { display: inline-flex; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--blue); background: var(--blue-soft, rgba(0,113,227,.1)); }
+.cur .cur__name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-top: 12px; font-size: 28px; font-weight: 700; letter-spacing: -.03em; }
+.cur__price { font-size: 15px; font-weight: 600; letter-spacing: -.01em; color: var(--grey); }
+.cur__desc { margin-top: 4px; font-size: 14px; color: var(--grey); }
+.cur__list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.cur__list li { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 999px; font-size: 13px; color: var(--ink); background: var(--bg); }
+.cur__list li::before { content: ""; width: 12px; height: 12px; background: var(--blue); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+.cur__side { display: grid; gap: 10px; padding: 20px; border-radius: 16px; background: var(--bg); }
+.cur__usage { font-size: 14px; color: var(--grey); }
+.cur__usage b { font-size: 15px; color: var(--ink); }
+.cur__hint { font-size: 13px; line-height: 1.45; color: var(--grey); }
+.cur__bar { height: 8px; border-radius: 999px; background: #e3e4e8; overflow: hidden; }
+.cur__bar i { display: block; height: 100%; border-radius: inherit; background: var(--blue); }
+.cur__side .pill { width: 100%; margin-top: 4px; }
+
+.offers__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin: 44px 0 18px; }
+.offers__head[hidden] { display: none; }
+.offers__head .offers__title { margin: 0; font-size: 22px; }
+.offers__head .billing--wide { margin: 0; }
+.offers .sub { position: relative; padding: 28px; }
+.sub__badge { position: absolute; top: 26px; right: 24px; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #fff; background: var(--blue); }
+.offers .sub h2 { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+.sub__desc { margin-top: 4px; min-height: 20px; font-size: 13.5px; color: var(--grey); }
+.offers .sub__price { margin: 22px 0 0; font-size: 48px; }
+.offers .sub__price small { margin-left: 4px; font-size: 14px; letter-spacing: 0; }
+.offers .sub__terms { min-height: 40px; }
+.offers .sub .pill { margin: 18px 0 0; }
+.offers .sub ul { margin: 22px 0 0; padding-top: 20px; }
+.offers .sub--up { box-shadow: 0 0 0 2px var(--blue), 0 20px 40px -24px rgba(0,113,227,.45); }
+@media (max-width: 1000px) { .cur { grid-template-columns: 1fr; gap: 20px; } }
+@media (max-width: 820px) { .cur { padding: 22px 20px; } .cur__name { font-size: 24px; } .offers__head .offers__title { font-size: 19px; } }

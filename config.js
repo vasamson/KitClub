@@ -39,17 +39,17 @@ const KITCLUB = {
 
   // Les offres, telles qu'affichées dans l'application
   offres: {
-    decouverte: { nom: 'Découverte', prix: '0 €', detail: '3 visuels offerts, une seule fois', illimite: false,
+    decouverte: { nom: 'Découverte', prix: '0 €', detail: '3 visuels offerts, une seule fois', illimite: false, desc: 'Pour essayer, sans carte bancaire.',
       liste: ['3 visuels offerts', 'Petit filigrane KitClub', 'Tous les types de visuels', '1 utilisateur'] },
-    club: { nom: 'Club', prix: '49 €', detail: 'par mois avec engagement 12 mois · 59 € sans engagement · 490 € par an', illimite: true,
+    club: { nom: 'Club', desc: 'Tout ce qu’il faut pour la saison.', prix: '49 €', detail: 'par mois avec engagement 12 mois · 59 € sans engagement · 490 € par an', illimite: true,
       tarifs: { mois: 59, engage: 49, an: 490 },
       liste: ['Visuels illimités, sans filigrane', 'Tous les modèles et formats', 'Effectif et import des résultats', '3 utilisateurs'] },
-    pro: { nom: 'Club Pro', prix: '79 €', detail: 'par mois avec engagement 12 mois · 99 € sans engagement · 790 € par an', illimite: true,
+    pro: { nom: 'Club Pro', desc: 'Pour les clubs qui publient beaucoup.', prix: '79 €', detail: 'par mois avec engagement 12 mois · 99 € sans engagement · 790 € par an', illimite: true,
       tarifs: { mois: 99, engage: 79, an: 790 },
       liste: ['Tout le forfait Club', 'Vidéos automatiques, dès leur sortie', 'Publication directe, dès sa sortie', 'Aide prioritaire'] },
-    organisateur: { nom: 'Organisateur', prix: '179 €', detail: 'par course', illimite: true,
+    organisateur: { nom: 'Organisateur', desc: 'Toute la com de ton épreuve, sans abonnement.', prix: '179 €', detail: 'par course', illimite: true,
       liste: ['Affiche de la course', 'Liste des engagés', 'Résultats par catégorie', 'Visuels partenaires'] },
-    admin: { nom: 'Administrateur', prix: '0 €', detail: 'accès complet', illimite: true,
+    admin: { nom: 'Administrateur', desc: 'Accès complet à KitClub.', prix: '0 €', detail: 'accès complet', illimite: true,
       liste: ['Tout illimité', 'Tous les modèles et formats', 'Sans filigrane', 'Accès à toutes les fonctions'] },
   },
 };

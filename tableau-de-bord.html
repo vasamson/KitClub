@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="fonts/titres.css?v=1">
   <link rel="stylesheet" href="styles.css?v=25">
-  <link rel="stylesheet" href="app.css?v=40">
+  <link rel="stylesheet" href="app.css?v=42">
 </head>
 <body class="app-body is-booting">
 
@@ -375,15 +375,21 @@
     <!-- ABONNEMENT -->
     <section class="view" id="v-abonnement" data-title="Abonnement" hidden>
       <header class="vhead"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="card" aria-hidden="true"><svg><use href="#i-card"/></svg></span>Abonnement</h1></div></header>
-      <article class="panel sub sub--current">
-        <p class="sub__tag">Forfait actuel</p>
-        <h2 id="cur-name">Découverte</h2>
-        <p class="sub__price" id="cur-price">0&nbsp;€</p>
-        <ul id="cur-list"></ul>
+      <!-- Forfait actuel : un bandeau, avec l'utilisation pour le forfait gratuit -->
+      <article class="panel cur">
+        <div class="cur__main">
+          <p class="cur__tag">Forfait actuel</p>
+          <h2 class="cur__name"><span id="cur-name">Découverte</span> <span class="cur__price" id="cur-price">0&nbsp;€</span></h2>
+          <p class="cur__desc" id="cur-desc"></p>
+          <ul class="cur__list" id="cur-list"></ul>
+        </div>
+        <div class="cur__side" id="cur-side"></div>
       </article>
       <p class="form-note pay-msg" id="pay-msg" role="status" aria-live="polite"></p>
-      <h2 class="offers__title">Changer de forfait</h2>
-      <div class="billing billing--wide" id="billing" role="radiogroup" aria-label="Formule"></div>
+      <div class="offers__head" id="offers-head">
+        <h2 class="offers__title">Changer de forfait</h2>
+        <div class="billing billing--wide" id="billing" role="radiogroup" aria-label="Formule"></div>
+      </div>
       <div class="offers" id="offers"></div>
       <p class="offers__note">Paiement sécurisé par Stripe. Avec l’engagement de 12 mois, l’abonnement continue ensuite au mois, sans engagement et au même prix, jusqu’à résiliation.</p>
       <ul class="paylogos" aria-label="Moyens de paiement acceptés">
@@ -524,13 +530,13 @@
 </div>
 
 <script src="vendor/supabase.js?v=2120"></script>
-<script src="config.js?v=14"></script>
+<script src="config.js?v=15"></script>
 <script src="cloud.js?v=6"></script>
 <script src="photos.js?v=11"></script>
 <script src="templates.js?v=24"></script>
 <script src="campagnes.js?v=2"></script>
 <script src="ux.js?v=1"></script>
-<script src="app.js?v=28"></script>
+<script src="app.js?v=29"></script>
 <script src="protect.js?v=1" defer></script>
 </body>
 </html>

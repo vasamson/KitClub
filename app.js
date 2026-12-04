@@ -371,7 +371,7 @@ function offerCard(key) {
   const card = document.createElement('article');
   card.className = `panel sub${key === 'club' ? ' sub--up' : ''}`;
   card.dataset.offre = key;
-  const tag = key === 'club' ? '<p class="sub__tag sub__tag--blue">Recommandé</p>' : '<p class="sub__tag">&nbsp;</p>';
+  const tag = key === 'club' ? '<p class="sub__badge">Recommandé</p>' : '';
   let price;
   if (o.tarifs) {
     const t = o.tarifs; const year = billing === 'an' ? t.an : t[billing] * 12;
@@ -382,7 +382,7 @@ function offerCard(key) {
           : `Payé d’avance, soit ${eur(Math.round((t.an / 12) * 10) / 10)} par mois`}${save > 0 ? ` <b class="sub__save">−${save}&nbsp;%</b>` : ''}</p>`;
   } else price = `<p class="sub__price">${o.prix.replace(' ', '&nbsp;')}<small> ${o.detail.startsWith('par') ? '/' + o.detail.replace('par ', '') : ''}</small></p>
       <p class="sub__terms">Paiement unique, sans abonnement</p>`;
-  card.innerHTML = `${tag}<h2>${o.nom}</h2>${price}<ul>${o.liste.map((t) => `<li>${t}</li>`).join('')}</ul><button class="pill${key === 'club' ? '' : ' pill--line'}" type="button">Choisir ${o.nom}</button>`;
+  card.innerHTML = `${tag}<h2>${o.nom}</h2><p class="sub__desc">${o.desc || ''}</p>${price}<button class="pill${key === 'club' ? '' : ' pill--line'}" type="button">Choisir ${o.nom}</button><ul>${o.liste.map((t) => `<li>${t}</li>`).join('')}</ul>`;
   card.querySelector('.pill').addEventListener('click', (e) => { if (pay(key)) UX.busy(e.currentTarget, true, 'Ouverture du paiement…'); });
   return card;
 }
@@ -391,10 +391,27 @@ function paintPlan() {
   const cur = OFFRES[data.plan] || OFFRES.decouverte;
   $('#side-plan').textContent = data.plan === 'admin' ? 'Administrateur' : `Forfait ${cur.nom}`;
   $('#cur-name').textContent = cur.nom;
-  $('#cur-price').innerHTML = `${cur.prix.replace(' ', '&nbsp;')}<small> ${cur.detail}</small>`;
+  // prix du forfait actuel : la formule exacte n'est connue que de Stripe, on affiche « dès … »
+  $('#cur-price').innerHTML = cur.tarifs ? `dès ${eur(cur.tarifs.engage)}/mois` : cur.prix === '0 €' ? 'Gratuit' : `${cur.prix.replace(' ', '&nbsp;')} ${cur.detail}`;
+  $('#cur-desc').textContent = cur.desc || '';
   const ul = $('#cur-list');
   ul.innerHTML = '';
   cur.liste.forEach((t) => { const li = document.createElement('li'); li.textContent = t; ul.append(li); });
+  // À droite : l'utilisation (forfait gratuit) ou la gestion de l'abonnement
+  const side = $('#cur-side');
+  if (isFree()) {
+    const n = Math.min(usedCount(), FREE_LIMIT);
+    side.innerHTML = `<p class="cur__usage"><b>${n} / ${FREE_LIMIT}</b> visuels offerts utilisés</p>
+      <div class="cur__bar" role="progressbar" aria-valuemin="0" aria-valuemax="${FREE_LIMIT}" aria-valuenow="${n}"><i style="width:${(n / FREE_LIMIT) * 100}%"></i></div>
+      <button type="button" class="pill" id="cur-up">Passer au forfait Club</button>`;
+    side.querySelector('#cur-up').addEventListener('click', () => $('#offers-head').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  } else if (data.plan === 'admin') {
+    side.innerHTML = '<p class="cur__usage"><b>Tout est illimité</b></p><p class="cur__hint">Accès administrateur, sans facturation.</p>';
+  } else {
+    side.innerHTML = `<p class="cur__usage"><b>Visuels illimités</b></p>
+      <p class="cur__hint">Factures, carte bancaire ou résiliation&nbsp;: écris-nous, on s’en occupe sous 48&nbsp;h.</p>
+      <a class="pill pill--line" href="mailto:contact@kitclub.fr?subject=${encodeURIComponent(`Mon abonnement KitClub (${clubName()})`)}">Gérer mon abonnement</a>`;
+  }
   const grid = $('#offers');
   grid.innerHTML = '';
   // Choix de la formule, commun aux forfaits Club et Club Pro
@@ -410,6 +427,7 @@ function paintPlan() {
     sw.append(b);
   });
   sw.hidden = data.plan === 'admin';
+  $('#offers-head').hidden = data.plan === 'admin';
   ['club', 'pro', 'organisateur'].filter((k) => data.plan !== 'admin' && k !== data.plan)
     .forEach((k) => grid.append(offerCard(k)));
   const wanted = new URLSearchParams(location.search).get('offre');
