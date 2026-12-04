@@ -99,11 +99,11 @@
     .is-done .join { display: none; } .is-done .done { display: block; animation: rise .6s var(--ease) both; }
 
     /* Aperçu des visuels (floutés jusqu'à l'ouverture) : une rangée de cartes en arc léger */
-    .fan { position: relative; z-index: 1; width: 100%; margin-top: clamp(48px, 8vh, 80px); padding: 8px 0 0; height: clamp(300px, 36vw, 440px); overflow: hidden;
+    .fan { position: relative; z-index: 1; width: 100%; margin-top: clamp(48px, 8vh, 80px); padding: 8px 0 0; overflow: hidden;
       -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent); }
-    .fan__in { display: flex; justify-content: center; align-items: flex-start; }
-    /* Fondu vers le blanc en bas : les cartes s'effacent proprement */
-    .fan::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 55%; z-index: 4; pointer-events: none; background: linear-gradient(to bottom, rgba(255,255,255,0), #fff 92%); }
+    .fan__in { display: flex; justify-content: center; align-items: flex-start; padding-bottom: 70px;
+      /* Tout l'éventail s'efface d'un bloc vers le blanc (pas de transparence entre les cartes) */
+      -webkit-mask-image: linear-gradient(to bottom, #000 32%, rgba(0,0,0,.6) 55%, transparent 86%); mask-image: linear-gradient(to bottom, #000 32%, rgba(0,0,0,.6) 55%, transparent 86%); }
     .card { --w: clamp(160px, 17vw, 240px); position: relative; flex: none; width: var(--w); margin: 0 calc(var(--w) * -0.11); aspect-ratio: 4 / 5; border-radius: 16px; overflow: hidden; background: #e8ebf0;
       box-shadow: 0 0 0 1px rgba(0,0,0,.04), 0 24px 44px -26px rgba(0,30,80,.45);
       transform: translateY(var(--y)) rotate(var(--r)); animation: float 8s var(--ease) infinite alternate; animation-delay: var(--d); }
@@ -160,7 +160,8 @@
       .card { --w: 44vw; border-radius: 14px; }
       .card--1, .card--5 { display: none; }
       .card--2, .card--4 { --y: 22px; }
-      .fan { margin-top: 40px; height: 66vw; }
+      .fan { margin-top: 40px; }
+      .fan__in { padding-bottom: 40px; }
       .lock { padding: 6px 14px 6px 6px; gap: 10px; }
       .lock__ic { width: 30px; height: 30px; }
       .lock b { font-size: 14px; } .lock small { font-size: 12px; }
