@@ -97,3 +97,23 @@ if (typeof PCT !== 'undefined') {
     all.forEach((cv) => io.observe(cv));
   } else all.forEach(paint);
 }
+
+// Tarifs : choix de la formule (sans engagement, engagement 12 mois, annuel)
+const formula = document.querySelector('.formula');
+if (formula) {
+  const nb = (n) => n.toLocaleString('fr-FR', { maximumFractionDigits: 2, minimumFractionDigits: Number.isInteger(n) ? 0 : 2 }).replace(/\s/g, '\u00a0');
+  const paintFormula = (f) => {
+    formula.querySelectorAll('[data-f]').forEach((b) => { const on = b.dataset.f === f; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); });
+    document.querySelectorAll('.plan__pricing').forEach((box) => {
+      const t = JSON.parse(box.dataset.prix);
+      const year = f === 'an' ? t.an : t[f] * 12;
+      const save = Math.round((1 - year / (t.mois * 12)) * 100);
+      box.querySelector('.plan__price').textContent = `${nb(t[f])}\u00a0€`;
+      box.querySelector('.plan__per').textContent = f === 'mois' ? 'par mois, sans engagement' : f === 'engage' ? 'par mois, engagement 12\u00a0mois' : 'par an, payé d’avance';
+      const alt = box.querySelector('.plan__alt');
+      alt.textContent = f === 'mois' ? 'Résiliable à tout moment' : f === 'engage' ? `soit ${nb(year)}\u00a0€ sur l’année ` : `soit ${nb(Math.round((t.an / 12) * 100) / 100)}\u00a0€ par mois `;
+      if (save > 0) { const b = document.createElement('b'); b.className = 'plan__save'; b.textContent = `−${save}\u00a0%`; alt.append(b); }
+    });
+  };
+  formula.querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => paintFormula(b.dataset.f)));
+}

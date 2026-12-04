@@ -379,3 +379,17 @@ section.guide-hero:not(#faq) > .wrap > .eyebrow { text-align: left; margin-inlin
 .season__kits { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 32px; }
 .season__kits li { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px 0 12px; border-radius: 980px; font-size: 14px; font-weight: 600; color: var(--ink); background: var(--bg); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k) 28%, transparent); }
 .season__kits li::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--k); }
+
+/* Tarifs : choix de la formule */
+.formula { display: flex; width: max-content; max-width: 100%; margin: 32px auto 32px; padding: 4px; border-radius: 980px; background: #e8e8ed; }
+.formula button { height: 40px; padding: 0 20px; border: 0; border-radius: 980px; font: inherit; font-size: 15px; font-weight: 600; letter-spacing: -.016em; color: var(--grey); background: none; cursor: pointer; transition: background .2s, color .2s, box-shadow .2s; white-space: nowrap; }
+.formula button small { margin-left: 4px; font-size: 12px; font-weight: 700; color: #248a3d; }
+.formula button.is-on { color: var(--ink); background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.formula button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.plan__save { display: inline-block; margin-left: 2px; padding: 1px 8px; border-radius: 980px; font-size: 12px; font-weight: 700; color: #248a3d; background: rgba(36,138,61,.1); }
+@media (max-width: 640px) {
+  .formula { width: 100%; }
+  .formula button { flex: 1; padding: 0 6px; font-size: 13px; }
+  .formula button small { display: block; margin: 0; line-height: 1; }
+  .formula button { height: 48px; line-height: 1.2; }
+}

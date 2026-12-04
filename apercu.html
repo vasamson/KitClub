@@ -154,7 +154,7 @@
 ]
   </script>
   <link rel="stylesheet" href="styles.css?v=25">
-  <link rel="stylesheet" href="site.css?v=73">
+  <link rel="stylesheet" href="site.css?v=75">
 </head>
 <body class="site-body">
 <a class="skip" href="#contenu">Aller au contenu</a>
@@ -376,6 +376,12 @@
     <div class="wrap">
       <p class="eyebrow">Tarifs</p>
       <h2 class="headline">Quel forfait pour ton club&nbsp;?</h2>
+      <!-- Choix de la formule : change les prix des forfaits Club et Club Pro (script.js) -->
+      <div class="formula" role="radiogroup" aria-label="Formule d’abonnement">
+        <button type="button" role="radio" aria-checked="false" data-f="mois">Sans engagement</button>
+        <button type="button" role="radio" aria-checked="true" data-f="engage" class="is-on">Engagement 12&nbsp;mois <small>−17&nbsp;%</small></button>
+        <button type="button" role="radio" aria-checked="false" data-f="an">Annuel <small>−31&nbsp;%</small></button>
+      </div>
       <div class="grid3 plans">
         <div class="plan">
           <h3 class="plan__name">Découverte</h3>
@@ -394,9 +400,11 @@
           <p class="plan__tag">Recommandé</p>
           <h3 class="plan__name">Club</h3>
           <p class="plan__desc">Tout ce qu'il faut pour la saison.</p>
-          <p class="plan__price">49&nbsp;€</p>
-          <p class="plan__per">par mois avec engagement 12 mois</p>
-          <p class="plan__alt">59&nbsp;€ par mois sans engagement · 490&nbsp;€&nbsp;par&nbsp;an</p>
+          <div class="plan__pricing" data-prix='{"mois":59,"engage":49,"an":490}'>
+            <p class="plan__price">49&nbsp;€</p>
+            <p class="plan__per">par mois, engagement 12&nbsp;mois</p>
+            <p class="plan__alt">soit 588&nbsp;€ sur l’année <b class="plan__save">−17&nbsp;%</b></p>
+          </div>
           <a href="connexion.html?offre=club#creer" class="pill">Choisir Club</a>
           <ul class="plan__list">
             <li>Visuels illimités, sans filigrane</li>
@@ -408,9 +416,11 @@
         <div class="plan">
           <h3 class="plan__name">Club Pro</h3>
           <p class="plan__desc">Pour les clubs qui publient beaucoup.</p>
-          <p class="plan__price">79&nbsp;€</p>
-          <p class="plan__per">par mois avec engagement 12 mois</p>
-          <p class="plan__alt">99&nbsp;€ par mois sans engagement · 790&nbsp;€&nbsp;par&nbsp;an</p>
+          <div class="plan__pricing" data-prix='{"mois":99,"engage":79,"an":790}'>
+            <p class="plan__price">79&nbsp;€</p>
+            <p class="plan__per">par mois, engagement 12&nbsp;mois</p>
+            <p class="plan__alt">soit 948&nbsp;€ sur l’année <b class="plan__save">−20&nbsp;%</b></p>
+          </div>
           <a href="connexion.html?offre=pro#creer" class="pill pill--line">Choisir Club Pro</a>
           <ul class="plan__list">
             <li>Tout le forfait Club</li>
@@ -556,7 +566,7 @@
 </footer>
 
 <script src="templates.js?v=24"></script>
-<script src="script.js?v=24"></script>
+<script src="script.js?v=25"></script>
 <script src="protect.js?v=1" defer></script>
 </body>
 </html>
