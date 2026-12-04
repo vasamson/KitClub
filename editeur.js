@@ -71,6 +71,7 @@ let slot = 0; // case photo sélectionnée
 
 /* ---------- Aperçu ---------- */
 const canvas = $('#canvas');
+const hits = []; // zones cliquables de l'aperçu (voir « Modifier directement sur l'aperçu »)
 let timer;
 function changed(soft) {
   dirty = true;
@@ -79,7 +80,8 @@ function changed(soft) {
   timer = setTimeout(draw, soft ? 60 : 120);
 }
 async function draw() {
-  await PCT.render(canvas, view(), club());
+  await PCT.render(canvas, view(), club(), 1, hits);
+  paintHover();
   paintSlideThumb(ci);
   // Pas encore de photo : on invite à en ajouter une, directement sur l'aperçu
   $('#stage-add').hidden = (sl.photos || []).some(Boolean);
@@ -608,6 +610,247 @@ $('#dl-btn').addEventListener('click', async () => {
 });
 
 addEventListener('beforeunload', (e) => { if (dirty && v.id) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ---------- Modifier directement sur l'aperçu ----------
+   Le moteur note où chaque élément est dessiné (hits) : survol = contour, clic = petit panneau
+   d'édition, glisser une photo = la recadrer. Les réglages de gauche restent synchronisés. */
+const hitBox = $('#hit-box');
+const qe = $('#qe');
+let qeT = null; // élément en cours d'édition : { kind, i }
+let drag = null;
+const NAMES = { '@logo': 'Logo du club', '@partners': 'Partenaires', '@ranking': 'Classement', '@engages': 'Engagés' };
+const fieldOf = (k) => PCT.TPL[sl.tpl].fields.find((f) => f.key === k);
+const nameOf = (h) => (h.kind === '@photo' ? (PCT.TPL[sl.tpl].photos > 1 ? `Photo ${h.i + 1}` : 'Photo')
+  : NAMES[h.kind] || (fieldOf(h.kind) || {}).label || 'Texte');
+const sameHit = (a, b) => a && b && a.kind === b.kind && (a.i ?? 0) === (b.i ?? 0);
+// Position dans le visuel (en pixels du visuel) d'un point de l'écran
+function toDesign(e) {
+  const r = canvas.getBoundingClientRect();
+  return { x: ((e.clientX - r.left) / r.width) * (hits.W || 1), y: ((e.clientY - r.top) / r.height) * (hits.H || 1), k: (hits.W || 1) / r.width };
+}
+function hitAt(p) {
+  const pad = 14 * p.k; // marge : les petits textes restent faciles à viser
+  const inside = (h, m) => p.x >= h.x - m && p.x <= h.x + h.w + m && p.y >= h.y - m && p.y <= h.y + h.h + m;
+  for (let j = hits.length - 1; j >= 0; j--) if (hits[j].kind !== '@photo' && inside(hits[j], pad)) return hits[j];
+  for (let j = hits.length - 1; j >= 0; j--) if (hits[j].kind === '@photo' && inside(hits[j], 0)) return hits[j];
+  return null;
+}
+// Rectangle à l'écran (relatif au cadre de l'aperçu, ou à la fenêtre)
+function screenRect(h, fixed) {
+  const r = canvas.getBoundingClientRect(); const f = frame.getBoundingClientRect();
+  const k = r.width / (hits.W || 1);
+  const pad = h.kind === '@photo' ? 0 : 8;
+  const x = r.left + h.x * k - pad; const y = r.top + h.y * k - pad;
+  const w = h.w * k + pad * 2; const hh = h.h * k + pad * 2;
+  // le contour reste dans l'image
+  const x0 = Math.max(r.left, x); const y0 = Math.max(r.top, y);
+  const x1 = Math.min(r.right, x + w); const y1 = Math.min(r.bottom, y + hh);
+  return fixed ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : { x: x0 - f.left, y: y0 - f.top, w: x1 - x0, h: y1 - y0 };
+}
+function showBox(h, on) {
+  if (!h) { hitBox.hidden = true; return; }
+  const b = screenRect(h);
+  Object.assign(hitBox.style, { left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${b.h}px` });
+  hitBox.firstChild.textContent = nameOf(h);
+  hitBox.classList.toggle('is-on', !!on);
+  hitBox.classList.toggle('is-photo', h.kind === '@photo');
+  hitBox.hidden = false;
+}
+function paintHover() {
+  const cur = qeT && hits.find((h) => sameHit(h, qeT));
+  if (qeT && !cur) { closeQe(); return; }
+  if (cur) { showBox(cur, true); placeQe(cur); } else hitBox.hidden = true;
+}
+
+canvas.addEventListener('pointermove', (e) => {
+  if (drag) {
+    const p = toDesign(e);
+    const dx = p.x - drag.x; const dy = p.y - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) < 6 * p.k) return;
+    drag.moved = true; canvas.classList.add('is-dragging');
+    const ph = sl.photos[drag.h.i];
+    if (!ph) return;
+    if (drag.h.ow > 0) ph.x = Math.min(1, Math.max(0, drag.px - dx / drag.h.ow));
+    if (drag.h.oh > 0) ph.y = Math.min(1, Math.max(0, drag.py - dy / drag.h.oh));
+    if (slot === drag.h.i) { $('#c-x').value = ph.x; $('#c-y').value = ph.y; }
+    changed(true);
+    return;
+  }
+  if (qeT) return;
+  const h = hitAt(toDesign(e));
+  canvas.style.cursor = !h ? '' : h.kind === '@photo' && !h.empty ? 'grab' : 'pointer';
+  showBox(h);
+});
+canvas.addEventListener('pointerleave', () => { if (!qeT && !drag) hitBox.hidden = true; });
+canvas.addEventListener('pointerdown', (e) => {
+  if (e.button) return;
+  const p = toDesign(e); const h = hitAt(p);
+  if (!h) { closeQe(); return; }
+  e.preventDefault(); // garde le focus dans le panneau qui s'ouvre
+  if (h.kind === '@photo' && !h.empty && sl.photos[h.i]) {
+    const ph = sl.photos[h.i];
+    drag = { h, x: p.x, y: p.y, px: ph.x ?? 0.5, py: ph.y ?? 0.5, moved: false };
+    canvas.setPointerCapture(e.pointerId);
+    return;
+  }
+  openQe(h);
+});
+const endDrag = (e) => {
+  if (!drag) return;
+  const d = drag; drag = null; canvas.classList.remove('is-dragging');
+  if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
+  if (!d.moved) openQe(d.h);
+  else if (slot !== d.h.i) { slot = d.h.i; paintSlots(); }
+};
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+
+/* Le petit panneau d'édition */
+const qeBody = $('#qe-body');
+function qeRow(cls) { const d = el('div', `qe__row${cls ? ` ${cls}` : ''}`); qeBody.append(d); return d; }
+function qeRange(lab, min, max, step, val, on) {
+  const l = el('label', 'range qe__range'); l.append(el('span', null, lab));
+  const r = el('input'); r.type = 'range'; r.min = min; r.max = max; r.step = step; r.value = val;
+  r.addEventListener('input', () => on(+r.value));
+  l.append(r); qeBody.append(l); return r;
+}
+function qeSwitch(lab, val, on) {
+  const l = el('label', 'switch'); const c = el('input'); c.type = 'checkbox'; c.checked = val;
+  const ui = el('span', 'switch__ui'); ui.setAttribute('aria-hidden', 'true');
+  c.addEventListener('change', () => on(c.checked));
+  l.append(c, ui, el('span', null, lab)); qeBody.append(l); return c;
+}
+function qeBtn(row, lab, on, line = true) {
+  const b = el('button', `pill pill--sm${line ? ' pill--line' : ''}`, lab); b.type = 'button';
+  b.addEventListener('click', on); row.append(b); return b;
+}
+// « Voir dans les réglages » : fait défiler le panneau de gauche jusqu'au bon réglage
+function reveal(target) {
+  closeQe();
+  if (!target) return;
+  target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  target.classList.remove('is-flash'); void target.offsetWidth; target.classList.add('is-flash');
+  const f = target.matches('input, textarea, select') ? target : target.querySelector('input, textarea, select, button');
+  if (f) setTimeout(() => f.focus({ preventScroll: true }), 350);
+}
+function openQe(h) {
+  qeT = { kind: h.kind, i: h.i };
+  qeBody.innerHTML = '';
+  $('#qe-title').textContent = nameOf(h);
+  let side = null; let focus = null;
+  if (h.kind === '@photo') {
+    const i = h.i; const ph = sl.photos[i];
+    slot = i; paintSlots();
+    side = $('#slots');
+    if (!ph) {
+      qeBody.append(el('p', 'qe__hint', 'Ajoute une photo de course : elle prend toute la place, aux couleurs du club.'));
+      focus = qeBtn(qeRow(), 'Ajouter une photo', () => { closeQe(); openLibrary(i); }, false);
+    } else {
+      qeBody.append(el('p', 'qe__hint', 'Glisse la photo dans l’aperçu pour la recadrer.'));
+      qeRange('Zoom', 1, 2.5, 0.01, ph.z ?? 1, (z) => { ph.z = z; if (slot === i) $('#c-z').value = z; changed(true); });
+      const row = qeRow();
+      focus = qeBtn(row, 'Changer', () => { closeQe(); openLibrary(i); });
+      qeBtn(row, ph.cut ? 'Refaire le détourage' : 'Détourer le coureur', () => { closeQe(); slot = i; paintSlots(); $('#cut-btn').click(); });
+      qeBtn(row, 'Retirer', () => { sl.photos[i] = null; closeQe(); paintSlots(); changed(true); });
+      if (ph.cut) qeSwitch('Texte derrière le coureur', !!v.style.behind, (on) => { v.style.behind = on; $('#behind').checked = on; changed(true); });
+    }
+  } else if (h.kind === '@logo') {
+    side = $('#logopos');
+    const row = qeRow('qe__chips');
+    const paintPos = () => {
+      row.innerHTML = '';
+      Object.entries(PCT.LOGO_POS).forEach(([k, lab]) => {
+        const on = (v.style.logoPos || 'gauche') === k;
+        const b = el('button', `chip${on ? ' is-on' : ''}`, lab); b.type = 'button';
+        b.setAttribute('aria-pressed', String(on));
+        b.addEventListener('click', () => { v.style.logoPos = k; paintPos(); paintStyle(); changed(true); });
+        row.append(b);
+      });
+    };
+    paintPos();
+    focus = row.querySelector('.is-on');
+    qeRange('Taille', 0.5, 1.6, 0.05, v.style.logoTaille || 1, (z) => { v.style.logoTaille = z; $('#lsize').value = z; changed(true); });
+    if (data.logo) qeSwitch('Logo en blanc', v.style.logoWhite !== false, (on) => { v.style.logoWhite = on; $('#logo-white').checked = on; changed(true); });
+    else { const a = el('a', 'more more--plain', 'Ajouter le logo du club'); a.href = 'tableau-de-bord.html#kit'; qeRow().append(a); }
+  } else if (h.kind === '@partners') {
+    side = $('#sponsors').closest('.switch');
+    focus = qeSwitch('Afficher les partenaires', v.sponsors !== false, (on) => { v.sponsors = on; $('#sponsors').checked = on; changed(true); });
+    const a = el('a', 'more more--plain', 'Gérer les partenaires du club'); a.href = 'tableau-de-bord.html#kit'; qeRow().append(a);
+  } else if (h.kind === '@ranking') {
+    side = $('#g-ranking');
+    qeBody.append(el('p', 'qe__hint', 'Colle le classement : une ligne par coureur, en commençant par la place.'));
+    const t = el('textarea', 'qe__input'); t.rows = 6; t.value = sl.paste || ''; t.setAttribute('aria-label', 'Classement');
+    t.addEventListener('input', () => { sl.paste = t.value; paste.value = t.value; paintFound(); changed(); });
+    qeBody.append(t); focus = t;
+  } else if (h.kind === '@engages') {
+    side = $('#g-engages');
+    qeBody.append(el('p', 'qe__hint', 'Coche les coureurs qui courent dans la liste des engagés.'));
+    focus = qeBtn(qeRow(), 'Choisir les engagés', () => reveal(side), false);
+  } else {
+    const f = fieldOf(h.kind);
+    if (!f) { closeQe(); return; }
+    side = $(`#f-${f.key}`);
+    let input;
+    if (f.type === 'select') {
+      input = el('select', 'qe__input');
+      f.options.forEach(([val, lab]) => { const o = el('option', null, lab); o.value = val; input.append(o); });
+    } else if (f.type === 'area' || String(sl.text[f.key] || '').includes('\n')) { input = el('textarea', 'qe__input'); input.rows = 3; } else { input = el('input', 'qe__input'); input.autocomplete = 'off'; }
+    input.value = sl.text[f.key] ?? '';
+    input.setAttribute('aria-label', f.label);
+    input.addEventListener('input', () => { sl.text[f.key] = input.value; if (side) side.value = input.value; changed(); });
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && input.tagName === 'INPUT') { e.preventDefault(); closeQe(); } });
+    qeBody.append(input); focus = input;
+    // Le grand titre : sa taille et sa couleur se règlent ici aussi
+    if (['titre', 'texte', 'nombre'].includes(f.key)) {
+      qeRange('Taille', 0.55, 1, 0.05, v.style.titreTaille || 1, (z) => { v.style.titreTaille = z; $('#tsize').value = z; changed(true); });
+      const row = qeRow('qe__chips');
+      const paintCol = () => {
+        row.innerHTML = '';
+        Object.entries(PCT.TITLE_COLORS).forEach(([k, lab]) => {
+          const on = (v.style.titreCouleur || 'blanc') === k;
+          const b = el('button', `chip${on ? ' is-on' : ''}`, lab); b.type = 'button';
+          b.setAttribute('aria-pressed', String(on));
+          b.addEventListener('click', () => { v.style.titreCouleur = k; paintCol(); paintStyle(); changed(true); });
+          row.append(b);
+        });
+      };
+      paintCol();
+    }
+  }
+  const more = $('#qe-more');
+  more.hidden = !side;
+  more.onclick = () => reveal(side);
+  qe.hidden = false;
+  showBox(h, true);
+  placeQe(h);
+  if (focus) focus.focus({ preventScroll: true });
+  if (focus && focus.select && focus.tagName === 'INPUT') focus.select();
+}
+function placeQe(h) {
+  if (qe.hidden) return;
+  const b = screenRect(h, true);
+  const w = qe.offsetWidth; const ht = qe.offsetHeight; const g = 10;
+  let x = b.x + b.w / 2 - w / 2;
+  x = Math.max(12, Math.min(innerWidth - w - 12, x));
+  // sous l'élément, sinon au-dessus, sinon par-dessus (grande photo)
+  let y = b.y + b.h + g;
+  if (y + ht > innerHeight - 12) y = b.y - ht - g;
+  if (y < 12) y = Math.min(innerHeight - ht - 12, Math.max(12, b.y + 16));
+  qe.style.left = `${x}px`; qe.style.top = `${y}px`;
+}
+function closeQe() {
+  if (!qeT && qe.hidden) return;
+  qeT = null; qe.hidden = true; hitBox.hidden = true;
+}
+$('#qe-x').addEventListener('click', closeQe);
+document.addEventListener('pointerdown', (e) => {
+  if (qe.hidden || qe.contains(e.target) || e.target === canvas) return;
+  if (e.target.closest('.modal')) return;
+  closeQe();
+});
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !qe.hidden) { const t = qeT; closeQe(); if (t) canvas.focus({ preventScroll: true }); } });
+addEventListener('resize', () => paintHover());
+document.addEventListener('scroll', () => paintHover(), true);
 
 /* ---------- Démarrage ---------- */
 syncPanels();

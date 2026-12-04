@@ -27,6 +27,13 @@ const PCT = (() => {
   const TITLE_COLORS = { blanc: 'Blanc', principale: 'Couleur principale', contour: 'Contour' };
   const FRAMES = { aucun: 'Aucun', lisere: 'Liseré', bande: 'Bande', coins: 'Coins' };
   let FILT = ''; // filtre photo du visuel en cours de dessin
+  // Zones cliquables de l'aperçu (éditeur) : où chaque élément a été dessiné
+  let HIT = null; // tableau rempli pendant le dessin, ou null
+  let HK = null; // élément forcé (logo, partenaires…) pour le texte dessiné
+  let GRP = null; // texte complet quand il est dessiné lettre par lettre
+  let LASTK = null; // dernier champ lu par le modèle
+  let IMGS = []; // photos du visuel en cours (pour retrouver leur numéro)
+  const hit = (kind, x, y, w, h, extra) => { if (HIT) HIT.push({ kind, x, y, w, h, ...extra }); };
   let TSZ = 1; // taille des titres (1 = automatique)
   let TCOL = ''; // couleur des titres : '' = blanc, une couleur, ou 'contour'
   let FT = FONTS.barlow; // police de titre du visuel en cours de dessin
@@ -172,6 +179,8 @@ const PCT = (() => {
     if (FILT) ctx.filter = FILT;
     ctx.drawImage(img, x + (w - iw) * fx, y + (h - ih) * fy, iw, ih);
     ctx.restore();
+    const pi = HIT ? IMGS.indexOf(img) : -1;
+    if (pi >= 0) hit('@photo', x, y, w, h, { i: pi, ow: iw - w, oh: ih - h });
   }
   // Grain fin (tuile de bruit répétée) : donne de la matière aux aplats de couleur
   let grainPat;
@@ -389,7 +398,7 @@ const PCT = (() => {
     const total = ws.reduce((a, b) => a + b, 0) + sp * Math.max(0, ch.length - 1);
     let cx = align === 'center' ? x - total / 2 : align === 'right' ? x - total : x;
     ctx.textAlign = 'left';
-    if (x != null && y != null) ch.forEach((c, i) => { ctx.fillText(c, cx, y); cx += ws[i] + sp; });
+    if (x != null && y != null) { GRP = text; ch.forEach((c, i) => { ctx.fillText(c, cx, y); cx += ws[i] + sp; }); GRP = null; }
     return total;
   }
   function label(S, text, x, y, size, o = {}) {
@@ -463,10 +472,11 @@ const PCT = (() => {
       if (S.style.logoWhite !== false && hasAlpha(S.logo)) { tx.globalCompositeOperation = 'source-in'; tx.fillStyle = '#fff'; tx.fillRect(0, 0, lw, lh); }
       const lx = align === 'left' ? x : align === 'right' ? x - lw : x - lw / 2;
       shadow(ctx, S.s); ctx.drawImage(t, lx, y + (h - lh) / 2); shadow(ctx, S.s, false);
+      hit('@logo', lx, y + (h - lh) / 2, lw, lh);
       return;
     }
     ctx.fillStyle = '#fff'; shadow(ctx, S.s);
-    fitCaps(ctx, S.clubName, x, y + h * 0.82, h * 0.78, S.W * 0.6, align, 800);
+    HK = '@logo'; fitCaps(ctx, S.clubName, x, y + h * 0.82, h * 0.78, S.W * 0.6, align, 800); HK = null;
     shadow(ctx, S.s, false);
   }
   function watermark(S) {
@@ -474,7 +484,7 @@ const PCT = (() => {
     const { ctx, W, H, s } = S;
     const o = S.style.cadre && S.style.cadre !== 'aucun' ? 30 * s : 0; // décalé pour ne pas toucher le cadre
     X(ctx, 20 * s, 600); ctx.fillStyle = 'rgba(255,255,255,.78)'; ctx.textAlign = 'right';
-    ctx.fillText('Créé avec KitClub', W - 28 * s - o, H - 26 * s - o); ctx.textAlign = 'left';
+    HK = '@none'; ctx.fillText('Créé avec KitClub', W - 28 * s - o, H - 26 * s - o); HK = null; ctx.textAlign = 'left';
   }
   // Partenaires : une ligne fine, centrée par défaut (ou calée à gauche)
   function partnersLine(S, y, align = 'center', x = S.W / 2, maxW) {
@@ -482,7 +492,7 @@ const PCT = (() => {
     if (!names.length || S.v.sponsors === false) return false;
     const { ctx, s } = S;
     ctx.fillStyle = 'rgba(255,255,255,.72)';
-    label(S, names.join('   ·   '), x, y, 26 * s, { max: maxW || S.W - S.m * 2, align, weight: 600, sp: 0.12 });
+    HK = '@partners'; label(S, names.join('   ·   '), x, y, 26 * s, { max: maxW || S.W - S.m * 2, align, weight: 600, sp: 0.12 }); HK = null;
     return true;
   }
 
@@ -514,7 +524,7 @@ const PCT = (() => {
       lg: 108 * s, // hauteur du logo
       bottom: tall ? H * 0.15 : 56 * s,
       clubName: club.club || 'Mon club',
-      t: (k) => ((v.text || {})[k] ?? ''),
+      t: (k) => { LASTK = k; return (v.text || {})[k] ?? ''; },
     };
   }
   // Fond : photo n° i (ou fond de couleur) + teinte
@@ -524,7 +534,8 @@ const PCT = (() => {
     const img = S.imgs[i];
     const empty = !img && S.ph;
     if (img) cover(ctx, img, b.x, b.y, b.w, b.h, S.P[i]);
-    else if (empty) placeholder(ctx, b.x, b.y, b.w, b.h);
+    else hit('@photo', b.x, b.y, b.w, b.h, { i, empty: true });
+    if (!img && empty) placeholder(ctx, b.x, b.y, b.w, b.h);
     else backdrop(ctx, b.x, b.y, b.w, b.h, S.c1, S.c2);
     const mode = S.style.overlay === 'auto' ? defMode : S.style.overlay;
     if (mode === 'flou' && !empty) zoomBlur(ctx, W, H, W / 2, H * 0.55, 0.5);
@@ -692,6 +703,7 @@ const PCT = (() => {
       ctx.fillStyle = '#0b0d12'; ctx.fillRect(0, 0, W, H);
       for (let i = 0; i < 3; i++) {
         const x = i * (cw + gap); const img = S.imgs[i];
+        if (!img) hit('@photo', x, 0, cw, H, { i, empty: true });
         if (img) cover(ctx, img, x, 0, cw, H, S.P[i]); else if (S.ph) placeholder(ctx, x, 0, cw, H); else backdrop(ctx, x, 0, cw, H, S.c1, S.c2);
       }
       const mode = S.style.overlay === 'auto' ? 'bas' : S.style.overlay;
@@ -756,6 +768,8 @@ const PCT = (() => {
       const tw = (L.rw - gap * (cols - 1)) / cols;
       const th = Math.max(20 * s, Math.min(useLogos ? Math.min(tw * 0.62, 190 * s) : 96 * s, (L.ry1 - L.ry0 - gap * (rows - 1)) / rows));
       const y0 = L.ry1 - (rows * th + (rows - 1) * gap);
+      hit('@partners', L.rx, y0, L.rw, L.ry1 - y0);
+      HK = '@partners';
       items.forEach((it, i) => {
         const row = Math.floor(i / cols); const inRow = row === rows - 1 ? n - row * cols : cols;
         const x = L.rx + (L.rw - (inRow * tw + (inRow - 1) * gap)) / 2 + (i - row * cols) * (tw + gap);
@@ -772,6 +786,7 @@ const PCT = (() => {
           ctx.fillStyle = '#fff'; fitCaps(ctx, it, x + 28 * s, y + th / 2 + th * 0.2, th * 0.5, tw - 56 * s, 'left', 800);
         }
       });
+      HK = null;
       // texte : titre, barre, phrase
       let y = S.land ? S.by : y0 - 44 * s;
       ctx.fillStyle = '#fff'; shadow(ctx, s);
@@ -1326,8 +1341,50 @@ const PCT = (() => {
     ctx.restore();
   }
 
+  // Suivi du texte dessiné : chaque ligne est rattachée au champ qu'elle affiche
+  function track(S, scale) {
+    const { ctx, v } = S;
+    const tpl = TPL[v.tpl] || TPL.victoire;
+    const N = (t) => String(t || '').toUpperCase().replace(/\s+/g, ' ').trim();
+    const keys = tpl.fields.filter((f) => f.type !== 'select').map((f) => f.key);
+    const vals = Object.fromEntries(keys.map((k) => [k, N((v.text || {})[k])]));
+    const list = tpl.ranking || v.tpl === 'engages';
+    const listKey = tpl.ranking ? '@ranking' : '@engages';
+    const listTxt = N(`${v.paste || ''} ${(S.club.riders || []).map((r) => `${r.first} ${r.last}`).join(' ')}`);
+    const keyOf = (txt) => {
+      if (HK) return HK === '@none' ? null : HK;
+      const d = N(txt);
+      if (!d) return null;
+      const own = keys.filter((k) => vals[k] && (vals[k] === d || (d.length >= 2 && vals[k].includes(d))));
+      if (own.length) return own.includes(LASTK) ? LASTK : own[0];
+      if (list && listTxt.includes(d)) return listKey;
+      if (LASTK && keys.includes(LASTK) && !vals[LASTK]) return LASTK; // texte automatique (champ vide)
+      return list ? listKey : null;
+    };
+    const wrap = (orig) => function (txt, x, y, ...rest) {
+      orig.call(this, txt, x, y, ...rest);
+      const k = keyOf(GRP ?? txt);
+      if (!k) return;
+      const mt = this.measureText(txt); const m = this.getTransform();
+      const pts = [[x - mt.actualBoundingBoxLeft, y - mt.actualBoundingBoxAscent], [x + mt.actualBoundingBoxRight, y + mt.actualBoundingBoxDescent]];
+      const xs = []; const ys = [];
+      [[pts[0][0], pts[0][1]], [pts[1][0], pts[0][1]], [pts[0][0], pts[1][1]], [pts[1][0], pts[1][1]]].forEach(([px, py]) => {
+        xs.push((m.a * px + m.c * py + m.e) / scale); ys.push((m.b * px + m.d * py + m.f) / scale);
+      });
+      const b = { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
+      const last = HIT[HIT.length - 1];
+      if (last && last.kind === k && !last.closed) {
+        const x1 = Math.max(last.x + last.w, b.x + b.w); const y1 = Math.max(last.y + last.h, b.y + b.h);
+        last.x = Math.min(last.x, b.x); last.y = Math.min(last.y, b.y); last.w = x1 - last.x; last.h = y1 - last.y;
+      } else hit(k, b.x, b.y, b.w, b.h);
+    };
+    ctx.fillText = wrap(CanvasRenderingContext2D.prototype.fillText);
+    ctx.strokeText = wrap(CanvasRenderingContext2D.prototype.strokeText);
+  }
+
   // scale : 1 = taille réelle (téléchargement), moins pour les miniatures (plus léger et plus rapide)
-  async function render(canvas, v0, club, scale = 1) {
+  // hits : tableau à remplir avec les zones cliquables (aperçu de l'éditeur)
+  async function render(canvas, v0, club, scale = 1, hits = null) {
     const v = migrate(v0);
     const S = await prepare(canvas, v, club, scale);
     S.partnerLogos = await Promise.all((club.partnerLogos || []).map(photo));
@@ -1336,7 +1393,12 @@ const PCT = (() => {
     FILT = (FILTERS[S.style.filtre] || FILTERS.naturel).f;
     TSZ = Math.min(1.15, Math.max(0.55, +S.style.titreTaille || 1));
     TCOL = S.style.titreCouleur === 'principale' ? lift(S.c1) : S.style.titreCouleur === 'contour' ? 'contour' : '';
-    try { (TPL[v.tpl] || TPL.victoire).draw(S); finish(S); } finally { FT = FONTS.barlow; ITAL = true; FILT = ''; TSZ = 1; TCOL = ''; }
+    if (hits) { hits.length = 0; HIT = hits; IMGS = S.imgs; track(S, scale); }
+    try { (TPL[v.tpl] || TPL.victoire).draw(S); finish(S); } finally {
+      FT = FONTS.barlow; ITAL = true; FILT = ''; TSZ = 1; TCOL = '';
+      if (hits) { delete S.ctx.fillText; delete S.ctx.strokeText; hits.W = S.W; hits.H = S.H; }
+      HIT = null; HK = null; GRP = null; LASTK = null; IMGS = [];
+    }
     return canvas;
   }
 
