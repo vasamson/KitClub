@@ -534,9 +534,11 @@ const PCT = (() => {
     const img = S.imgs[i];
     const empty = !img && S.ph;
     if (img) cover(ctx, img, b.x, b.y, b.w, b.h, S.P[i]);
-    else hit('@photo', b.x, b.y, b.w, b.h, { i, empty: true });
-    if (!img && empty) placeholder(ctx, b.x, b.y, b.w, b.h);
-    else backdrop(ctx, b.x, b.y, b.w, b.h, S.c1, S.c2);
+    else {
+      hit('@photo', b.x, b.y, b.w, b.h, { i, empty: true });
+      if (empty) placeholder(ctx, b.x, b.y, b.w, b.h);
+      else backdrop(ctx, b.x, b.y, b.w, b.h, S.c1, S.c2);
+    }
     const mode = S.style.overlay === 'auto' ? defMode : S.style.overlay;
     if (mode === 'flou' && !empty) zoomBlur(ctx, W, H, W / 2, H * 0.55, 0.5);
     // Sur la zone grise : un simple voile sombre (pas de teinte) pour que le texte reste lisible
