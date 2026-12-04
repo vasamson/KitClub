@@ -1198,3 +1198,13 @@ html.has-layer { overflow: hidden; }
 @keyframes flash { 0%, 60% { box-shadow: 0 0 0 3px rgba(0,113,227,.35); } 100% { box-shadow: 0 0 0 3px rgba(0,113,227,0); } }
 .is-flash { border-radius: 10px; animation: flash 1.4s var(--ease); }
 .hit-box.is-on span { display: none; }
+/* Menu du compte accroché à la page (ordinateur) */
+.menu.menu--float { position: fixed; z-index: 200; display: block; }
+.menu.menu--float[hidden] { display: none; }
+/* Abonnement : choix de la formule (sans engagement, 12 mois, annuel) */
+.billing--wide { grid-template-columns: repeat(3, auto); justify-content: start; width: max-content; max-width: 100%; margin: 0 0 16px; }
+.billing--wide button { height: 36px; padding: 0 16px; font-size: 14px; }
+.billing--wide[hidden] { display: none; }
+.sub__terms { margin-top: 4px; font-size: 13px; line-height: 1.45; color: var(--grey); }
+.sub__save { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--green); background: rgba(26,157,75,.1); }
+@media (max-width: 560px) { .billing--wide { width: 100%; grid-template-columns: repeat(3, 1fr); } .billing--wide button { padding: 0 6px; font-size: 12.5px; } }

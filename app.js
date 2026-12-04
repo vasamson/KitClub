@@ -345,12 +345,14 @@ $('#delete-account').addEventListener('click', async () => {
 
 /* ---------- Abonnement ---------- */
 const OFFRES = KITCLUB.offres;
-let billing = 'mois'; // forfait Club : au mois ou à l'année
+// Formule des forfaits Club et Club Pro : sans engagement, engagement 12 mois ou annuel
+let billing = 'engage';
+const eur = (n) => `${n.toLocaleString('fr-FR')}&nbsp;€`;
 const payMsg = (text, kind) => { const m = $('#pay-msg'); m.className = `form-note${kind ? ` is-${kind}` : ''}`; m.textContent = text; };
 
 // Ouvre le lien de paiement Stripe de l'offre (réglé dans config.js)
 function pay(key) {
-  const linkKey = key === 'club' ? `club_${billing}` : key;
+  const linkKey = OFFRES[key].tarifs ? `${key}_${billing}` : key;
   const link = KITCLUB.stripe[linkKey];
   if (!link) {
     payMsg('Pour activer ce forfait, écris à contact@kitclub.fr ou appelle le 07 69 51 71 40.');
@@ -370,12 +372,17 @@ function offerCard(key) {
   card.className = `panel sub${key === 'club' ? ' sub--up' : ''}`;
   card.dataset.offre = key;
   const tag = key === 'club' ? '<p class="sub__tag sub__tag--blue">Recommandé</p>' : '<p class="sub__tag">&nbsp;</p>';
-  const price = key === 'club'
-    ? `<div class="billing" role="radiogroup" aria-label="Facturation"><button type="button" data-b="mois" class="${billing === 'mois' ? 'is-on' : ''}">Mensuel</button><button type="button" data-b="an" class="${billing === 'an' ? 'is-on' : ''}">Annuel <small>2 mois offerts</small></button></div>
-       <p class="sub__price">${billing === 'an' ? '490&nbsp;€<small> /an</small>' : '49&nbsp;€<small> /mois</small>'}</p>`
-    : `<p class="sub__price">${o.prix.replace(' ', '&nbsp;')}<small> ${o.detail.startsWith('par') ? '/' + o.detail.replace('par ', '') : ''}</small></p>`;
+  let price;
+  if (o.tarifs) {
+    const t = o.tarifs; const year = billing === 'an' ? t.an : t[billing] * 12;
+    const save = Math.round((1 - year / (t.mois * 12)) * 100);
+    price = `<p class="sub__price">${eur(t[billing])}<small> ${billing === 'an' ? '/an' : '/mois'}</small></p>
+      <p class="sub__terms">${billing === 'mois' ? 'Sans engagement, résiliable à tout moment'
+        : billing === 'engage' ? `Engagement 12 mois, soit ${eur(year)} sur l’année`
+          : `Payé d’avance, soit ${eur(Math.round((t.an / 12) * 10) / 10)} par mois`}${save > 0 ? ` <b class="sub__save">−${save}&nbsp;%</b>` : ''}</p>`;
+  } else price = `<p class="sub__price">${o.prix.replace(' ', '&nbsp;')}<small> ${o.detail.startsWith('par') ? '/' + o.detail.replace('par ', '') : ''}</small></p>
+      <p class="sub__terms">Paiement unique, sans abonnement</p>`;
   card.innerHTML = `${tag}<h2>${o.nom}</h2>${price}<ul>${o.liste.map((t) => `<li>${t}</li>`).join('')}</ul><button class="pill${key === 'club' ? '' : ' pill--line'}" type="button">Choisir ${o.nom}</button>`;
-  card.querySelectorAll('[data-b]').forEach((b) => b.addEventListener('click', () => { billing = b.dataset.b; paintPlan(); }));
   card.querySelector('.pill').addEventListener('click', (e) => { if (pay(key)) UX.busy(e.currentTarget, true, 'Ouverture du paiement…'); });
   return card;
 }
@@ -390,6 +397,19 @@ function paintPlan() {
   cur.liste.forEach((t) => { const li = document.createElement('li'); li.textContent = t; ul.append(li); });
   const grid = $('#offers');
   grid.innerHTML = '';
+  // Choix de la formule, commun aux forfaits Club et Club Pro
+  const sw = $('#billing');
+  sw.innerHTML = '';
+  Object.entries(KITCLUB.formules).forEach(([k, f]) => {
+    const b = document.createElement('button'); b.type = 'button';
+    b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(k === billing));
+    b.className = k === billing ? 'is-on' : '';
+    b.textContent = f.nom;
+    if (k !== 'mois') { const t = OFFRES.club.tarifs; const sv = Math.round((1 - (k === 'an' ? t.an : t[k] * 12) / (t.mois * 12)) * 100); const sm = document.createElement('small'); sm.textContent = `−${sv} %`; b.append(' ', sm); }
+    b.addEventListener('click', () => { billing = k; paintPlan(); });
+    sw.append(b);
+  });
+  sw.hidden = data.plan === 'admin';
   ['club', 'pro', 'organisateur'].filter((k) => data.plan !== 'admin' && k !== data.plan)
     .forEach((k) => grid.append(offerCard(k)));
   const wanted = new URLSearchParams(location.search).get('offre');
@@ -742,9 +762,17 @@ document.addEventListener('click', (e) => {
 function menuOpen(on) {
   const m = $('#me-menu');
   if (!m) return;
-  m.hidden = !on;
+  // Sur ordinateur, le menu est accroché à la page (et non à la barre latérale) :
+  // aucun navigateur ne peut alors le couper ni le passer sous le contenu.
+  const floating = on && $('#me-btn').offsetParent !== null;
+  if (floating && m.parentNode !== document.body) document.body.append(m);
+  if (!floating && m.parentNode === document.body) $('.rail__me').append(m);
+  m.classList.toggle('menu--float', floating);
+  // Sur mobile (pas d'avatar), les liens du compte sont toujours visibles dans le menu latéral
+  const mobile = $('#me-btn').offsetParent === null;
+  m.hidden = mobile ? false : !on;
   $('#me-btn').setAttribute('aria-expanded', String(on));
-  if (on) { placeMenu(); m.querySelector('a')?.focus(); }
+  if (floating) { placeMenu(); m.querySelector('a')?.focus(); }
 }
 // Le menu est en position fixe : la barre latérale défile et couperait tout ce qui dépasse.
 // À droite de l'avatar s'il y a la place (ordinateur), sinon au-dessus (menu mobile).
@@ -760,9 +788,14 @@ function placeMenu() {
     m.style.bottom = `${innerHeight - r.top + 10}px`;
   }
 }
-addEventListener('resize', () => { if (!$('#me-menu').hidden) placeMenu(); });
+addEventListener('resize', () => {
+  const m = $('#me-menu');
+  if (m.classList.contains('menu--float') && !m.hidden && $('#me-btn').offsetParent !== null) placeMenu();
+  else menuOpen(false);
+});
+menuOpen(false);
 $('#me-btn').addEventListener('click', (e) => { e.stopPropagation(); menuOpen($('#me-menu').hidden); });
-document.addEventListener('click', (e) => { if (!e.target.closest('.rail__me')) menuOpen(false); });
+document.addEventListener('click', (e) => { if (!e.target.closest('.rail__me, #me-menu') && $('#me-menu').classList.contains('menu--float')) menuOpen(false); });
 $('#me-menu').addEventListener('click', (e) => { if (e.target.closest('a')) menuOpen(false); });
 function paintMe() {
   const who = data.name || clubName();

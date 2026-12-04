@@ -9,11 +9,26 @@ const KITCLUB = {
   // Dans chaque lien, règle « Après le paiement » sur une redirection vers :
   //   https://kitclub.fr/tableau-de-bord.html?paiement=1
   // Le forfait est activé par le webhook Stripe (côté serveur), pas par cette adresse.
+  // Un lien par forfait et par formule :
+  //   _mois   = mensuel sans engagement
+  //   _engage = mensuel avec engagement de 12 mois (dans Stripe : abonnement mensuel,
+  //             métadonnées plan = club ou pro, et engagement = 12)
+  //   _an     = annuel payé d'avance
   stripe: {
     club_mois: '',
+    club_engage: '',
     club_an: '',
-    pro: '',
+    pro_mois: '',
+    pro_engage: '',
+    pro_an: '',
     organisateur: '',
+  },
+
+  // Les trois formules des forfaits Club et Club Pro
+  formules: {
+    mois: { nom: 'Sans engagement', court: 'Sans engagement' },
+    engage: { nom: 'Engagement 12 mois', court: '12 mois' },
+    an: { nom: 'Annuel', court: 'Annuel' },
   },
 
   // Les codes club (administrateur) sont vérifiés par la base Supabase :
@@ -26,11 +41,13 @@ const KITCLUB = {
   offres: {
     decouverte: { nom: 'Découverte', prix: '0 €', detail: '3 visuels offerts, une seule fois', illimite: false,
       liste: ['3 visuels offerts', 'Petit filigrane KitClub', 'Tous les types de visuels', '1 utilisateur'] },
-    club: { nom: 'Club', prix: '49 €', detail: 'par mois, ou 490 € par an', illimite: true,
+    club: { nom: 'Club', prix: '49 €', detail: 'par mois avec engagement 12 mois · 59 € sans engagement · 490 € par an', illimite: true,
+      tarifs: { mois: 59, engage: 49, an: 490 },
       liste: ['Visuels illimités, sans filigrane', 'Tous les modèles et formats', 'Effectif et import des résultats', '3 utilisateurs'] },
-    pro: { nom: 'Club Pro', prix: '79 €', detail: 'par mois', illimite: true,
+    pro: { nom: 'Club Pro', prix: '79 €', detail: 'par mois avec engagement 12 mois · 99 € sans engagement · 790 € par an', illimite: true,
+      tarifs: { mois: 99, engage: 79, an: 790 },
       liste: ['Tout le forfait Club', 'Vidéos automatiques, dès leur sortie', 'Publication directe, dès sa sortie', 'Aide prioritaire'] },
-    organisateur: { nom: 'Organisateur', prix: '149 €', detail: 'par course', illimite: true,
+    organisateur: { nom: 'Organisateur', prix: '179 €', detail: 'par course', illimite: true,
       liste: ['Affiche de la course', 'Liste des engagés', 'Résultats par catégorie', 'Visuels partenaires'] },
     admin: { nom: 'Administrateur', prix: '0 €', detail: 'accès complet', illimite: true,
       liste: ['Tout illimité', 'Tous les modèles et formats', 'Sans filigrane', 'Accès à toutes les fonctions'] },
@@ -38,4 +55,8 @@ const KITCLUB = {
 };
 
 // Quel forfait active chaque lien de paiement
-KITCLUB.paiements = { club_mois: 'club', club_an: 'club', pro: 'pro', organisateur: 'organisateur' };
+KITCLUB.paiements = {
+  club_mois: 'club', club_engage: 'club', club_an: 'club',
+  pro_mois: 'pro', pro_engage: 'pro', pro_an: 'pro',
+  organisateur: 'organisateur',
+};

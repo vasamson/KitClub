@@ -133,6 +133,7 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline { te
 .plan__desc { margin-top: 4px; font-size: 14px; letter-spacing: -.016em; color: var(--grey); }
 .plan__price { margin-top: 36px; font-family: var(--display); font-size: 56px; font-weight: 700; line-height: 1; letter-spacing: -.035em; }
 .plan__per { margin-top: 8px; font-size: 14px; letter-spacing: -.016em; color: var(--grey); }
+.plan__alt { margin-top: 6px; font-size: 13px; letter-spacing: -.01em; color: var(--grey); }
 .plan .pill { margin-top: 28px; width: 100%; }
 .plan__list { display: grid; gap: 12px; margin-top: 28px; padding-top: 28px; border-top: 1px solid var(--line-strong); font-size: 14px; letter-spacing: -.016em; color: var(--ink); }
 .plan__list li { display: flex; gap: 10px; }

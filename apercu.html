@@ -138,7 +138,7 @@
     "name": "Comment se passe le paiement ?",
     "acceptedAnswer": {
      "@type": "Answer",
-     "text": "Par carte bancaire, avec un paiement sécurisé. Le forfait Club se paie au mois ou à l'année, le forfait Organisateur une fois par course."
+     "text": "Par carte bancaire, avec un paiement sécurisé. Le forfait Club se paie au mois (sans engagement ou avec engagement de 12 mois) ou à l'année, le forfait Organisateur une fois par course."
     }
    },
    {
@@ -146,7 +146,7 @@
     "name": "Je peux résilier quand je veux ?",
     "acceptedAnswer": {
      "@type": "Answer",
-     "text": "Oui, l'abonnement mensuel est sans engagement."
+     "text": "Avec la formule sans engagement, oui : tu résilies quand tu veux. La formule avec engagement de 12 mois est moins chère, mais se paie jusqu'au bout des 12 mois ; ensuite, elle devient résiliable à tout moment."
     }
    }
   ]
@@ -154,7 +154,7 @@
 ]
   </script>
   <link rel="stylesheet" href="styles.css?v=25">
-  <link rel="stylesheet" href="site.css?v=72">
+  <link rel="stylesheet" href="site.css?v=73">
 </head>
 <body class="site-body">
 <a class="skip" href="#contenu">Aller au contenu</a>
@@ -395,7 +395,8 @@
           <h3 class="plan__name">Club</h3>
           <p class="plan__desc">Tout ce qu'il faut pour la saison.</p>
           <p class="plan__price">49&nbsp;€</p>
-          <p class="plan__per">par mois, ou 490&nbsp;€ par an</p>
+          <p class="plan__per">par mois avec engagement 12 mois</p>
+          <p class="plan__alt">59&nbsp;€ par mois sans engagement · 490&nbsp;€&nbsp;par&nbsp;an</p>
           <a href="connexion.html?offre=club#creer" class="pill">Choisir Club</a>
           <ul class="plan__list">
             <li>Visuels illimités, sans filigrane</li>
@@ -408,7 +409,8 @@
           <h3 class="plan__name">Club Pro</h3>
           <p class="plan__desc">Pour les clubs qui publient beaucoup.</p>
           <p class="plan__price">79&nbsp;€</p>
-          <p class="plan__per">par mois</p>
+          <p class="plan__per">par mois avec engagement 12 mois</p>
+          <p class="plan__alt">99&nbsp;€ par mois sans engagement · 790&nbsp;€&nbsp;par&nbsp;an</p>
           <a href="connexion.html?offre=pro#creer" class="pill pill--line">Choisir Club Pro</a>
           <ul class="plan__list">
             <li>Tout le forfait Club</li>
@@ -432,12 +434,12 @@
         </ul>
         <div class="plan-orga__price">
           <p class="plan__per">à partir de</p>
-          <p class="plan__price">149&nbsp;€</p>
+          <p class="plan__price">179&nbsp;€</p>
           <p class="plan__per">par course</p>
           <a href="connexion.html?offre=organisateur#creer" class="pill pill--line">Choisir Organisateur</a>
         </div>
       </div>
-      <p class="fineprint">Paiement sécurisé par Stripe. Abonnement mensuel sans engagement.</p>
+      <p class="fineprint">Paiement sécurisé par Stripe. Trois formules au choix : sans engagement, engagement 12 mois ou annuel. Après 12 mois, l’abonnement avec engagement continue au mois, sans engagement et au même prix.</p>
       <ul class="paylogos" aria-label="Moyens de paiement acceptés">
         <li title="Carte Bancaire"><svg viewBox="0 0 46 30" role="img" aria-label="CB"><defs><linearGradient id="pl-cb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a5caa"/><stop offset=".55" stop-color="#1b8fc9"/><stop offset="1" stop-color="#1aa36b"/></linearGradient></defs><rect x="7" y="6" width="32" height="18" rx="3" fill="url(#pl-cb)"/><text x="23" y="19.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#fff">CB</text></svg></li>
         <li title="Visa"><svg viewBox="0 0 46 30" role="img" aria-label="Visa"><text x="23" y="19.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="800" font-style="italic" fill="#1a1f71" letter-spacing=".3">VISA</text></svg></li>
@@ -486,11 +488,11 @@
         </details>
         <details>
           <summary>Comment se passe le paiement&nbsp;?</summary>
-          <p>Par carte bancaire, avec un paiement sécurisé. Le forfait Club se paie au mois ou à l'année, le forfait Organisateur une fois par course.</p>
+          <p>Par carte bancaire, avec un paiement sécurisé. Le forfait Club se paie au mois (sans engagement ou avec engagement de 12 mois) ou à l'année, le forfait Organisateur une fois par course.</p>
         </details>
         <details>
           <summary>Je peux résilier quand je veux&nbsp;?</summary>
-          <p>Oui, l'abonnement mensuel est sans engagement.</p>
+          <p>Avec la formule sans engagement, oui&nbsp;: tu résilies quand tu veux. La formule avec engagement de 12&nbsp;mois est moins chère, mais se paie jusqu’au bout des 12&nbsp;mois&nbsp;; ensuite, elle devient résiliable à tout moment.</p>
         </details>
       </div>
     </div>
