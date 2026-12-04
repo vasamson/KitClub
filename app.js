@@ -776,6 +776,15 @@ document.addEventListener('click', (e) => {
   else if (e.target.closest('[data-side-close]')) sideOpen(false);
 });
 
+/* ---------- En-têtes de page : grande icône du module en filigrane (comme les cartes de l'accueil) ---------- */
+document.querySelectorAll('.vhead--hero').forEach((h) => {
+  const svg = h.querySelector('.vhead__ic svg');
+  if (!svg) return;
+  const deco = document.createElement('span'); deco.className = 'vhead__deco'; deco.setAttribute('aria-hidden', 'true');
+  deco.append(svg.cloneNode(true));
+  h.prepend(deco);
+});
+
 /* ---------- Compte : menu sous l'avatar ---------- */
 function menuOpen(on) {
   const m = $('#me-menu');
