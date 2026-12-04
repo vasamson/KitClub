@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="fonts/titres.css?v=1">
   <link rel="stylesheet" href="styles.css?v=25">
-  <link rel="stylesheet" href="app.css?v=32">
+  <link rel="stylesheet" href="app.css?v=33">
 </head>
 <body class="app-body is-booting">
 
@@ -38,6 +38,17 @@
     <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 20h16"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
     <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m2.5 7 9.5 6.5L21.5 7"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5M2 17l10 5 10-5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></symbol>
+    <symbol id="i-chevl" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
     <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
   </defs>
 </svg>
@@ -45,22 +56,27 @@
 <div class="app">
 
   <!-- BARRE LATÉRALE -->
-  <aside class="side" aria-label="Navigation">
+  <aside class="side" id="side" aria-label="Navigation">
+    <button class="icon-btn side__close" type="button" data-side-close aria-label="Fermer le menu"><svg><use href="#i-x"/></svg></button>
     <a href="index.html" class="side__brand" title="Retour au site">KitClub</a>
     <div class="side__club">
       <span class="side__logo" id="side-logo" aria-hidden="true"></span>
       <div><p class="side__name" id="side-club" data-sk>Mon club</p><p class="side__plan" id="side-plan" data-sk>Forfait Découverte</p></div>
     </div>
-    <nav class="side__nav">
-      <a href="#accueil" data-view="accueil"><svg><use href="#i-home"/></svg>Accueil</a>
-      <a href="#nouveau" data-view="nouveau"><svg><use href="#i-new"/></svg>Créer un visuel</a>
-      <a href="#visuels" data-view="visuels"><svg><use href="#i-grid"/></svg>Mes visuels</a>
-      <a href="#photos" data-view="photos"><svg><use href="#i-upload"/></svg>Photothèque</a>
+    <button class="pill side__create" type="button" data-create><svg><use href="#i-plus"/></svg>Créer</button>
+    <nav class="side__nav" aria-label="Sections">
+      <a href="#accueil" data-view="accueil" data-m="home"><svg><use href="#i-home"/></svg>Accueil</a>
+      <a href="#kits" data-view="kits" data-m="kits"><svg><use href="#i-layers"/></svg>Kits de campagne</a>
+      <a href="#nouveau" data-view="nouveau" data-m="tpl"><svg><use href="#i-new"/></svg>Modèles</a>
+      <a href="#calendrier" data-view="calendrier" data-m="cal"><svg><use href="#i-cal"/></svg>Calendrier</a>
+      <a href="#visuels" data-view="visuels" data-m="vis"><svg><use href="#i-grid"/></svg>Mes visuels</a>
+      <a href="#photos" data-view="photos" data-m="pho"><svg><use href="#i-upload"/></svg>Photothèque</a>
       <p class="side__label">Club</p>
       <a href="#effectif" data-view="effectif"><svg><use href="#i-users"/></svg>Effectif</a>
       <a href="#kit" data-view="kit"><svg><use href="#i-palette"/></svg>Kit du club</a>
       <a href="#equipe" data-view="equipe"><svg><use href="#i-team"/></svg>Équipe</a>
       <p class="side__label">Compte</p>
+      <button type="button" class="side__bell" data-notifs aria-haspopup="dialog"><svg><use href="#i-bell"/></svg>Notifications<span class="badge" data-unread hidden></span></button>
       <a href="#abonnement" data-view="abonnement"><svg><use href="#i-card"/></svg>Abonnement</a>
       <a href="mailto:contact@kitclub.fr"><svg><use href="#i-mail"/></svg>Aide et contact</a>
     </nav>
@@ -76,10 +92,12 @@
           <p class="vhead__kicker" id="today"></p>
           <h1 class="vhead__title">Bonjour<span id="hello-name"></span>.</h1>
         </div>
-        <button class="pill" data-open-new>Nouveau visuel</button>
+        <button class="pill" data-create>Créer</button>
       </header>
 
       <div class="dash">
+
+        <article class="panel panel--moment" id="moment" hidden></article>
         <!-- Prise en main -->
         <article class="panel panel--setup">
           <div class="panel__head">
@@ -147,16 +165,59 @@
     </section>
 
     <!-- CRÉER UN VISUEL -->
+
+    <!-- KITS DE CAMPAGNE -->
+    <section class="view" id="v-kits" data-title="Kits de campagne" hidden>
+      <header class="vhead"><div><p class="vhead__kicker">Créer</p><h1 class="vhead__title">Kits de campagne</h1><p class="vhead__sub">Plusieurs visuels pensés ensemble, au bon format et au bon moment. Choisis un kit, puis crée chaque visuel quand tu en as besoin.</p></div></header>
+      <div class="kits" id="kits-grid"></div>
+    </section>
+
+    <!-- CALENDRIER -->
+    <section class="view" id="v-calendrier" data-title="Calendrier" hidden>
+      <header class="vhead"><div><p class="vhead__kicker">Organiser</p><h1 class="vhead__title">Calendrier</h1><p class="vhead__sub">Prévois tes publications. KitClub te le rappelle le jour J ; c’est toi qui publies sur tes réseaux.</p></div>
+        <div class="seg seg--inline" role="tablist" aria-label="Affichage">
+          <button class="seg__btn is-on" type="button" role="tab" aria-selected="true" data-cal-mode="mois">Mois</button>
+          <button class="seg__btn" type="button" role="tab" aria-selected="false" data-cal-mode="liste">Liste</button>
+        </div>
+      </header>
+      <div class="cal-moment" id="cal-moment"></div>
+      <div class="panel cal" id="cal-month">
+        <div class="cal__bar">
+          <button class="icon-btn icon-btn--soft" type="button" id="cal-prev" aria-label="Mois précédent"><svg><use href="#i-chevl"/></svg></button>
+          <h2 id="cal-title" aria-live="polite"></h2>
+          <button class="icon-btn icon-btn--soft" type="button" id="cal-next" aria-label="Mois suivant"><svg><use href="#i-chev"/></svg></button>
+          <button class="pill pill--line pill--sm" type="button" id="cal-today">Aujourd’hui</button>
+          <ul class="legend" aria-label="Légende">
+            <li><i class="st st--plan"></i>Prévu</li><li><i class="st st--pub"></i>Publié</li><li><i class="st st--late"></i>En retard</li>
+          </ul>
+        </div>
+        <div class="cal__grid" id="cal-grid"></div>
+      </div>
+      <div class="cal-list" id="cal-list" hidden></div>
+    </section>
+
     <section class="view" id="v-nouveau" data-title="Créer un visuel" hidden>
-      <header class="vhead"><div><p class="vhead__kicker">Créer un visuel</p><h1 class="vhead__title">Qu'est-ce que tu publies&nbsp;?</h1></div></header>
+      <header class="vhead"><div><p class="vhead__kicker">Modèles</p><h1 class="vhead__title">Qu'est-ce que tu publies&nbsp;?</h1></div></header>
       <div class="tfilter tfilter--big" id="kinds-cats" aria-label="Filtrer les modèles"></div>
       <div class="kinds-app" id="kinds-app"></div>
     </section>
 
     <!-- MES VISUELS -->
     <section class="view" id="v-visuels" data-title="Mes visuels" hidden>
-      <header class="vhead"><div><p class="vhead__kicker">Bibliothèque</p><h1 class="vhead__title">Mes visuels</h1></div><button class="pill" data-open-new>Nouveau visuel</button></header>
+      <header class="vhead"><div><p class="vhead__kicker">Bibliothèque</p><h1 class="vhead__title">Mes visuels</h1></div><button class="pill" data-create>Créer</button></header>
+      <div class="filters" id="vis-filters">
+        <label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><span class="sr">Rechercher un visuel</span><input type="search" id="vis-q" placeholder="Rechercher un titre, une course, un modèle…" autocomplete="off"></label>
+        <div class="tfilter" id="vis-status" role="group" aria-label="Filtrer par statut"></div>
+        <p class="filters__count" id="vis-count" role="status" aria-live="polite"></p>
+        <button class="link-btn link-btn--ink" type="button" id="vis-reset" hidden>Réinitialiser</button>
+      </div>
       <div class="lib" id="lib" aria-busy="true"><div class="sk-card" aria-hidden="true"><span class="sk"></span><span class="sk sk-line sk-line--s"></span><span class="sk sk-line sk-line--m"></span></div><div class="sk-card" aria-hidden="true"><span class="sk"></span><span class="sk sk-line sk-line--s"></span><span class="sk sk-line sk-line--m"></span></div><div class="sk-card" aria-hidden="true"><span class="sk"></span><span class="sk sk-line sk-line--s"></span><span class="sk sk-line sk-line--m"></span></div><div class="sk-card" aria-hidden="true"><span class="sk"></span><span class="sk sk-line sk-line--s"></span><span class="sk sk-line sk-line--m"></span></div><div class="sk-card" aria-hidden="true"><span class="sk"></span><span class="sk sk-line sk-line--s"></span><span class="sk sk-line sk-line--m"></span></div><div class="sk-card" aria-hidden="true"><span class="sk"></span><span class="sk sk-line sk-line--s"></span><span class="sk sk-line sk-line--m"></span></div><div class="sk-card" aria-hidden="true"><span class="sk"></span><span class="sk sk-line sk-line--s"></span><span class="sk sk-line sk-line--m"></span></div><div class="sk-card" aria-hidden="true"><span class="sk"></span><span class="sk sk-line sk-line--s"></span><span class="sk sk-line sk-line--m"></span></div></div>
+      <div class="panel empty empty--big" id="lib-none" hidden>
+        <span class="empty__icon"><svg><use href="#i-search"/></svg></span>
+        <b>Aucun visuel ne correspond</b>
+        <p>Essaie un autre mot ou un autre statut.</p>
+        <button class="pill pill--line" type="button" data-vis-reset>Voir tous les visuels</button>
+      </div>
       <div class="panel empty empty--big" id="lib-empty" hidden>
         <span class="empty__icon"><svg><use href="#i-grid"/></svg></span>
         <p><b>Aucun visuel pour l'instant.</b></p>
@@ -303,13 +364,93 @@
   </main>
 </div>
 
+<!-- BARRE DU BAS (mobile) -->
+<nav class="tabbar" aria-label="Navigation rapide">
+  <a href="#accueil" data-view="accueil"><svg><use href="#i-home"/></svg>Accueil</a>
+  <a href="#calendrier" data-view="calendrier"><svg><use href="#i-cal"/></svg>Calendrier</a>
+  <button type="button" class="tabbar__create" data-create aria-label="Créer"><svg><use href="#i-plus"/></svg></button>
+  <a href="#visuels" data-view="visuels"><svg><use href="#i-grid"/></svg>Visuels</a>
+  <button type="button" data-side-open aria-controls="side" aria-expanded="false"><svg><use href="#i-more"/></svg>Plus<span class="badge badge--dot" data-unread-dot hidden></span></button>
+</nav>
+<div class="side-back" data-side-close hidden></div>
+
+<!-- CRÉER : lanceur global -->
+<div class="modal" id="create" role="dialog" aria-modal="true" aria-labelledby="create-title" hidden>
+  <div class="modal__back" data-close></div>
+  <div class="modal__box">
+    <button class="modal__x" type="button" data-close aria-label="Fermer"><svg><use href="#i-x"/></svg></button>
+    <h2 class="modal__title" id="create-title">Que veux-tu créer&nbsp;?</h2>
+    <div class="launch" id="create-list"></div>
+  </div>
+</div>
+
+<!-- APERÇU D'UN KIT -->
+<div class="modal" id="kitview" role="dialog" aria-modal="true" aria-labelledby="kv-title" hidden>
+  <div class="modal__back" data-close></div>
+  <div class="modal__box modal__box--xl kv">
+    <button class="modal__x" type="button" data-close aria-label="Fermer"><svg><use href="#i-x"/></svg></button>
+    <div class="kv__info">
+      <p class="kv__period" id="kv-period"></p>
+      <h2 class="modal__title" id="kv-title"></h2>
+      <p class="kv__desc" id="kv-desc"></p>
+      <h3 class="kv__h">Avant de commencer</h3>
+      <ul class="needs" id="kv-needs"></ul>
+      <h3 class="kv__h">Les visuels du kit</h3>
+      <div class="tfilter" id="kv-formats" role="group" aria-label="Filtrer par format"></div>
+      <ol class="steps" id="kv-steps"></ol>
+    </div>
+    <div class="kv__preview">
+      <div class="kv__frame"><canvas id="kv-canvas" aria-label="Aperçu du visuel sélectionné"></canvas></div>
+      <p class="kv__meta" id="kv-meta"></p>
+      <div class="kv__actions">
+        <button class="icon-btn icon-btn--soft" type="button" id="kv-prev" aria-label="Kit précédent"><svg><use href="#i-chevl"/></svg></button>
+        <button class="icon-btn icon-btn--soft" type="button" id="kv-next" aria-label="Kit suivant"><svg><use href="#i-chev"/></svg></button>
+        <a class="pill" id="kv-go" href="#">Créer ce visuel</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRÉVOIR UNE PUBLICATION -->
+<div class="modal" id="plan" role="dialog" aria-modal="true" aria-labelledby="plan-title" hidden>
+  <div class="modal__back" data-close></div>
+  <div class="modal__box modal__box--sm">
+    <button class="modal__x" type="button" data-close aria-label="Fermer"><svg><use href="#i-x"/></svg></button>
+    <h2 class="modal__title" id="plan-title">Prévoir la publication</h2>
+    <p class="panel__sub" id="plan-sub"></p>
+    <form class="plan" id="plan-form">
+      <div class="field"><input type="date" id="plan-date" placeholder=" "><label for="plan-date">Date de publication prévue</label></div>
+      <label class="switch"><input type="checkbox" id="plan-done"><span class="switch__ui" aria-hidden="true"></span><span>Déjà publié sur nos réseaux</span></label>
+      <div class="plan__actions">
+        <button class="pill" type="submit">Enregistrer</button>
+        <button class="link-btn link-btn--ink" type="button" id="plan-clear">Retirer du calendrier</button>
+        <a class="link-btn link-btn--ink plan__open" id="plan-open" href="#">Ouvrir dans l’éditeur</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div class="drawer" id="notifs" role="dialog" aria-modal="true" aria-labelledby="notifs-title" hidden>
+  <div class="modal__back" data-close></div>
+  <aside class="drawer__box">
+    <header class="drawer__head">
+      <h2 id="notifs-title">Notifications</h2>
+      <button class="link-btn link-btn--ink" type="button" id="notifs-all">Tout marquer comme lu</button>
+      <button class="modal__x" type="button" data-close aria-label="Fermer"><svg><use href="#i-x"/></svg></button>
+    </header>
+    <ul class="notifs" id="notifs-list"></ul>
+  </aside>
+</div>
+
 <script src="vendor/supabase.js?v=2120"></script>
 <script src="config.js?v=13"></script>
 <script src="cloud.js?v=6"></script>
 <script src="photos.js?v=11"></script>
 <script src="templates.js?v=22"></script>
+<script src="campagnes.js?v=1"></script>
 <script src="ux.js?v=1"></script>
-<script src="app.js?v=22"></script>
+<script src="app.js?v=23"></script>
 <script src="protect.js?v=1" defer></script>
 </body>
 </html>

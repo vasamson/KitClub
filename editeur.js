@@ -56,6 +56,12 @@ if (!Array.isArray(v.slides) || !v.slides.length) {
   v.slides = [{ tpl: v.tpl, photos: v.photos || [], text: v.text || {}, paste: v.paste || '', selected: v.selected || [] }];
 }
 ['tpl', 'photos', 'text', 'paste', 'selected'].forEach((k) => delete v[k]);
+// Visuel lancé depuis un kit de campagne : on garde le lien pour suivre l'avancement du kit
+if (!existing && /^[a-z]{2,20}$/.test(params.get('campagne') || '')) {
+  v.campaign = params.get('campagne');
+  v.step = Math.max(0, Math.min(20, Number(params.get('etape')) || 0));
+}
+if (v.campaign) $('.ebar__back').href = `tableau-de-bord.html?kit=${encodeURIComponent(v.campaign)}#kits`;
 let ci = 0; // diapo affichée
 let sl = v.slides[0];
 const view = (i = ci) => PCT.slide(v, i);
@@ -79,6 +85,32 @@ async function draw() {
   $('#stage-add').hidden = (sl.photos || []).some(Boolean);
   const f = PCT.FORMATS[v.format];
   $('#meta').textContent = `${f.label} · ${f.w} × ${f.h} px`;
+  paintPreflight();
+}
+
+/* ---------- Vérifications avant publication ---------- */
+// Rien n'est bloquant : on montre ce qui sera visible sur l'image, avant de la télécharger.
+function paintPreflight() {
+  const ul = $('#preflight');
+  if (!ul) return;
+  const checks = [];
+  checks.push(data.logo ? { ok: true, t: 'Logo du club' } : { ok: false, t: 'Pas de logo du club', go: 'tableau-de-bord.html#kit', a: 'Ajouter' });
+  const noPhoto = v.slides.map((s, i) => ((s.photos || []).some(Boolean) ? 0 : i + 1)).filter(Boolean);
+  checks.push(!noPhoto.length ? { ok: true, t: v.slides.length > 1 ? 'Une photo sur chaque diapo' : 'Photo ajoutée' }
+    : { ok: false, t: v.slides.length > 1 ? `Pas encore de photo sur la diapo ${noPhoto.join(', ')}` : 'Pas encore de photo' });
+  if (v.sponsors !== false) {
+    const has = (data.sponsors || []).length || (data.partnerLogos || []).length;
+    checks.push(has ? { ok: true, t: 'Partenaires affichés' } : { ok: false, t: 'Aucun partenaire enregistré', go: 'tableau-de-bord.html#kit', a: 'Ajouter' });
+  }
+  if (isFree()) checks.push({ ok: false, info: true, t: 'Filigrane KitClub (forfait Découverte)', go: 'tableau-de-bord.html#abonnement', a: 'Le retirer' });
+  ul.innerHTML = '';
+  checks.forEach((c) => {
+    const li = el('li', c.ok ? 'is-ok' : c.info ? 'is-info' : 'is-miss');
+    li.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${c.ok ? '<path d="m5 12.5 4.5 4.5L19 7.5"/>' : '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/>'}</svg>`;
+    li.append(el('span', '', c.t));
+    if (c.go) { const a = el('a', '', c.a); a.href = c.go; li.append(a); }
+    ul.append(li);
+  });
 }
 
 /* ---------- 1. Modèles ---------- */
@@ -562,6 +594,7 @@ $('#dl-btn').addEventListener('click', async () => {
   UX.busy(btn, true, 'Préparation…');
   try {
     await draw();
+    v.downloadedAt = new Date().toISOString();
     if (!(await persist())) return;
     const n = v.slides.length;
     for (let i = 0; i < n; i++) {
