@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="fonts/titres.css?v=1">
   <link rel="stylesheet" href="styles.css?v=25">
-  <link rel="stylesheet" href="app.css?v=31">
+  <link rel="stylesheet" href="app.css?v=32">
 </head>
 <body class="app-body editor-body">
 
@@ -69,9 +69,9 @@
     </section>
 
     <section class="ctrl__group" id="g-ranking" hidden>
-      <h2>Le classement</h2>
+      <h2 id="paste-label">Le classement</h2>
       <p class="ctrl__hint">Copie le classement là où il est publié et colle-le ici. Une ligne par coureur, en commençant par la place.</p>
-      <textarea class="paste" id="paste" rows="6" placeholder="1  MARTIN Léo    VC Exemple&#10;2  BERNARD Tom   AC Voisin&#10;3  PETIT Hugo    VC Exemple"></textarea>
+      <textarea class="paste" id="paste" rows="6" aria-labelledby="paste-label" placeholder="1  MARTIN Léo    VC Exemple&#10;2  BERNARD Tom   AC Voisin&#10;3  PETIT Hugo    VC Exemple"></textarea>
       <div class="found" id="found"></div>
       <p class="ctrl__hint" id="found-note"></p>
     </section>
@@ -181,7 +181,8 @@
 <script src="photos.js?v=11"></script>
 <script src="templates.js?v=22"></script>
 <script src="detourage.js?v=9"></script>
-<script src="editeur.js?v=18"></script>
+<script src="ux.js?v=1"></script>
+<script src="editeur.js?v=19"></script>
 <script src="protect.js?v=1" defer></script>
 </body>
 </html>

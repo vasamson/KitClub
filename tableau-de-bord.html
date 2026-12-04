@@ -16,9 +16,9 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="fonts/titres.css?v=1">
   <link rel="stylesheet" href="styles.css?v=25">
-  <link rel="stylesheet" href="app.css?v=31">
+  <link rel="stylesheet" href="app.css?v=32">
 </head>
-<body class="app-body">
+<body class="app-body is-booting">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -49,7 +49,7 @@
     <a href="index.html" class="side__brand" title="Retour au site">KitClub</a>
     <div class="side__club">
       <span class="side__logo" id="side-logo" aria-hidden="true"></span>
-      <div><p class="side__name" id="side-club">Mon club</p><p class="side__plan" id="side-plan">Forfait Découverte</p></div>
+      <div><p class="side__name" id="side-club" data-sk>Mon club</p><p class="side__plan" id="side-plan" data-sk>Forfait Découverte</p></div>
     </div>
     <nav class="side__nav">
       <a href="#accueil" data-view="accueil"><svg><use href="#i-home"/></svg>Accueil</a>
@@ -87,7 +87,7 @@
               <h2>Prépare ton club</h2>
               <p class="panel__sub">Une fois fait, chaque visuel sort tout seul à tes couleurs.</p>
             </div>
-            <div class="ring" id="ring" style="--p:0"><span id="ring-txt">0/5</span></div>
+            <div class="ring" id="ring" style="--p:0"><span id="ring-txt" data-sk>0/5</span></div>
           </div>
           <ol class="todo" id="todo">
             <li data-step="logo"><span class="todo__dot"><svg><use href="#i-check"/></svg></span><div><b>Ajoute le logo du club</b><span>PNG ou SVG, fond transparent de préférence.</span></div><a href="#kit" data-view="kit" class="todo__go">Kit du club<svg><use href="#i-chev"/></svg></a></li>
@@ -101,7 +101,7 @@
         <!-- Visuels offerts -->
         <article class="panel panel--usage">
           <h2>Visuels offerts</h2>
-          <p class="usage__big"><span id="usage-n">0</span><small id="usage-max">/3</small></p>
+          <p class="usage__big"><span id="usage-n" data-sk>0</span><small id="usage-max">/3</small></p>
           <p class="panel__sub" id="usage-sub">visuels utilisés sur les 3 offerts du forfait Découverte</p>
           <p class="usage__note" id="usage-note"></p>
           <div class="bar" id="usage-track"><span id="usage-bar" style="width:0%"></span></div>
@@ -125,7 +125,7 @@
             <h2>Effectif</h2>
             <a href="#effectif" data-view="effectif" class="more">Tout voir</a>
           </div>
-          <p class="stat-line"><b id="riders-count">0</b> coureur<span id="riders-s">s</span></p>
+          <p class="stat-line"><b id="riders-count" data-sk>0</b> coureur<span id="riders-s">s</span></p>
           <ul class="mini-list" id="riders-mini"></ul>
         </article>
 
@@ -135,11 +135,12 @@
             <h2>Visuels récents</h2>
             <a href="#visuels" data-view="visuels" class="more">Tout voir</a>
           </div>
-          <div class="lib lib--home" id="lib-home"></div>
-          <div class="empty" id="lib-home-empty">
+          <div class="lib lib--home" id="lib-home" aria-busy="true"><div class="sk-card" aria-hidden="true"><span class="sk"></span><span class="sk sk-line sk-line--s"></span><span class="sk sk-line sk-line--m"></span></div><div class="sk-card" aria-hidden="true"><span class="sk"></span><span class="sk sk-line sk-line--s"></span><span class="sk sk-line sk-line--m"></span></div><div class="sk-card" aria-hidden="true"><span class="sk"></span><span class="sk sk-line sk-line--s"></span><span class="sk sk-line sk-line--m"></span></div><div class="sk-card" aria-hidden="true"><span class="sk"></span><span class="sk sk-line sk-line--s"></span><span class="sk sk-line sk-line--m"></span></div></div>
+          <div class="empty" id="lib-home-empty" hidden>
             <span class="empty__icon"><svg><use href="#i-grid"/></svg></span>
             <p><b>Aucun visuel pour l'instant.</b></p>
             <p>Tes visuels apparaîtront ici.</p>
+            <button class="pill pill--sm" data-open-new style="margin-top:16px">Créer mon premier visuel</button>
           </div>
         </article>
       </div>
@@ -155,8 +156,8 @@
     <!-- MES VISUELS -->
     <section class="view" id="v-visuels" data-title="Mes visuels" hidden>
       <header class="vhead"><div><p class="vhead__kicker">Bibliothèque</p><h1 class="vhead__title">Mes visuels</h1></div><button class="pill" data-open-new>Nouveau visuel</button></header>
-      <div class="lib" id="lib"></div>
-      <div class="panel empty empty--big" id="lib-empty">
+      <div class="lib" id="lib" aria-busy="true"><div class="sk-card" aria-hidden="true"><span class="sk"></span><span class="sk sk-line sk-line--s"></span><span class="sk sk-line sk-line--m"></span></div><div class="sk-card" aria-hidden="true"><span class="sk"></span><span class="sk sk-line sk-line--s"></span><span class="sk sk-line sk-line--m"></span></div><div class="sk-card" aria-hidden="true"><span class="sk"></span><span class="sk sk-line sk-line--s"></span><span class="sk sk-line sk-line--m"></span></div><div class="sk-card" aria-hidden="true"><span class="sk"></span><span class="sk sk-line sk-line--s"></span><span class="sk sk-line sk-line--m"></span></div><div class="sk-card" aria-hidden="true"><span class="sk"></span><span class="sk sk-line sk-line--s"></span><span class="sk sk-line sk-line--m"></span></div><div class="sk-card" aria-hidden="true"><span class="sk"></span><span class="sk sk-line sk-line--s"></span><span class="sk sk-line sk-line--m"></span></div><div class="sk-card" aria-hidden="true"><span class="sk"></span><span class="sk sk-line sk-line--s"></span><span class="sk sk-line sk-line--m"></span></div><div class="sk-card" aria-hidden="true"><span class="sk"></span><span class="sk sk-line sk-line--s"></span><span class="sk sk-line sk-line--m"></span></div></div>
+      <div class="panel empty empty--big" id="lib-empty" hidden>
         <span class="empty__icon"><svg><use href="#i-grid"/></svg></span>
         <p><b>Aucun visuel pour l'instant.</b></p>
         <p>Chaque visuel que tu crées est gardé ici, prêt à être retéléchargé.</p>
@@ -169,11 +170,12 @@
       <header class="vhead"><div><p class="vhead__kicker">Club</p><h1 class="vhead__title">Photothèque</h1></div>
         <label class="pill"><input type="file" id="ph-file" accept="image/*" multiple hidden>Ajouter des photos</label></header>
       <p class="form-note" id="ph-msg" role="status" aria-live="polite"></p>
-      <div class="photos-grid" id="photos-grid"></div>
-      <div class="panel empty empty--big" id="photos-empty">
+      <div class="photos-grid" id="photos-grid" aria-busy="true"><span class="sk sk-photo" aria-hidden="true"></span><span class="sk sk-photo" aria-hidden="true"></span><span class="sk sk-photo" aria-hidden="true"></span><span class="sk sk-photo" aria-hidden="true"></span><span class="sk sk-photo" aria-hidden="true"></span><span class="sk sk-photo" aria-hidden="true"></span></div>
+      <div class="panel empty empty--big" id="photos-empty" hidden>
         <span class="empty__icon"><svg><use href="#i-upload"/></svg></span>
         <p><b>Aucune photo pour l'instant.</b></p>
         <p>Ajoute tes photos de course et les portraits de tes coureurs : tu les retrouveras dans l'éditeur.</p>
+        <label class="pill" for="ph-file">Ajouter mes premières photos</label>
       </div>
     </section>
 
@@ -189,17 +191,18 @@
           </select>
           <label for="r-cat">Catégorie</label>
         </div>
-        <button class="pill" type="submit">Ajouter</button>
+        <button class="pill" type="submit">Ajouter le coureur</button>
       </form>
       <div class="panel table-wrap">
         <table class="table">
           <thead><tr><th>Coureur</th><th>Catégorie</th><th class="t-right"><span class="sr">Actions</span></th></tr></thead>
           <tbody id="riders-body"></tbody>
         </table>
-        <div class="empty" id="riders-empty">
+        <div class="empty" id="riders-empty" hidden>
           <span class="empty__icon"><svg><use href="#i-users"/></svg></span>
           <p><b>Aucun coureur pour l'instant.</b></p>
           <p>Ajoute-les ci-dessus : KitClub les repérera dans les classements.</p>
+          <button class="pill pill--sm" type="button" id="riders-first" style="margin-top:16px">Ajouter mon premier coureur</button>
         </div>
       </div>
     </section>
@@ -232,7 +235,7 @@
           <p class="panel__sub">Ils apparaîtront en bas des visuels.</p>
           <form class="sponsor-add" id="sponsor-form">
             <div class="field"><input id="k-sponsor" placeholder=" " required><label for="k-sponsor">Nom du partenaire</label></div>
-            <button class="pill pill--line" type="submit">Ajouter</button>
+            <button class="pill pill--line" type="submit">Ajouter le partenaire</button>
           </form>
           <ul class="chips" id="sponsors"></ul>
           <p class="ctrl__label kit__sub">Logos des partenaires</p>
@@ -252,8 +255,8 @@
         <p class="panel__sub" id="team-sub">Le forfait Découverte inclut 1 utilisateur. Le forfait Club en inclut 3.</p>
         <ul class="members" id="members"></ul>
         <form class="sponsor-add" id="invite-form">
-          <div class="field"><input id="inv-email" type="email" placeholder=" " required><label for="inv-email">E-mail du bénévole à inviter</label></div>
-          <button class="pill pill--line" type="submit">Inviter</button>
+          <div class="field"><input id="inv-email" data-empty="Écris l’e-mail du bénévole." type="email" placeholder=" " required><label for="inv-email">E-mail du bénévole à inviter</label></div>
+          <button class="pill pill--line" type="submit">Envoyer l’invitation</button>
         </form>
         <p class="form-note" id="invite-msg" role="status" aria-live="polite"></p>
       </article>
@@ -291,7 +294,7 @@
         <p class="panel__sub">Entre le code reçu par e-mail pour activer ton forfait.</p>
         <form class="sponsor-add" id="code-form">
           <div class="field"><input id="code" placeholder=" " autocomplete="off" autocapitalize="characters" required><label for="code">Code club</label></div>
-          <button class="pill pill--line" type="submit">Valider</button>
+          <button class="pill pill--line" type="submit">Activer le code</button>
         </form>
         <p class="form-note" id="code-msg" role="status" aria-live="polite"></p>
       </article>
@@ -305,7 +308,8 @@
 <script src="cloud.js?v=6"></script>
 <script src="photos.js?v=11"></script>
 <script src="templates.js?v=22"></script>
-<script src="app.js?v=21"></script>
+<script src="ux.js?v=1"></script>
+<script src="app.js?v=22"></script>
 <script src="protect.js?v=1" defer></script>
 </body>
 </html>

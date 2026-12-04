@@ -52,6 +52,7 @@ function go(name) {
   document.title = `${document.getElementById('v-' + name).dataset.title} — KitClub`;
   if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
   window.scrollTo({ top: 0 });
+  document.getElementById('v-' + name).querySelectorAll('.lib, .photos-grid, #riders-body, #members, #sponsors').forEach(UX.cascade);
 }
 document.addEventListener('click', (e) => {
   const a = e.target.closest('[data-view]');
@@ -141,7 +142,12 @@ function paintRiders() {
     del.className = 'icon-btn'; del.type = 'button';
     del.setAttribute('aria-label', `Retirer ${r.first} ${r.last}`);
     del.innerHTML = '<svg><use href="#i-trash"/></svg>';
-    del.addEventListener('click', () => { data.riders.splice(i, 1); save(); paintAll(); });
+    del.addEventListener('click', () => {
+      data.riders.splice(data.riders.indexOf(r), 1); save(); paintAll();
+      UX.undo(`${r.first} ${r.last} retiré de l’effectif.`, {
+        restore: () => { data.riders.push(r); data.riders.sort((a, b) => a.last.localeCompare(b.last, 'fr')); save(); paintAll(); },
+      });
+    });
     td3.append(del);
     tr.append(td1, td2, td3);
     body.append(tr);
@@ -149,6 +155,7 @@ function paintRiders() {
   $('#riders-empty').hidden = data.riders.length > 0;
   $('.table').hidden = data.riders.length === 0;
 }
+$('#riders-first')?.addEventListener('click', () => $('#r-first').focus());
 $('#rider-form').addEventListener('submit', (e) => {
   e.preventDefault();
   const f = e.target;
@@ -214,7 +221,11 @@ function paintSponsors() {
     b.type = 'button';
     b.setAttribute('aria-label', `Retirer ${s}`);
     b.innerHTML = '<svg><use href="#i-x"/></svg>';
-    b.addEventListener('click', () => { data.sponsors.splice(i, 1); save('Partenaire retiré.'); paintAll(); });
+    b.addEventListener('click', () => {
+      const at = data.sponsors.indexOf(s);
+      data.sponsors.splice(at, 1); save(); paintAll();
+      UX.undo(`${s} retiré des partenaires.`, { restore: () => { data.sponsors.splice(at, 0, s); save(); paintAll(); } });
+    });
     li.append(t, b);
     ul.append(li);
   });
@@ -255,7 +266,13 @@ async function paintTeam() {
       const del = document.createElement('button'); del.type = 'button'; del.className = 'icon-btn';
       del.setAttribute('aria-label', label); del.innerHTML = '<svg><use href="#i-x"/></svg>';
       del.style.marginLeft = 'auto';
-      del.addEventListener('click', async () => { if (!confirm(`${label} ?`)) return; try { await onRemove(); } catch { inviteMsg('Action impossible. Réessaie.', 'error'); } paintTeam(); });
+      del.addEventListener('click', () => {
+        li.hidden = true;
+        UX.undo(`${name.replace(' (toi)', '')} retiré.`, {
+          commit: async () => { try { await onRemove(); } catch { inviteMsg('Action impossible. Réessaie.', 'error'); } paintTeam(); },
+          restore: () => { li.hidden = false; },
+        });
+      });
       li.append(del);
     }
     ul.append(li);
@@ -276,14 +293,18 @@ $('#invite-form').addEventListener('submit', async (e) => {
     inviteMsg(data.plan === 'decouverte' ? 'Le forfait Découverte inclut 1 utilisateur. Passe au forfait Club pour inviter 2 bénévoles.' : `Ton forfait inclut ${seats()} utilisateurs : retire quelqu’un pour en inviter un autre.`, 'error');
     return;
   }
-  if (!email || !input.checkValidity()) { inviteMsg('Écris une adresse e-mail valide.', 'error'); return; }
+  if (!UX.checkAll(e.target)) return;
+  const btn = e.target.querySelector('[type="submit"]');
+  UX.busy(btn, true, 'Invitation…');
   try {
     await KC.invite(email);
     input.value = '';
     inviteMsg(`C’est noté ! Dis à ${email} de créer son compte sur kitclub.fr avec cette adresse : il rejoindra ton club automatiquement.`, 'ok');
     paintTeam();
   } catch (err) { inviteMsg(err.message.includes('déjà') ? err.message : 'Invitation impossible. Réessaie.', 'error'); }
+  UX.busy(btn, false);
 });
+UX.live($('#inv-email'));
 
 /* ---------- Suppression du compte ---------- */
 $('#delete-account').addEventListener('click', async () => {
@@ -295,7 +316,9 @@ $('#delete-account').addEventListener('click', async () => {
   const typed = prompt(`${what}\n\nPour confirmer, écris SUPPRIMER :`);
   if (typed === null) return;
   if (typed.trim().toUpperCase() !== 'SUPPRIMER') { msg.className = 'form-note is-error'; msg.textContent = 'Suppression annulée : il fallait écrire SUPPRIMER.'; return; }
-  msg.className = 'form-note'; msg.textContent = 'Suppression en cours…';
+  msg.className = 'form-note'; msg.textContent = '';
+  const btn = $('#delete-account');
+  UX.busy(btn, true, 'Suppression…');
   try {
     await KC.deleteAccount(admin);
     location.replace('index.html');
@@ -303,6 +326,7 @@ $('#delete-account').addEventListener('click', async () => {
     console.error(err);
     msg.className = 'form-note is-error';
     msg.textContent = 'La suppression n’a pas abouti. Écris à contact@kitclub.fr, on s’en occupe sous 48 h.';
+    UX.busy(btn, false);
   }
 });
 
@@ -324,6 +348,7 @@ function pay(key) {
   if (data.email) url.searchParams.set('prefilled_email', data.email);
   url.searchParams.set('client_reference_id', data.clubId); // le webhook Stripe sait ainsi quel club activer
   location.href = url.toString();
+  return true;
 }
 
 function offerCard(key) {
@@ -338,7 +363,7 @@ function offerCard(key) {
     : `<p class="sub__price">${o.prix.replace(' ', '&nbsp;')}<small> ${o.detail.startsWith('par') ? '/' + o.detail.replace('par ', '') : ''}</small></p>`;
   card.innerHTML = `${tag}<h2>${o.nom}</h2>${price}<ul>${o.liste.map((t) => `<li>${t}</li>`).join('')}</ul><button class="pill${key === 'club' ? '' : ' pill--line'}" type="button">Choisir ${o.nom}</button>`;
   card.querySelectorAll('[data-b]').forEach((b) => b.addEventListener('click', () => { billing = b.dataset.b; paintPlan(); }));
-  card.querySelector('.pill').addEventListener('click', () => pay(key));
+  card.querySelector('.pill').addEventListener('click', (e) => { if (pay(key)) UX.busy(e.currentTarget, true, 'Ouverture du paiement…'); });
   return card;
 }
 
@@ -373,6 +398,8 @@ $('#code-form').addEventListener('submit', async (e) => {
   const msg = $('#code-msg');
   msg.className = 'form-note'; msg.textContent = '';
   if (data.role !== 'admin') { msg.className = 'form-note is-error'; msg.textContent = 'Seul l’administrateur du club peut utiliser un code.'; return; }
+  const btn = e.target.querySelector('[type="submit"]');
+  UX.busy(btn, true, 'Vérification…');
   try {
     data.plan = await KC.redeem(input.value);
     input.value = '';
@@ -382,6 +409,7 @@ $('#code-form').addEventListener('submit', async (e) => {
     msg.className = 'form-note is-error';
     msg.textContent = err.message;
   }
+  UX.busy(btn, false);
 });
 
 /* ---------- Nouveau visuel : ouvre l'éditeur ---------- */
@@ -409,7 +437,7 @@ function visualCard(vis) {
     count.textContent = `${vis.slides.length} diapos`;
     thumb.append(count);
   }
-  PCT.render(cv, mv, kitFor(), 0.3).catch(() => {});
+  PCT.render(cv, mv, kitFor(), 0.3).then(() => cv.classList.add('is-ready')).catch(() => {});
   const kind = document.createElement('p'); kind.className = 'vcard__kind'; kind.textContent = t.nom;
   const title = document.createElement('p'); title.className = 'vcard__title';
   const tx = mv.text || {};
@@ -422,7 +450,7 @@ function visualCard(vis) {
 function paintLibrary() {
   const list = Array.isArray(data.visuals) ? data.visuals : [];
   const lib = $('#lib');
-  lib.innerHTML = '';
+  lib.innerHTML = ''; lib.removeAttribute('aria-busy');
   list.forEach((vis, i) => {
     const card = visualCard(vis);
     const actions = document.createElement('div');
@@ -435,10 +463,15 @@ function paintLibrary() {
     del.setAttribute('aria-label', 'Supprimer ce visuel');
     del.innerHTML = '<svg><use href="#i-trash"/></svg>';
     del.addEventListener('click', () => {
-      if (!confirm('Supprimer ce visuel ?')) return;
-      KC.deleteVisual(vis.id)
-        .then(() => { data.visuals.splice(data.visuals.indexOf(vis), 1); paintAll(); })
-        .catch(() => flash('Suppression impossible. Réessaie.', true));
+      const at = data.visuals.indexOf(vis);
+      data.visuals.splice(at, 1); paintLibrary();
+      UX.undo('Visuel supprimé.', {
+        commit: () => KC.deleteVisual(vis.id).catch(() => {
+          data.visuals.splice(Math.min(at, data.visuals.length), 0, vis); paintLibrary();
+          UX.toast('Suppression impossible. Réessaie.', true);
+        }),
+        restore: () => { data.visuals.splice(Math.min(at, data.visuals.length), 0, vis); paintLibrary(); },
+      });
     });
     const copy = document.createElement('a');
     copy.href = `editeur.html?copie=${encodeURIComponent(vis.id)}`;
@@ -450,7 +483,7 @@ function paintLibrary() {
   $('#lib-empty').hidden = list.length > 0;
 
   const home = $('#lib-home');
-  home.innerHTML = '';
+  home.innerHTML = ''; home.removeAttribute('aria-busy');
   list.slice(0, 4).forEach((vis) => home.append(visualCard(vis)));
   $('#lib-home-empty').hidden = list.length > 0;
 
@@ -541,23 +574,27 @@ function paintQuick(kit, key) {
 async function paintPhotos() {
   const grid = $('#photos-grid');
   const list = await PCPhotos.list('photo');
-  grid.innerHTML = '';
+  grid.innerHTML = ''; grid.removeAttribute('aria-busy');
   list.forEach((p) => {
     const fig = document.createElement('figure'); fig.className = 'photo';
     const img = document.createElement('img'); img.alt = ''; img.loading = 'lazy';
     PCPhotos.thumb(p).then((u) => { if (u) img.src = u; });
     const del = document.createElement('button'); del.type = 'button'; del.className = 'photo__del';
     del.setAttribute('aria-label', 'Supprimer la photo'); del.innerHTML = '<svg><use href="#i-trash"/></svg>';
-    del.addEventListener('click', async () => {
-      if (!confirm('Supprimer cette photo ? Les visuels qui l’utilisent la perdront.')) return;
-      await PCPhotos.remove(p.id); paintPhotos();
+    del.addEventListener('click', () => {
+      fig.hidden = true;
+      $('#photos-empty').hidden = grid.querySelectorAll('.photo:not([hidden])').length > 0;
+      UX.undo('Photo supprimée.', {
+        commit: () => PCPhotos.remove(p.id).then(paintPhotos),
+        restore: () => { fig.hidden = false; $('#photos-empty').hidden = true; },
+      });
     });
     fig.append(img, del); grid.append(fig);
   });
   $('#photos-empty').hidden = list.length > 0;
 }
 $('#ph-file').addEventListener('change', async (e) => {
-  const msg = $('#ph-msg'); msg.className = 'form-note'; msg.textContent = 'Ajout en cours…';
+  const msg = $('#ph-msg'); msg.className = 'form-note'; msg.innerHTML = '<span class="spin" aria-hidden="true" style="display:inline-block;vertical-align:-2px;margin-right:8px"></span>Ajout en cours…';
   for (const f of e.target.files) { try { await PCPhotos.add(f); } catch (err) { msg.className = 'form-note is-error'; msg.textContent = err.message; } }
   e.target.value = '';
   if (!msg.classList.contains('is-error')) msg.textContent = 'Photos ajoutées.';
@@ -575,7 +612,14 @@ async function paintLogos() {
     const img = document.createElement('img'); img.src = u; img.alt = '';
     const del = document.createElement('button'); del.type = 'button'; del.setAttribute('aria-label', 'Retirer ce logo');
     del.innerHTML = '<svg><use href="#i-x"/></svg>';
-    del.addEventListener('click', () => { data.partnerLogos = data.partnerLogos.filter((x) => x !== id); PCPhotos.remove(id); save('Logo retiré.'); paintLogos(); });
+    del.addEventListener('click', () => {
+      const before = [...data.partnerLogos];
+      data.partnerLogos = data.partnerLogos.filter((x) => x !== id); save(); paintLogos();
+      UX.undo('Logo retiré.', {
+        commit: () => PCPhotos.remove(id),
+        restore: () => { data.partnerLogos = before; save(); paintLogos(); },
+      });
+    });
     item.append(img, del); box.append(item);
   }
 }
@@ -590,5 +634,6 @@ $('#logo-files').addEventListener('change', async (e) => {
 
 function paintAll() { paintClub(); paintHome(); paintRiders(); paintSponsors(); paintLibrary(); paintPlan(); paintKinds(); paintPhotos(); paintLogos(); paintTeam(); }
 paintAll();
+document.body.classList.remove('is-booting');
 go(location.hash.slice(1) || 'accueil');
 })();

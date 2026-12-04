@@ -238,7 +238,13 @@ async function paintLibrary() {
   const grid = $('#lib-grid');
   grid.innerHTML = '';
   const list = await PCPhotos.list('photo');
-  if (!list.length) { grid.append(el('p', 'lib-empty', 'Aucune photo pour l’instant. Ajoute tes photos de course : elles resteront dans ta photothèque.')); return; }
+  if (!list.length) {
+    // État vide avec une action : ajouter tout de suite
+    const empty = el('div', 'lib-empty');
+    empty.append(el('p', null, 'Aucune photo pour l’instant. Ajoute tes photos de course : elles resteront dans ta photothèque.'));
+    const add = el('label', 'pill pill--sm', 'Ajouter mes premières photos'); add.htmlFor = 'lib-file'; add.style.marginTop = '14px';
+    empty.append(add); grid.append(empty); return;
+  }
   list.forEach((p) => {
     const b = el('button', 'lib-item'); b.type = 'button';
     const img = el('img'); img.alt = p.name || '';
@@ -455,8 +461,9 @@ function paintSlides() {
   if (v.slides.length > 1) {
     const del = el('button', 'slide__del', 'Supprimer la diapo'); del.type = 'button';
     del.addEventListener('click', () => {
-      if (!confirm(`Supprimer la diapo ${ci + 1} ?`)) return;
-      v.slides.splice(ci, 1); goSlide(Math.max(0, ci - 1)); changed(true);
+      const at = ci, gone = v.slides[ci];
+      v.slides.splice(at, 1); goSlide(Math.max(0, at - 1)); changed(true);
+      UX.undo(`Diapo ${at + 1} supprimée.`, { restore: () => { v.slides.splice(at, 0, gone); goSlide(at); changed(true); } });
     });
     slidesEl.append(del);
   }
@@ -508,7 +515,9 @@ let saving = null;
 async function persist() {
   if (blocked()) { showLimit(); return false; }
   if (saving) return saving; // un double clic n'enregistre pas deux fois
-  $('#saved-state').textContent = 'Enregistrement…';
+  $('#saved-state').textContent = '';
+  const sb = $('#save-btn'); const dlBusy = $('#dl-btn').classList.contains('is-loading');
+  if (!dlBusy) UX.busy(sb, true, 'Enregistrement…');
   saving = KC.saveVisual(v).then((row) => {
     const isNew = !v.id;
     v.id = row.id; v.createdAt = row.created_at; v.updatedAt = row.updated_at;
@@ -519,7 +528,7 @@ async function persist() {
     if (/visuels offerts/.test(err.message || '')) { data.created = FREE_LIMIT; showLimit(); $('#saved-state').textContent = ''; return false; }
     $('#saved-state').textContent = 'Enregistrement impossible. Vérifie ta connexion et réessaie.';
     return false;
-  }).finally(() => { saving = null; });
+  }).finally(() => { saving = null; UX.busy(sb, false); });
   if (!(await saving)) return false;
   history.replaceState(null, '', `?id=${v.id}`);
   dirty = false;
@@ -547,14 +556,21 @@ async function downloadSlide(i, total) {
   setTimeout(() => URL.revokeObjectURL(link.href), 3000);
 }
 $('#dl-btn').addEventListener('click', async () => {
+  const btn = $('#dl-btn');
+  if (btn.classList.contains('is-loading')) return;
   clearTimeout(timer);
-  await draw();
-  if (!(await persist())) return;
+  UX.busy(btn, true, 'Préparation…');
+  try {
+    await draw();
+    if (!(await persist())) return;
+    const n = v.slides.length;
+    for (let i = 0; i < n; i++) {
+      if (n > 1) btn.lastChild.textContent = `Image ${i + 1} sur ${n}…`;
+      await downloadSlide(i, n);
+      if (n > 1) await new Promise((r) => setTimeout(r, 400)); // laisse le navigateur enchaîner les fichiers
+    }
+  } finally { UX.busy(btn, false); }
   const n = v.slides.length;
-  for (let i = 0; i < n; i++) {
-    await downloadSlide(i, n);
-    if (n > 1) await new Promise((r) => setTimeout(r, 400)); // laisse le navigateur enchaîner les fichiers
-  }
   $('#saved-state').textContent = n > 1 ? `${n} images téléchargées` : 'Téléchargé et enregistré';
 });
 

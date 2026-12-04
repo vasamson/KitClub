@@ -65,9 +65,19 @@
     .join { margin: 34px auto 0; width: 100%; max-width: 660px; }
     .join__row { display: flex; gap: 8px; padding: 6px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 18px 40px -22px rgba(0,40,100,.35); transition: box-shadow .3s var(--ease); }
     .join__row:focus-within { box-shadow: 0 0 0 2px var(--blue), 0 18px 40px -22px rgba(0,40,100,.35); }
-    .join input { flex: 1.25; min-width: 0; border: 0; outline: 0; background: transparent; padding: 0 8px 0 18px; font: inherit; font-size: 17px; color: var(--ink); letter-spacing: -.01em; }
-    .join input::placeholder { color: #8e8e93; }
-    .join .join__club { flex: 1; border-left: 1px solid var(--line); border-radius: 0; padding-left: 16px; }
+    /* Label toujours visible : il remonte au-dessus de la saisie au lieu de disparaître */
+    .jf { position: relative; flex: 1.25; display: flex; min-width: 0; }
+    .jf--club { flex: 1; border-left: 1px solid var(--line); }
+    .join input { flex: 1; width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; padding: 17px 8px 2px 18px; font: inherit; font-size: 17px; color: var(--ink); letter-spacing: -.01em; }
+    .jf--club input { padding-left: 16px; }
+    .jf label { position: absolute; left: 18px; top: 50%; font-size: 17px; color: #8e8e93; letter-spacing: -.01em; white-space: nowrap; pointer-events: none; transform: translateY(-50%); transform-origin: left center; transition: transform .25s var(--ease), color .25s; }
+    .jf--club label { left: 16px; }
+    .jf input:focus + label, .jf input:not(:placeholder-shown) + label { transform: translateY(-112%) scale(.7); color: var(--grey); }
+    .jf input:focus + label { color: var(--blue); }
+    .jf.is-error label { color: #b42318; }
+    .jf.is-valid::after { content: ""; position: absolute; right: 10px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334c759' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+    .spin { flex: none; width: 15px; height: 15px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
     .btn { flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border: 0; border-radius: 999px; font: inherit; font-size: 16px; font-weight: 500; color: #fff; background: var(--blue); cursor: pointer; transition: background .3s var(--ease), transform .3s var(--ease); }
     .btn:hover { background: #0077ed; } .btn:active { transform: scale(.98); }
     .btn[disabled] { opacity: .6; cursor: default; }
@@ -137,8 +147,12 @@
       .status { font-size: 12px; padding: 6px 12px; }
       .join__row { flex-direction: column; padding: 0; border-radius: 22px; background: transparent; box-shadow: none; }
       .join__row:focus-within { box-shadow: none; }
-      .join input, .join .join__club { padding: 15px 20px; border: 0; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px var(--line); }
+      .jf--club { border-left: 0; }
+      .join input, .jf--club input { padding: 23px 20px 7px; border: 0; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px var(--line); }
       .join input:focus { box-shadow: 0 0 0 2px var(--blue); }
+      .jf.is-error input { box-shadow: 0 0 0 2px #b42318; }
+      .jf label, .jf--club label { left: 20px; }
+      .jf.is-valid::after { right: 20px; }
       .btn { justify-content: center; padding: 15px 22px; font-size: 17px; }
       .card--1, .card--5 { display: none; }
       .card { --w: 52vw; } .card--2 { --x: -64%; } .card--4 { --x: 64%; }
@@ -163,10 +177,14 @@
 
     <form class="join rise d3" id="join" novalidate>
       <div class="join__row">
-        <label class="sr" for="email">Ton adresse e-mail</label>
-        <input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="Ton adresse e-mail" maxlength="254" required>
-        <label class="sr" for="club">Nom du club (facultatif)</label>
-        <input class="join__club" id="club" name="club" type="text" autocomplete="organization" placeholder="Ton club (facultatif)" maxlength="120">
+        <div class="jf">
+          <input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder=" " maxlength="254" required aria-describedby="join-msg">
+          <label for="email">Ton adresse e-mail</label>
+        </div>
+        <div class="jf jf--club">
+          <input id="club" name="club" type="text" autocomplete="organization" placeholder=" " maxlength="120">
+          <label for="club">Ton club (facultatif)</label>
+        </div>
         <button class="btn" type="submit" id="join-btn">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
           Me prévenir
@@ -204,7 +222,7 @@
     <span><a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a> · <a href="conditions.html">Conditions</a></span>
   </footer>
 </div>
-<script src="attente.js?v=2" defer></script>
+<script src="attente.js?v=3" defer></script>
 <script src="protect.js?v=1" defer></script>
 </body>
 </html>

@@ -507,3 +507,47 @@
 /* Éditeur : mémoriser / réinitialiser le style */
 .style-act { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
 #style-note.is-ok { color: var(--green, #1d8a3e); }
+
+/* ---------- Détails d'interface (ux.js) ---------- */
+/* Bouton qui charge */
+.spin { flex: none; width: 15px; height: 15px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.pill.is-loading, .pill.is-loading:disabled { opacity: .85; cursor: progress; }
+
+/* Toast « Annuler » */
+.toasts { position: fixed; left: 50%; bottom: 24px; z-index: 200; display: grid; gap: 8px; justify-items: center; transform: translateX(-50%); pointer-events: none; }
+.toast { position: relative; display: flex; align-items: center; gap: 16px; min-width: 260px; max-width: calc(100vw - 32px); padding: 12px 12px 12px 18px; overflow: hidden; border-radius: 14px; font-size: 14px; color: #fff; background: rgba(29,29,31,.94); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 18px 40px -16px rgba(0,0,0,.45); pointer-events: auto; animation: toastIn .35s var(--ease) both; }
+.toast:not(:has(button)) { padding-right: 18px; }
+.toast.is-bad { background: #b42318; }
+.toast span { flex: 1; }
+.toast button { flex: none; height: 32px; padding: 0 14px; border: 0; border-radius: 980px; font: inherit; font-weight: 600; color: #fff; background: rgba(255,255,255,.14); cursor: pointer; transition: background .2s; }
+.toast button:hover { background: rgba(255,255,255,.24); }
+.toast i { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: #2997ff; transform-origin: left; animation: toastBar linear both; }
+.toast.is-out { animation: toastOut .25s var(--ease) both; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+@keyframes toastOut { to { opacity: 0; transform: translateY(8px); } }
+@keyframes toastBar { to { transform: scaleX(0); } }
+
+/* Validation pendant la saisie */
+.field__msg { order: -1; margin: 0; font-size: 13px; line-height: 16px; color: var(--red); }
+.field__msg:empty { display: none; }
+.field:has(.field__msg:not(:empty)) .field__eye { bottom: 28px; }
+.field.is-valid input { border-color: #34c759; }
+.field.is-valid:not(:has(.field__eye)) input { padding-right: 40px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334c759' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") right 14px center / 18px no-repeat; }
+
+/* Squelettes de chargement */
+@keyframes shimmer { to { background-position: -200% 0; } }
+.sk, .vcard__thumb:not(:has(canvas.is-ready)), .photo:not(:has(img[src])) { background: linear-gradient(90deg, #ececf0 0%, #f6f6f8 40%, #ececf0 80%) 0 0 / 200% 100%; animation: shimmer 1.3s linear infinite; }
+.kind__fig:not(:has(canvas.is-ready)), .tpl__fig:not(:has(canvas.is-ready)) { background: linear-gradient(90deg, #2a2a2e 0%, #3a3a3f 40%, #2a2a2e 80%) 0 0 / 200% 100%; animation: shimmer 1.3s linear infinite; }
+.sk-card { display: flex; flex-direction: column; gap: 8px; padding: 8px 8px 12px; border-radius: var(--r-l); background: var(--white); }
+.sk-card .sk:first-child { aspect-ratio: 4 / 5; border-radius: var(--r-s); }
+.sk-line { height: 10px; border-radius: 6px; }
+.sk-line--s { width: 45%; } .sk-line--m { width: 75%; }
+.sk-photo { aspect-ratio: 4 / 5; border-radius: var(--r-s); }
+
+/* Listes en cascade */
+.is-cascading > * { animation: kindIn .45s var(--ease) both; animation-delay: calc(var(--i, 0) * 40ms); }
+/* Avant l'arrivée des données du club : squelettes à la place des chiffres par défaut */
+.is-booting [data-sk] { color: transparent !important; border-radius: 6px; background: linear-gradient(90deg, #ececf0 0%, #f6f6f8 40%, #ececf0 80%) 0 0 / 200% 100%; animation: shimmer 1.3s linear infinite; }
+.is-booting #usage-max, .is-booting #hello-name, .is-booting .usage__big small, .is-booting #riders-s { visibility: hidden; }
+.is-booting .main { pointer-events: none; }

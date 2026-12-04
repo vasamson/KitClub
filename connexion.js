@@ -72,7 +72,7 @@ pass.addEventListener('input', () => {
 
 // Validation simple et envoi (simulé)
 function check(form) {
-  let ok = true;
+  let ok = UX.checkAll(form);
   form.querySelectorAll('.field input').forEach((input) => {
     const bad = !input.checkValidity();
     input.closest('.field').classList.toggle('is-error', bad);
@@ -80,8 +80,10 @@ function check(form) {
   });
   return ok;
 }
+// Validation pendant la saisie (le mot de passe du compte a déjà sa jauge)
 document.querySelectorAll('.field input').forEach((input) => {
-  input.addEventListener('input', () => input.closest('.field').classList.remove('is-error'));
+  if (input.id === 's-pass') input.addEventListener('input', () => input.closest('.field').classList.remove('is-error'));
+  else UX.live(input);
 });
 
 /* ---------- Offre choisie sur le site (connexion.html?offre=club) ---------- */
@@ -102,7 +104,8 @@ const say = (form, text, kind) => {
   msg.className = `auth__msg${kind ? ` is-${kind}` : ''}`;
   msg.textContent = text;
 };
-const busy = (form, on) => { const b = form.querySelector('[type="submit"]'); b.disabled = on; b.style.opacity = on ? '.6' : ''; };
+// Le bouton montre qu'il travaille (roue + verbe en cours)
+const busy = (form, on, label) => UX.busy(form.querySelector('[type="submit"]'), on, label);
 
 // Messages de Supabase traduits pour les clubs
 function why(error) {
@@ -130,7 +133,7 @@ panels.login.addEventListener('submit', async (e) => {
   e.preventDefault();
   const f = panels.login;
   if (!check(f)) { say(f, 'Vérifie ton e-mail et ton mot de passe.', 'error'); return; }
-  busy(f, true); say(f, 'Connexion…');
+  busy(f, true, 'Connexion…'); say(f, '');
   const { error } = await KC.sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value });
   busy(f, false);
   if (error) { say(f, why(error), 'error'); return; }
@@ -142,7 +145,7 @@ panels.signup.addEventListener('submit', async (e) => {
   const f = panels.signup;
   if (!check(f)) { say(f, 'Il manque des informations, ou le mot de passe est trop court.', 'error'); return; }
   if (!f.terms.checked) { say(f, 'Accepte les conditions pour continuer.', 'error'); return; }
-  busy(f, true); say(f, 'Création du compte…');
+  busy(f, true, 'Création du compte…'); say(f, '');
   const email = f.email.value.trim();
   const { data, error } = await KC.sb.auth.signUp({
     email,
@@ -190,7 +193,7 @@ function showReset() {
 reset.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!check(reset)) { say(reset, '8 caractères minimum.', 'error'); return; }
-  busy(reset, true);
+  busy(reset, true, 'Enregistrement…');
   const { error } = await KC.sb.auth.updateUser({ password: reset.password.value });
   busy(reset, false);
   if (error) { say(reset, why(error), 'error'); return; }
