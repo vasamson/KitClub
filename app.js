@@ -54,7 +54,9 @@ function go(name) {
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
   sideOpen(false);
+  menuOpen(false);
   if (name === 'kits') paintKits();
+  if (name === 'photos' && photosList) renderDam();
   if (name === 'calendrier') paintCal();
   document.title = `${document.getElementById('v-' + name).dataset.title} — KitClub`;
   if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
@@ -592,29 +594,7 @@ function paintQuick(kit, key) {
   });
 }
 
-/* ---------- Photothèque ---------- */
-async function paintPhotos() {
-  const grid = $('#photos-grid');
-  const list = await PCPhotos.list('photo');
-  grid.innerHTML = ''; grid.removeAttribute('aria-busy');
-  list.forEach((p) => {
-    const fig = document.createElement('figure'); fig.className = 'photo';
-    const img = document.createElement('img'); img.alt = ''; img.loading = 'lazy';
-    PCPhotos.thumb(p).then((u) => { if (u) img.src = u; });
-    const del = document.createElement('button'); del.type = 'button'; del.className = 'photo__del';
-    del.setAttribute('aria-label', 'Supprimer la photo'); del.innerHTML = '<svg><use href="#i-trash"/></svg>';
-    del.addEventListener('click', () => {
-      fig.hidden = true;
-      $('#photos-empty').hidden = grid.querySelectorAll('.photo:not([hidden])').length > 0;
-      UX.undo('Photo supprimée.', {
-        commit: () => PCPhotos.remove(p.id).then(paintPhotos),
-        restore: () => { fig.hidden = false; $('#photos-empty').hidden = true; },
-      });
-    });
-    fig.append(img, del); grid.append(fig);
-  });
-  $('#photos-empty').hidden = list.length > 0;
-}
+/* ---------- Médiathèque : import de photos (voir « Organisation ») ---------- */
 $('#ph-file').addEventListener('change', async (e) => {
   const msg = $('#ph-msg'); msg.className = 'form-note'; msg.innerHTML = '<span class="spin" aria-hidden="true" style="display:inline-block;vertical-align:-2px;margin-right:8px"></span>Ajout en cours…';
   for (const f of e.target.files) { try { await PCPhotos.add(f); } catch (err) { msg.className = 'form-note is-error'; msg.textContent = err.message; } }
@@ -652,11 +632,12 @@ $('#logo-files').addEventListener('change', async (e) => {
   e.target.value = '';
   save('Logos ajoutés.');
   paintLogos();
+  renderDam();
 });
 
 /* =========================================================
-   Organisation : statuts, kits de campagne, calendrier,
-   lanceur « Créer », notifications, menu mobile
+   Organisation : accueil, kits de campagne, calendrier, statuts,
+   médiathèque, lanceur « Créer », notifications, aide, compte
    ========================================================= */
 const pad = (n) => String(n).padStart(2, '0');
 const dayKey = (d) => { const x = new Date(d); return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`; };
@@ -664,9 +645,14 @@ const todayKey = () => dayKey(new Date());
 const fromKey = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
 const fmtDay = (k, opts = { day: 'numeric', month: 'short' }) => fromKey(k).toLocaleDateString('fr-FR', opts);
 const addDays = (k, n) => { const d = fromKey(k); d.setDate(d.getDate() + n); return dayKey(d); };
+const capFirst = (x) => x.replace(/^./, (c) => c.toUpperCase());
 const visTitle = (vis) => { const mv = PCT.migrate(vis); const tx = mv.text || {}; return tx.course || tx.titre || tx.haut || PCT.TPL[mv.tpl].nom; };
 const visKind = (vis) => PCT.TPL[PCT.migrate(vis).tpl].nom;
 const kitOf = (vis) => vis.campaign && KCK.get(vis.campaign);
+const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const icon = (id, cls) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); if (cls) s.setAttribute('class', cls); s.setAttribute('aria-hidden', 'true'); const u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', `#${id}`); s.append(u); return s; };
+const norm = (x) => (x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const matchAll = (hay, q) => norm(q).split(/\s+/).filter(Boolean).every((w) => norm(hay).includes(w));
 
 // Statut d'un visuel. KitClub ne publie pas à ta place : « Publié », c'est toi qui le dis.
 function statusOf(vis) {
@@ -683,6 +669,10 @@ function statusOf(vis) {
 // Date affichée dans le calendrier
 const calDay = (vis) => vis.planned || (vis.published && vis.publishedAt ? dayKey(vis.publishedAt) : '');
 
+function repaintOrga() {
+  paintLibrary(); paintMoment(); paintNotifs(); paintModules();
+  if (!$('#v-calendrier').hidden) paintCal();
+}
 async function saveStatus(vis, msg) {
   try {
     const row = await KC.saveVisual(vis);
@@ -692,8 +682,7 @@ async function saveStatus(vis, msg) {
     console.error(err);
     UX.toast('Enregistrement impossible. Vérifie ta connexion.', true);
   }
-  paintLibrary(); paintMoment(); paintNotifs();
-  if (!$('#v-calendrier').hidden) paintCal();
+  repaintOrga();
 }
 
 /* ---------- Fenêtres : Échap, focus gardé dedans puis rendu au bouton d'origine ---------- */
@@ -701,6 +690,7 @@ const layers = [];
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
 function openLayer(el, first) {
   if (!el.hidden) return;
+  menuOpen(false);
   layers.push({ el, back: document.activeElement });
   el.hidden = false;
   document.documentElement.classList.add('has-layer');
@@ -712,7 +702,7 @@ function closeLayer(el) {
   const [{ back }] = layers.splice(i, 1);
   el.hidden = true;
   if (!layers.length) document.documentElement.classList.remove('has-layer');
-  if (back && document.contains(back)) back.focus();
+  if (back && document.contains(back) && back.offsetParent !== null) back.focus();
 }
 function closeLayers() { [...layers].reverse().forEach((l) => closeLayer(l.el)); }
 document.addEventListener('click', (e) => {
@@ -722,7 +712,9 @@ document.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => {
   const top = layers[layers.length - 1];
   if (e.key === 'Escape') {
-    if (top) { e.preventDefault(); closeLayer(top.el); } else if ($('#side').classList.contains('is-open')) sideOpen(false);
+    if (top) { e.preventDefault(); closeLayer(top.el); }
+    else if (!$('#me-menu').hidden) { menuOpen(false); $('#me-btn').focus(); }
+    else if ($('#side').classList.contains('is-open')) sideOpen(false);
     return;
   }
   if (e.key !== 'Tab' || !top) return;
@@ -732,18 +724,42 @@ document.addEventListener('keydown', (e) => {
   else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
 });
 
-/* ---------- Menu mobile : la barre latérale devient un panneau ---------- */
+/* ---------- Menu mobile : la barre d'icônes devient un panneau ---------- */
 function sideOpen(on) {
   const side = $('#side');
   if (!side) return;
   side.classList.toggle('is-open', on);
   $('.side-back').hidden = !on;
   $$('[data-side-open]').forEach((b) => b.setAttribute('aria-expanded', String(on)));
-  if (on) side.querySelector('a, button')?.focus();
+  if (on) side.querySelector('a, button:not(.side__close)')?.focus();
 }
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-side-open]')) sideOpen(true);
   else if (e.target.closest('[data-side-close]')) sideOpen(false);
+});
+
+/* ---------- Compte : menu sous l'avatar ---------- */
+function menuOpen(on) {
+  const m = $('#me-menu');
+  if (!m) return;
+  m.hidden = !on;
+  $('#me-btn').setAttribute('aria-expanded', String(on));
+  if (on) m.querySelector('a')?.focus();
+}
+$('#me-btn').addEventListener('click', (e) => { e.stopPropagation(); menuOpen($('#me-menu').hidden); });
+document.addEventListener('click', (e) => { if (!e.target.closest('.rail__me')) menuOpen(false); });
+$('#me-menu').addEventListener('click', (e) => { if (e.target.closest('a')) menuOpen(false); });
+function paintMe() {
+  const who = data.name || clubName();
+  $('#me-initials').textContent = initials(who);
+  $('#me-name').textContent = data.name ? `${data.name} · ${clubName()}` : clubName();
+}
+
+/* ---------- Aide ---------- */
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-help]')) { sideOpen(false); openLayer($('#help')); return; }
+  const g = e.target.closest('[data-help-go]');
+  if (g) { e.preventDefault(); closeLayers(); damFolder = g.dataset.helpGo; go('photos'); }
 });
 
 /* ---------- Lanceur « Créer » ---------- */
@@ -756,20 +772,20 @@ function paintCreate() {
     { m: 'tpl', ic: 'i-new', t: 'Un visuel', d: 'Podium, résultats, affiche… à partir d’un modèle.', run: () => go('nouveau'), off: full && 'Tes 3 visuels offerts sont utilisés.' },
     { m: 'kits', ic: 'i-layers', t: 'Un kit de campagne', d: 'Plusieurs visuels pensés ensemble, au bon moment.', run: () => go('kits') },
     { m: 'cal', ic: 'i-cal', t: 'Prévoir une publication', d: 'Placer un visuel dans le calendrier.', run: () => { calMode = 'liste'; go('calendrier'); } },
-    { m: 'pho', ic: 'i-upload', t: 'Des photos', d: 'Les ranger dans la photothèque du club.', run: () => { go('photos'); $('#ph-file').click(); } },
+    { m: 'pho', ic: 'i-media', t: 'Des photos', d: 'Les ranger dans la médiathèque du club.', run: () => { damFolder = 'photos'; go('photos'); $('#ph-file').click(); } },
     { m: 'club', ic: 'i-users', t: 'Un coureur', d: 'L’ajouter à l’effectif.', run: () => { go('effectif'); $('#r-first').focus(); } },
   ];
   opts.forEach((o) => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'launch__item'; b.dataset.m = o.m;
-    b.innerHTML = `<span class="launch__ic"><svg><use href="#${o.ic}"/></svg></span><span class="launch__txt"><b></b><span></span></span><svg class="launch__go"><use href="#i-chev"/></svg>`;
-    b.querySelector('b').textContent = o.t;
-    b.querySelector('.launch__txt span').textContent = o.off || o.d;
+    const b = mk('button', 'launch__item');
+    b.type = 'button'; b.dataset.m = o.m;
+    const ic = mk('span', 'launch__ic'); ic.append(icon(o.ic));
+    const tx = mk('span', 'launch__txt'); tx.append(mk('b', '', o.t), mk('span', '', o.off || o.d));
+    b.append(ic, tx, icon('i-chev', 'launch__go'));
     if (o.off) {
       b.disabled = true; b.classList.add('is-off');
-      const up = document.createElement('a');
-      up.href = '#abonnement'; up.dataset.view = 'abonnement'; up.className = 'launch__up'; up.textContent = 'Voir les forfaits';
-      const wrap = document.createElement('div'); wrap.className = 'launch__row'; wrap.append(b, up);
+      const up = mk('a', 'launch__up', 'Voir les forfaits');
+      up.href = '#abonnement'; up.dataset.view = 'abonnement';
+      const wrap = mk('div', 'launch__row'); wrap.append(b, up);
       box.append(wrap);
       return;
     }
@@ -784,7 +800,7 @@ document.addEventListener('click', (e) => {
   openLayer($('#create'), $('#create .launch__item:not([disabled])'));
 });
 
-/* ---------- Kits de campagne ---------- */
+/* ---------- Kits : outils communs ---------- */
 const FMT_NOM = { post: 'post', story: 'story', facebook: 'Facebook' };
 const plural = (n, w) => `${n} ${n > 1 ? ({ story: 'stories', Facebook: 'Facebook' }[w] || w + 's') : w}`;
 const fmtSummary = (k) => {
@@ -793,170 +809,327 @@ const fmtSummary = (k) => {
   return Object.entries(c).map(([f, n]) => plural(n, FMT_NOM[f])).join(' · ');
 };
 const missing = (k) => k.besoins.filter((b) => !KCK.BESOINS[b].ok(data));
+const isNow = (k) => k.mois.includes(new Date().getMonth());
 // Dernier visuel fait pour une étape d'un kit (dans les 3 dernières semaines)
 const stepDone = (k, i) => {
   const lim = Date.now() - 21 * 864e5;
   return (data.visuals || []).find((x) => x.campaign === k.id && Number(x.step) === i && new Date(x.createdAt).getTime() > lim);
 };
+// Filtres partagés par le hub et la page Kits
+function kitMatch(k, { q = '', fmt = '', per = '', cat = '' } = {}) {
+  if (q && !matchAll([k.nom, k.accroche, k.periode, ...k.livrables.map((l) => `${l.titre} ${PCT.TPL[l.tpl].nom}`)].join(' '), q)) return false;
+  if (fmt && !k.livrables.some((l) => l.format === fmt)) return false;
+  if (per === 'now' && !(isNow(k) || !k.mois.length)) return false;
+  if (cat) { const c = PCT.CATS.find((x) => x.id === cat); if (c && !k.livrables.some((l) => c.tpls.includes(l.tpl))) return false; }
+  return true;
+}
+const kitsSorted = () => [...KCK.KITS].sort((a, b) => Number(isNow(b)) - Number(isNow(a)));
+const renderSample = (cv, tpl, format, scale) => {
+  const ex = PCT.sample(tpl, kitFor());
+  ex.v.format = format;
+  return PCT.render(cv, ex.v, ex.club, scale).then(() => cv.classList.add('is-ready')).catch(() => {});
+};
+// Couverture d'un kit : trois visuels en éventail, sur la couleur du kit
+function kitCover(k, scale = 0.2) {
+  const fan = mk('span', 'fan');
+  fan.style.setProperty('--k', k.couleur);
+  k.livrables.slice(0, 3).forEach((l) => { const cv = mk('canvas'); fan.append(cv); renderSample(cv, l.tpl, l.format, scale); });
+  return fan;
+}
+function badge(text, cls = '') { return mk('span', `pastille ${cls}`, text); }
+function kitCard(k) {
+  const card = mk('button', 'opcard');
+  card.type = 'button';
+  card.style.setProperty('--k', k.couleur);
+  const cover = mk('span', 'opcard__cover'); cover.append(kitCover(k));
+  const body = mk('span', 'opcard__body');
+  const top = mk('span', 'opcard__badges');
+  top.append(isNow(k) ? badge('Recommandé ce mois-ci', 'pastille--blue') : badge(k.mois.length ? k.periode : 'Toute l’année'));
+  const done = k.livrables.filter((_, j) => stepDone(k, j)).length;
+  if (done) top.append(badge(`${done}/${k.livrables.length} faits`, 'pastille--green'));
+  const miss = missing(k).length;
+  body.append(top, mk('b', 'opcard__title', k.nom), mk('span', 'opcard__desc', k.accroche),
+    mk('span', 'opcard__meta', `${plural(k.livrables.length, 'visuel')} · ${fmtSummary(k)}`));
+  if (miss) body.append(mk('span', 'opcard__warn', `${miss} élément${miss > 1 ? 's' : ''} à compléter`));
+  card.append(cover, body);
+  card.setAttribute('aria-label', `${k.nom}. ${k.periode}. ${plural(k.livrables.length, 'visuel')}. Voir le kit`);
+  card.addEventListener('click', () => openKit(k.id));
+  return card;
+}
+function tplCard(id, fmt) {
+  const t = PCT.TPL[id];
+  const a = mk('a', 'opcard opcard--tpl');
+  a.href = `editeur.html?type=${id}${fmt ? `&format=${fmt}` : ''}`;
+  const cover = mk('span', 'opcard__cover opcard__cover--tpl');
+  const cv = mk('canvas'); cover.append(cv);
+  renderSample(cv, id, 'post', 0.26);
+  const body = mk('span', 'opcard__body');
+  const top = mk('span', 'opcard__badges');
+  top.append((PCT.NEW || []).includes(id) ? badge('Nouveau', 'pastille--blue') : badge('Modèle'));
+  body.append(top, mk('b', 'opcard__title', t.nom), mk('span', 'opcard__desc', t.desc), mk('span', 'opcard__meta', 'Post, story ou Facebook'));
+  a.append(cover, body);
+  return a;
+}
 
+/* ---------- Accueil : modules, recommandés, recherche globale ---------- */
+let photoCount = null;
+function paintModules() {
+  const box = $('#modules');
+  if (!box) return;
+  const planned = (data.visuals || []).filter((x) => x.planned && !x.published && x.planned >= todayKey()).length;
+  const mods = [
+    { m: 'kits', view: 'kits', t: 'Kits de campagne', n: plural(KCK.KITS.length, 'kit'), ic: 'i-layers' },
+    { m: 'tpl', view: 'nouveau', t: 'Modèles', n: plural(PCT.LIST.length, 'modèle'), ic: 'i-new' },
+    { m: 'cal', view: 'calendrier', t: 'Calendrier', n: planned ? `${planned} publication${planned > 1 ? 's' : ''} prévue${planned > 1 ? 's' : ''}` : 'Rien de prévu', ic: 'i-cal' },
+    { m: 'pho', view: 'photos', t: 'Médiathèque', n: photoCount == null ? 'Photos et logos' : plural(photoCount, 'photo'), ic: 'i-media' },
+  ];
+  box.innerHTML = '';
+  mods.forEach((o) => {
+    const a = mk('a', 'module');
+    a.href = `#${o.view}`; a.dataset.view = o.view; a.dataset.m = o.m;
+    a.append(mk('b', '', o.t), mk('span', '', o.n), icon(o.ic, 'module__ic'));
+    box.append(a);
+  });
+}
+const hubF = { fmt: '', cat: '', per: '' };
+let recoKey = '';
+function paintReco() {
+  const box = $('#reco');
+  const key = JSON.stringify([hubF, data.club, data.c1, data.c2, data.logo, (data.visuals || []).length]);
+  if (key === recoKey && box.children.length) return;
+  recoKey = key;
+  box.innerHTML = '';
+  kitsSorted().filter((k) => kitMatch(k, hubF)).forEach((k) => box.append(kitCard(k)));
+  const c = hubF.cat && PCT.CATS.find((x) => x.id === hubF.cat);
+  const tpls = [...PCT.LIST].sort((a, b) => Number((PCT.NEW || []).includes(b)) - Number((PCT.NEW || []).includes(a)))
+    .filter((id) => !c || c.tpls.includes(id));
+  if (hubF.per !== 'now') tpls.forEach((id) => box.append(tplCard(id, hubF.fmt)));
+  $('#reco-none').hidden = box.children.length > 0;
+  box.scrollLeft = 0;
+}
+(() => {
+  const sel = $('#hub-cat');
+  PCT.CATS.forEach((c) => { const o = mk('option', '', c.nom); o.value = c.id; sel.append(o); });
+  [['#hub-fmt', 'fmt'], ['#hub-cat', 'cat'], ['#hub-per', 'per']].forEach(([s, k]) => $(s).addEventListener('change', (e) => { hubF[k] = e.target.value === 'all' ? '' : e.target.value; paintReco(); }));
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-hub-reset]')) return;
+    Object.keys(hubF).forEach((k) => { hubF[k] = ''; });
+    ['#hub-fmt', '#hub-cat', '#hub-per'].forEach((s) => { $(s).value = ''; });
+    paintReco();
+  });
+  const scroll = (dir) => { const r = $('#reco'); r.scrollBy({ left: dir * r.clientWidth * 0.9, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+  $('#reco-prev').addEventListener('click', () => scroll(-1));
+  $('#reco-next').addEventListener('click', () => scroll(1));
+})();
+
+// Recherche globale : kits, modèles, visuels et pages, depuis l'accueil
+const PAGES = [
+  { t: 'Effectif', d: 'Les coureurs du club', view: 'effectif' }, { t: 'Kit du club', d: 'Logo, couleurs, partenaires', view: 'kit' },
+  { t: 'Calendrier', d: 'Les publications prévues', view: 'calendrier' }, { t: 'Médiathèque', d: 'Photos, logos et guides', view: 'photos' },
+  { t: 'Équipe', d: 'Les bénévoles du club', view: 'equipe' }, { t: 'Abonnement', d: 'Forfait et paiement', view: 'abonnement' },
+];
+let hubHits = [];
+let hubAt = -1;
+function hubSearch(q) {
+  const ul = $('#hub-results');
+  const input = $('#hub-q');
+  hubHits = [];
+  if (q.trim().length >= 2) {
+    KCK.KITS.forEach((k) => { if (kitMatch(k, { q })) hubHits.push({ type: 'Kit', t: k.nom, d: k.periode, run: () => openKit(k.id) }); });
+    PCT.LIST.forEach((id) => { const t = PCT.TPL[id]; if (matchAll(`${t.nom} ${t.desc}`, q)) hubHits.push({ type: 'Modèle', t: t.nom, d: t.desc, run: () => { location.href = `editeur.html?type=${id}`; } }); });
+    (data.visuals || []).forEach((v) => { if (matchAll(`${visTitle(v)} ${visKind(v)} ${kitOf(v)?.nom || ''}`, q)) hubHits.push({ type: 'Visuel', t: visTitle(v), d: `${visKind(v)} · ${statusOf(v).nom}`, run: () => { location.href = `editeur.html?id=${encodeURIComponent(v.id)}`; } }); });
+    PAGES.forEach((p) => { if (matchAll(`${p.t} ${p.d}`, q)) hubHits.push({ type: 'Page', t: p.t, d: p.d, run: () => go(p.view) }); });
+  }
+  hubHits = hubHits.slice(0, 8);
+  hubAt = -1;
+  ul.innerHTML = '';
+  hubHits.forEach((h, i) => {
+    const li = mk('li', 'hit');
+    li.id = `hit-${i}`; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', 'false');
+    const tx = mk('span', 'hit__txt'); tx.append(mk('b', '', h.t), mk('small', '', h.d));
+    li.append(mk('span', `hit__type hit__type--${norm(h.type)}`, h.type), tx);
+    li.addEventListener('mousedown', (e) => { e.preventDefault(); h.run(); hubClose(); });
+    ul.append(li);
+  });
+  if (q.trim().length >= 2 && !hubHits.length) { const li = mk('li', 'hit hit--none', `Aucun résultat pour « ${q.trim()} ».`); ul.append(li); }
+  const open = q.trim().length >= 2;
+  ul.hidden = !open;
+  input.setAttribute('aria-expanded', String(open));
+  input.removeAttribute('aria-activedescendant');
+}
+function hubClose() { $('#hub-results').hidden = true; $('#hub-q').setAttribute('aria-expanded', 'false'); }
+$('#hub-q').addEventListener('input', (e) => hubSearch(e.target.value));
+$('#hub-q').addEventListener('blur', () => setTimeout(hubClose, 120));
+$('#hub-q').addEventListener('keydown', (e) => {
+  if (!hubHits.length) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    hubAt = (hubAt + (e.key === 'ArrowDown' ? 1 : -1) + hubHits.length) % hubHits.length;
+    $$('#hub-results .hit').forEach((li, i) => li.setAttribute('aria-selected', String(i === hubAt)));
+    e.target.setAttribute('aria-activedescendant', `hit-${hubAt}`);
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    (hubHits[Math.max(0, hubAt)]).run(); hubClose();
+  } else if (e.key === 'Escape') { e.stopPropagation(); hubClose(); }
+});
+
+/* ---------- Page Kits de campagne ---------- */
+const kitsF = { q: '', fmt: '', per: '' };
 let kitsKey = '';
 function paintKits() {
   const grid = $('#kits-grid');
-  const key = JSON.stringify([data.club, data.c1, data.c2, data.logo, data.riders.length, data.sponsors.length, (data.visuals || []).length]);
+  const key = JSON.stringify([kitsF, data.club, data.c1, data.c2, data.logo, data.riders.length, data.sponsors.length, (data.visuals || []).length]);
   if (key === kitsKey && grid.children.length) return;
   kitsKey = key;
   grid.innerHTML = '';
-  const now = new Date().getMonth();
-  const kit = kitFor();
-  KCK.KITS.forEach((k, i) => {
-    const card = document.createElement('button');
-    card.type = 'button'; card.className = 'kcard';
-    card.style.setProperty('--k', k.couleur);
-    card.style.setProperty('--i', i);
-    const fan = document.createElement('span'); fan.className = 'kcard__fan';
-    k.livrables.slice(0, 3).forEach((l) => {
-      const cv = document.createElement('canvas');
-      fan.append(cv);
-      const ex = PCT.sample(l.tpl, kit);
-      ex.v.format = l.format;
-      PCT.render(cv, ex.v, ex.club, 0.2).then(() => cv.classList.add('is-ready')).catch(() => {});
-    });
-    const body = document.createElement('span'); body.className = 'kcard__body';
-    const top = document.createElement('span'); top.className = 'kcard__top';
-    const per = document.createElement('span'); per.className = 'kcard__period'; per.textContent = k.periode;
-    top.append(per);
-    if (k.mois.includes(now)) { const m = document.createElement('em'); m.className = 'kcard__now'; m.textContent = 'C’est le moment'; top.append(m); }
-    const h = document.createElement('b'); h.textContent = k.nom;
-    const p = document.createElement('span'); p.className = 'kcard__desc'; p.textContent = k.accroche;
-    const meta = document.createElement('span'); meta.className = 'kcard__meta';
-    const done = k.livrables.filter((_, j) => stepDone(k, j)).length;
-    meta.textContent = `${plural(k.livrables.length, 'visuel')} · ${fmtSummary(k)}${done ? ` · ${done} fait${done > 1 ? 's' : ''}` : ''}`;
-    const miss = missing(k).length;
-    const need = document.createElement('span'); need.className = `kcard__need${miss ? ' is-warn' : ''}`;
-    need.textContent = miss ? `${miss} élément${miss > 1 ? 's' : ''} à compléter dans le Kit du club` : 'Prêt à utiliser';
-    body.append(top, h, p, meta, need);
-    card.append(fan, body);
-    card.addEventListener('click', () => openKit(k.id));
-    grid.append(card);
-  });
+  const list = kitsSorted().filter((k) => kitMatch(k, kitsF));
+  list.forEach((k) => grid.append(kitCard(k)));
+  const active = Object.values(kitsF).some(Boolean);
+  $('#kits-count').textContent = `${plural(list.length, 'kit')}${active ? ` sur ${KCK.KITS.length}` : ''}`;
+  $('#kits-reset').hidden = !active;
+  $('#kits-none').hidden = list.length > 0;
   UX.cascade(grid);
 }
+let kqT;
+$('#kits-q').addEventListener('input', (e) => { clearTimeout(kqT); kqT = setTimeout(() => { kitsF.q = e.target.value.trim(); paintKits(); }, 150); });
+$('#kits-fmt').addEventListener('change', (e) => { kitsF.fmt = e.target.value; paintKits(); });
+$('#kits-per').addEventListener('change', (e) => { kitsF.per = e.target.value === 'all' ? '' : e.target.value; paintKits(); });
+['#kits-reset', '#kits-reset2'].forEach((s) => $(s).addEventListener('click', () => {
+  Object.keys(kitsF).forEach((k) => { kitsF[k] = ''; });
+  $('#kits-q').value = ''; $('#kits-fmt').value = ''; $('#kits-per').value = '';
+  paintKits();
+}));
 
-let kv = { id: '', step: 0, fmt: 'tous' };
+/* ---------- Aperçu d'un kit ---------- */
+let kv = { id: '', step: 0, fmt: '', tab: 'preview' };
 function openKit(id, step = 0) {
-  kv = { id, step, fmt: 'tous' };
+  kv = { id, step, fmt: '', tab: 'preview' };
   paintKit();
   openLayer($('#kitview'), $('#kv-go'));
 }
 function paintKit() {
   const k = KCK.get(kv.id);
-  const box = $('#kitview .kv');
+  const box = $('#kitview .op');
   box.style.setProperty('--k', k.couleur);
-  $('#kv-period').textContent = k.periode;
+  const cover = $('#kv-cover');
+  cover.innerHTML = '';
+  cover.append(kitCover(k, 0.24));
   $('#kv-title').textContent = k.nom;
+  $('#kv-period').textContent = k.mois.length ? `${k.periode}${isNow(k) ? ' · c’est le moment' : ''}` : 'Toute l’année';
   $('#kv-desc').textContent = k.accroche;
-  // Prérequis, visibles avant de commencer
+  const tags = $('#kv-tags');
+  tags.innerHTML = '';
+  [...new Set(k.livrables.map((l) => PCT.TPL[l.tpl].nom))].forEach((t) => tags.append(mk('li', '', t)));
+  // Prérequis, visibles avant de commencer, jamais bloquants
   const needs = $('#kv-needs');
   needs.innerHTML = '';
   k.besoins.forEach((b) => {
     const n = KCK.BESOINS[b];
     const ok = n.ok(data);
-    const li = document.createElement('li'); li.className = ok ? 'is-ok' : 'is-miss';
-    li.innerHTML = `<svg aria-hidden="true"><use href="#${ok ? 'i-check' : 'i-alert'}"/></svg><span></span>`;
-    li.querySelector('span').textContent = ok ? n.nom : `${n.nom} : à ajouter`;
-    if (!ok) {
-      const a = document.createElement('a');
-      a.href = `#${n.vue}`; a.dataset.view = n.vue; a.textContent = 'Compléter';
-      li.append(a);
-    }
+    const li = mk('li', ok ? 'is-ok' : 'is-miss');
+    li.append(icon(ok ? 'i-check' : 'i-alert'), mk('span', '', ok ? n.nom : `${n.nom} : à ajouter`));
+    if (!ok) { const a = mk('a', '', 'Compléter'); a.href = `#${n.vue}`; a.dataset.view = n.vue; li.append(a); }
     needs.append(li);
   });
-  // Filtre par format
+  // Filtre des visuels par format
   const fmts = [...new Set(k.livrables.map((l) => l.format))];
-  const fbox = $('#kv-formats');
-  fbox.innerHTML = '';
-  if (fmts.length > 1) {
-    ['tous', ...fmts].forEach((f) => {
-      const c = document.createElement('button'); c.type = 'button'; c.className = 'chip';
-      c.textContent = f === 'tous' ? 'Tous' : PCT.FORMATS[f].label;
-      c.setAttribute('aria-pressed', String(kv.fmt === f));
-      c.addEventListener('click', () => {
-        kv.fmt = f;
-        const first = k.livrables.findIndex((l) => f === 'tous' || l.format === f);
-        if (f !== 'tous' && k.livrables[kv.step].format !== f) kv.step = first;
-        paintKit();
-      });
-      fbox.append(c);
-    });
-  }
-  // Étapes
+  const sel = $('#kv-fmt');
+  sel.innerHTML = '';
+  [['', 'Tous les formats'], ...fmts.map((f) => [f, PCT.FORMATS[f].label])].forEach(([v, t]) => { const o = mk('option', '', t); o.value = v; sel.append(o); });
+  sel.value = kv.fmt;
+  sel.closest('.dd').hidden = fmts.length < 2;
+  // Liste des visuels du kit, avec miniature
   const ol = $('#kv-steps');
   ol.innerHTML = '';
   k.livrables.forEach((l, i) => {
-    if (kv.fmt !== 'tous' && l.format !== kv.fmt) return;
-    const li = document.createElement('li');
-    const b = document.createElement('button'); b.type = 'button';
-    b.className = `step${i === kv.step ? ' is-on' : ''}`;
+    if (kv.fmt && l.format !== kv.fmt) return;
+    const li = mk('li');
+    const b = mk('button', `step${i === kv.step ? ' is-on' : ''}`);
+    b.type = 'button';
     b.setAttribute('aria-pressed', String(i === kv.step));
-    const n = document.createElement('span'); n.className = 'step__n'; n.textContent = i + 1;
-    const t = document.createElement('span'); t.className = 'step__t';
-    const tb = document.createElement('b'); tb.textContent = l.titre;
-    const ts = document.createElement('small'); ts.textContent = `${PCT.TPL[l.tpl].nom} · ${PCT.FORMATS[l.format].label} · ${l.quand}`;
-    t.append(tb, ts);
-    b.append(n, t);
+    const th = mk('span', `step__th step__th--${l.format}`); const cv = mk('canvas'); th.append(cv);
+    renderSample(cv, l.tpl, l.format, 0.07);
+    const t = mk('span', 'step__t');
+    t.append(mk('b', '', `${i + 1}. ${l.titre}`), mk('small', '', `${PCT.FORMATS[l.format].label} · ${l.quand}`));
+    b.append(th, t);
     const d = stepDone(k, i);
-    if (d) { const ok = document.createElement('span'); ok.className = 'step__done'; ok.textContent = `Fait le ${fmtDay(dayKey(d.createdAt))}`; b.append(ok); n.classList.add('is-done'); }
+    if (d) b.append(mk('span', 'pastille pastille--green', `Fait le ${fmtDay(dayKey(d.createdAt))}`));
     b.addEventListener('click', () => { kv.step = i; paintKit(); });
     li.append(b); ol.append(li);
   });
-  // Aperçu du visuel choisi, aux couleurs du club
+  // Onglets
+  $$('[data-kv-tab]').forEach((t) => { const on = t.dataset.kvTab === kv.tab; t.classList.toggle('is-on', on); t.setAttribute('aria-selected', String(on)); });
+  $('#kv-panel-preview').hidden = kv.tab !== 'preview';
+  $('#kv-panel-tips').hidden = kv.tab !== 'tips';
+  $('#kv-tips-n').textContent = `(${k.conseils.length})`;
+  const tips = $('#kv-tips');
+  tips.innerHTML = '';
+  k.conseils.forEach((c) => { const li = mk('li'); li.append(icon('i-sparkle'), mk('span', '', c)); tips.append(li); });
+  // Aperçu façon publication : avatar du club, visuel, légende prête à copier
   const l = k.livrables[kv.step];
-  const ex = PCT.sample(l.tpl, kitFor());
-  ex.v.format = l.format;
+  const av = $('#kv-av');
+  av.textContent = data.logo ? '' : initials(clubName());
+  av.style.backgroundImage = data.logo ? `url("${data.logo}")` : '';
+  av.classList.toggle('has-img', !!data.logo);
+  $('#kv-club').textContent = clubName();
+  $('#kv-when').textContent = `${PCT.FORMATS[l.format].label} · à publier : ${l.quand.toLowerCase()}`;
+  const media = $('#kitview .post__media');
+  media.dataset.format = l.format;
   const cv = $('#kv-canvas');
   cv.classList.remove('is-ready');
-  PCT.render(cv, ex.v, ex.club, 0.45).then(() => cv.classList.add('is-ready')).catch(() => {});
+  renderSample(cv, l.tpl, l.format, 0.5);
+  $('#kv-caption').textContent = (l.legende || '').replaceAll('{club}', clubName());
   const F = PCT.FORMATS[l.format];
-  $('#kv-meta').textContent = `${F.label} · ${F.ratio} · à publier : ${l.quand.toLowerCase()}`;
-  const go = $('#kv-go');
-  go.href = `editeur.html?type=${l.tpl}&format=${l.format}&campagne=${k.id}&etape=${kv.step}`;
-  go.textContent = stepDone(k, kv.step) ? 'Refaire ce visuel' : 'Créer ce visuel';
+  $('#kv-meta').textContent = `${PCT.TPL[l.tpl].nom} · ${F.label} ${F.ratio} · ${F.w} × ${F.h} px`;
+  const goBtn = $('#kv-go');
+  goBtn.href = `editeur.html?type=${l.tpl}&format=${l.format}&campagne=${k.id}&etape=${kv.step}`;
+  goBtn.textContent = stepDone(k, kv.step) ? 'Refaire ce visuel' : 'Créer ce visuel';
   const idx = KCK.KITS.indexOf(k);
   $('#kv-prev').disabled = idx === 0;
   $('#kv-next').disabled = idx === KCK.KITS.length - 1;
 }
-$('#kv-prev').addEventListener('click', () => { const i = KCK.KITS.findIndex((k) => k.id === kv.id); if (i > 0) { kv = { id: KCK.KITS[i - 1].id, step: 0, fmt: 'tous' }; paintKit(); } });
-$('#kv-next').addEventListener('click', () => { const i = KCK.KITS.findIndex((k) => k.id === kv.id); if (i < KCK.KITS.length - 1) { kv = { id: KCK.KITS[i + 1].id, step: 0, fmt: 'tous' }; paintKit(); } });
+$('#kv-fmt').addEventListener('change', (e) => {
+  kv.fmt = e.target.value;
+  const k = KCK.get(kv.id);
+  if (kv.fmt && k.livrables[kv.step].format !== kv.fmt) kv.step = k.livrables.findIndex((l) => l.format === kv.fmt);
+  paintKit();
+});
+$$('[data-kv-tab]').forEach((t) => t.addEventListener('click', () => { kv.tab = t.dataset.kvTab; paintKit(); t.focus(); }));
+const kvMove = (d) => { const i = KCK.KITS.findIndex((k) => k.id === kv.id) + d; if (i >= 0 && i < KCK.KITS.length) { kv = { ...kv, id: KCK.KITS[i].id, step: 0, fmt: '' }; paintKit(); } };
+$('#kv-prev').addEventListener('click', () => kvMove(-1));
+$('#kv-next').addEventListener('click', () => kvMove(1));
+$('#kv-copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('#kv-caption').textContent); UX.toast('Légende copiée.'); }
+  catch { UX.toast('Copie impossible : sélectionne le texte à la main.', true); }
+});
 
-/* ---------- Accueil : « C'est le moment » et la semaine à venir ---------- */
+/* ---------- Accueil : à publier cette semaine ---------- */
 function paintMoment() {
   const box = $('#moment');
   if (!box) return;
-  const k = KCK.duMois()[0] || KCK.get('organisation');
   const t = todayKey();
   const week = (data.visuals || []).filter((x) => x.planned && !x.published && x.planned <= addDays(t, 7))
-    .sort((a, b) => a.planned.localeCompare(b.planned)).slice(0, 3);
-  box.style.setProperty('--k', k.couleur);
-  box.innerHTML = `<div class="moment__kit"><p class="moment__tag"><svg aria-hidden="true"><use href="#i-sparkle"/></svg>C’est le moment</p><h2></h2><p class="moment__desc"></p><button class="pill pill--sm" type="button">Voir le kit</button></div><div class="moment__week"><p class="moment__h">À publier cette semaine</p><ul></ul></div>`;
-  box.querySelector('h2').textContent = k.nom;
-  box.querySelector('.moment__desc').textContent = k.accroche;
-  box.querySelector('.pill').addEventListener('click', () => openKit(k.id));
-  const ul = box.querySelector('ul');
+    .sort((a, b) => a.planned.localeCompare(b.planned)).slice(0, 4);
+  box.innerHTML = '';
+  const head = mk('div', 'panel__head panel__head--row');
+  const more = mk('a', 'more', 'Calendrier'); more.href = '#calendrier'; more.dataset.view = 'calendrier';
+  head.append(mk('h2', '', 'À publier cette semaine'), more);
+  box.append(head);
+  const ul = mk('ul', 'week');
   if (!week.length) {
-    const li = document.createElement('li'); li.className = 'moment__none';
-    li.innerHTML = 'Rien de prévu. <a href="#calendrier" data-view="calendrier">Ouvrir le calendrier</a>';
+    const li = mk('li', 'week__none', 'Rien de prévu. Donne une date à un visuel pour qu’il apparaisse ici.');
     ul.append(li);
   }
   week.forEach((vis) => {
     const st = statusOf(vis);
-    const li = document.createElement('li');
-    const b = document.createElement('button'); b.type = 'button';
-    const d = document.createElement('span'); d.className = `moment__d st-txt--${st.id}`; d.textContent = vis.planned === t ? 'Aujourd’hui' : vis.planned < t ? 'En retard' : fmtDay(vis.planned, { weekday: 'short', day: 'numeric' }).replace(/^./, (c) => c.toUpperCase());
-    const n = document.createElement('span'); n.textContent = visTitle(vis);
-    b.append(d, n);
+    const li = mk('li');
+    const b = mk('button'); b.type = 'button';
+    const label = vis.planned === t ? 'Aujourd’hui' : vis.planned < t ? 'En retard' : capFirst(fmtDay(vis.planned, { weekday: 'short', day: 'numeric' }));
+    b.append(mk('span', `week__d st-txt--${st.id}`, label), mk('span', 'week__t', visTitle(vis)));
     b.addEventListener('click', () => openPlan(vis));
     li.append(b); ul.append(li);
   });
+  box.append(ul);
   box.hidden = false;
 }
 
@@ -988,23 +1161,25 @@ $('#plan-clear').addEventListener('click', () => {
   const before = { planned: vis.planned, published: vis.published, publishedAt: vis.publishedAt };
   delete vis.planned; delete vis.published; delete vis.publishedAt;
   closeLayer($('#plan'));
-  paintLibrary(); paintMoment(); paintNotifs(); if (!$('#v-calendrier').hidden) paintCal();
+  repaintOrga();
   UX.undo('Retiré du calendrier.', {
     commit: () => KC.saveVisual(vis).catch(() => UX.toast('Enregistrement impossible. Réessaie.', true)),
-    restore: () => { Object.assign(vis, before); paintLibrary(); paintMoment(); paintNotifs(); if (!$('#v-calendrier').hidden) paintCal(); },
+    restore: () => { Object.assign(vis, before); repaintOrga(); },
   });
 });
 
-/* ---------- Calendrier : mois ou liste ---------- */
+/* ---------- Calendrier : mois, semaine ou liste ---------- */
 let calMode = 'mois';
 let calY = new Date().getFullYear();
 let calM = new Date().getMonth();
-const MOIS = (y, m) => new Date(y, m, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
-function calItem(vis) {
+let calW = (() => { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dayKey(d); })();
+const MOIS = (y, m) => capFirst(new Date(y, m, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }));
+function calItem(vis, long) {
   const st = statusOf(vis);
-  const b = document.createElement('button');
-  b.type = 'button'; b.className = `ev ev--${st.id}`;
-  b.textContent = visTitle(vis);
+  const b = mk('button', `ev ev--${st.id}${long ? ' ev--long' : ''}`);
+  b.type = 'button';
+  if (long) b.append(mk('b', '', visTitle(vis)), mk('small', '', `${visKind(vis)} · ${st.nom}`));
+  else b.textContent = visTitle(vis);
   b.title = `${visKind(vis)} · ${st.nom}`;
   b.setAttribute('aria-label', `${visTitle(vis)}, ${visKind(vis)}, ${st.nom}`);
   b.addEventListener('click', () => openPlan(vis));
@@ -1012,23 +1187,22 @@ function calItem(vis) {
 }
 function paintCal() {
   $$('[data-cal-mode]').forEach((b) => { const on = b.dataset.calMode === calMode; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', String(on)); });
-  $('#cal-month').hidden = calMode !== 'mois';
+  $('#cal-month').hidden = calMode === 'liste';
   $('#cal-list').hidden = calMode !== 'liste';
-  // Les kits suggérés pour le mois affiché
+  $('#cal-today').textContent = calMode === 'semaine' ? 'Cette semaine' : 'Aujourd’hui';
+  $('#cal-prev').setAttribute('aria-label', calMode === 'semaine' ? 'Semaine précédente' : 'Mois précédent');
+  $('#cal-next').setAttribute('aria-label', calMode === 'semaine' ? 'Semaine suivante' : 'Mois suivant');
+  // Temps forts : les kits conseillés pour le mois affiché
   const mbox = $('#cal-moment');
   mbox.innerHTML = '';
-  const shownM = calMode === 'mois' ? calM : new Date().getMonth();
+  const shownM = calMode === 'mois' ? calM : calMode === 'semaine' ? fromKey(calW).getMonth() : new Date().getMonth();
   const ks = KCK.duMois(shownM);
   if (ks.length) {
-    const p = document.createElement('p'); p.className = 'cal-moment__h';
-    p.textContent = `Temps forts de ${new Date(2000, shownM, 1).toLocaleDateString('fr-FR', { month: 'long' })}`;
-    mbox.append(p);
+    mbox.append(mk('p', 'cal-moment__h', `Temps forts de ${new Date(2000, shownM, 1).toLocaleDateString('fr-FR', { month: 'long' })}`));
     ks.forEach((k) => {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'kchip';
+      const b = mk('button', 'kchip'); b.type = 'button';
       b.style.setProperty('--k', k.couleur);
-      b.innerHTML = '<i></i><b></b><span></span>';
-      b.querySelector('b').textContent = k.nom;
-      b.querySelector('span').textContent = fmtSummary(k);
+      b.append(mk('i'), mk('b', '', k.nom), mk('span', '', fmtSummary(k)));
       b.addEventListener('click', () => openKit(k.id));
       mbox.append(b);
     });
@@ -1037,11 +1211,12 @@ function paintCal() {
   const byDay = {};
   list.forEach((vis) => { const d = calDay(vis); if (d) (byDay[d] = byDay[d] || []).push(vis); });
   const t = todayKey();
+  const grid = $('#cal-grid');
   if (calMode === 'mois') {
-    $('#cal-title').textContent = MOIS(calY, calM).replace(/^./, (c) => c.toUpperCase());
-    const grid = $('#cal-grid');
+    grid.className = 'cal__grid';
+    $('#cal-title').textContent = MOIS(calY, calM);
     grid.innerHTML = '';
-    ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'].forEach((d) => { const h = document.createElement('span'); h.className = 'cal__dow'; h.textContent = d; grid.append(h); });
+    ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'].forEach((d) => grid.append(mk('span', 'cal__dow', d)));
     const first = new Date(calY, calM, 1);
     const shift = (first.getDay() + 6) % 7; // semaine qui commence le lundi
     const days = new Date(calY, calM + 1, 0).getDate();
@@ -1049,48 +1224,56 @@ function paintCal() {
     for (let c = 0; c < cells; c++) {
       const date = new Date(calY, calM, c - shift + 1);
       const k = dayKey(date);
-      const cell = document.createElement('div');
-      cell.className = 'cal__day';
+      const cell = mk('div', 'cal__day');
       if (date.getMonth() !== calM) cell.classList.add('is-out');
       if (k === t) cell.classList.add('is-today');
-      const n = document.createElement('span'); n.className = 'cal__n'; n.textContent = date.getDate();
+      const n = mk('span', 'cal__n', date.getDate());
       if (k === t) n.setAttribute('aria-label', `${date.getDate()}, aujourd’hui`);
       cell.append(n);
       const evs = byDay[k] || [];
       evs.slice(0, 3).forEach((vis) => cell.append(calItem(vis)));
       if (evs.length > 3) {
-        const more = document.createElement('button'); more.type = 'button'; more.className = 'ev ev--more';
-        more.textContent = `+ ${evs.length - 3} autres`;
-        more.addEventListener('click', () => { calMode = 'liste'; paintCal(); });
+        const more = mk('button', 'ev ev--more', `+ ${evs.length - 3} autres`); more.type = 'button';
+        more.addEventListener('click', () => { calW = addDays(k, -((date.getDay() + 6) % 7)); calMode = 'semaine'; paintCal(); });
         cell.append(more);
       }
       grid.append(cell);
+    }
+  } else if (calMode === 'semaine') {
+    grid.className = 'cal__grid cal__grid--week';
+    const end = addDays(calW, 6);
+    $('#cal-title').textContent = `Du ${fmtDay(calW)} au ${fmtDay(end, { day: 'numeric', month: 'short', year: 'numeric' })}`;
+    grid.innerHTML = '';
+    for (let i = 0; i < 7; i++) {
+      const k = addDays(calW, i);
+      const col = mk('div', `cal__col${k === t ? ' is-today' : ''}`);
+      const h = mk('p', 'cal__colh');
+      h.append(mk('span', '', fromKey(k).toLocaleDateString('fr-FR', { weekday: 'short' })), mk('b', 'cal__n', fromKey(k).getDate()));
+      col.append(h);
+      const evs = byDay[k] || [];
+      evs.forEach((vis) => col.append(calItem(vis, true)));
+      if (!evs.length) col.append(mk('span', 'cal__free', '—'));
+      grid.append(col);
     }
   } else {
     const box = $('#cal-list');
     box.innerHTML = '';
     const section = (titre, items, empty, withPlan) => {
-      const sec = document.createElement('section'); sec.className = 'panel clist';
-      const h = document.createElement('h2'); h.textContent = titre;
-      const c = document.createElement('span'); c.className = 'muted-n'; c.textContent = items.length; h.append(c);
+      const sec = mk('section', 'panel clist');
+      const h = mk('h2', '', titre); h.append(mk('span', 'muted-n', items.length));
       sec.append(h);
-      const ul = document.createElement('ul');
-      if (!items.length) { const li = document.createElement('li'); li.className = 'clist__empty'; li.textContent = empty; ul.append(li); }
+      const ul = mk('ul');
+      if (!items.length) ul.append(mk('li', 'clist__empty', empty));
       items.forEach((vis) => {
         const st = statusOf(vis);
-        const li = document.createElement('li');
-        const d = document.createElement('span'); d.className = 'clist__d';
-        d.textContent = calDay(vis) ? fmtDay(calDay(vis), { weekday: 'short', day: 'numeric', month: 'short' }) : '—';
-        const tt = document.createElement('span'); tt.className = 'clist__t';
-        const b = document.createElement('b'); b.textContent = visTitle(vis);
-        const s = document.createElement('small'); s.textContent = [visKind(vis), kitOf(vis)?.nom].filter(Boolean).join(' · ');
-        tt.append(b, s);
-        const badge = document.createElement('span'); badge.className = `st-badge st-badge--${st.id}`; badge.textContent = st.nom;
-        const act = document.createElement('button'); act.type = 'button'; act.className = 'pill pill--line pill--sm';
-        act.textContent = withPlan ? 'Prévoir' : 'Modifier';
+        const li = mk('li');
+        const d = mk('span', 'clist__d', calDay(vis) ? capFirst(fmtDay(calDay(vis), { weekday: 'short', day: 'numeric', month: 'short' })) : '—');
+        const tt = mk('span', 'clist__t');
+        tt.append(mk('b', '', visTitle(vis)), mk('small', '', [visKind(vis), kitOf(vis)?.nom].filter(Boolean).join(' · ')));
+        const act = mk('button', 'btn-line btn-line--sm', withPlan ? 'Prévoir' : 'Modifier'); act.type = 'button';
         act.setAttribute('aria-label', `${act.textContent} « ${visTitle(vis)} »`);
         act.addEventListener('click', () => openPlan(vis));
-        li.append(d, tt, badge, act);
+        li.append(d, tt, mk('span', `st-badge st-badge--${st.id}`, st.nom), act);
         ul.append(li);
       });
       sec.append(ul);
@@ -1106,12 +1289,16 @@ function paintCal() {
     section('Publiés récemment', done, 'Quand tu as publié un visuel, marque-le comme publié pour garder l’historique.', false);
   }
 }
-$('#cal-prev').addEventListener('click', () => { calM--; if (calM < 0) { calM = 11; calY--; } paintCal(); });
-$('#cal-next').addEventListener('click', () => { calM++; if (calM > 11) { calM = 0; calY++; } paintCal(); });
-$('#cal-today').addEventListener('click', () => { calY = new Date().getFullYear(); calM = new Date().getMonth(); paintCal(); });
+$('#cal-prev').addEventListener('click', () => { if (calMode === 'semaine') calW = addDays(calW, -7); else { calM--; if (calM < 0) { calM = 11; calY--; } } paintCal(); });
+$('#cal-next').addEventListener('click', () => { if (calMode === 'semaine') calW = addDays(calW, 7); else { calM++; if (calM > 11) { calM = 0; calY++; } } paintCal(); });
+$('#cal-today').addEventListener('click', () => {
+  const d = new Date(); calY = d.getFullYear(); calM = d.getMonth();
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); calW = dayKey(d);
+  paintCal();
+});
 $$('[data-cal-mode]').forEach((b) => b.addEventListener('click', () => { calMode = b.dataset.calMode; paintCal(); }));
 
-/* ---------- Mes visuels : recherche et filtres, gardés dans l'adresse ---------- */
+/* ---------- Mes visuels : onglets de statut, filtres gardés dans l'adresse, export ---------- */
 const STATUTS = [
   { id: 'tous', nom: 'Tous', ok: () => true },
   { id: 'brouillons', nom: 'Brouillons', ok: (s) => s === 'draft' },
@@ -1120,52 +1307,193 @@ const STATUTS = [
   { id: 'publies', nom: 'Publiés', ok: (s) => s === 'pub' },
 ];
 const qs = new URLSearchParams(location.search);
-let fQ = qs.get('q') || '';
-let fS = STATUTS.some((x) => x.id === qs.get('statut')) ? qs.get('statut') : 'tous';
-$('#vis-q').value = fQ;
+const visF = {
+  q: qs.get('q') || '',
+  s: STATUTS.some((x) => x.id === qs.get('statut')) ? qs.get('statut') : 'tous',
+  fmt: ['post', 'story', 'facebook'].includes(qs.get('format')) ? qs.get('format') : '',
+  per: ['30', '90', '365'].includes(qs.get('periode')) ? qs.get('periode') : '',
+};
+$('#vis-q').value = visF.q; $('#vis-fmt').value = visF.fmt; $('#vis-per').value = visF.per;
 function keepFilters() {
   const u = new URL(location.href);
-  if (fQ) u.searchParams.set('q', fQ); else u.searchParams.delete('q');
-  if (fS !== 'tous') u.searchParams.set('statut', fS); else u.searchParams.delete('statut');
+  [['q', visF.q], ['statut', visF.s === 'tous' ? '' : visF.s], ['format', visF.fmt], ['periode', visF.per]]
+    .forEach(([k, v]) => { if (v) u.searchParams.set(k, v); else u.searchParams.delete(k); });
   history.replaceState(null, '', u);
 }
-const norm = (x) => (x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const visBase = (vis) => {
+  if (visF.q && !matchAll([visTitle(vis), visKind(vis), kitOf(vis)?.nom].join(' '), visF.q)) return false;
+  if (visF.fmt && (vis.format || 'post') !== visF.fmt) return false;
+  if (visF.per && new Date(vis.updatedAt || vis.createdAt).getTime() < Date.now() - Number(visF.per) * 864e5) return false;
+  return true;
+};
+let shownVis = [];
 function applyFilters() {
   const cards = [...$('#lib').children].filter((c) => c._vis);
   const counts = Object.fromEntries(STATUTS.map((x) => [x.id, 0]));
-  const words = norm(fQ).split(/\s+/).filter(Boolean);
-  let shown = 0;
+  shownVis = [];
   cards.forEach((c) => {
     const vis = c._vis;
     const st = statusOf(vis).id;
-    const hay = norm([visTitle(vis), visKind(vis), kitOf(vis)?.nom].join(' '));
-    const match = words.every((w) => hay.includes(w));
-    STATUTS.forEach((x) => { if (match && x.ok(st)) counts[x.id]++; });
-    const on = match && STATUTS.find((x) => x.id === fS).ok(st);
+    const base = visBase(vis);
+    STATUTS.forEach((x) => { if (base && x.ok(st)) counts[x.id]++; });
+    const on = base && STATUTS.find((x) => x.id === visF.s).ok(st);
     c.hidden = !on;
-    if (on) shown++;
+    if (on) shownVis.push(vis);
   });
   const box = $('#vis-status');
   box.innerHTML = '';
   STATUTS.forEach((x) => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip';
-    b.append(x.nom);
-    const n = document.createElement('small'); n.textContent = counts[x.id]; b.append(n);
-    b.setAttribute('aria-pressed', String(x.id === fS));
-    b.addEventListener('click', () => { fS = x.id; keepFilters(); applyFilters(); });
+    const b = mk('button', `tab${x.id === visF.s ? ' is-on' : ''}`, x.nom);
+    b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(x.id === visF.s));
+    b.append(mk('small', '', ` ${counts[x.id]}`));
+    b.addEventListener('click', () => { visF.s = x.id; keepFilters(); applyFilters(); });
     box.append(b);
   });
-  const active = (fQ ? 1 : 0) + (fS !== 'tous' ? 1 : 0);
-  $('#vis-count').textContent = cards.length ? `${shown} visuel${shown > 1 ? 's' : ''}${active ? ` sur ${cards.length}` : ''}` : '';
+  const active = Boolean(visF.q || visF.fmt || visF.per);
+  $('#vis-count').textContent = cards.length ? plural(shownVis.length, 'visuel') : '';
   $('#vis-reset').hidden = !active;
-  $('#lib-none').hidden = !(cards.length && !shown);
+  $('#vis-export').disabled = !shownVis.length;
+  $('#lib-none').hidden = !(cards.length && !shownVis.length);
+  $('#vis-status').hidden = !cards.length;
 }
 let qT;
-$('#vis-q').addEventListener('input', (e) => { clearTimeout(qT); qT = setTimeout(() => { fQ = e.target.value.trim(); keepFilters(); applyFilters(); }, 150); });
+$('#vis-q').addEventListener('input', (e) => { clearTimeout(qT); qT = setTimeout(() => { visF.q = e.target.value.trim(); keepFilters(); applyFilters(); }, 150); });
+$('#vis-fmt').addEventListener('change', (e) => { visF.fmt = e.target.value; keepFilters(); applyFilters(); });
+$('#vis-per').addEventListener('change', (e) => { visF.per = e.target.value; keepFilters(); applyFilters(); });
 document.addEventListener('click', (e) => {
   if (!e.target.closest('#vis-reset, [data-vis-reset]')) return;
-  fQ = ''; fS = 'tous'; $('#vis-q').value = ''; keepFilters(); applyFilters();
+  Object.assign(visF, { q: '', s: 'tous', fmt: '', per: '' });
+  $('#vis-q').value = ''; $('#vis-fmt').value = ''; $('#vis-per').value = '';
+  keepFilters(); applyFilters();
 });
+// Export de la liste affichée (tableur) : titre, modèle, format, statut, dates
+$('#vis-export').addEventListener('click', () => {
+  const cell = (x) => `"${String(x ?? '').replace(/"/g, '""')}"`;
+  const rows = [['Titre', 'Modèle', 'Format', 'Statut', 'Date prévue', 'Créé le', 'Kit']];
+  shownVis.forEach((v) => rows.push([visTitle(v), visKind(v), PCT.FORMATS[v.format || 'post'].label, statusOf(v).nom, v.planned || '', dayKey(v.createdAt || Date.now()), kitOf(v)?.nom || '']));
+  const blob = new Blob(['﻿' + rows.map((r) => r.map(cell).join(';')).join('\n')], { type: 'text/csv;charset=utf-8' });
+  const a = mk('a'); a.href = URL.createObjectURL(blob); a.download = `kitclub-visuels-${todayKey()}.csv`;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  UX.toast(`${plural(shownVis.length, 'visuel')} exporté${shownVis.length > 1 ? 's' : ''}.`);
+});
+
+/* ---------- Médiathèque : dossiers, sélection, guides partagés ---------- */
+const RESSOURCES = [
+  { t: 'Communication d’un club cycliste', d: 'Quoi publier toute la saison : calendrier, idées de posts, partenaires, droit à l’image.', href: 'communication-club-cycliste.html' },
+  { t: 'Publier les résultats sur Instagram', d: 'Où trouver le classement, repérer les coureurs du club, créer le visuel.', href: 'resultats-course-velo-instagram.html' },
+  { t: 'Le visuel podium', d: 'Les trois premiers mis en page automatiquement, aux couleurs du club.', href: 'visuel-podium-cyclisme.html' },
+  { t: 'L’affiche de ta course', d: 'Affiche, engagés et résultats par catégorie quand le club organise.', href: 'affiche-course-cycliste.html' },
+  { t: 'Où trouver tes résultats', d: 'Les sites où copier les classements, en un coup d’œil.', href: 'apercu.html#ressources' },
+];
+const DAM_NOM = { photos: 'Photos de course', logos: 'Logos des partenaires', ressources: 'Guides KitClub' };
+let damFolder = 'photos';
+let photosList = null;
+const damSel = new Set();
+async function paintPhotos() {
+  try { photosList = await PCPhotos.list('photo'); } catch { photosList = []; }
+  photoCount = photosList.length;
+  paintModules();
+  renderDam();
+}
+function damItems() {
+  if (damFolder === 'photos') {
+    const per = Number($('#dam-per').value || 0);
+    return (photosList || []).filter((p) => !per || !p.created_at || new Date(p.created_at).getTime() > Date.now() - per * 864e5)
+      .map((p) => ({ id: p.id, date: p.created_at, src: () => PCPhotos.thumb(p), remove: () => PCPhotos.remove(p.id) }));
+  }
+  return (data.partnerLogos || []).map((id) => ({ id, logo: true, src: () => PCPhotos.url(id), remove: () => PCPhotos.remove(id) }));
+}
+function renderDam() {
+  $$('.dam__node').forEach((n) => { const on = n.dataset.dam === damFolder; n.classList.toggle('is-on', on); if (on) n.setAttribute('aria-current', 'true'); else n.removeAttribute('aria-current'); });
+  $('#dam-n-photos').textContent = photosList ? photosList.length : '';
+  $('#dam-n-logos').textContent = (data.partnerLogos || []).length;
+  $('#dam-where').textContent = DAM_NOM[damFolder];
+  const res = damFolder === 'ressources';
+  ['#dam-selwrap', '#dam-del', '#dam-import'].forEach((s) => { $(s).hidden = res; });
+  $('#dam-perwrap').hidden = damFolder !== 'photos';
+  $('#dam-import-txt').textContent = damFolder === 'logos' ? 'Importer des logos' : 'Importer des photos';
+  $('#res-grid').hidden = !res;
+  const grid = $('#photos-grid');
+  damSel.clear();
+  if (res) {
+    grid.hidden = true; $('#photos-empty').hidden = true;
+    const rg = $('#res-grid');
+    rg.innerHTML = '';
+    RESSOURCES.forEach((r) => {
+      const a = mk('a', 'res');
+      a.href = r.href; a.target = '_blank'; a.rel = 'noopener';
+      const ic = mk('span', 'res__ic'); ic.append(icon('i-book'));
+      const tag = mk('span', 'pastille'); tag.append(icon('i-lock'), document.createTextNode(' KitClub · lecture seule'));
+      a.append(ic, mk('b', '', r.t), mk('span', 'res__d', r.d), tag);
+      rg.append(a);
+    });
+    damSelPaint();
+    return;
+  }
+  grid.hidden = false;
+  grid.removeAttribute('aria-busy');
+  grid.innerHTML = '';
+  const items = photosList ? damItems() : [];
+  items.forEach((it) => {
+    const fig = mk('figure', `asset${it.logo ? ' asset--logo' : ''}`);
+    fig.dataset.id = it.id;
+    const pick = mk('label', 'asset__pick');
+    const cb = mk('input'); cb.type = 'checkbox';
+    cb.setAttribute('aria-label', it.logo ? 'Sélectionner ce logo' : 'Sélectionner cette photo');
+    cb.addEventListener('change', () => { if (cb.checked) damSel.add(it.id); else damSel.delete(it.id); fig.classList.toggle('is-sel', cb.checked); damSelPaint(); });
+    pick.append(cb);
+    const th = mk('span', 'asset__th');
+    const img = mk('img'); img.alt = ''; img.loading = 'lazy';
+    it.src().then((u) => { if (u) img.src = u; });
+    th.append(img);
+    const cap = mk('figcaption', '', it.logo ? 'Logo partenaire' : it.date ? `Ajoutée le ${fmtDay(dayKey(it.date))}` : 'Photo');
+    fig.append(pick, th, cap);
+    grid.append(fig);
+  });
+  const empty = !items.length && photosList;
+  $('#photos-empty').hidden = !empty;
+  $('#photos-empty-txt').textContent = damFolder === 'logos'
+    ? 'Aucun logo de partenaire. Ajoute-les ici : ils apparaissent dans le modèle « Partenaires ».'
+    : $('#dam-per').value ? 'Aucune photo sur cette période.' : 'Aucune photo pour l’instant. Ajoute tes photos de course et les portraits de tes coureurs : tu les retrouveras dans l’éditeur.';
+  $('#dam-first').textContent = damFolder === 'logos' ? 'Importer mes premiers logos' : 'Importer mes premières photos';
+  $('#dam-first').hidden = damFolder === 'photos' && !!$('#dam-per').value;
+  damSelPaint();
+  UX.cascade(grid);
+}
+function damSelPaint() {
+  const n = damSel.size;
+  const total = $$('#photos-grid .asset:not([hidden])').length;
+  const del = $('#dam-del');
+  del.disabled = !n;
+  del.lastChild.textContent = `Supprimer (${n})`;
+  const all = $('#dam-all');
+  all.checked = n > 0 && n === total;
+  all.indeterminate = n > 0 && n < total;
+  all.disabled = !total;
+}
+$('#dam-all').addEventListener('change', (e) => {
+  $$('#photos-grid .asset:not([hidden]) input').forEach((cb) => { if (cb.checked !== e.target.checked) { cb.checked = e.target.checked; cb.dispatchEvent(new Event('change')); } });
+});
+$('#dam-del').addEventListener('click', () => {
+  const ids = [...damSel];
+  const items = damItems().filter((it) => ids.includes(it.id));
+  const figs = ids.map((id) => $(`#photos-grid .asset[data-id="${CSS.escape(String(id))}"]`)).filter(Boolean);
+  figs.forEach((f) => { f.hidden = true; });
+  damSel.clear(); damSelPaint();
+  const logos = damFolder === 'logos';
+  const before = [...(data.partnerLogos || [])];
+  if (logos) { data.partnerLogos = data.partnerLogos.filter((x) => !ids.includes(x)); save(); paintLogos(); }
+  UX.undo(`${ids.length} ${logos ? 'logo' : 'photo'}${ids.length > 1 ? 's' : ''} supprimé${logos ? '' : 'e'}${ids.length > 1 ? 's' : ''}.`, {
+    commit: async () => { for (const it of items) { try { await it.remove(); } catch (err) { console.error(err); } } paintPhotos(); },
+    restore: () => { figs.forEach((f) => { f.hidden = false; f.classList.remove('is-sel'); f.querySelector('input').checked = false; }); if (logos) { data.partnerLogos = before; save(); paintLogos(); renderDam(); } },
+  });
+});
+$$('.dam__node').forEach((n) => n.addEventListener('click', () => { damFolder = n.dataset.dam; renderDam(); }));
+$('#dam-per').addEventListener('change', renderDam);
+// « Importer » : photos dans la médiathèque, ou logos des partenaires selon le dossier ouvert
+$('#dam-import').addEventListener('click', (e) => { if (damFolder === 'logos') { e.preventDefault(); $('#logo-files').click(); } });
+$('#dam-first').addEventListener('click', () => { if (damFolder === 'logos') $('#logo-files').click(); else $('#ph-file').click(); });
 
 /* ---------- Notifications : calculées à partir de l'état du club, sans action automatique ---------- */
 const READ_KEY = `kc-lus-${data.clubId || 'club'}`;
@@ -1196,15 +1524,16 @@ function paintNotifs() {
   $$('[data-notifs]').forEach((b) => b.setAttribute('aria-label', unread ? `Notifications, ${unread} non lue${unread > 1 ? 's' : ''}` : 'Notifications'));
   const ul = $('#notifs-list');
   ul.innerHTML = '';
-  if (!list.length) { const li = document.createElement('li'); li.className = 'notifs__empty'; li.textContent = 'Rien de neuf pour l’instant.'; ul.append(li); }
+  if (!list.length) ul.append(mk('li', 'notifs__empty', 'Rien de neuf pour l’instant.'));
   list.forEach((n) => {
-    const li = document.createElement('li');
-    const b = document.createElement('button'); b.type = 'button';
-    b.className = `notif${read.has(n.id) ? '' : ' is-new'}`; b.dataset.m = n.m;
-    b.innerHTML = `<span class="notif__ic"><svg aria-hidden="true"><use href="#${n.ic}"/></svg></span><span class="notif__txt"><b></b><span></span></span>`;
-    b.querySelector('b').textContent = n.t;
-    b.querySelector('.notif__txt span').textContent = n.d;
-    if (!read.has(n.id)) { const s = document.createElement('span'); s.className = 'sr'; s.textContent = ' (non lue)'; b.querySelector('b').append(s); }
+    const li = mk('li');
+    const b = mk('button', `notif${read.has(n.id) ? '' : ' is-new'}`); b.type = 'button'; b.dataset.m = n.m;
+    const ic = mk('span', 'notif__ic'); ic.append(icon(n.ic));
+    const tx = mk('span', 'notif__txt');
+    const tb = mk('b', '', n.t);
+    if (!read.has(n.id)) tb.append(mk('span', 'sr', ' (non lue)'));
+    tx.append(tb, mk('span', '', n.d));
+    b.append(ic, tx);
     b.addEventListener('click', () => {
       markRead([n.id]);
       closeLayer($('#notifs'));
@@ -1225,7 +1554,7 @@ document.addEventListener('click', (e) => {
 });
 $('#notifs-all').addEventListener('click', () => { markRead(notifList().map((n) => n.id)); paintNotifs(); $('#notifs .modal__x').focus(); });
 
-function paintAll() { paintClub(); paintHome(); paintRiders(); paintSponsors(); paintLibrary(); paintPlan(); paintKinds(); paintPhotos(); paintLogos(); paintTeam(); paintNotifs(); if (!$('#v-calendrier').hidden) paintCal(); }
+function paintAll() { paintClub(); paintHome(); paintRiders(); paintSponsors(); paintLibrary(); paintPlan(); paintKinds(); paintPhotos(); paintLogos(); paintTeam(); paintNotifs(); paintMe(); paintModules(); paintReco(); if (!$('#v-calendrier').hidden) paintCal(); }
 paintAll();
 document.body.classList.remove('is-booting');
 go(location.hash.slice(1) || 'accueil');

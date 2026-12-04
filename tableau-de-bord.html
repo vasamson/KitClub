@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="fonts/titres.css?v=1">
   <link rel="stylesheet" href="styles.css?v=25">
-  <link rel="stylesheet" href="app.css?v=33">
+  <link rel="stylesheet" href="app.css?v=35">
 </head>
 <body class="app-body is-booting">
 
@@ -50,54 +50,85 @@
     <symbol id="i-chevl" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
     <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
     <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-media" viewBox="0 0 24 24"><circle cx="7" cy="7" r="3.5"/><path d="m14 3.5 7 7M21 3.5l-7 7"/><path d="M7 13.5 3 20.5h8z"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.9M12 17v.01"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M4 20h16"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
   </defs>
 </svg>
 
 <div class="app">
 
-  <!-- BARRE LATÉRALE -->
-  <aside class="side" id="side" aria-label="Navigation">
+  <!-- BARRE D'ICÔNES (libellé sous chaque icône) -->
+  <aside class="side rail" id="side" aria-label="Navigation">
     <button class="icon-btn side__close" type="button" data-side-close aria-label="Fermer le menu"><svg><use href="#i-x"/></svg></button>
-    <a href="index.html" class="side__brand" title="Retour au site">KitClub</a>
-    <div class="side__club">
-      <span class="side__logo" id="side-logo" aria-hidden="true"></span>
-      <div><p class="side__name" id="side-club" data-sk>Mon club</p><p class="side__plan" id="side-plan" data-sk>Forfait Découverte</p></div>
-    </div>
-    <button class="pill side__create" type="button" data-create><svg><use href="#i-plus"/></svg>Créer</button>
-    <nav class="side__nav" aria-label="Sections">
-      <a href="#accueil" data-view="accueil" data-m="home"><svg><use href="#i-home"/></svg>Accueil</a>
-      <a href="#kits" data-view="kits" data-m="kits"><svg><use href="#i-layers"/></svg>Kits de campagne</a>
-      <a href="#nouveau" data-view="nouveau" data-m="tpl"><svg><use href="#i-new"/></svg>Modèles</a>
-      <a href="#calendrier" data-view="calendrier" data-m="cal"><svg><use href="#i-cal"/></svg>Calendrier</a>
-      <a href="#visuels" data-view="visuels" data-m="vis"><svg><use href="#i-grid"/></svg>Mes visuels</a>
-      <a href="#photos" data-view="photos" data-m="pho"><svg><use href="#i-upload"/></svg>Photothèque</a>
-      <p class="side__label">Club</p>
-      <a href="#effectif" data-view="effectif"><svg><use href="#i-users"/></svg>Effectif</a>
-      <a href="#kit" data-view="kit"><svg><use href="#i-palette"/></svg>Kit du club</a>
-      <a href="#equipe" data-view="equipe"><svg><use href="#i-team"/></svg>Équipe</a>
-      <p class="side__label">Compte</p>
-      <button type="button" class="side__bell" data-notifs aria-haspopup="dialog"><svg><use href="#i-bell"/></svg>Notifications<span class="badge" data-unread hidden></span></button>
-      <a href="#abonnement" data-view="abonnement"><svg><use href="#i-card"/></svg>Abonnement</a>
-      <a href="mailto:contact@kitclub.fr"><svg><use href="#i-mail"/></svg>Aide et contact</a>
+    <a href="#kit" data-view="kit" class="rail__club" title="Kit du club"><span class="side__logo" id="side-logo" aria-hidden="true"></span><span class="rail__name" id="side-club" data-sk>Mon club</span></a>
+    <button class="rail__create" type="button" data-create><svg aria-hidden="true"><use href="#i-plus"/></svg><span>Créer</span></button>
+    <nav class="side__nav rail__nav" aria-label="Sections">
+      <a href="#accueil" data-view="accueil" data-m="home"><svg aria-hidden="true"><use href="#i-home"/></svg><span>Accueil</span></a>
+      <a href="#kits" data-view="kits" data-m="kits"><svg aria-hidden="true"><use href="#i-layers"/></svg><span>Kits</span></a>
+      <a href="#nouveau" data-view="nouveau" data-m="tpl"><svg aria-hidden="true"><use href="#i-new"/></svg><span>Modèles</span></a>
+      <a href="#visuels" data-view="visuels" data-m="vis"><svg aria-hidden="true"><use href="#i-grid"/></svg><span>Visuels</span></a>
+      <a href="#photos" data-view="photos" data-m="pho"><svg aria-hidden="true"><use href="#i-media"/></svg><span>Médiathèque</span></a>
+      <a href="#effectif" data-view="effectif" data-m="club"><svg aria-hidden="true"><use href="#i-users"/></svg><span>Effectif</span></a>
+      <a href="#kit" data-view="kit" data-m="kitc"><svg aria-hidden="true"><use href="#i-palette"/></svg><span>Kit club</span></a>
     </nav>
-    <a href="index.html" class="side__out" id="logout"><svg><use href="#i-logout"/></svg>Se déconnecter</a>
+    <nav class="side__nav rail__nav rail__nav--tools" aria-label="Outils">
+      <a href="#calendrier" data-view="calendrier" data-m="cal"><svg aria-hidden="true"><use href="#i-cal"/></svg><span>Calendrier</span></a>
+      <button type="button" class="rail__btn" data-notifs aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-bell"/></svg><span>Alertes</span><span class="badge" data-unread hidden></span></button>
+      <button type="button" class="rail__btn" data-help aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-help"/></svg><span>Aide</span></button>
+    </nav>
+    <div class="rail__me">
+      <button type="button" class="rail__avatar" id="me-btn" aria-haspopup="true" aria-expanded="false" aria-controls="me-menu"><span id="me-initials" aria-hidden="true">?</span><span class="sr">Mon compte</span></button>
+      <div class="menu" id="me-menu" hidden>
+        <div class="menu__head"><b id="me-name">Mon compte</b><span id="side-plan" data-sk>Forfait Découverte</span></div>
+        <a href="#equipe" data-view="equipe"><svg aria-hidden="true"><use href="#i-team"/></svg>Équipe</a>
+        <a href="#abonnement" data-view="abonnement"><svg aria-hidden="true"><use href="#i-card"/></svg>Abonnement</a>
+        <a href="#kit" data-view="kit"><svg aria-hidden="true"><use href="#i-palette"/></svg>Kit du club</a>
+        <a href="index.html" id="logout" class="menu__out"><svg aria-hidden="true"><use href="#i-logout"/></svg>Se déconnecter</a>
+      </div>
+    </div>
   </aside>
 
   <main class="main">
 
     <!-- ACCUEIL -->
-    <section class="view" id="v-accueil" data-title="Accueil">
-      <header class="vhead">
-        <div>
-          <p class="vhead__kicker" id="today"></p>
-          <h1 class="vhead__title">Bonjour<span id="hello-name"></span>.</h1>
+    <section class="view view--hub" id="v-accueil" data-title="Accueil">
+      <div class="hub">
+        <p class="hub__hello">Bonjour<span id="hello-name"></span> · <span id="today"></span></p>
+        <h1 class="hub__title">Qu’est-ce que le club raconte cette semaine&nbsp;?</h1>
+        <p class="hub__sub">Choisis un kit ou un modèle : il sort aux couleurs du club, prêt pour Instagram et Facebook.</p>
+        <div class="hub__search" role="search">
+          <svg aria-hidden="true"><use href="#i-search"/></svg>
+          <label class="sr" for="hub-q">Rechercher un kit, un modèle ou un visuel</label>
+          <input type="search" id="hub-q" placeholder="Rechercher un kit, un modèle, un visuel…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hub-results" aria-autocomplete="list">
+          <ul class="hub__results" id="hub-results" role="listbox" aria-label="Résultats" hidden></ul>
         </div>
-        <button class="pill" data-create>Créer</button>
-      </header>
+        <div class="hub__filters">
+          <label class="dd"><span class="sr">Filtrer par format</span><select id="hub-fmt"><option value="">Filtrer par format</option><option value="post">Post Instagram</option><option value="story">Story</option><option value="facebook">Facebook</option></select></label>
+          <label class="dd"><span class="sr">Filtrer par catégorie</span><select id="hub-cat"><option value="">Filtrer par catégorie</option></select></label>
+          <label class="dd"><span class="sr">Filtrer par période</span><select id="hub-per"><option value="">Filtrer par période</option><option value="now">Ce mois-ci</option><option value="all">Toute l’année</option></select></label>
+        </div>
+      </div>
 
+      <h2 class="sec-title">Explorer par module</h2>
+      <div class="modules" id="modules"></div>
+
+      <div class="sec-head">
+        <h2 class="sec-title" id="reco-title">Recommandés pour le club</h2>
+        <div class="sec-nav"><button class="icon-btn icon-btn--soft" type="button" id="reco-prev" aria-label="Précédents"><svg><use href="#i-chevl"/></svg></button><button class="icon-btn icon-btn--soft" type="button" id="reco-next" aria-label="Suivants"><svg><use href="#i-chev"/></svg></button></div>
+      </div>
+      <div class="reco" id="reco" aria-labelledby="reco-title"></div>
+      <div class="empty-box" id="reco-none" hidden><p>Aucun kit ni modèle ne correspond à ces filtres.</p><button class="btn-link" type="button" data-hub-reset>Effacer les filtres</button></div>
+
+      <h2 class="sec-title">Le club en un coup d’œil</h2>
       <div class="dash">
 
-        <article class="panel panel--moment" id="moment" hidden></article>
+        <article class="panel panel--week" id="moment" hidden></article>
         <!-- Prise en main -->
         <article class="panel panel--setup">
           <div class="panel__head">
@@ -126,16 +157,6 @@
           <a href="#abonnement" data-view="abonnement" class="more" id="usage-cta">Passer au forfait Club</a>
         </article>
 
-        <!-- Raccourcis -->
-        <article class="panel panel--quick">
-          <h2>Créer rapidement</h2>
-          <div class="quick">
-            <button data-open-new="victoire"><b>Victoire</b></button>
-            <button data-open-new="podium"><b>Podium</b></button>
-            <button data-open-new="resultats"><b>Résultats</b></button>
-            <button data-open-new="affiche"><b>Affiche</b></button>
-          </div>
-        </article>
 
         <!-- Effectif -->
         <article class="panel panel--riders">
@@ -168,18 +189,27 @@
 
     <!-- KITS DE CAMPAGNE -->
     <section class="view" id="v-kits" data-title="Kits de campagne" hidden>
-      <header class="vhead"><div><p class="vhead__kicker">Créer</p><h1 class="vhead__title">Kits de campagne</h1><p class="vhead__sub">Plusieurs visuels pensés ensemble, au bon format et au bon moment. Choisis un kit, puis crée chaque visuel quand tu en as besoin.</p></div></header>
+      <header class="vhead"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="kits" aria-hidden="true"><svg><use href="#i-layers"/></svg></span>Kits de campagne</h1><p class="vhead__sub">Plusieurs visuels pensés ensemble, au bon format et au bon moment. Choisis un kit, puis crée chaque visuel quand tu en as besoin.</p></div></header>
+      <div class="toolbar">
+        <label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><span class="sr">Rechercher un kit</span><input type="search" id="kits-q" placeholder="Rechercher un kit" autocomplete="off"></label>
+        <label class="dd"><span class="sr">Format</span><select id="kits-fmt"><option value="">Format</option><option value="post">Post Instagram</option><option value="story">Story</option><option value="facebook">Facebook</option></select></label>
+        <label class="dd"><span class="sr">Période</span><select id="kits-per"><option value="">Période</option><option value="now">Ce mois-ci</option><option value="all">Toute l’année</option></select></label>
+        <button class="btn-link" type="button" id="kits-reset" hidden>Effacer les filtres</button>
+        <p class="toolbar__count" id="kits-count" role="status" aria-live="polite"></p>
+      </div>
       <div class="kits" id="kits-grid"></div>
+      <div class="empty-box" id="kits-none" hidden><p>Aucun kit ne correspond à ces filtres.</p><button class="btn-link" type="button" id="kits-reset2">Effacer les filtres</button></div>
     </section>
 
     <!-- CALENDRIER -->
     <section class="view" id="v-calendrier" data-title="Calendrier" hidden>
-      <header class="vhead"><div><p class="vhead__kicker">Organiser</p><h1 class="vhead__title">Calendrier</h1><p class="vhead__sub">Prévois tes publications. KitClub te le rappelle le jour J ; c’est toi qui publies sur tes réseaux.</p></div>
-        <div class="seg seg--inline" role="tablist" aria-label="Affichage">
-          <button class="seg__btn is-on" type="button" role="tab" aria-selected="true" data-cal-mode="mois">Mois</button>
-          <button class="seg__btn" type="button" role="tab" aria-selected="false" data-cal-mode="liste">Liste</button>
-        </div>
+      <header class="vhead"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="cal" aria-hidden="true"><svg><use href="#i-cal"/></svg></span>Calendrier</h1><p class="vhead__sub">Prévois tes publications. KitClub te le rappelle le jour J ; c’est toi qui publies sur tes réseaux.</p></div>
       </header>
+      <div class="tabs" role="tablist" aria-label="Affichage">
+        <button class="tab is-on" type="button" role="tab" aria-selected="true" data-cal-mode="mois">Mois</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-cal-mode="semaine">Semaine</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-cal-mode="liste">Liste</button>
+      </div>
       <div class="cal-moment" id="cal-moment"></div>
       <div class="panel cal" id="cal-month">
         <div class="cal__bar">
@@ -197,27 +227,26 @@
     </section>
 
     <section class="view" id="v-nouveau" data-title="Créer un visuel" hidden>
-      <header class="vhead"><div><p class="vhead__kicker">Modèles</p><h1 class="vhead__title">Qu'est-ce que tu publies&nbsp;?</h1></div></header>
+      <header class="vhead"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="tpl" aria-hidden="true"><svg><use href="#i-new"/></svg></span>Modèles</h1></div></header>
       <div class="tfilter tfilter--big" id="kinds-cats" aria-label="Filtrer les modèles"></div>
       <div class="kinds-app" id="kinds-app"></div>
     </section>
 
     <!-- MES VISUELS -->
     <section class="view" id="v-visuels" data-title="Mes visuels" hidden>
-      <header class="vhead"><div><p class="vhead__kicker">Bibliothèque</p><h1 class="vhead__title">Mes visuels</h1></div><button class="pill" data-create>Créer</button></header>
-      <div class="filters" id="vis-filters">
-        <label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><span class="sr">Rechercher un visuel</span><input type="search" id="vis-q" placeholder="Rechercher un titre, une course, un modèle…" autocomplete="off"></label>
-        <div class="tfilter" id="vis-status" role="group" aria-label="Filtrer par statut"></div>
-        <p class="filters__count" id="vis-count" role="status" aria-live="polite"></p>
-        <button class="link-btn link-btn--ink" type="button" id="vis-reset" hidden>Réinitialiser</button>
+      <header class="vhead"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="vis" aria-hidden="true"><svg><use href="#i-grid"/></svg></span>Mes visuels</h1></div><button class="pill" data-create>Créer un visuel</button></header>
+      <div class="tabs" id="vis-status" role="tablist" aria-label="Statut"></div>
+      <div class="toolbar" id="vis-filters">
+        <label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><span class="sr">Rechercher un visuel</span><input type="search" id="vis-q" placeholder="Rechercher" autocomplete="off"></label>
+        <label class="dd"><span class="sr">Format</span><select id="vis-fmt"><option value="">Format</option><option value="post">Post Instagram</option><option value="story">Story</option><option value="facebook">Facebook</option></select></label>
+        <label class="dd"><span class="sr">Période</span><select id="vis-per"><option value="">Période</option><option value="30">30 derniers jours</option><option value="90">3 derniers mois</option><option value="365">12 derniers mois</option></select></label>
+        <button class="btn-link" type="button" id="vis-reset" hidden>Effacer les filtres</button>
+        <span class="toolbar__grow"></span>
+        <p class="toolbar__count" id="vis-count" role="status" aria-live="polite"></p>
+        <button class="btn-line" type="button" id="vis-export"><svg aria-hidden="true"><use href="#i-down"/></svg>Exporter</button>
       </div>
       <div class="lib" id="lib" aria-busy="true"><div class="sk-card" aria-hidden="true"><span class="sk"></span><span class="sk sk-line sk-line--s"></span><span class="sk sk-line sk-line--m"></span></div><div class="sk-card" aria-hidden="true"><span class="sk"></span><span class="sk sk-line sk-line--s"></span><span class="sk sk-line sk-line--m"></span></div><div class="sk-card" aria-hidden="true"><span class="sk"></span><span class="sk sk-line sk-line--s"></span><span class="sk sk-line sk-line--m"></span></div><div class="sk-card" aria-hidden="true"><span class="sk"></span><span class="sk sk-line sk-line--s"></span><span class="sk sk-line sk-line--m"></span></div><div class="sk-card" aria-hidden="true"><span class="sk"></span><span class="sk sk-line sk-line--s"></span><span class="sk sk-line sk-line--m"></span></div><div class="sk-card" aria-hidden="true"><span class="sk"></span><span class="sk sk-line sk-line--s"></span><span class="sk sk-line sk-line--m"></span></div><div class="sk-card" aria-hidden="true"><span class="sk"></span><span class="sk sk-line sk-line--s"></span><span class="sk sk-line sk-line--m"></span></div><div class="sk-card" aria-hidden="true"><span class="sk"></span><span class="sk sk-line sk-line--s"></span><span class="sk sk-line sk-line--m"></span></div></div>
-      <div class="panel empty empty--big" id="lib-none" hidden>
-        <span class="empty__icon"><svg><use href="#i-search"/></svg></span>
-        <b>Aucun visuel ne correspond</b>
-        <p>Essaie un autre mot ou un autre statut.</p>
-        <button class="pill pill--line" type="button" data-vis-reset>Voir tous les visuels</button>
-      </div>
+      <div class="empty-box" id="lib-none" hidden><p>Aucun visuel ne correspond à ces filtres.</p><button class="btn-link" type="button" data-vis-reset>Effacer les filtres</button></div>
       <div class="panel empty empty--big" id="lib-empty" hidden>
         <span class="empty__icon"><svg><use href="#i-grid"/></svg></span>
         <p><b>Aucun visuel pour l'instant.</b></p>
@@ -226,23 +255,37 @@
       </div>
     </section>
 
-    <!-- PHOTOTHÈQUE -->
-    <section class="view" id="v-photos" data-title="Photothèque" hidden>
-      <header class="vhead"><div><p class="vhead__kicker">Club</p><h1 class="vhead__title">Photothèque</h1></div>
-        <label class="pill"><input type="file" id="ph-file" accept="image/*" multiple hidden>Ajouter des photos</label></header>
-      <p class="form-note" id="ph-msg" role="status" aria-live="polite"></p>
-      <div class="photos-grid" id="photos-grid" aria-busy="true"><span class="sk sk-photo" aria-hidden="true"></span><span class="sk sk-photo" aria-hidden="true"></span><span class="sk sk-photo" aria-hidden="true"></span><span class="sk sk-photo" aria-hidden="true"></span><span class="sk sk-photo" aria-hidden="true"></span><span class="sk sk-photo" aria-hidden="true"></span></div>
-      <div class="panel empty empty--big" id="photos-empty" hidden>
-        <span class="empty__icon"><svg><use href="#i-upload"/></svg></span>
-        <p><b>Aucune photo pour l'instant.</b></p>
-        <p>Ajoute tes photos de course et les portraits de tes coureurs : tu les retrouveras dans l'éditeur.</p>
-        <label class="pill" for="ph-file">Ajouter mes premières photos</label>
+    <!-- MÉDIATHÈQUE -->
+    <section class="view" id="v-photos" data-title="Médiathèque" hidden>
+      <header class="vhead"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="pho" aria-hidden="true"><svg><use href="#i-media"/></svg></span>Médiathèque</h1></div></header>
+      <div class="dam">
+        <nav class="dam__tree" aria-label="Dossiers">
+          <p class="dam__label">Fichiers du club</p>
+          <button type="button" class="dam__node is-on" data-dam="photos" aria-current="true"><svg aria-hidden="true"><use href="#i-folder"/></svg><span>Photos de course</span><small id="dam-n-photos"></small></button>
+          <button type="button" class="dam__node" data-dam="logos"><svg aria-hidden="true"><use href="#i-folder"/></svg><span>Logos des partenaires</span><small id="dam-n-logos"></small></button>
+          <p class="dam__label">Partagés avec le club</p>
+          <button type="button" class="dam__node" data-dam="ressources"><svg aria-hidden="true"><use href="#i-book"/></svg><span>Guides KitClub</span><small>5</small></button>
+        </nav>
+        <div class="dam__main">
+          <div class="toolbar dam__bar">
+            <label class="selall" id="dam-selwrap"><input type="checkbox" id="dam-all"><span>Tout sélectionner</span></label>
+            <button class="btn-line" type="button" id="dam-del" disabled><svg aria-hidden="true"><use href="#i-trash"/></svg>Supprimer (0)</button>
+            <label class="dd" id="dam-perwrap"><span class="sr">Période</span><select id="dam-per"><option value="">Toutes les dates</option><option value="30">30 derniers jours</option><option value="365">12 derniers mois</option></select></label>
+            <span class="toolbar__grow"></span>
+            <label class="pill" id="dam-import"><input type="file" id="ph-file" accept="image/*" multiple hidden><svg aria-hidden="true"><use href="#i-upload"/></svg><span id="dam-import-txt">Importer des photos</span></label>
+          </div>
+          <p class="dam__crumb" id="dam-crumb"><svg aria-hidden="true"><use href="#i-folder"/></svg><span>Médiathèque</span><span aria-hidden="true">›</span><b id="dam-where">Photos de course</b></p>
+          <p class="form-note" id="ph-msg" role="status" aria-live="polite"></p>
+          <div class="photos-grid" id="photos-grid" aria-busy="true"><span class="sk sk-photo" aria-hidden="true"></span><span class="sk sk-photo" aria-hidden="true"></span><span class="sk sk-photo" aria-hidden="true"></span><span class="sk sk-photo" aria-hidden="true"></span></div>
+          <div class="empty-box" id="photos-empty" hidden><p id="photos-empty-txt">Aucune photo pour l’instant. Ajoute tes photos de course et les portraits de tes coureurs : tu les retrouveras dans l’éditeur.</p><button class="pill" type="button" id="dam-first">Importer mes premières photos</button></div>
+          <div class="res-grid" id="res-grid" hidden></div>
+        </div>
       </div>
     </section>
 
     <!-- EFFECTIF -->
     <section class="view" id="v-effectif" data-title="Effectif" hidden>
-      <header class="vhead"><div><p class="vhead__kicker">Club</p><h1 class="vhead__title">Effectif</h1></div></header>
+      <header class="vhead"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="club" aria-hidden="true"><svg><use href="#i-users"/></svg></span>Effectif</h1></div></header>
       <form class="panel addrow" id="rider-form">
         <div class="field"><input id="r-first" name="first" placeholder=" " required><label for="r-first">Prénom</label></div>
         <div class="field"><input id="r-last" name="last" placeholder=" " required><label for="r-last">Nom</label></div>
@@ -270,7 +313,7 @@
 
     <!-- KIT DU CLUB -->
     <section class="view" id="v-kit" data-title="Kit du club" hidden>
-      <header class="vhead"><div><p class="vhead__kicker">Club</p><h1 class="vhead__title">Kit du club</h1></div></header>
+      <header class="vhead"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="kitc" aria-hidden="true"><svg><use href="#i-palette"/></svg></span>Kit du club</h1></div></header>
       <div class="kit">
         <article class="panel">
           <h2>Nom et logo</h2>
@@ -310,7 +353,7 @@
 
     <!-- ÉQUIPE -->
     <section class="view" id="v-equipe" data-title="Équipe" hidden>
-      <header class="vhead"><div><p class="vhead__kicker">Club</p><h1 class="vhead__title">Équipe</h1></div></header>
+      <header class="vhead"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="team" aria-hidden="true"><svg><use href="#i-team"/></svg></span>Équipe</h1></div></header>
       <article class="panel">
         <h2>Membres <span class="muted-n" id="team-n">1/1</span></h2>
         <p class="panel__sub" id="team-sub">Le forfait Découverte inclut 1 utilisateur. Le forfait Club en inclut 3.</p>
@@ -331,7 +374,7 @@
 
     <!-- ABONNEMENT -->
     <section class="view" id="v-abonnement" data-title="Abonnement" hidden>
-      <header class="vhead"><div><p class="vhead__kicker">Compte</p><h1 class="vhead__title">Abonnement</h1></div></header>
+      <header class="vhead"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="card" aria-hidden="true"><svg><use href="#i-card"/></svg></span>Abonnement</h1></div></header>
       <article class="panel sub sub--current">
         <p class="sub__tag">Forfait actuel</p>
         <h2 id="cur-name">Découverte</h2>
@@ -387,26 +430,62 @@
 <!-- APERÇU D'UN KIT -->
 <div class="modal" id="kitview" role="dialog" aria-modal="true" aria-labelledby="kv-title" hidden>
   <div class="modal__back" data-close></div>
-  <div class="modal__box modal__box--xl kv">
-    <button class="modal__x" type="button" data-close aria-label="Fermer"><svg><use href="#i-x"/></svg></button>
-    <div class="kv__info">
-      <p class="kv__period" id="kv-period"></p>
-      <h2 class="modal__title" id="kv-title"></h2>
-      <p class="kv__desc" id="kv-desc"></p>
-      <h3 class="kv__h">Avant de commencer</h3>
+  <div class="modal__box modal__box--xl op">
+    <div class="op__side">
+      <div class="op__cover" id="kv-cover"></div>
+      <h2 class="op__title" id="kv-title"></h2>
+      <p class="op__period" id="kv-period"></p>
+      <p class="op__desc" id="kv-desc"></p>
+      <ul class="op__tags" id="kv-tags"></ul>
+      <h3 class="op__h">Avant de commencer</h3>
       <ul class="needs" id="kv-needs"></ul>
-      <h3 class="kv__h">Les visuels du kit</h3>
-      <div class="tfilter" id="kv-formats" role="group" aria-label="Filtrer par format"></div>
+      <div class="op__listhead">
+        <h3 class="op__h">Les visuels du kit</h3>
+        <label class="dd dd--sm"><span class="sr">Filtrer par format</span><select id="kv-fmt"></select></label>
+      </div>
       <ol class="steps" id="kv-steps"></ol>
     </div>
-    <div class="kv__preview">
-      <div class="kv__frame"><canvas id="kv-canvas" aria-label="Aperçu du visuel sélectionné"></canvas></div>
-      <p class="kv__meta" id="kv-meta"></p>
-      <div class="kv__actions">
-        <button class="icon-btn icon-btn--soft" type="button" id="kv-prev" aria-label="Kit précédent"><svg><use href="#i-chevl"/></svg></button>
-        <button class="icon-btn icon-btn--soft" type="button" id="kv-next" aria-label="Kit suivant"><svg><use href="#i-chev"/></svg></button>
-        <a class="pill" id="kv-go" href="#">Créer ce visuel</a>
+    <div class="op__main">
+      <div class="op__top">
+        <div class="tabs tabs--flush" role="tablist" aria-label="Aperçu">
+          <button class="tab is-on" type="button" role="tab" aria-selected="true" data-kv-tab="preview">Prévisualisation</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-kv-tab="tips">Conseils <small id="kv-tips-n"></small></button>
+        </div>
+        <div class="op__nav">
+          <button class="icon-btn" type="button" id="kv-prev" aria-label="Kit précédent"><svg><use href="#i-chevl"/></svg></button>
+          <button class="icon-btn" type="button" id="kv-next" aria-label="Kit suivant"><svg><use href="#i-chev"/></svg></button>
+          <button class="icon-btn" type="button" data-close aria-label="Fermer"><svg><use href="#i-x"/></svg></button>
+        </div>
       </div>
+      <div class="op__body" id="kv-panel-preview">
+        <article class="post">
+          <header class="post__head"><span class="post__av" id="kv-av" aria-hidden="true"></span><span class="post__who"><b id="kv-club"></b><small id="kv-when"></small></span></header>
+          <div class="post__media"><canvas id="kv-canvas" aria-label="Aperçu du visuel sélectionné"></canvas></div>
+          <div class="post__caption"><p id="kv-caption"></p><button class="btn-link" type="button" id="kv-copy"><svg aria-hidden="true"><use href="#i-copy"/></svg>Copier la légende</button></div>
+        </article>
+        <p class="kv__meta" id="kv-meta"></p>
+      </div>
+      <div class="op__body" id="kv-panel-tips" hidden><ul class="tips" id="kv-tips"></ul></div>
+    </div>
+    <footer class="op__foot">
+      <button class="btn-ghost" type="button" data-close>Fermer</button>
+      <a class="pill" id="kv-go" href="#">Créer ce visuel</a>
+    </footer>
+  </div>
+</div>
+
+<!-- AIDE -->
+<div class="modal" id="help" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
+  <div class="modal__back" data-close></div>
+  <div class="modal__box">
+    <button class="modal__x" type="button" data-close aria-label="Fermer"><svg><use href="#i-x"/></svg></button>
+    <h2 class="modal__title" id="help-title">Besoin d’aide&nbsp;?</h2>
+    <p class="panel__sub">On répond vite, et on est des humains.</p>
+    <div class="launch">
+      <a class="launch__item" data-m="tpl" href="#photos" data-help-go="ressources"><span class="launch__ic"><svg><use href="#i-book"/></svg></span><span class="launch__txt"><b>Les guides KitClub</b><span>Quoi publier, quand, et comment.</span></span><svg class="launch__go"><use href="#i-chev"/></svg></a>
+      <a class="launch__item" data-m="kits" href="apercu.html#faq" target="_blank" rel="noopener"><span class="launch__ic"><svg><use href="#i-help"/></svg></span><span class="launch__txt"><b>Questions fréquentes</b><span>Les réponses aux questions qu’on nous pose le plus.</span></span><svg class="launch__go"><use href="#i-chev"/></svg></a>
+      <a class="launch__item" data-m="cal" href="mailto:contact@kitclub.fr"><span class="launch__ic"><svg><use href="#i-mail"/></svg></span><span class="launch__txt"><b>Nous écrire</b><span>contact@kitclub.fr</span></span><svg class="launch__go"><use href="#i-chev"/></svg></a>
+      <a class="launch__item" data-m="club" href="tel:+33769517140"><span class="launch__ic"><svg><use href="#i-phone"/></svg></span><span class="launch__txt"><b>Nous appeler</b><span>07 69 51 71 40</span></span><svg class="launch__go"><use href="#i-chev"/></svg></a>
     </div>
   </div>
 </div>
@@ -448,9 +527,9 @@
 <script src="cloud.js?v=6"></script>
 <script src="photos.js?v=11"></script>
 <script src="templates.js?v=22"></script>
-<script src="campagnes.js?v=1"></script>
+<script src="campagnes.js?v=2"></script>
 <script src="ux.js?v=1"></script>
-<script src="app.js?v=23"></script>
+<script src="app.js?v=24"></script>
 <script src="protect.js?v=1" defer></script>
 </body>
 </html>
