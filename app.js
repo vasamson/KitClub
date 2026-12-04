@@ -744,8 +744,23 @@ function menuOpen(on) {
   if (!m) return;
   m.hidden = !on;
   $('#me-btn').setAttribute('aria-expanded', String(on));
-  if (on) m.querySelector('a')?.focus();
+  if (on) { placeMenu(); m.querySelector('a')?.focus(); }
 }
+// Le menu est en position fixe : la barre latérale défile et couperait tout ce qui dépasse.
+// À droite de l'avatar s'il y a la place (ordinateur), sinon au-dessus (menu mobile).
+function placeMenu() {
+  const m = $('#me-menu'); const r = $('#me-btn').getBoundingClientRect();
+  const w = Math.min(260, innerWidth - 24);
+  m.style.width = `${w}px`;
+  if (r.right + 18 + w <= innerWidth - 12) {
+    m.style.left = `${r.right + 18}px`;
+    m.style.bottom = `${Math.max(12, innerHeight - r.bottom)}px`;
+  } else {
+    m.style.left = `${Math.max(12, Math.min(r.left, innerWidth - w - 12))}px`;
+    m.style.bottom = `${innerHeight - r.top + 10}px`;
+  }
+}
+addEventListener('resize', () => { if (!$('#me-menu').hidden) placeMenu(); });
 $('#me-btn').addEventListener('click', (e) => { e.stopPropagation(); menuOpen($('#me-menu').hidden); });
 document.addEventListener('click', (e) => { if (!e.target.closest('.rail__me')) menuOpen(false); });
 $('#me-menu').addEventListener('click', (e) => { if (e.target.closest('a')) menuOpen(false); });

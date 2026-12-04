@@ -99,20 +99,22 @@
     .is-done .join { display: none; } .is-done .done { display: block; animation: rise .6s var(--ease) both; }
 
     /* Aperçu des visuels (floutés jusqu'à l'ouverture) : une rangée de cartes en arc léger */
-    .fan { position: relative; z-index: 1; width: 100%; margin-top: clamp(48px, 8vh, 80px); padding: 8px 0 clamp(40px, 6vh, 64px); overflow: hidden;
+    .fan { position: relative; z-index: 1; width: 100%; margin-top: clamp(48px, 8vh, 80px); padding: 8px 0 0; height: clamp(300px, 36vw, 440px); overflow: hidden;
       -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent); }
-    .fan__in { display: flex; justify-content: center; align-items: flex-start; gap: clamp(12px, 1.6vw, 22px); }
-    .card { --w: clamp(150px, 15vw, 214px); position: relative; flex: none; width: var(--w); aspect-ratio: 4 / 5; border-radius: 16px; overflow: hidden; background: #e8ebf0;
+    .fan__in { display: flex; justify-content: center; align-items: flex-start; }
+    /* Fondu vers le blanc en bas : les cartes s'effacent proprement */
+    .fan::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 55%; z-index: 4; pointer-events: none; background: linear-gradient(to bottom, rgba(255,255,255,0), #fff 92%); }
+    .card { --w: clamp(160px, 17vw, 240px); position: relative; flex: none; width: var(--w); margin: 0 calc(var(--w) * -0.11); aspect-ratio: 4 / 5; border-radius: 16px; overflow: hidden; background: #e8ebf0;
       box-shadow: 0 0 0 1px rgba(0,0,0,.04), 0 24px 44px -26px rgba(0,30,80,.45);
       transform: translateY(var(--y)) rotate(var(--r)); animation: float 8s var(--ease) infinite alternate; animation-delay: var(--d); }
     .card img { display: block; width: 100%; height: 100%; object-fit: cover; filter: blur(8px) saturate(1.05); transform: scale(1.08); }
     .card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.32)); }
     .card--3 img { filter: blur(5px) saturate(1.05); }
-    .card--1 { --y: 44px; --r: -5deg; --d: -1s; }
-    .card--2 { --y: 14px; --r: -2.5deg; --d: -3s; }
-    .card--3 { --y: 0;    --r: 0deg;    --d: -2s; }
-    .card--4 { --y: 14px; --r: 2.5deg;  --d: -4s; }
-    .card--5 { --y: 44px; --r: 5deg;    --d: -5s; }
+    .card--1 { --y: 56px; --r: -8deg; --d: -1s; z-index: 1; }
+    .card--2 { --y: 20px; --r: -4deg; --d: -3s; z-index: 2; }
+    .card--3 { --y: 0;    --r: 0deg;  --d: -2s; z-index: 3; }
+    .card--4 { --y: 20px; --r: 4deg;  --d: -4s; z-index: 2; }
+    .card--5 { --y: 56px; --r: 8deg;  --d: -5s; z-index: 1; }
     @keyframes float { to { transform: translateY(calc(var(--y) - 8px)) rotate(var(--r)); } }
     /* Badge « bientôt débloqué », sobre, posé au centre */
     .lock { position: absolute; left: 50%; top: 44%; z-index: 5; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 12px; padding: 8px 18px 8px 8px; border-radius: 999px; white-space: nowrap;
@@ -155,11 +157,10 @@
       .jf label, .jf--club label { left: 20px; }
       .jf.is-valid::after { right: 20px; }
       .btn { justify-content: center; padding: 15px 22px; font-size: 17px; }
-      .card { --w: 38vw; border-radius: 14px; }
+      .card { --w: 44vw; border-radius: 14px; }
       .card--1, .card--5 { display: none; }
-      .card--2, .card--4 { --y: 18px; }
-      .fan__in { gap: 10px; }
-      .fan { margin-top: 40px; padding-bottom: 32px; }
+      .card--2, .card--4 { --y: 22px; }
+      .fan { margin-top: 40px; height: 66vw; }
       .lock { padding: 6px 14px 6px 6px; gap: 10px; }
       .lock__ic { width: 30px; height: 30px; }
       .lock b { font-size: 14px; } .lock small { font-size: 12px; }
