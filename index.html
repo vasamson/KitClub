@@ -185,6 +185,10 @@
           <input id="club" name="club" type="text" autocomplete="organization" placeholder=" " maxlength="120">
           <label for="club">Ton club (facultatif)</label>
         </div>
+        <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden">
+          <label for="website">Ne remplis pas ce champ</label>
+          <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
         <button class="btn" type="submit" id="join-btn">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
           Me prévenir
@@ -222,7 +226,7 @@
     <span><a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a> · <a href="conditions.html">Conditions</a></span>
   </footer>
 </div>
-<script src="attente.js?v=3" defer></script>
+<script src="attente.js?v=4" defer></script>
 <script src="protect.js?v=1" defer></script>
 </body>
 </html>

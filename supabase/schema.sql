@@ -530,3 +530,33 @@ create policy "waitlist_insert" on public.waitlist for insert to anon, authentic
 -- ============================================================
 alter table public.clubs add column if not exists style jsonb
   check (style is null or (jsonb_typeof(style) = 'object' and pg_column_size(style) < 4000));
+
+-- ============================================================
+-- Renforcement audit sécurité 2026-12-04
+-- Problème : la waitlist acceptait l'insertion directe par « anon », ce qui
+-- permettait d'ÉNUMÉRER les adresses inscrites (201 = nouvelle, 409 = déjà là).
+-- Correctif : on ferme l'insertion directe et on passe par une fonction qui,
+-- en cas de doublon, répond « ok » sans rien révéler (ON CONFLICT DO NOTHING).
+-- ============================================================
+-- 1. Plus d'insertion directe depuis le navigateur
+revoke insert on public.waitlist from anon, authenticated;
+drop policy if exists "waitlist_insert" on public.waitlist;
+
+-- 2. Inscription via une fonction serveur, sans fuite d'énumération
+create or replace function public.join_waitlist(p_email text, p_club text default null)
+returns void language plpgsql security definer set search_path = public as $$
+declare v_email text := lower(trim(coalesce(p_email, '')));
+begin
+  if char_length(v_email) not between 6 and 254
+     or v_email !~* '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]{2,}$' then
+    raise exception 'E-mail invalide';
+  end if;
+  insert into public.waitlist (email, club)
+  values (v_email, nullif(left(trim(coalesce(p_club, '')), 120), ''))
+  on conflict (lower(email)) do nothing;  -- doublon : succès silencieux, aucune fuite
+end $$;
+revoke all on function public.join_waitlist(text, text) from public;
+grant execute on function public.join_waitlist(text, text) to anon, authenticated;
+
+-- 3. Nettoyage de la sonde laissée par l'audit
+delete from public.waitlist where email = 'probe-enum@exemple-test.fr';

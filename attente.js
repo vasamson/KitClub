@@ -1,14 +1,18 @@
-// Page d'attente : inscription à la liste « prévenez-moi au lancement » (table Supabase waitlist, insertion seule)
+// Page d'attente : inscription à la liste « préviens-moi au lancement ».
+// L'inscription passe par la fonction serveur join_waitlist : elle ne révèle pas
+// si une adresse est déjà inscrite (un doublon répond « ok » sans rien dire).
 (() => {
-  const URL_ = 'https://wkjymrujrrhzxrfsrojm.supabase.co/rest/v1/waitlist';
+  const API = 'https://wkjymrujrrhzxrfsrojm.supabase.co/rest/v1';
   const KEY = 'sb_publishable_LL6ohnE_GIzylc_JO8Z8WQ_7KUnzalF';
   const form = document.getElementById('join');
   const email = document.getElementById('email');
   const club = document.getElementById('club');
+  const trap = document.getElementById('website'); // pot de miel anti-robots (reste vide pour un humain)
   const btn = document.getElementById('join-btn');
   const msg = document.getElementById('join-msg');
   const hero = document.getElementById('hero');
   if (!form) return;
+  const loadedAt = Date.now();
 
   // Compte à rebours jusqu'à l'ouverture (1er janvier 2027, heure de Paris)
   const cd = document.getElementById('countdown');
@@ -17,7 +21,20 @@
     cd.textContent = days > 1 ? ` · J-${days}` : days === 1 ? ' · demain' : '';
   }
 
-  const say = (html) => { msg.innerHTML = html; msg.hidden = !html; };
+  // Message : construit en texte (jamais de HTML venant de la saisie)
+  const say = (text) => { msg.textContent = text || ''; msg.hidden = !text; };
+  const sayMailto = () => {
+    // Secours si l'inscription échoue : un lien « écris-nous » monté sans innerHTML
+    msg.textContent = 'Oups, l’inscription n’est pas passée. ';
+    const a = document.createElement('a');
+    a.style.textDecoration = 'underline';
+    const sujet = encodeURIComponent('Préviens-moi au lancement de KitClub');
+    const corps = encodeURIComponent(`Bonjour, je veux être prévenu au lancement.\n\nAdresse : ${email.value.trim()}\nClub : ${club.value.trim()}`);
+    a.href = `mailto:contact@kitclub.fr?subject=${sujet}&body=${corps}`;
+    a.textContent = 'Écris-nous directement';
+    msg.append(a, document.createTextNode(', on t’ajoute à la main.'));
+    msg.hidden = false;
+  };
   const ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
   if (localStorage.getItem('kc-attente') === '1') hero.classList.add('is-done');
@@ -40,25 +57,33 @@
   const idle = btn.innerHTML;
   const busy = (on) => { btn.disabled = on; btn.setAttribute('aria-busy', String(on)); btn.innerHTML = on ? '<span class="spin" aria-hidden="true"></span>Inscription…' : idle; };
 
+  const done = () => { localStorage.setItem('kc-attente', '1'); hero.classList.add('is-done'); };
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const mail = email.value.trim().toLowerCase();
     if (!ok.test(mail)) { touched = true; paint(); email.focus(); return; }
+    // Anti-robot : champ caché rempli, ou formulaire renvoyé en moins d'une seconde → on fait semblant d'accepter
+    if ((trap && trap.value) || Date.now() - loadedAt < 1000) { done(); return; }
     say(''); busy(true);
+    const clubVal = club.value.trim().slice(0, 120) || null;
+    const post = (path, body) => fetch(API + path, {
+      method: 'POST',
+      headers: { apikey: KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify(body),
+    });
     try {
-      const r = await fetch(URL_, {
-        method: 'POST',
-        headers: { apikey: KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-        body: JSON.stringify({ email: mail, club: club.value.trim().slice(0, 120) || null }),
-      });
-      // 409 : adresse déjà inscrite, c'est bon aussi
-      if (!r.ok && r.status !== 409) throw new Error(String(r.status));
-      localStorage.setItem('kc-attente', '1');
-      hero.classList.add('is-done');
+      // 1) Fonction serveur sans fuite d'énumération
+      let r = await post('/rpc/join_waitlist', { p_email: mail, p_club: clubVal });
+      // 2) Si la fonction n'est pas encore en place (404), on retombe sur l'insertion directe
+      if (r.status === 404) {
+        r = await post('/waitlist', { email: mail, club: clubVal });
+        if (r.status === 409) r = { ok: true }; // déjà inscrit : c'est bon aussi
+      }
+      if (!r.ok) throw new Error(String(r.status));
+      done();
     } catch {
-      const sujet = encodeURIComponent('Préviens-moi au lancement de KitClub');
-      const corps = encodeURIComponent(`Bonjour, je veux être prévenu au lancement.\n\nAdresse : ${mail}\nClub : ${club.value.trim()}`);
-      say(`Oups, l’inscription n’est pas passée. <a href="mailto:contact@kitclub.fr?subject=${sujet}&amp;body=${corps}" style="text-decoration:underline">Écris-nous directement</a>, on t’ajoute à la main.`);
+      sayMailto();
     } finally { busy(false); }
   });
 })();
