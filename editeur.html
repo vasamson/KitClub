@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="fonts/titres.css?v=1">
   <link rel="stylesheet" href="styles.css?v=25">
-  <link rel="stylesheet" href="app.css?v=45">
+  <link rel="stylesheet" href="app.css?v=46">
 </head>
 <body class="app-body editor-body">
 
@@ -28,6 +28,11 @@
     <p class="ebar__kicker">Nouveau visuel</p>
     <h1 id="ebar-name">Podium</h1>
   </div>
+  <button class="ebar__tpl" id="tpl-open" type="button" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
+    <span>Changer de modèle</span>
+  </button>
+  <div class="formats" role="radiogroup" aria-label="Format" id="formats"></div>
   <p class="ebar__saved" id="saved-state" role="status" aria-live="polite"></p>
   <button class="pill pill--line pill--sm" id="save-btn" type="button">Enregistrer</button>
   <button class="pill pill--sm" id="dl-btn" type="button">
@@ -38,17 +43,28 @@
 
 <div class="editor">
 
-  <!-- RÉGLAGES -->
+  <!-- RÉGLAGES : deux onglets -->
   <aside class="ctrl" aria-label="Réglages du visuel">
+    <div class="ctabs" role="tablist" aria-label="Réglages">
+      <button class="ctab" type="button" role="tab" id="tab-contenu" aria-controls="panel-contenu" aria-selected="true" data-tab="contenu">Contenu</button>
+      <button class="ctab" type="button" role="tab" id="tab-style" aria-controls="panel-style" aria-selected="false" data-tab="style" tabindex="-1">Style</button>
+    </div>
 
-    <section class="ctrl__group">
-      <h2>1. Le modèle</h2>
-      <div class="tfilter" id="tpl-cats" aria-label="Filtrer les modèles"></div>
-      <div class="tpls" id="tpls" role="radiogroup" aria-label="Modèle"></div>
+    <div class="cpanel" id="panel-contenu" role="tabpanel" aria-labelledby="tab-contenu">
+    <section class="ctrl__group" id="g-ranking" hidden>
+      <h2 class="ctrl__h" id="paste-label"><span class="ctrl__ic" data-m="tpl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21V11H3v10zM15 21V4H9v17zM21 21v-7h-5v7z"/></svg></span>Le classement</h2>
+      <p class="ctrl__hint">Copie le classement là où il est publié et colle-le ici. Une ligne par coureur, en commençant par la place.</p>
+      <textarea class="paste" id="paste" rows="6" aria-labelledby="paste-label" placeholder="1  MARTIN Léo    VC Exemple&#10;2  BERNARD Tom   AC Voisin&#10;3  PETIT Hugo    VC Exemple"></textarea>
+      <div class="found" id="found"></div>
+      <p class="ctrl__hint" id="found-note"></p>
     </section>
-
+    <section class="ctrl__group" id="g-engages" hidden>
+      <h2 class="ctrl__h"><span class="ctrl__ic" data-m="cal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg></span>Les engagés</h2>
+      <p class="ctrl__hint" id="riders-hint">Coche les coureurs qui courent.</p>
+      <ul class="picks" id="picks"></ul>
+    </section>
     <section class="ctrl__group">
-      <h2>2. Les photos</h2>
+      <h2 class="ctrl__h"><span class="ctrl__ic" data-m="pho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.7l1.3-2h7l1.3 2h1.7A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg></span>Les photos</h2>
       <p class="ctrl__hint" id="photos-hint"></p>
       <div class="slots" id="slots"></div>
       <div class="crop" id="crop" hidden>
@@ -62,43 +78,33 @@
         </div>
       </div>
     </section>
-
     <section class="ctrl__group">
-      <h2>3. Les textes</h2>
+      <h2 class="ctrl__h"><span class="ctrl__ic" data-m="vis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V4.5h14V6M12 4.5v15M9 19.5h6"/></svg></span>Les textes</h2>
       <div class="fields" id="fields"></div>
     </section>
+    </div>
 
-    <section class="ctrl__group" id="g-ranking" hidden>
-      <h2 id="paste-label">Le classement</h2>
-      <p class="ctrl__hint">Copie le classement là où il est publié et colle-le ici. Une ligne par coureur, en commençant par la place.</p>
-      <textarea class="paste" id="paste" rows="6" aria-labelledby="paste-label" placeholder="1  MARTIN Léo    VC Exemple&#10;2  BERNARD Tom   AC Voisin&#10;3  PETIT Hugo    VC Exemple"></textarea>
-      <div class="found" id="found"></div>
-      <p class="ctrl__hint" id="found-note"></p>
-    </section>
-
-    <section class="ctrl__group" id="g-engages" hidden>
-      <h2>Les engagés</h2>
-      <p class="ctrl__hint" id="riders-hint">Coche les coureurs qui courent.</p>
-      <ul class="picks" id="picks"></ul>
-    </section>
-
+    <div class="cpanel" id="panel-style" role="tabpanel" aria-labelledby="tab-style" hidden>
     <section class="ctrl__group">
-      <h2>4. Le style</h2>
-      <h3 class="ctrl__sub">Couleurs</h3>
+      <h2 class="ctrl__h ctrl__h--plain">Couleurs</h2>
       <div class="pals" id="palettes" role="radiogroup" aria-label="Palette de couleurs"></div>
       <div class="pick-row">
         <label class="pick"><input type="color" id="pick-c1"><span>Couleur principale</span></label>
         <label class="pick"><input type="color" id="pick-c2"><span>Couleur de fond</span></label>
       </div>
 
-      <h3 class="ctrl__sub">Titre</h3>
+    </section>
+    <section class="ctrl__group">
+      <h2 class="ctrl__h ctrl__h--plain">Titre</h2>
       <div class="chips-row" id="fonts" role="radiogroup" aria-label="Police du titre"></div>
       <p class="ctrl__label">Couleur du titre</p>
       <div class="chips-row" id="tcols" role="radiogroup" aria-label="Couleur du titre"></div>
       <label class="range"><span>Taille du titre</span><input type="range" id="tsize" min="0.55" max="1" step="0.05"></label>
       <label class="switch"><input type="checkbox" id="italic" checked><span class="switch__ui" aria-hidden="true"></span><span>Titre en italique</span></label>
 
-      <h3 class="ctrl__sub">Photo</h3>
+    </section>
+    <section class="ctrl__group">
+      <h2 class="ctrl__h ctrl__h--plain">Photo</h2>
       <p class="ctrl__label">Effet</p>
       <div class="chips-row" id="overlays" role="radiogroup" aria-label="Effet sur la photo"></div>
       <p class="ctrl__label">Couleur de l'effet</p>
@@ -107,12 +113,16 @@
       <p class="ctrl__label">Filtre</p>
       <div class="chips-row" id="filtres" role="radiogroup" aria-label="Filtre photo"></div>
 
-      <h3 class="ctrl__sub">Logo</h3>
+    </section>
+    <section class="ctrl__group">
+      <h2 class="ctrl__h ctrl__h--plain">Logo</h2>
       <div class="chips-row" id="logopos" role="radiogroup" aria-label="Position du logo"></div>
       <label class="range"><span>Taille du logo</span><input type="range" id="lsize" min="0.5" max="1.6" step="0.05"></label>
       <label class="switch"><input type="checkbox" id="logo-white" checked><span class="switch__ui" aria-hidden="true"></span><span>Logo en blanc</span></label>
 
-      <h3 class="ctrl__sub">Finitions</h3>
+    </section>
+    <section class="ctrl__group">
+      <h2 class="ctrl__h ctrl__h--plain">Finitions</h2>
       <p class="ctrl__label">Cadre</p>
       <div class="chips-row" id="cadres" role="radiogroup" aria-label="Cadre"></div>
       <label class="switch"><input type="checkbox" id="grain"><span class="switch__ui" aria-hidden="true"></span><span>Grain argentique</span></label>
@@ -125,11 +135,11 @@
       <p class="ctrl__hint" id="style-note">Le style mémorisé s’applique aux prochains visuels de tout le club.</p>
       <p class="ctrl__hint">Logo, couleurs par défaut et partenaires viennent du <a href="tableau-de-bord.html#kit" class="more more--plain">kit du club</a>.</p>
     </section>
+    </div>
   </aside>
 
   <!-- APERÇU -->
   <main class="stage">
-    <div class="formats" role="radiogroup" aria-label="Format" id="formats"></div>
     <div class="stage__frame" id="frame">
       <canvas id="canvas" aria-label="Aperçu du visuel : clique sur un élément pour le modifier"></canvas>
       <div class="hit-box" id="hit-box" hidden><span></span></div>
@@ -138,11 +148,22 @@
         <span><b>Ajoute ta photo de course</b><small>ou glisse-la ici</small></span>
       </button>
     </div>
-    <p class="stage__meta" id="meta"></p>
-    <p class="stage__tip">Clique sur un texte, le logo ou la photo pour le modifier. Glisse la photo pour la recadrer.</p>
+    <p class="stage__meta"><span id="meta"></span><span class="stage__tip">Clique sur un texte, le logo ou la photo pour le modifier. Glisse la photo pour la recadrer.</span></p>
     <ul class="preflight" id="preflight" aria-label="Vérifications avant publication"></ul>
     <div class="slides" id="slides" aria-label="Diapos du carrousel"></div>
   </main>
+</div>
+
+<!-- Choisir un autre modèle -->
+<div class="modal" id="tpl-modal" hidden>
+  <div class="modal__back" data-close></div>
+  <div class="modal__box modal__box--tpl" role="dialog" aria-modal="true" aria-labelledby="tpl-title">
+    <button class="modal__x" data-close aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <h2 class="modal__title" id="tpl-title">Choisir un modèle</h2>
+    <p class="panel__sub">Tes textes et tes photos sont gardés quand c’est possible.</p>
+    <div class="tfilter" id="tpl-cats" aria-label="Filtrer les modèles"></div>
+    <div class="tpls" id="tpls" role="radiogroup" aria-label="Modèle"></div>
+  </div>
 </div>
 
 <!-- Modifier un élément directement sur l'aperçu -->
@@ -195,7 +216,7 @@
 <script src="templates.js?v=24"></script>
 <script src="detourage.js?v=10"></script>
 <script src="ux.js?v=1"></script>
-<script src="editeur.js?v=22"></script>
+<script src="editeur.js?v=23"></script>
 <script src="protect.js?v=1" defer></script>
 </body>
 </html>

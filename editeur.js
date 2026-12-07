@@ -117,6 +117,8 @@ function paintPreflight() {
 
 /* ---------- 1. Modèles ---------- */
 const tplsEl = $('#tpls');
+const tplModal = $('#tpl-modal');
+let tplDirty = true, tplLast = null;
 // Filtres : Tous, Résultats, Annonces, Vie du club, Remerciements
 let cat = 'tous';
 const inCat = (id) => cat === 'tous' || (PCT.CATS.find((c) => c.id === cat) || { tpls: [] }).tpls.includes(id);
@@ -136,6 +138,8 @@ function paintCats() {
 }
 paintCats();
 function paintTemplates() {
+  if (tplModal.hidden) { tplDirty = true; return; }
+  tplDirty = false;
   tplsEl.innerHTML = '';
   PCT.LIST.forEach((id) => {
     const t = PCT.TPL[id];
@@ -170,7 +174,39 @@ function chooseTemplate(id) {
   $$('.tpl').forEach((b, i) => { const on = PCT.LIST[i] === id; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); });
   syncPanels();
   changed(true);
+  closeTpl();
 }
+// Fenêtre « Changer de modèle »
+function openTpl() {
+  tplLast = document.activeElement;
+  tplModal.hidden = false;
+  if (tplDirty) paintTemplates();
+  (tplsEl.querySelector('.tpl.is-on') || tplsEl.querySelector('.tpl'))?.focus();
+}
+function closeTpl() {
+  if (tplModal.hidden) return;
+  tplModal.hidden = true;
+  if (tplLast) tplLast.focus();
+}
+$('#tpl-open').addEventListener('click', openTpl);
+tplModal.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) closeTpl(); });
+// Même modèle recliqué : on ferme simplement
+tplsEl.addEventListener('click', (e) => { const b = e.target.closest('.tpl'); if (b && b.dataset.tpl === sl.tpl) closeTpl(); });
+
+/* ---------- Onglets Contenu / Style ---------- */
+const tabs = $$('.ctab');
+function showTab(name) {
+  tabs.forEach((t) => { const on = t.dataset.tab === name; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
+  $$('.cpanel').forEach((x) => { x.hidden = x.id !== `panel-${name}`; });
+}
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => showTab(t.dataset.tab));
+  t.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+    showTab(n.dataset.tab); n.focus();
+  });
+});
 
 /* ---------- 2. Photos ---------- */
 const slotsEl = $('#slots');
@@ -542,6 +578,7 @@ addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (!limitEl.hidden) hideLimit();
   if (!lib.hidden) closeLibrary();
+  closeTpl();
 });
 
 /* ---------- Enregistrer ---------- */
@@ -728,6 +765,8 @@ function qeBtn(row, lab, on, line = true) {
 function reveal(target) {
   closeQe();
   if (!target) return;
+  const pane = target.closest('.cpanel');
+  if (pane && pane.hidden) showTab(pane.id.replace('panel-', ''));
   target.scrollIntoView({ behavior: 'smooth', block: 'center' });
   target.classList.remove('is-flash'); void target.offsetWidth; target.classList.add('is-flash');
   const f = target.matches('input, textarea, select') ? target : target.querySelector('input, textarea, select, button');
@@ -854,8 +893,8 @@ document.addEventListener('scroll', () => paintHover(), true);
 
 /* ---------- Démarrage ---------- */
 syncPanels();
-paintTemplates();
 paintSlides();
 draw();
 if (blocked()) showLimit();
+else if (!existing && !params.get('type')) openTpl();
 })();
