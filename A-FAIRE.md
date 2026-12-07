@@ -11,13 +11,9 @@ Ouverture publique prévue le **1er janvier 2027**, donc dans environ 4 semaines
 - [x] **Lancer le nouveau SQL du 7 décembre** (fait le 7 décembre) : c'est la section « Renforcement sécurité 2026-12-07 » tout en bas de `supabase/schema.sql`. Supabase › SQL Editor, coller la section, Run. Elle fait deux choses :
   - limiter les essais de codes testeur/admin à 5 ratés par heure ;
   - faire expirer le forfait Organisateur 90 jours après son paiement.
-- [ ] Faire un tour sur kitclub.fr pour vérifier ce qui a été poussé vendredi :
-  - les nouveaux en-têtes colorés du tableau de bord ;
-  - la page Abonnement ;
-  - les tarifs avec les 3 formules ;
-  - le menu du compte sur ordinateur et sur téléphone ;
-  - la photo sur les visuels.
-- [ ] **Tester avec de vrais résultats de course** : créer quelques visuels de A à Z et noter ce qui coince.
+- [x] Tour de kitclub.fr fait le 7 décembre : toutes les pages publiques s'affichent, sans erreur ni débordement, sur ordinateur et téléphone. **Corrigé** : la page guide `communication-club-cycliste.html` était en 404 (exclue par erreur dans `_config.yml`).
+- [x] **Lecture des classements testée** le 7 décembre avec de vrais classements DirectVelo (60 et 84 coureurs), le format PDF de la fédération, la presse et les tableaux avec dossards. Corrigé : PDF tout en majuscules, numéros de licence, plusieurs catégories collées ensemble (le podium prend la catégorie où le club fait son meilleur résultat).
+- [ ] Créer soi-même 2 ou 3 visuels de A à Z avec un vrai résultat du club, pour voir ce qui coince à l'usage.
 
 ## 2. Mis de côté volontairement (à reprendre plus tard)
 
@@ -28,7 +24,7 @@ Ouverture publique prévue le **1er janvier 2027**, donc dans environ 4 semaines
   - une résiliation demandée pendant l'engagement est repoussée par le webhook à la date de fin.
   - **À tester en mode test Stripe** : abonnement engagé, résilier dans le portail, vérifier que la fin passe à la date d'engagement.
 - [ ] **Captcha anti-robots (Cloudflare Turnstile)** sur la liste d'attente et l'inscription. Il faudra ajouter son domaine à la CSP de **toutes** les pages.
-- [ ] Protection anti-iframe sur `index.html` et `apercu.html`. Risque faible, pas urgent.
+- [x] Protection anti-iframe sur toutes les pages publiques (dans `protect.js`, testée le 7 décembre).
 
 ## 3. Quand le SIRET arrive (attendu d'ici 1 à 3 semaines)
 

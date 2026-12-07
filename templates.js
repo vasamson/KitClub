@@ -79,6 +79,8 @@ const PCT = (() => {
     const up = (w) => /[A-ZÀ-Ý]/.test(w) && w === w.toUpperCase() && w.replace(/[^A-Za-zÀ-ÿ]/g, '').length > 1;
     const last = words.filter(up); const first = words.filter((w) => !up(w));
     if (last.length && first.length) return { first: first.join(' '), last: cap(last.join(' ')) };
+    // Tout en majuscules (PDF de la fédération) : « NOM PRÉNOM », le prénom est le dernier mot
+    if (last.length >= 2 && last.length === words.length) return { first: cap(words[words.length - 1]), last: cap(words.slice(0, -1).join(' ')) };
     // Sans majuscules pour repérer le nom : on suppose « Prénom Nom », comme dans la presse
     if (words.length >= 2) return { first: words[0], last: cap(words.slice(1).join(' ')) };
     return { first: '', last: cap(raw) };
@@ -88,7 +90,9 @@ const PCT = (() => {
   const isTime = (t) => /^(\d+\s*h.*|\d+[:'’"].*|m\.?t\.?|s\.?t\.?|à|a|mt|ab|abd|dnf|np|nc)$/i.test(t.trim());
   const isUpper = (t) => /^[A-ZÀ-ÖØ-Þ][A-ZÀ-ÖØ-Þ'’\-]+$/.test(t);
   const isCapWord = (t) => /^[A-ZÀ-ÖØ-Þ][a-zß-öø-ÿ'’\-]+$/.test(t);
-  function splitEntry(rest) {
+  // Mots qui ouvrent souvent le nom d'un club (VC Rennes, UC Nantes, Team…)
+  const TEAM_START = /^(VC|UC|AC|CC|EC|AS|US|ES|SC|CS|OC|UV|VS|AVC|ASPTT|TEAM|GUIDON|ETOILE|ÉTOILE|UNION|ENTENTE|AMICALE|STADE|CLUB)$/;
+  function splitEntry(rest, clubName = '') {
     rest = rest.replace(/^\d{1,6}[\s\t]+(?=\D)/, '').trim(); // n° de dossard ou de licence
     let name = rest; let team = '';
     if (rest.includes('(')) {
@@ -103,7 +107,17 @@ const PCT = (() => {
         // Tout sur une ligne, séparé par des espaces simples : NOM Prénom Équipe 2:52:00
         const tk = rest.split(/\s+/);
         let k = 0;
-        if (isUpper(tk[0])) { while (k < tk.length && isUpper(tk[k])) k++; while (k < tk.length && isCapWord(tk[k])) k++; }
+        if (isUpper(tk[0])) {
+          while (k < tk.length && isUpper(tk[k])) k++;
+          if (k >= 3 && !(k < tk.length && isCapWord(tk[k]))) {
+            // Ligne tout en majuscules : « NOM PRÉNOM CLUB TEMPS ». Le club commence au nom du club connu,
+            // ou à un mot comme VC, UC, TEAM… ; sinon on garde deux mots pour le coureur.
+            const run = tk.slice(0, k); const club = norm(clubName);
+            let j = club.length > 2 ? run.findIndex((t, i) => i >= 2 && norm(run.slice(i).join(' ')).startsWith(club)) : -1;
+            if (j < 0) j = run.findIndex((t, i) => i >= 2 && i <= 3 && TEAM_START.test(t));
+            k = j > 0 ? j : 2;
+          } else while (k < tk.length && isCapWord(tk[k])) k++;
+        }
         else if (isCapWord(tk[0])) { k = 1; while (k < tk.length && isCapWord(tk[k]) && !isUpper(tk[k])) k++; if (k < tk.length && isUpper(tk[k])) k++; }
         else k = Math.min(2, tk.length);
         name = tk.slice(0, k).join(' ');
@@ -111,21 +125,41 @@ const PCT = (() => {
         team = rt.join(' ');
       }
     }
-    return { name: name.replace(/[,;.]+$/, '').trim(), team: team.replace(/[,;.)\s]+$/, '').trim() };
+    return { name: name.replace(/[,;.]+$/, '').trim(), team: team.replace(/^\d{5,}\s+/, '').replace(/[,;.)\s]+$/, '').trim() };
   }
   function parseRanking(text, riders = [], clubName = '') {
     const club = norm(clubName);
-    return (text || '').split(/\r?\n/)
+    const lines = (text || '').split(/\r?\n/)
       // Presse : « 1. Léo Martin (VC) ; 2. Tom Bernard (AC) ; … » sur une seule ligne
       .flatMap((l) => l.split(/\s*[;•]\s*(?=\d{1,3}\s*(?:[.)°]|er\b|e\b|ème\b))/i))
-      .map((l) => l.trim()).filter(Boolean).map((line) => {
-        const m = line.match(RANK);
-        if (!m) return null;
-        const { name: raw, team } = splitEntry(m[2]);
-        const rider = riders.find((r) => r.last && new RegExp(`\\b${esc(norm(r.last))}\\b`).test(norm(raw)));
-        const name = rider ? { first: rider.first, last: cap(rider.last) } : splitName(raw);
-        return { rank: +m[1], ...name, team, club: !!rider || (club.length > 2 && norm(team).includes(club)), cat: rider ? rider.cat : '' };
-      }).filter(Boolean).sort((a, b) => a.rank - b.rank);
+      .map((l) => l.trim()).filter(Boolean);
+    // Plusieurs catégories collées l'une après l'autre : chaque fois que la place repart en arrière,
+    // c'est un nouveau classement. La ligne de titre juste avant (« Juniors ») donne la catégorie.
+    const out = []; let group = 0; let prev = 0; let label = ''; const labels = [];
+    for (const line of lines) {
+      const m = line.match(RANK);
+      if (!m) { if (line.length <= 40 && /[a-zà-ÿ]/i.test(line)) label = line; continue; }
+      const rank = +m[1];
+      if (out.length && rank <= prev) group++;
+      if (labels[group] === undefined) labels[group] = label;
+      prev = rank;
+      const { name: raw, team } = splitEntry(m[2], clubName);
+      const rider = riders.find((r) => r.last && new RegExp(`\\b${esc(norm(r.last))}\\b`).test(norm(raw)));
+      const name = rider ? { first: rider.first, last: cap(rider.last) } : splitName(raw);
+      const mine = !!rider || (club.length > 2 && (norm(team).includes(club) || norm(m[2]).includes(club)));
+      out.push({ rank, ...name, team, club: mine, cat: rider ? rider.cat : '', group });
+    }
+    if (group > 0) {
+      // Catégorie de chaque classement (tout en majuscules : remis en minuscules)
+      out.forEach((e) => { const l = (labels[e.group] || '').replace(/[:\-–]+$/, '').trim(); if (l) e.cat = l === l.toUpperCase() ? cap(l) : l; });
+    }
+    return out.sort((a, b) => a.group - b.group || a.rank - b.rank);
+  }
+  // Podium : le classement où le club fait son meilleur résultat (sinon le premier collé)
+  function podiumOf(rk) {
+    const best = rk.filter((e) => e.club && e.rank <= 3).sort((a, b) => a.rank - b.rank)[0];
+    const g = (best || rk[0] || {}).group;
+    return rk.filter((e) => e.group === g);
   }
 
   /* ================= Chargements ================= */
@@ -814,7 +848,7 @@ const PCT = (() => {
       background(S, 0, 'teinte');
       if (S.land) { ctx.fillStyle = shade(S.col, 0.4, 0.4 * Math.min(1, S.style.force * 1.3)); ctx.fillRect(0, 0, W, H); }
       logoTop(S, S.ty, S.lg, m, 'left');
-      const rk = parseRanking(S.v.paste, S.club.riders, S.club.club);
+      const rk = podiumOf(parseRanking(S.v.paste, S.club.riders, S.club.club));
       const top3 = [2, 1, 3].map((r) => rk.find((e) => e.rank === r));
       let title = S.t('titre');
       if (!title) title = rk.some((e) => e.rank === 1 && e.club) ? 'Victoire !' : rk.some((e) => e.rank <= 3 && e.club) ? 'Sur le podium !' : 'Le podium';

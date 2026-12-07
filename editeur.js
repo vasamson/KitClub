@@ -417,7 +417,7 @@ function paintFound() {
   mine.forEach((e) => found.append(el('span', null, `${PCT.ordinal(e.rank)} · ${e.first} ${(e.last || '').toUpperCase()}`)));
   if (!sl.paste.trim()) note.textContent = '';
   else if (!ranking.length) note.textContent = 'Aucune ligne reconnue : chaque ligne doit commencer par la place (1, 2, 3…).';
-  else if (!data.riders.length) note.innerHTML = 'Ajoute tes coureurs dans <a href="tableau-de-bord.html#effectif" class="more more--plain">l’effectif</a> pour qu’ils soient repérés.';
+  else if (!data.riders.length && !mine.length) note.innerHTML = 'Ajoute tes coureurs dans <a href="tableau-de-bord.html#effectif" class="more more--plain">l’effectif</a> pour qu’ils soient repérés.';
   else if (!mine.length) note.textContent = `${ranking.length} lignes lues, aucun coureur du club trouvé.`;
   else note.textContent = `${ranking.length} lignes lues · ${mine.length} coureur${mine.length > 1 ? 's' : ''} du club.`;
 }

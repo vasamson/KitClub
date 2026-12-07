@@ -4,7 +4,7 @@ exclude:
   - A-FAIRE.md
   - SUPABASE.md
   - supabase
-  - communication
+  - communication/   # le dossier seulement (sans « / », la page communication-club-cycliste.html était exclue aussi)
   - .gitignore
 # Dossiers commençant par un point à publier quand même
 include:
