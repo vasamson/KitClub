@@ -59,6 +59,7 @@ function go(name) {
   if (name === 'photos' && photosList) renderDam();
   if (name === 'calendrier') paintCal();
   if (name === 'palmares') paintPalmares();
+  if (name === 'kit') paintKitLive();
   document.title = `${document.getElementById('v-' + name).dataset.title} — KitClub`;
   if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
   window.scrollTo({ top: 0 });
@@ -97,6 +98,36 @@ function paintClub() {
     $('#logo-remove').hidden = true;
   }
   $('#hello-name').textContent = data.name ? `, ${data.name}` : '';
+  paintKitLive();
+}
+
+/* ---------- Kit du club : aperçu en direct d'un visuel aux couleurs du club ---------- */
+const KX_TPLS = [['victoire', 'Victoire'], ['podium', 'Podium'], ['affiche', 'Affiche'], ['partenaires', 'Partenaires']];
+let kxTpl = 'victoire';
+let kxT;
+function paintKitLive() {
+  // Où en est le kit : logo, couleurs, partenaires
+  const done = { id: !!data.logo, col: !!data.colorsSet, sp: (data.sponsors || []).length > 0 };
+  $('#kx-ok-id').hidden = !done.id; $('#kx-ok-col').hidden = !done.col; $('#kx-ok-sp').hidden = !done.sp;
+  const n = Object.values(done).filter(Boolean).length;
+  $('#kx-score-txt').textContent = n === 3 ? 'Kit complet : tes visuels sont prêts.' : `Kit rempli à ${n} sur 3`;
+  $('#kx-score').style.width = `${Math.round((n / 3) * 100)}%`;
+  const box = $('#kx-tpl');
+  if (!box.children.length) {
+    KX_TPLS.forEach(([id, nom]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = nom; b.dataset.tpl = id;
+      b.addEventListener('click', () => { kxTpl = id; paintKitLive(); });
+      box.append(b);
+    });
+  }
+  box.querySelectorAll('button').forEach((b) => { const on = b.dataset.tpl === kxTpl; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
+  if ($('#v-kit').hidden) return;
+  clearTimeout(kxT);
+  kxT = setTimeout(() => {
+    const ex = PCT.sample(kxTpl, { ...kitFor(), watermark: false });
+    const cv = $('#kx-cv');
+    PCT.render(cv, ex.v, ex.club, thumbScale(cv.clientWidth || 340)).then(() => cv.classList.add('is-ready')).catch(() => {});
+  }, 120);
 }
 
 /* ---------- Accueil ---------- */
@@ -270,6 +301,14 @@ kClub.addEventListener('change', () => flash('Nom enregistré.'));
   });
   input.addEventListener('change', () => flash('Couleurs enregistrées.'));
 });
+$('#k-swap').addEventListener('click', () => {
+  [data.c1, data.c2] = [data.c2, data.c1];
+  data.colorsSet = true;
+  ['c1', 'c2'].forEach((k) => { $('#k-' + k).value = data[k]; $('#k-' + k + '-txt').textContent = data[k].toUpperCase(); });
+  save('Couleurs inversées.');
+  paintClub();
+  paintHome();
+});
 
 const logoInput = $('#k-logo');
 const drop = $('#drop');
@@ -435,6 +474,7 @@ function paintPalmares() {
 function paintSponsors() {
   const ul = $('#sponsors');
   ul.innerHTML = '';
+  paintKitLive();
   data.sponsors.forEach((s, i) => {
     const li = document.createElement('li');
     const t = document.createElement('span'); t.textContent = s;
@@ -878,6 +918,7 @@ async function paintLogos() {
     });
     item.append(img, del); box.append(item);
   }
+  paintKitLive();
 }
 $('#logo-files').addEventListener('change', async (e) => {
   for (const f of e.target.files) {

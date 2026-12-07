@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="fonts/titres.css?v=1">
   <link rel="stylesheet" href="styles.css?v=26">
-  <link rel="stylesheet" href="app.css?v=53">
+  <link rel="stylesheet" href="app.css?v=54">
 </head>
 <body class="app-body is-booting">
 
@@ -355,39 +355,54 @@
     <!-- KIT DU CLUB -->
     <section class="view" id="v-kit" data-title="Kit du club" hidden>
       <header class="vhead vhead--hero" data-m="kitc"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="kitc" aria-hidden="true"><svg><use href="#i-palette"/></svg></span>Kit du club</h1><p class="vhead__sub">Logo, couleurs et partenaires : ils s’appliquent à tous les visuels.</p></div></header>
-      <div class="kit">
-        <article class="panel">
-          <h2>Nom et logo</h2>
-          <div class="field kit__name"><input id="k-club" placeholder=" "><label for="k-club">Nom du club</label></div>
-          <label class="drop" id="drop">
-            <input type="file" id="k-logo" accept="image/png,image/svg+xml,image/jpeg,image/webp" hidden>
-            <span class="drop__preview" id="logo-preview"><svg><use href="#i-upload"/></svg></span>
-            <span><b>Choisir un logo</b><br>PNG, SVG ou JPG · 1&nbsp;Mo max</span>
-          </label>
-          <button class="link-btn" id="logo-remove" type="button" hidden>Retirer le logo</button>
-        </article>
-        <article class="panel">
-          <h2>Couleurs</h2>
-          <p class="panel__sub">Les couleurs du maillot, utilisées sur tous les visuels.</p>
-          <div class="colors">
-            <label class="color"><input type="color" id="k-c1" value="#0071e3"><span>Principale</span><code id="k-c1-txt">#0071E3</code></label>
-            <label class="color"><input type="color" id="k-c2" value="#1d1d1f"><span>Secondaire</span><code id="k-c2-txt">#1D1D1F</code></label>
+      <div class="kitx">
+        <div class="kitx__main">
+          <article class="panel kx">
+            <div class="kx__head"><span class="kx__ic" style="--m:#0071e3" aria-hidden="true"><svg><use href="#i-team"/></svg></span><div><h2>Identité</h2><p class="panel__sub">Le nom et le logo, en haut de chaque visuel.</p></div><span class="kx__ok" id="kx-ok-id" hidden><svg aria-hidden="true"><use href="#i-check"/></svg>Fait</span></div>
+            <div class="kx__id">
+              <label class="drop drop--logo" id="drop">
+                <input type="file" id="k-logo" accept="image/png,image/svg+xml,image/jpeg,image/webp" hidden>
+                <span class="drop__preview" id="logo-preview"><svg><use href="#i-upload"/></svg></span>
+                <span class="drop__txt"><b>Logo du club</b>Glisse-le ici ou clique<br><small>PNG, SVG ou JPG · 1&nbsp;Mo max</small></span>
+              </label>
+              <div class="kx__idside">
+                <div class="field"><input id="k-club" placeholder=" "><label for="k-club">Nom du club</label></div>
+                <button class="link-btn" id="logo-remove" type="button" hidden>Retirer le logo</button>
+              </div>
+            </div>
+          </article>
+          <article class="panel kx">
+            <div class="kx__head"><span class="kx__ic" style="--m:#d6336c" aria-hidden="true"><svg><use href="#i-palette"/></svg></span><div><h2>Couleurs</h2><p class="panel__sub">Celles du maillot, sur tous les visuels.</p></div><span class="kx__ok" id="kx-ok-col" hidden><svg aria-hidden="true"><use href="#i-check"/></svg>Fait</span></div>
+            <div class="colors">
+              <label class="color"><input type="color" id="k-c1" value="#0071e3"><span>Principale</span><code id="k-c1-txt">#0071E3</code></label>
+              <label class="color"><input type="color" id="k-c2" value="#1d1d1f"><span>Secondaire</span><code id="k-c2-txt">#1D1D1F</code></label>
+            </div>
+            <button class="link-btn kx__swap" id="k-swap" type="button">Inverser les deux couleurs</button>
+            <div class="swatch-preview" id="swatch-preview" hidden><span id="sp-name">Mon club</span><i></i></div>
+          </article>
+          <article class="panel kx">
+            <div class="kx__head"><span class="kx__ic" style="--m:#1f8a4c" aria-hidden="true"><svg><use href="#i-heart"/></svg></span><div><h2>Partenaires</h2><p class="panel__sub">Leurs noms apparaissent en bas des visuels.</p></div><span class="kx__ok" id="kx-ok-sp" hidden><svg aria-hidden="true"><use href="#i-check"/></svg>Fait</span></div>
+            <form class="sponsor-add" id="sponsor-form">
+              <div class="field"><input id="k-sponsor" placeholder=" " required><label for="k-sponsor">Nom du partenaire</label></div>
+              <button class="pill pill--line" type="submit">Ajouter</button>
+            </form>
+            <ul class="chips" id="sponsors"></ul>
+            <div class="kx__logos">
+              <p class="ctrl__label">Logos des partenaires</p>
+              <p class="panel__sub">Pour le modèle « Partenaires ». PNG détouré de préférence.</p>
+              <div class="logos" id="logos"></div>
+              <label class="pill pill--line logos__add"><input type="file" id="logo-files" accept="image/*" multiple hidden><svg aria-hidden="true"><use href="#i-upload"/></svg>Ajouter des logos</label>
+            </div>
+          </article>
+        </div>
+        <aside class="kitx__side">
+          <div class="panel kx-live">
+            <div class="kx-live__head"><b>Aperçu en direct</b><span class="kx-live__dot" aria-hidden="true"></span></div>
+            <div class="kx-live__cv"><canvas id="kx-cv" aria-label="Aperçu d’un visuel aux couleurs du club"></canvas></div>
+            <div class="kx-live__tpl" id="kx-tpl" role="group" aria-label="Modèle de l’aperçu"></div>
+            <div class="kx-live__score"><span id="kx-score-txt"></span><span class="kx-live__bar"><i id="kx-score"></i></span></div>
           </div>
-          <div class="swatch-preview" id="swatch-preview"><span id="sp-name">Mon club</span><i></i></div>
-        </article>
-        <article class="panel kit__wide">
-          <h2>Partenaires</h2>
-          <p class="panel__sub">Ils apparaîtront en bas des visuels.</p>
-          <form class="sponsor-add" id="sponsor-form">
-            <div class="field"><input id="k-sponsor" placeholder=" " required><label for="k-sponsor">Nom du partenaire</label></div>
-            <button class="pill pill--line" type="submit">Ajouter le partenaire</button>
-          </form>
-          <ul class="chips" id="sponsors"></ul>
-          <p class="ctrl__label kit__sub">Logos des partenaires</p>
-          <p class="panel__sub">Ils apparaissent dans le modèle « Partenaires ». PNG détouré de préférence.</p>
-          <div class="logos" id="logos"></div>
-          <label class="pill pill--line logos__add"><input type="file" id="logo-files" accept="image/*" multiple hidden>Ajouter des logos</label>
-        </article>
+        </aside>
       </div>
       <p class="saved" id="saved" role="status" aria-live="polite"></p>
     </section>
@@ -594,7 +609,7 @@
 <script src="templates.js?v=25"></script>
 <script src="campagnes.js?v=2"></script>
 <script src="ux.js?v=1"></script>
-<script src="app.js?v=35"></script>
+<script src="app.js?v=36"></script>
 <script src="protect.js?v=2" defer></script>
 </body>
 </html>
