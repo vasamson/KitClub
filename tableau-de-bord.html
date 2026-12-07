@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="fonts/titres.css?v=1">
   <link rel="stylesheet" href="styles.css?v=26">
-  <link rel="stylesheet" href="app.css?v=51">
+  <link rel="stylesheet" href="app.css?v=52">
 </head>
 <body class="app-body is-booting">
 
@@ -39,6 +39,7 @@
     <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09zM12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2zM9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></symbol>
     <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3zM11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
     <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7.5 6.5H4a2 2 0 0 0-2 2V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8.5a2 2 0 0 0-2-2h-3.5z"/><circle cx="12" cy="13" r="3.5"/></symbol>
     <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-13M9 7V4h6v3"/></symbol>
@@ -305,11 +306,9 @@
         </div>
         <button class="pill" type="submit">Ajouter le coureur</button>
       </form>
-      <div class="panel table-wrap">
-        <table class="table">
-          <thead><tr><th>Coureur</th><th>Catégorie</th><th class="t-right"><span class="sr">Actions</span></th></tr></thead>
-          <tbody id="riders-body"></tbody>
-        </table>
+      <div class="panel rlist-wrap">
+        <div class="rlist-head" id="riders-head"><h2>Tes coureurs</h2><span class="rlist-n" id="riders-n"></span></div>
+        <ul class="rlist" id="riders-body"></ul>
         <div class="empty" id="riders-empty" hidden>
           <span class="empty__icon"><svg><use href="#i-users"/></svg></span>
           <p><b>Aucun coureur pour l'instant.</b></p>
@@ -539,6 +538,23 @@
   </div>
 </div>
 
+<!-- PORTRAIT D'UN COUREUR -->
+<div class="modal" id="rphoto" role="dialog" aria-modal="true" aria-labelledby="rphoto-title" hidden>
+  <div class="modal__back" data-close></div>
+  <div class="modal__box">
+    <button class="modal__x" type="button" data-close aria-label="Fermer"><svg><use href="#i-x"/></svg></button>
+    <h2 class="modal__title" id="rphoto-title">Photo du coureur</h2>
+    <p class="panel__sub">Un portrait ou une photo de course : le visage en haut de la photo, c'est l'idéal.</p>
+    <div class="rp-actions">
+      <label class="pill"><svg aria-hidden="true"><use href="#i-upload"/></svg>Importer une photo<input type="file" accept="image/png,image/jpeg,image/webp" id="rphoto-file" hidden></label>
+      <button class="pill pill--line" type="button" id="rphoto-del" hidden>Retirer la photo</button>
+    </div>
+    <p class="rp-label" id="rphoto-lib-label" hidden>Ou choisis dans ta médiathèque</p>
+    <div class="rp-grid" id="rphoto-grid"></div>
+    <p class="rp-busy" id="rphoto-busy" hidden>Envoi de la photo…</p>
+  </div>
+</div>
+
 <!-- PRÉVOIR UNE PUBLICATION -->
 <div class="modal" id="plan" role="dialog" aria-modal="true" aria-labelledby="plan-title" hidden>
   <div class="modal__back" data-close></div>
@@ -573,12 +589,12 @@
 
 <script src="vendor/supabase.js?v=2120"></script>
 <script src="config.js?v=15"></script>
-<script src="cloud.js?v=8"></script>
+<script src="cloud.js?v=9"></script>
 <script src="photos.js?v=11"></script>
 <script src="templates.js?v=25"></script>
 <script src="campagnes.js?v=2"></script>
 <script src="ux.js?v=1"></script>
-<script src="app.js?v=34"></script>
+<script src="app.js?v=35"></script>
 <script src="protect.js?v=2" defer></script>
 </body>
 </html>

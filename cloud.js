@@ -69,7 +69,7 @@ const KC = (() => {
     const [club, sub, riders, visuals] = await Promise.all([
       sb.from('clubs').select('*').eq('id', clubId).single(),
       sb.from('subscriptions').select('plan, engagement_end, current_period_end').eq('club_id', clubId).single(),
-      sb.from('riders').select('id, first_name, last_name, category').eq('club_id', clubId).order('last_name'),
+      sb.from('riders').select('id, first_name, last_name, category, photo_id').eq('club_id', clubId).order('last_name'),
       sb.from('visuals').select('id, content, created_at, updated_at').eq('club_id', clubId).order('updated_at', { ascending: false }),
     ]);
     [club, sub, riders, visuals].forEach((r) => fail(r.error));
@@ -88,7 +88,7 @@ const KC = (() => {
       logo: await download(c.logo_path),
       sponsors: c.sponsors || [],
       partnerLogos: c.partner_logos || [],
-      riders: riders.data.map((r) => ({ id: r.id, first: r.first_name, last: r.last_name, cat: r.category })),
+      riders: riders.data.map((r) => ({ id: r.id, first: r.first_name, last: r.last_name, cat: r.category, photo: r.photo_id || null })),
       visuals: visuals.data.map((r) => ({ ...r.content, id: r.id, createdAt: r.created_at, updatedAt: r.updated_at })),
       plan: sub.data.plan,
       engagementEnd: sub.data.engagement_end || null,
@@ -115,7 +115,7 @@ const KC = (() => {
       const fresh = d.riders.filter((r) => !r.id);
       if (fresh.length) {
         const { data, error: e } = await sb.from('riders')
-          .insert(fresh.map((r) => ({ club_id: clubId, first_name: r.first, last_name: r.last, category: r.cat })))
+          .insert(fresh.map((r) => ({ club_id: clubId, first_name: r.first, last_name: r.last, category: r.cat, photo_id: r.photo || null })))
           .select('id');
         fail(e);
         fresh.forEach((r, i) => { r.id = data[i].id; });
@@ -244,6 +244,14 @@ const KC = (() => {
   async function thumbUrl(row) {
     return (await download(thumbPath(row.path))) || download(row.path);
   }
+  // Portrait d'un coureur (miniature)
+  async function photoThumb(id) {
+    const { data } = await sb.from('photos').select('path').eq('id', id).maybeSingle();
+    return data ? thumbUrl(data) : '';
+  }
+  async function setRiderPhoto(riderId, photoId) {
+    fail((await sb.from('riders').update({ photo_id: photoId }).eq('id', riderId)).error);
+  }
   async function removePhoto(id) {
     const { data } = await sb.from('photos').select('path').eq('id', id).maybeSingle();
     if (!data) return;
@@ -272,7 +280,7 @@ const KC = (() => {
 
   return {
     sb, base, session, load, saveKit, saveStyle, setLogo, clearLogo, saveVisual, deleteVisual,
-    team, invite, cancelInvite, removeMember, redeem,
+    team, invite, cancelInvite, removeMember, redeem, photoThumb, setRiderPhoto,
     addPhoto, listPhotos, photoUrl, thumbUrl, removePhoto, signOut, deleteAccount,
     get clubId() { return clubId; },
   };

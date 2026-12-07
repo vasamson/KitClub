@@ -620,3 +620,8 @@ $job$);
 -- La colonne est lisible par les membres du club (page Abonnement), écrite
 -- uniquement côté serveur, comme le reste de la table.
 alter table public.subscriptions add column if not exists engagement_end timestamptz;
+
+-- =========================================================
+-- Photo des coureurs (2026-12-07) : portrait choisi dans la médiathèque du club
+-- =========================================================
+alter table public.riders add column if not exists photo_id uuid references public.photos(id) on delete set null;

@@ -139,36 +139,102 @@ function paintHome() {
 }
 
 /* ---------- Effectif ---------- */
+// Une couleur par catégorie, pour repérer les groupes d'un coup d'œil
+const CAT_COLOR = { 'Élite': '#0071e3', 'Open 1': '#5b5bd6', 'Open 2': '#5b5bd6', 'Open 3': '#5b5bd6', Access: '#0e7490', Junior: '#1f8a4c', Cadet: '#e8590c', Minime: '#d6336c', 'Féminine': '#a23fd1' };
 function paintRiders() {
   const body = $('#riders-body');
   body.innerHTML = '';
-  data.riders.forEach((r, i) => {
-    const tr = document.createElement('tr');
-    const td1 = document.createElement('td');
-    const av = document.createElement('span'); av.className = 'avatar'; av.textContent = initials(`${r.first} ${r.last}`);
-    const nm = document.createElement('span'); nm.textContent = `${r.first} ${r.last.toUpperCase()}`;
-    td1.append(av, nm);
-    const td2 = document.createElement('td');
-    const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = r.cat;
-    td2.append(tag);
-    const td3 = document.createElement('td'); td3.className = 't-right';
-    const del = document.createElement('button');
-    del.className = 'icon-btn'; del.type = 'button';
+  data.riders.forEach((r) => {
+    const li = document.createElement('li');
+    li.className = 'rl';
+    li.style.setProperty('--k', CAT_COLOR[r.cat] || '#6e6e73');
+    li.innerHTML = `<button type="button" class="rl__pic"><span class="rl__ini"></span><span class="rl__cam" aria-hidden="true"><svg><use href="#i-camera"/></svg></span></button>
+      <div class="rl__txt"><b></b><span class="rl__sub"><span class="rl__cat"></span></span></div>
+      <button class="icon-btn rl__del" type="button"><svg aria-hidden="true"><use href="#i-trash"/></svg></button>`;
+    const pic = li.querySelector('.rl__pic');
+    pic.setAttribute('aria-label', `${r.photo ? 'Changer la photo de' : 'Ajouter une photo à'} ${r.first} ${r.last}`);
+    li.querySelector('.rl__ini').textContent = initials(`${r.first} ${r.last}`);
+    if (r.photo) {
+      KC.photoThumb(r.photo).then((url) => {
+        if (!url) return;
+        const img = document.createElement('img'); img.alt = ''; img.src = url;
+        pic.prepend(img); li.classList.add('has-photo');
+      }).catch(() => {});
+    }
+    pic.addEventListener('click', () => openRiderPhoto(r));
+    li.querySelector('.rl__txt b').textContent = `${r.first} ${r.last.toUpperCase()}`;
+    li.querySelector('.rl__cat').textContent = r.cat;
+    const del = li.querySelector('.rl__del');
     del.setAttribute('aria-label', `Retirer ${r.first} ${r.last}`);
-    del.innerHTML = '<svg><use href="#i-trash"/></svg>';
     del.addEventListener('click', () => {
       data.riders.splice(data.riders.indexOf(r), 1); save(); paintAll();
       UX.undo(`${r.first} ${r.last} retiré de l’effectif.`, {
-        restore: () => { data.riders.push(r); data.riders.sort((a, b) => a.last.localeCompare(b.last, 'fr')); save(); paintAll(); },
+        // Remis comme un nouveau coureur (l'ancien a été effacé en ligne), avec sa photo
+        restore: () => { delete r.id; data.riders.push(r); data.riders.sort((a, b) => a.last.localeCompare(b.last, 'fr')); save(); paintAll(); },
       });
     });
-    td3.append(del);
-    tr.append(td1, td2, td3);
-    body.append(tr);
+    body.append(li);
   });
-  $('#riders-empty').hidden = data.riders.length > 0;
-  $('.table').hidden = data.riders.length === 0;
+  const n = data.riders.length;
+  $('#riders-n').textContent = n ? `${n} coureur${n > 1 ? 's' : ''}` : '';
+  $('#riders-empty').hidden = n > 0;
+  body.hidden = !n;
+  $('#riders-head').hidden = !n;
 }
+
+// Choisir le portrait d'un coureur : nouvelle photo (rangée aussi dans la médiathèque) ou photo existante
+let rpRider = null;
+async function openRiderPhoto(r) {
+  rpRider = r;
+  $('#rphoto-title').textContent = `Photo de ${r.first} ${r.last.toUpperCase()}`;
+  $('#rphoto-del').hidden = !r.photo;
+  $('#rphoto-busy').hidden = true;
+  const grid = $('#rphoto-grid');
+  grid.innerHTML = '';
+  openLayer($('#rphoto'));
+  if (!photosList) { try { photosList = await PCPhotos.list('photo'); } catch { photosList = []; } }
+  $('#rphoto-lib-label').hidden = !photosList.length;
+  photosList.slice(0, 60).forEach((p) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'rp-item';
+    if (p.id === r.photo) b.classList.add('is-on');
+    b.setAttribute('aria-label', 'Choisir cette photo');
+    const img = document.createElement('img'); img.alt = ''; b.append(img);
+    PCPhotos.thumb(p).then((u) => { img.src = u; }).catch(() => {});
+    b.addEventListener('click', () => setRiderPhoto(p.id));
+    grid.append(b);
+  });
+}
+async function setRiderPhoto(id) {
+  const r = rpRider;
+  if (!r) return;
+  try {
+    if (!r.id) await KC.saveKit(data);
+    await KC.setRiderPhoto(r.id, id);
+    r.photo = id;
+    closeLayer($('#rphoto'));
+    paintRiders();
+    UX.toast(id ? 'Photo enregistrée.' : 'Photo retirée.');
+  } catch (err) {
+    console.error(err);
+    UX.toast('Enregistrement impossible. Vérifie ta connexion.', true);
+  }
+}
+$('#rphoto-del').addEventListener('click', () => setRiderPhoto(null));
+$('#rphoto-file').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  $('#rphoto-busy').hidden = false;
+  try {
+    const id = await PCPhotos.add(file, 'photo');
+    photosList = null;
+    await setRiderPhoto(id);
+    paintPhotos();
+  } catch (err) {
+    UX.toast(err.message || 'L’envoi de la photo a échoué.', true);
+  }
+  $('#rphoto-busy').hidden = true;
+});
 $('#riders-first')?.addEventListener('click', () => $('#r-first').focus());
 $('#rider-form').addEventListener('submit', (e) => {
   e.preventDefault();
