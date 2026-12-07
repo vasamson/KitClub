@@ -503,3 +503,7 @@ section.guide-hero:not(#faq) > .wrap > .eyebrow { text-align: left; margin-inlin
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%), linear-gradient(to bottom, #000 72%, rgba(0,0,0,.4) 88%, transparent 100%);
   mask-image: linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%), linear-gradient(to bottom, #000 72%, rgba(0,0,0,.4) 88%, transparent 100%); }
 @media (max-width: 734px) { .site-body .fan { --w: 46vw; padding-bottom: 60px; } }
+/* Accueil : « Ton club, mis en valeur » (palmarès, coureurs, kit) */
+.club-up .grid3 .tile:nth-child(1) { --c: var(--c-violet); }
+.club-up .grid3 .tile:nth-child(2) { --c: var(--c-pink); }
+.club-up .grid3 .tile:nth-child(3) { --c: var(--c-teal); }
