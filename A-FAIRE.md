@@ -1,9 +1,42 @@
 # KitClub · ce qu'il reste à faire
 
-Point fait le vendredi 4 décembre 2026, pour reprendre le lundi 7 décembre.
-Ouverture publique prévue le **1er janvier 2027**, donc dans environ 4 semaines.
+Mis à jour le lundi 7 décembre 2026 au soir, pour reprendre le mardi 8 décembre.
+Ouverture publique prévue le **1er janvier 2027**. On peut ouvrir plus tôt : l'entreprise est immatriculée, il manque surtout Stripe.
 
 ---
+
+## 0. Demain matin (mardi 8 décembre), dans l'ordre
+
+**Papiers (15 min)**
+- [ ] Sur le Kbis, lire la ligne « Date de commencement d'activité ».
+  - 7 décembre ou avant : rien à faire, on peut encaisser tout de suite.
+  - 1er janvier 2027 : l'avancer gratuitement sur formalites.entreprises.gouv.fr (modification) si on veut ouvrir avant.
+- [ ] **ACRE** : vérifier sur urssaf.fr si on y a droit et faire la demande. Délai : 45 jours après la création, donc avant le **21 janvier 2027** environ.
+- [ ] Chercher le SIRET (SIREN 133 725 812 + 5 chiffres) sur annuaire-entreprises.data.gouv.fr. Dès qu'il apparaît, l'ajouter aux mentions légales.
+
+**Pilotage (5 min)**
+- [ ] Vérifier que la petite fonction SQL `is_site_owner` a bien été lancée dans Supabase.
+- [ ] Recharger le tableau de bord (Cmd + Maj + R) : le lien « Pilotage » doit apparaître dans la barre et le menu du compte.
+- [ ] Ouvrir Pilotage une fois sur l’ordinateur et une fois sur le téléphone : ça suffit pour que tes propres visites ne soient plus comptées.
+
+**Stripe (le gros morceau, c'est lui qui débloque l'ouverture)**
+- [ ] Créer le compte Stripe avec les infos du Kbis.
+- [ ] Créer les 7 liens de paiement (détail en partie 3), puis les coller dans `config.js`.
+- [ ] Déployer le webhook et abonner les 7 événements (liste en partie 3).
+- [ ] Faire un paiement test : le club passe au bon forfait, et l'argent apparaît dans Pilotage.
+- [ ] Tester l'engagement 12 mois : résilier dans le portail, la fin doit tomber à la date d'engagement.
+
+**Décider la date d'ouverture**
+- [ ] Si on ouvre avant le 1er janvier :
+  - changer les textes « ouverture le 1er janvier » du site (Claude s'en occupe) ;
+  - faire la bascule de la partie 6 (apercu.html devient index.html, pages guides indexées) ;
+  - envoyer le mail à la liste d'attente (« c'est ouvert en avance »).
+
+**Ensuite, dans la semaine**
+- [ ] Créer 2 ou 3 visuels de A à Z avec un vrai résultat du club.
+- [ ] Captcha Turnstile sur la liste d'attente et l'inscription.
+- [ ] Double authentification GitHub, Supabase et Ionos, puis « Enforce HTTPS » sur GitHub Pages.
+- [ ] Créer la page Facebook et préparer les posts Instagram.
 
 ## 1. À faire en premier lundi (rapide)
 
