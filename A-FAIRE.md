@@ -43,7 +43,8 @@ Ouverture publique prévue le **1er janvier 2027**, donc dans environ 4 semaines
   - `checkout.session.completed` ;
   - `checkout.session.async_payment_succeeded` ;
   - `customer.subscription.updated` ;
-  - `customer.subscription.deleted`.
+  - `customer.subscription.deleted` ;
+  - `invoice.paid`, `invoice.payment_failed` et `charge.refunded` (pour le tableau de bord pilotage.html).
 
   Faire un paiement test, puis un faux appel sans signature : il doit répondre « Signature invalide ».
 - [ ] Si l'adresse pose problème (248 Lankleuzen ou 248 Kergloff Vihan), demander un certificat de numérotage à la mairie.

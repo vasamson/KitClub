@@ -29,6 +29,24 @@ function engagementEnd(paidAt: number) {
   return d.toISOString();
 }
 
+// Journal des paiements pour le tableau de bord (pilotage.html). Un événement Stripe = une ligne,
+// même si Stripe le renvoie plusieurs fois. Une erreur ici ne bloque jamais l'activation du forfait.
+async function logEvent(id: string, fields: Record<string, unknown>) {
+  const { error } = await supabase.from('billing_events').upsert({ id, ...fields }, { onConflict: 'id', ignoreDuplicates: true });
+  if (error) console.error('billing_events', error);
+}
+
+// Frais Stripe d'un paiement (au mieux : null si Stripe ne les a pas encore calculés)
+async function feeOf(charge: unknown) {
+  try {
+    const id = typeof charge === 'string' ? charge : (charge as { id?: string } | null)?.id;
+    if (!id) return null;
+    const c = await stripe.charges.retrieve(id, { expand: ['balance_transaction'] });
+    const bt = c.balance_transaction as Stripe.BalanceTransaction | null;
+    return bt && typeof bt === 'object' ? bt.fee : null;
+  } catch { return null; }
+}
+
 async function setPlan(clubId: string, fields: Record<string, unknown>) {
   const { error } = await supabase.from('subscriptions')
     .update({ ...fields, updated_at: new Date().toISOString() })
@@ -69,12 +87,36 @@ Deno.serve(async (req) => {
             plan, source: 'stripe',
             stripe_customer_id: typeof s.customer === 'string' ? s.customer : null,
             current_period_end: new Date(Date.now() + ORGA_DAYS * 864e5).toISOString(),
-            engagement_end: null,
+            engagement_end: null, mrr_cents: null, formula: null,
+          });
+          let charge: unknown = null;
+          if (typeof s.payment_intent === 'string') {
+            try { charge = (await stripe.paymentIntents.retrieve(s.payment_intent)).latest_charge; } catch { /* frais inconnus */ }
+          }
+          await logEvent(event.id, {
+            kind: 'payment', amount_cents: s.amount_total ?? 0, fee_cents: await feeOf(charge), plan,
+            stripe_customer: typeof s.customer === 'string' ? s.customer : null,
           });
           break;
         }
+        // Valeur mensuelle de l'abonnement (un annuel compte pour 1/12) : les encaissements
+        // eux-mêmes sont notés à chaque facture payée (invoice.paid), plus bas.
+        let mrr: number | null = null;
+        let formula: string | null = s.metadata?.engagement === String(ENGAGEMENT_MONTHS) ? 'engage' : null;
+        if (typeof s.subscription === 'string') {
+          try {
+            const sub = await stripe.subscriptions.retrieve(s.subscription);
+            const item = sub.items.data[0];
+            const cents = (item?.price.unit_amount ?? 0) * (item?.quantity ?? 1);
+            const yearly = item?.price.recurring?.interval === 'year';
+            mrr = Math.round(yearly ? cents / 12 : cents);
+            formula ??= yearly ? 'an' : 'mois';
+          } catch (err) { console.error('mrr', err); }
+        }
         await setPlan(clubId, {
           plan,
+          mrr_cents: mrr,
+          formula,
           source: 'stripe',
           stripe_customer_id: typeof s.customer === 'string' ? s.customer : null,
           stripe_subscription: typeof s.subscription === 'string' ? s.subscription : null,
@@ -104,8 +146,45 @@ Deno.serve(async (req) => {
       // Abonnement résilié ou impayé : retour au forfait Découverte
       case 'customer.subscription.deleted': {
         const sub = event.data.object as Stripe.Subscription;
-        const { data } = await supabase.from('subscriptions').select('club_id').eq('stripe_subscription', sub.id).maybeSingle();
-        if (data) await setPlan(data.club_id, { plan: 'decouverte', source: 'gratuit', stripe_subscription: null, current_period_end: null, engagement_end: null });
+        const { data } = await supabase.from('subscriptions').select('club_id, plan, mrr_cents').eq('stripe_subscription', sub.id).maybeSingle();
+        await logEvent(event.id, {
+          kind: 'cancel', amount_cents: -(data?.mrr_cents ?? 0), plan: data?.plan ?? null,
+          stripe_customer: typeof sub.customer === 'string' ? sub.customer : null, stripe_subscription: sub.id,
+        });
+        if (data) await setPlan(data.club_id, { plan: 'decouverte', source: 'gratuit', stripe_subscription: null, current_period_end: null, engagement_end: null, mrr_cents: null, formula: null });
+        break;
+      }
+      // Facture d'abonnement payée (la première comme les suivantes) : argent encaissé
+      case 'invoice.paid': {
+        const inv = event.data.object as Stripe.Invoice;
+        if (!inv.amount_paid) break;
+        const subId = typeof inv.subscription === 'string' ? inv.subscription : null;
+        const { data } = subId ? await supabase.from('subscriptions').select('plan').eq('stripe_subscription', subId).maybeSingle() : { data: null };
+        await logEvent(event.id, {
+          kind: 'payment', amount_cents: inv.amount_paid, fee_cents: await feeOf(inv.charge),
+          plan: data?.plan ?? inv.lines?.data?.[0]?.metadata?.plan ?? null,
+          stripe_customer: typeof inv.customer === 'string' ? inv.customer : null, stripe_subscription: subId,
+        });
+        break;
+      }
+      // Prélèvement refusé (carte expirée…) : Stripe réessaie tout seul, on le signale dans « À faire »
+      case 'invoice.payment_failed': {
+        const inv = event.data.object as Stripe.Invoice;
+        const subId = typeof inv.subscription === 'string' ? inv.subscription : null;
+        const { data } = subId ? await supabase.from('subscriptions').select('plan').eq('stripe_subscription', subId).maybeSingle() : { data: null };
+        await logEvent(event.id, {
+          kind: 'failed', amount_cents: inv.amount_due ?? 0, plan: data?.plan ?? null,
+          stripe_customer: typeof inv.customer === 'string' ? inv.customer : null, stripe_subscription: subId,
+        });
+        break;
+      }
+      // Remboursement : compté en négatif dans l'argent encaissé
+      case 'charge.refunded': {
+        const ch = event.data.object as Stripe.Charge;
+        await logEvent(event.id, {
+          kind: 'refund', amount_cents: -(ch.amount_refunded ?? 0),
+          stripe_customer: typeof ch.customer === 'string' ? ch.customer : null,
+        });
         break;
       }
     }

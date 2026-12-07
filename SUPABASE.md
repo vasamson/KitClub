@@ -31,7 +31,7 @@ Les codes ne sont jamais écrits dans le site : ils sont vérifiés par la base.
    Dans le texte du lien avec engagement, écris clairement : « Engagement de 12 mois, puis sans engagement au même prix ».
    Dans le portail client Stripe, n’autorise que la résiliation « à la fin de la période ». Pendant un engagement, le webhook repousse automatiquement la résiliation à la fin des 12 mois (date enregistrée dans `subscriptions.engagement_end`).
 2. Colle les liens dans `config.js` (rubrique `stripe`).
-3. Déploie le webhook `supabase/functions/stripe-webhook` et déclare-le dans Stripe (Developers › Webhooks) avec les événements `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `customer.subscription.updated` et `customer.subscription.deleted`.
+3. Déploie le webhook `supabase/functions/stripe-webhook` et déclare-le dans Stripe (Developers › Webhooks) avec les événements `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed` et `charge.refunded`.
 4. Dans Supabase › Edge Functions › Secrets, ajoute `STRIPE_SECRET_KEY` et `STRIPE_WEBHOOK_SECRET`. Ce sont des clés secrètes : tu les colles toi-même, sans jamais les envoyer à personne.
 5. Si une page charge un script Stripe, ajoute ses adresses à la balise `Content-Security-Policy` de toutes les pages.
 

@@ -49,7 +49,8 @@ if (offre && chosen) {
   chosen.querySelector('span').textContent = offre.detail;
 }
 // Après la connexion : vers le paiement de l'offre choisie, sinon vers l'accueil du tableau de bord
-const target = () => (offre && offreKey !== 'decouverte' ? `tableau-de-bord.html?offre=${offreKey}#abonnement` : 'tableau-de-bord.html#accueil');
+const target = () => (new URLSearchParams(location.search).get('suite') === 'pilotage' ? 'pilotage.html'
+  : offre && offreKey !== 'decouverte' ? `tableau-de-bord.html?offre=${offreKey}#abonnement` : 'tableau-de-bord.html#accueil');
 function enter() { location.href = target(); }
 
 const say = (form, text, kind) => {

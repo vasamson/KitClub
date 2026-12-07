@@ -625,3 +625,194 @@ alter table public.subscriptions add column if not exists engagement_end timesta
 -- Photo des coureurs (2026-12-07) : portrait choisi dans la médiathèque du club
 -- =========================================================
 alter table public.riders add column if not exists photo_id uuid references public.photos(id) on delete set null;
+
+-- =========================================================
+-- Pilotage (2026-12-07) : tableau de bord du patron (pilotage.html)
+-- =========================================================
+-- 1. Qui a le droit de voir les chiffres. Table illisible depuis le navigateur.
+--    Pour t'y ajouter (une seule fois), remplace l'adresse et lance :
+--      insert into public.site_owners (user_id)
+--      select id from auth.users where email = 'TON_ADRESSE_EMAIL' on conflict do nothing;
+create table if not exists public.site_owners (
+  user_id uuid primary key references auth.users(id) on delete cascade
+);
+alter table public.site_owners enable row level security;
+revoke all on public.site_owners from anon, authenticated;
+
+-- 2. Compteur de visites, sans cookie ni adresse IP : la page vue, d'où vient
+--    le visiteur (Google, Instagram…) et s'il arrive de l'extérieur (= une visite).
+create table if not exists public.page_views (
+  id     bigint generated always as identity primary key,
+  at     timestamptz not null default now(),
+  path   text not null check (char_length(path) <= 80),
+  source text not null check (source in ('direct', 'google', 'instagram', 'facebook', 'mail', 'autre', 'interne')),
+  entry  boolean not null default false
+);
+create index if not exists page_views_at on public.page_views (at);
+alter table public.page_views enable row level security;
+revoke all on public.page_views from anon, authenticated;
+
+-- Le navigateur n'écrit qu'à travers cette fonction (contrôles + 300 vues par minute au plus)
+create or replace function public.track_view(p_path text, p_source text, p_entry boolean)
+returns void language sql security definer set search_path = public as $$
+  insert into page_views (path, source, entry)
+  select left(p_path, 80),
+         case when p_source in ('direct', 'google', 'instagram', 'facebook', 'mail', 'autre', 'interne') then p_source else 'autre' end,
+         coalesce(p_entry, false)
+   where p_path ~ '^/[A-Za-z0-9._/-]{0,79}$'
+     and (select count(*) from page_views where at > now() - interval '1 minute') < 300;
+$$;
+revoke all on function public.track_view(text, text, boolean) from public;
+grant execute on function public.track_view(text, text, boolean) to anon, authenticated;
+
+-- 3. Journal des paiements, écrit uniquement par le webhook Stripe
+create table if not exists public.billing_events (
+  id                  text primary key,          -- identifiant de l'événement Stripe
+  at                  timestamptz not null default now(),
+  kind                text not null check (kind in ('payment', 'failed', 'cancel', 'refund')),
+  amount_cents        integer not null default 0,
+  fee_cents           integer,
+  plan                text,
+  stripe_customer     text,
+  stripe_subscription text
+);
+create index if not exists billing_events_at on public.billing_events (at);
+alter table public.billing_events enable row level security;
+revoke all on public.billing_events from anon, authenticated;
+
+-- Valeur mensuelle de chaque abonnement (un annuel compte pour 1/12), posée par le webhook
+alter table public.subscriptions add column if not exists mrr_cents integer;
+alter table public.subscriptions add column if not exists formula text;
+
+-- 4. Photo du jour (revenu mensuel et clubs payants), pour tracer la courbe
+create table if not exists public.daily_stats (
+  day        date primary key,
+  mrr_cents  integer not null,
+  paying     integer not null
+);
+alter table public.daily_stats enable row level security;
+revoke all on public.daily_stats from anon, authenticated;
+
+create or replace function public.snap_daily_stats()
+returns void language sql security definer set search_path = public as $$
+  insert into daily_stats (day, mrr_cents, paying)
+  select (now() at time zone 'Europe/Paris')::date,
+         coalesce(sum(mrr_cents) filter (where plan in ('club', 'pro')), 0),
+         count(*) filter (where plan in ('club', 'pro', 'organisateur') and source = 'stripe')
+    from subscriptions where source = 'stripe'
+  on conflict (day) do update set mrr_cents = excluded.mrr_cents, paying = excluded.paying;
+$$;
+revoke all on function public.snap_daily_stats() from public, anon, authenticated;
+
+-- Toutes les heures : photo du jour. Chaque nuit : on oublie les vues de plus de 13 mois.
+select cron.unschedule('pilotage-photo') where exists (select 1 from cron.job where jobname = 'pilotage-photo');
+select cron.schedule('pilotage-photo', '55 * * * *', $job$ select public.snap_daily_stats(); $job$);
+select cron.unschedule('pilotage-menage') where exists (select 1 from cron.job where jobname = 'pilotage-menage');
+select cron.schedule('pilotage-menage', '20 3 * * *', $job$ delete from public.page_views where at < now() - interval '13 months'; $job$);
+
+-- 5. Tous les chiffres d'un coup, uniquement pour les comptes de site_owners
+create or replace function public.admin_stats(p_days integer default 30)
+returns jsonb language plpgsql security definer set search_path = public, auth, storage as $$
+declare
+  d      integer := least(greatest(coalesce(p_days, 30), 1), 400);
+  t0     date := (now() at time zone 'Europe/Paris')::date - (d - 1);
+  since  timestamptz := (t0::timestamp at time zone 'Europe/Paris');
+  prev   timestamptz := since - make_interval(days => d);
+  r      jsonb;
+begin
+  if not exists (select 1 from site_owners where user_id = auth.uid()) then
+    raise exception 'Accès réservé' using errcode = '42501';
+  end if;
+  perform snap_daily_stats();
+
+  with days as (select generate_series(t0, t0 + d - 1, interval '1 day')::date as day),
+  paid as (select club_id, plan, mrr_cents, formula from subscriptions where source = 'stripe' and plan in ('club', 'pro', 'organisateur')),
+  pay as (select b.*, (b.at at time zone 'Europe/Paris')::date as day,
+                 coalesce(s.club_id, s2.club_id) as club_id
+            from billing_events b
+            left join subscriptions s on s.stripe_subscription = b.stripe_subscription and b.stripe_subscription is not null
+            left join lateral (select club_id from subscriptions x where x.stripe_customer_id = b.stripe_customer limit 1) s2 on b.stripe_subscription is null),
+  cohort as (select u.id, u.email_confirmed_at, m.club_id from auth.users u
+               left join club_members m on m.user_id = u.id
+              where u.created_at >= since)
+  select jsonb_build_object(
+    'days', d,
+    'kpi', jsonb_build_object(
+      'mrr', coalesce((select sum(mrr_cents) from paid where plan in ('club', 'pro')), 0),
+      'mrr_prev', (select mrr_cents from daily_stats where day <= t0 - 1 order by day desc limit 1),
+      'cash', coalesce((select sum(amount_cents - coalesce(fee_cents, 0)) from billing_events where kind in ('payment', 'refund') and at >= since), 0),
+      'cash_prev', coalesce((select sum(amount_cents - coalesce(fee_cents, 0)) from billing_events where kind in ('payment', 'refund') and at >= prev and at < since), 0),
+      'fees', coalesce((select sum(fee_cents) from billing_events where at >= since), 0),
+      'paying', (select count(*) from paid),
+      'paying_new', (select count(*) from billing_events n where n.kind = 'payment' and n.at >= since and n.stripe_subscription is not null
+                       and not exists (select 1 from billing_events o where o.stripe_subscription = n.stripe_subscription and o.kind = 'payment' and o.at < n.at)),
+      'cancels', (select count(*) from billing_events where kind = 'cancel' and at >= since),
+      'free', (select count(*) from subscriptions where plan = 'decouverte'),
+      'visits', (select count(*) from page_views where entry and at >= since),
+      'visits_prev', (select count(*) from page_views where entry and at >= prev and at < since),
+      'views', (select count(*) from page_views where at >= since and source <> 'interne'),
+      'today_cash', coalesce((select sum(amount_cents - coalesce(fee_cents, 0)) from billing_events where kind in ('payment', 'refund') and at >= date_trunc('day', now() at time zone 'Europe/Paris') at time zone 'Europe/Paris'), 0),
+      'today_clubs', (select count(*) from clubs where created_at >= date_trunc('day', now() at time zone 'Europe/Paris') at time zone 'Europe/Paris'),
+      'today_visuals', (select count(*) from visuals where created_at >= date_trunc('day', now() at time zone 'Europe/Paris') at time zone 'Europe/Paris'),
+      'today_visits', (select count(*) from page_views where entry and at >= date_trunc('day', now() at time zone 'Europe/Paris') at time zone 'Europe/Paris'),
+      'failed_open', (select count(*) from billing_events f where kind = 'failed' and at > now() - interval '14 days'
+                        and not exists (select 1 from billing_events p where p.kind = 'payment' and p.at > f.at and p.stripe_customer = f.stripe_customer))
+    ),
+    'series', (select jsonb_agg(jsonb_build_object(
+        'day', days.day,
+        'mrr', coalesce((select mrr_cents from daily_stats ds where ds.day <= days.day order by ds.day desc limit 1), 0),
+        'paying', coalesce((select paying from daily_stats ds where ds.day <= days.day order by ds.day desc limit 1), 0),
+        'cash', coalesce((select sum(amount_cents - coalesce(fee_cents, 0)) from pay where pay.day = days.day and kind in ('payment', 'refund')), 0),
+        'visits', (select count(*) from page_views where entry and (at at time zone 'Europe/Paris')::date = days.day)
+      ) order by days.day) from days),
+    'by_plan', (select coalesce(jsonb_agg(x), '[]') from (
+        select coalesce(p.plan, s.plan, '?') as plan, count(distinct coalesce(p.stripe_subscription, p.id)) as n, sum(p.amount_cents - coalesce(p.fee_cents, 0)) as cents
+          from pay p left join subscriptions s on s.club_id = p.club_id
+         where p.kind = 'payment' and p.at >= since group by 1 order by 3 desc) x),
+    'funnel', jsonb_build_object(
+      'visits', (select count(*) from page_views where entry and at >= since),
+      'accounts', (select count(distinct id) from cohort),
+      'confirmed', (select count(distinct id) from cohort where email_confirmed_at is not null),
+      'first_visual', (select count(distinct c.id) from cohort c join clubs k on k.id = c.club_id where k.visuals_created > 0),
+      'paying', (select count(distinct c.id) from cohort c join subscriptions s on s.club_id = c.club_id where s.source = 'stripe' and s.plan in ('club', 'pro', 'organisateur'))),
+    'sources', (select coalesce(jsonb_agg(x), '[]') from (
+        select source, count(*) as n from page_views where entry and at >= since group by 1 order by 2 desc) x),
+    'pages', (select coalesce(jsonb_agg(x), '[]') from (
+        select path, count(*) as n from page_views where at >= since group by 1 order by 2 desc limit 6) x),
+    'templates', (select coalesce(jsonb_agg(x), '[]') from (
+        select template, count(*) as n from visuals where created_at >= since group by 1 order by 2 desc limit 3) x),
+    'feed', (select coalesce(jsonb_agg(x order by x.at desc), '[]') from (
+        (select 'club' as kind, created_at as at, name as who, null::integer as cents, null::text as plan, 1 as n from clubs order by created_at desc limit 12)
+        union all
+        (select p.kind, p.at, k.name, p.amount_cents, p.plan, 1 from pay p left join clubs k on k.id = p.club_id order by p.at desc limit 12)
+        union all
+        (select 'visuals', max(v.created_at), k.name, null, null, count(*)::integer from visuals v join clubs k on k.id = v.club_id
+          where v.created_at > now() - interval '30 days' group by k.name, (v.created_at at time zone 'Europe/Paris')::date order by 2 desc limit 12)
+        union all
+        (select 'waitlist', max(created_at), null, null, null, count(*)::integer from waitlist
+          where created_at > now() - interval '30 days' group by (created_at at time zone 'Europe/Paris')::date order by 2 desc limit 6)
+        order by at desc limit 12) x),
+    'todo', jsonb_build_object(
+      'failed', (select coalesce(jsonb_agg(x), '[]') from (
+          select f.at, k.name, f.amount_cents as cents from pay f left join clubs k on k.id = f.club_id
+           where f.kind = 'failed' and f.at > now() - interval '14 days'
+             and not exists (select 1 from billing_events p where p.kind = 'payment' and p.at > f.at and p.stripe_customer = f.stripe_customer)
+           order by f.at desc limit 5) x),
+      'engagements', (select coalesce(jsonb_agg(x), '[]') from (
+          select k.name, s.engagement_end as at from subscriptions s join clubs k on k.id = s.club_id
+           where s.engagement_end between now() and now() + interval '45 days' order by s.engagement_end limit 5) x),
+      'to_convert', (select coalesce(jsonb_agg(x), '[]') from (
+          select k.name, k.visuals_created as n, k.created_at as at from clubs k join subscriptions s on s.club_id = k.id
+           where s.plan = 'decouverte' and k.visuals_created >= 3 order by k.created_at desc limit 5) x)),
+    'health', jsonb_build_object(
+      'db_bytes', pg_database_size(current_database()),
+      'storage_bytes', coalesce((select sum((metadata->>'size')::bigint) from storage.objects), 0),
+      'last_stripe', (select max(at) from billing_events),
+      'users', (select count(*) from auth.users),
+      'waitlist', (select count(*) from waitlist))
+  ) into r;
+  return r;
+end;
+$$;
+revoke all on function public.admin_stats(integer) from public, anon;
+grant execute on function public.admin_stats(integer) to authenticated;
