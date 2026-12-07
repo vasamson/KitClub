@@ -609,3 +609,14 @@ select cron.schedule('fin-organisateur', '7 * * * *', $job$
      set plan = 'decouverte', source = 'gratuit', current_period_end = null, updated_at = now()
    where plan = 'organisateur' and current_period_end is not null and current_period_end < now();
 $job$);
+
+-- =========================================================
+-- Fin d'engagement automatique (2026-12-07)
+-- =========================================================
+-- Formule « engagement 12 mois » : le webhook Stripe pose la date de fin
+-- d'engagement au paiement (lien Stripe avec la métadonnée engagement = 12).
+-- Avant cette date, une résiliation demandée dans Stripe est repoussée à la
+-- date de fin d'engagement. Après, l'abonnement est résiliable à tout moment.
+-- La colonne est lisible par les membres du club (page Abonnement), écrite
+-- uniquement côté serveur, comme le reste de la table.
+alter table public.subscriptions add column if not exists engagement_end timestamptz;

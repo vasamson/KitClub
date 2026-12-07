@@ -408,8 +408,16 @@ function paintPlan() {
   } else if (data.plan === 'admin') {
     side.innerHTML = '<p class="cur__usage"><b>Tout est illimité</b></p><p class="cur__hint">Accès administrateur, sans facturation.</p>';
   } else {
-    side.innerHTML = `<p class="cur__usage"><b>Visuels illimités</b></p>
-      <p class="cur__hint">Factures, carte bancaire ou résiliation&nbsp;: écris-nous, on s’en occupe sous 48&nbsp;h.</p>
+    // Engagement 12 mois en cours, ou fin du forfait Organisateur (dates posées par le webhook Stripe)
+    const day = (iso) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+    const engaged = data.engagementEnd && Date.parse(data.engagementEnd) > Date.now();
+    const term = engaged
+      ? `<p class="cur__term"><b>Engagé jusqu’au ${day(data.engagementEnd)}</b>Ensuite, l’abonnement continue au même prix, résiliable à tout moment.</p>`
+      : data.plan === 'organisateur' && data.planEnd
+        ? `<p class="cur__term"><b>Actif jusqu’au ${day(data.planEnd)}</b>Forfait de 90 jours, sans renouvellement automatique.</p>`
+        : '';
+    side.innerHTML = `<p class="cur__usage"><b>Visuels illimités</b></p>${term}
+      <p class="cur__hint">Factures, carte bancaire ou résiliation&nbsp;: écris-nous, on s’en occupe sous 48&nbsp;h.${engaged ? ' Une résiliation demandée pendant l’engagement prend effet à sa date de fin.' : ''}</p>
       <a class="pill pill--line" href="mailto:contact@kitclub.fr?subject=${encodeURIComponent(`Mon abonnement KitClub (${clubName()})`)}">Gérer mon abonnement</a>`;
   }
   const grid = $('#offers');

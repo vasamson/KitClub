@@ -21,11 +21,12 @@ Ouverture publique prévue le **1er janvier 2027**, donc dans environ 4 semaines
 
 ## 2. Mis de côté volontairement (à reprendre plus tard)
 
-- [ ] **Fin d'engagement automatique.** Pour l'instant, l'engagement de 12 mois est géré à la main. À faire :
-  - ajouter une colonne « date de fin d'engagement » sur `subscriptions` ;
-  - la remplir automatiquement par le webhook Stripe ;
-  - l'afficher sur la page Abonnement (« engagé jusqu'au … ») ;
-  - bloquer la résiliation avant cette date.
+- [x] **Fin d'engagement automatique** (codé le 7 décembre) :
+  - colonne `engagement_end` sur `subscriptions` (SQL « Fin d'engagement automatique » en bas de `schema.sql`) ;
+  - remplie par le webhook Stripe quand le lien porte la métadonnée `engagement=12` ;
+  - affichée sur la page Abonnement (« Engagé jusqu'au … ») ;
+  - une résiliation demandée pendant l'engagement est repoussée par le webhook à la date de fin.
+  - **À tester en mode test Stripe** : abonnement engagé, résilier dans le portail, vérifier que la fin passe à la date d'engagement.
 - [ ] **Captcha anti-robots (Cloudflare Turnstile)** sur la liste d'attente et l'inscription. Il faudra ajouter son domaine à la CSP de **toutes** les pages.
 - [ ] Protection anti-iframe sur `index.html` et `apercu.html`. Risque faible, pas urgent.
 

@@ -11,6 +11,7 @@
 // Côté Stripe, chaque lien de paiement doit recevoir l'identifiant du club :
 //   https://buy.stripe.com/…?client_reference_id=<id du club>
 // et porter le forfait dans ses métadonnées : plan = club | pro | organisateur
+// Les liens « engagement 12 mois » portent en plus : engagement = 12
 
 import Stripe from 'https://esm.sh/stripe@16?target=deno';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
@@ -19,6 +20,14 @@ const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') ?? '', { apiVersion:
 const supabase = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '');
 const PLANS = new Set(['club', 'pro', 'organisateur']);
 const ORGA_DAYS = 90; // durée du forfait Organisateur (paiement unique par course)
+const ENGAGEMENT_MONTHS = 12; // formule avec engagement
+
+// Date de fin d'engagement : 12 mois après le paiement
+function engagementEnd(paidAt: number) {
+  const d = new Date(paidAt * 1000);
+  d.setUTCMonth(d.getUTCMonth() + ENGAGEMENT_MONTHS);
+  return d.toISOString();
+}
 
 async function setPlan(clubId: string, fields: Record<string, unknown>) {
   const { error } = await supabase.from('subscriptions')
@@ -60,6 +69,7 @@ Deno.serve(async (req) => {
             plan, source: 'stripe',
             stripe_customer_id: typeof s.customer === 'string' ? s.customer : null,
             current_period_end: new Date(Date.now() + ORGA_DAYS * 864e5).toISOString(),
+            engagement_end: null,
           });
           break;
         }
@@ -69,21 +79,33 @@ Deno.serve(async (req) => {
           stripe_customer_id: typeof s.customer === 'string' ? s.customer : null,
           stripe_subscription: typeof s.subscription === 'string' ? s.subscription : null,
           current_period_end: null,
+          // s.created : la date reste la même si Stripe renvoie l'événement
+          engagement_end: s.metadata?.engagement === String(ENGAGEMENT_MONTHS) ? engagementEnd(s.created) : null,
         });
         break;
       }
-      // Abonnement renouvelé : on note la date de fin de période
+      // Abonnement renouvelé ou modifié : on note la date de fin de période.
+      // Pendant l'engagement, une résiliation est repoussée à la fin de l'engagement.
       case 'customer.subscription.updated': {
         const sub = event.data.object as Stripe.Subscription;
-        const { data } = await supabase.from('subscriptions').select('club_id').eq('stripe_subscription', sub.id).maybeSingle();
-        if (data) await setPlan(data.club_id, { current_period_end: new Date(sub.current_period_end * 1000).toISOString() });
+        const { data } = await supabase.from('subscriptions').select('club_id, engagement_end').eq('stripe_subscription', sub.id).maybeSingle();
+        if (!data) break;
+        await setPlan(data.club_id, { current_period_end: new Date(sub.current_period_end * 1000).toISOString() });
+        const end = data.engagement_end ? Date.parse(data.engagement_end) : 0;
+        if (end > Date.now()) {
+          const stopAt = sub.cancel_at ? sub.cancel_at * 1000 : sub.cancel_at_period_end ? sub.current_period_end * 1000 : null;
+          // marge d'un jour : notre propre mise à jour revient ici sans relancer de modification
+          if (stopAt && stopAt < end - 864e5) {
+            await stripe.subscriptions.update(sub.id, { cancel_at: Math.floor(end / 1000), proration_behavior: 'none' });
+          }
+        }
         break;
       }
       // Abonnement résilié ou impayé : retour au forfait Découverte
       case 'customer.subscription.deleted': {
         const sub = event.data.object as Stripe.Subscription;
         const { data } = await supabase.from('subscriptions').select('club_id').eq('stripe_subscription', sub.id).maybeSingle();
-        if (data) await setPlan(data.club_id, { plan: 'decouverte', source: 'gratuit', stripe_subscription: null, current_period_end: null });
+        if (data) await setPlan(data.club_id, { plan: 'decouverte', source: 'gratuit', stripe_subscription: null, current_period_end: null, engagement_end: null });
         break;
       }
     }

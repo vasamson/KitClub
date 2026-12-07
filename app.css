@@ -1469,3 +1469,7 @@ html.has-layer { overflow: hidden; }
 @media (max-width: 1000px) { .editor-body .stage__frame canvas { max-height: 40vh; } }
 @media (max-width: 640px) { .editor-body .ebar__title { display: none; } .wbar { margin: 0 auto; } }
 .kcov__n--cat { font-size: 14px; font-weight: 700; letter-spacing: -.01em; }
+
+/* Abonnement : date de fin d'engagement ou de forfait */
+.cur__term { display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; background: #e2edff; font-size: 13px; line-height: 1.4; color: #3a3a40; }
+.cur__term b { font-size: 14px; color: #0b4ea2; }

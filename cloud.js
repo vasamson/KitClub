@@ -68,7 +68,7 @@ const KC = (() => {
     clubId = me.club_id;
     const [club, sub, riders, visuals] = await Promise.all([
       sb.from('clubs').select('*').eq('id', clubId).single(),
-      sb.from('subscriptions').select('plan').eq('club_id', clubId).single(),
+      sb.from('subscriptions').select('plan, engagement_end, current_period_end').eq('club_id', clubId).single(),
       sb.from('riders').select('id, first_name, last_name, category').eq('club_id', clubId).order('last_name'),
       sb.from('visuals').select('id, content, created_at, updated_at').eq('club_id', clubId).order('updated_at', { ascending: false }),
     ]);
@@ -91,6 +91,8 @@ const KC = (() => {
       riders: riders.data.map((r) => ({ id: r.id, first: r.first_name, last: r.last_name, cat: r.category })),
       visuals: visuals.data.map((r) => ({ ...r.content, id: r.id, createdAt: r.created_at, updatedAt: r.updated_at })),
       plan: sub.data.plan,
+      engagementEnd: sub.data.engagement_end || null,
+      planEnd: sub.data.current_period_end || null,
       created: c.visuals_created,
       style: c.style || null,
     };
