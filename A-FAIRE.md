@@ -26,9 +26,9 @@ Ouverture publique prévue le **1er janvier 2027**, donc dans environ 4 semaines
 - [ ] **Captcha anti-robots (Cloudflare Turnstile)** sur la liste d'attente et l'inscription. Il faudra ajouter son domaine à la CSP de **toutes** les pages.
 - [x] Protection anti-iframe sur toutes les pages publiques (dans `protect.js`, testée le 7 décembre).
 
-## 3. Quand le SIRET arrive (attendu d'ici 1 à 3 semaines)
+## 3. Entreprise immatriculée le 7 décembre (RCS Brest 133 725 812)
 
-- [ ] Remplir les **mentions légales** (SIRET, adresse).
+- [x] Mentions légales remplies le 7 décembre (nom, EI, adresse, RCS, TVA).
 - [ ] **Stripe** : créer le compte et les **7 liens de paiement** (détail dans `SUPABASE.md`) :
   - Club : sans engagement 59 €/mois, engagé 12 mois 49 €/mois, annuel 490 €/an ;
   - Club Pro : sans engagement 99 €/mois, engagé 12 mois 79 €/mois, annuel 790 €/an ;
