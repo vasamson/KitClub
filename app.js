@@ -904,12 +904,25 @@ const renderSample = (cv, tpl, format, scale) => {
   ex.v.format = format;
   return PCT.render(cv, ex.v, ex.club, scale).then(() => cv.classList.add('is-ready')).catch(() => {});
 };
-// Couverture d'un kit : trois visuels en éventail, sur la couleur du kit
-function kitCover(k, scale = 0.2) {
-  const fan = mk('span', 'fan');
-  fan.style.setProperty('--k', k.couleur);
-  k.livrables.slice(0, 3).forEach((l) => { const cv = mk('canvas'); fan.append(cv); renderSample(cv, l.tpl, l.format, scale); });
-  return fan;
+// Couverture d'un kit : halo pastel de la couleur du kit, icône et icône en filigrane
+const KIT_IC = { course: 'i-flag', saison: 'i-rocket', organisation: 'i-megaphone', recrutement: 'i-users', bilan: 'i-trophy', merci: 'i-heart' };
+function kitCover(k) {
+  const c = mk('span', 'kcov');
+  c.style.setProperty('--k', k.couleur);
+  const ic = `<svg><use href="#${KIT_IC[k.id] || 'i-layers'}"/></svg>`;
+  c.innerHTML = `<span class="kcov__ic">${ic}</span><span class="kcov__deco" aria-hidden="true">${ic}</span>`;
+  const n = mk('span', 'kcov__n');
+  n.append(mk('b', '', String(k.livrables.length)), document.createTextNode(k.livrables.length > 1 ? 'visuels prêts à faire' : 'visuel prêt à faire'));
+  c.append(n);
+  return c;
+}
+// Formats d'un kit en pastilles (2 posts · 1 Facebook · 1 story)
+function kitFormats(k) {
+  const box = mk('span', 'kfmts');
+  const c = {};
+  k.livrables.forEach((l) => { c[l.format] = (c[l.format] || 0) + 1; });
+  Object.entries(c).forEach(([f, n]) => { const s = mk('span', 'kfmt'); s.append(mk('i', `kfmt__${f}`), document.createTextNode(plural(n, FMT_NOM[f]))); box.append(s); });
+  return box;
 }
 function badge(text, cls = '') { return mk('span', `pastille ${cls}`, text); }
 function kitCard(k) {
@@ -923,8 +936,7 @@ function kitCard(k) {
   const done = k.livrables.filter((_, j) => stepDone(k, j)).length;
   if (done) top.append(badge(`${done}/${k.livrables.length} faits`, 'pastille--green'));
   const miss = missing(k).length;
-  body.append(top, mk('b', 'opcard__title', k.nom), mk('span', 'opcard__desc', k.accroche),
-    mk('span', 'opcard__meta', `${plural(k.livrables.length, 'visuel')} · ${fmtSummary(k)}`));
+  body.append(top, mk('b', 'opcard__title', k.nom), mk('span', 'opcard__desc', k.accroche), kitFormats(k));
   if (miss) body.append(mk('span', 'opcard__warn', `${miss} élément${miss > 1 ? 's' : ''} à compléter`));
   card.append(cover, body);
   card.setAttribute('aria-label', `${k.nom}. ${k.periode}. ${plural(k.livrables.length, 'visuel')}. Voir le kit`);
@@ -1088,7 +1100,7 @@ function paintKit() {
   box.style.setProperty('--k', k.couleur);
   const cover = $('#kv-cover');
   cover.innerHTML = '';
-  cover.append(kitCover(k, 0.24));
+  cover.append(kitCover(k));
   $('#kv-title').textContent = k.nom;
   $('#kv-period').textContent = k.mois.length ? `${k.periode}${isNow(k) ? ' · c’est le moment' : ''}` : 'Toute l’année';
   $('#kv-desc').textContent = k.accroche;
