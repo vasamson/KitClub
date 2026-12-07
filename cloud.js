@@ -213,6 +213,8 @@ const KC = (() => {
   async function redeem(code) {
     const { data, error } = await sb.rpc('redeem_code', { p_club: clubId, p_code: code });
     if (error) throw new Error(/inconnu|utilisé/i.test(error.message) ? 'Ce code ne fonctionne pas. Vérifie l’e-mail reçu.' : error.message);
+    if (data === 'invalide') throw new Error('Ce code ne fonctionne pas. Vérifie l’e-mail reçu.');
+    if (data === 'trop') throw new Error('Trop d’essais. Réessaie dans une heure.');
     return data;
   }
 

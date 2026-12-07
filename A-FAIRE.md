@@ -7,7 +7,10 @@ Ouverture publique prévue le **1er janvier 2027**, donc dans environ 4 semaines
 
 ## 1. À faire en premier lundi (rapide)
 
-- [ ] **Lancer le SQL de l'audit sécurité** si ce n'est pas déjà fait. Il est à la fin de `supabase/schema.sql`, dans la section « Renforcement audit sécurité 2026-12-04 ». Va dans Supabase › SQL Editor. Ce SQL crée `join_waitlist`, empêche de deviner quels e-mails sont inscrits et supprime la ligne de test `probe-enum@exemple-test.fr`.
+- [x] ~~Lancer le SQL de l'audit sécurité~~ : c'est fait, vérifié le 7 décembre (`join_waitlist` répond et l'insertion directe est refusée).
+- [x] **Lancer le nouveau SQL du 7 décembre** (fait le 7 décembre) : c'est la section « Renforcement sécurité 2026-12-07 » tout en bas de `supabase/schema.sql`. Supabase › SQL Editor, coller la section, Run. Elle fait deux choses :
+  - limiter les essais de codes testeur/admin à 5 ratés par heure ;
+  - faire expirer le forfait Organisateur 90 jours après son paiement.
 - [ ] Faire un tour sur kitclub.fr pour vérifier ce qui a été poussé vendredi :
   - les nouveaux en-têtes colorés du tableau de bord ;
   - la page Abonnement ;
@@ -35,6 +38,17 @@ Ouverture publique prévue le **1er janvier 2027**, donc dans environ 4 semaines
   - Organisateur : 179 € par course.
 
   Les liens « engagé » doivent porter la métadonnée `engagement=12`. Ensuite, coller les liens dans `config.js` et faire un paiement test.
+  Réglages à vérifier sur **chaque** lien, pour que personne ne puisse tricher sur le prix :
+  - **ne pas** cocher « autoriser le client à modifier la quantité » ;
+  - **ne pas** activer les codes promo, sauf si on le veut vraiment ;
+  - métadonnée `plan` bien remplie (club, pro ou organisateur).
+- [ ] Déployer le webhook `supabase/functions/stripe-webhook`, puis dans Stripe abonner ces événements :
+  - `checkout.session.completed` ;
+  - `checkout.session.async_payment_succeeded` ;
+  - `customer.subscription.updated` ;
+  - `customer.subscription.deleted`.
+
+  Faire un paiement test, puis un faux appel sans signature : il doit répondre « Signature invalide ».
 - [ ] Si l'adresse pose problème (248 Lankleuzen ou 248 Kergloff Vihan), demander un certificat de numérotage à la mairie.
 
 ## 4. Sécurité côté comptes (à faire soi-même)
@@ -69,6 +83,27 @@ Ouverture publique prévue le **1er janvier 2027**, donc dans environ 4 semaines
 - [ ] Passer Supabase en **Pro** dès les premiers clients payants, pour avoir les sauvegardes.
 
 ---
+
+## Vérification sécurité des 14 points (7 décembre 2026)
+
+| Point | Résultat |
+|---|---|
+| /admin | Aucune page admin. /admin, SUPABASE.md, supabase/, .git, A-FAIRE.md répondent tous 404 |
+| Changer l'ID | Bloqué : chaque club ne voit que ses données (RLS testé en direct) |
+| Clé API | Seule la clé publique est dans le site, ce qui est normal. Aucune clé secrète dans le code ni l'historique |
+| Le prix | Le prix est fixé chez Stripe, pas dans le navigateur |
+| Quantité −1 | Rien à saisir côté site. Bien laisser la quantité non modifiable dans Stripe |
+| Faux paiement | Le webhook vérifie la signature Stripe. **Corrigé** : un prélèvement pas encore encaissé n'active plus le forfait |
+| Code promo ×100 | Codes à usage limité. **Corrigé** : 5 essais ratés par heure au maximum (SQL à lancer) |
+| Admin | Impossible de se donner le rôle admin ou un forfait depuis le navigateur |
+| Code de connexion | Géré par Supabase, qui limite déjà les essais. Le captcha au lancement est dans la partie 2 |
+| Ignore tes instructions | Pas d'IA dans l'appli, donc rien à injecter |
+| Script dans le pseudo | Les noms sont affichés en texte, jamais en HTML. La CSP bloque les scripts injectés |
+| Faux fichier | Seulement PNG, JPEG et WebP, 5 Mo max. Les SVG sont convertis. Fichiers visibles du club seulement |
+| Mots de passe dans le code | Aucun (fichiers et historique git vérifiés) |
+| Ta base de données | Tout est fermé en anonyme (testé en direct, table par table) |
+
+Autre faille trouvée et **corrigée** : le forfait Organisateur (paiement unique) restait actif à vie. Il dure maintenant 90 jours. C'est écrit dans les CGV et la FAQ, et la date est posée par le webhook.
 
 ## À ne jamais faire
 

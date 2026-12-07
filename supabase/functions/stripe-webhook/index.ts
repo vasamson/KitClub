@@ -18,6 +18,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') ?? '', { apiVersion: '2024-06-20' });
 const supabase = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '');
 const PLANS = new Set(['club', 'pro', 'organisateur']);
+const ORGA_DAYS = 90; // durée du forfait Organisateur (paiement unique par course)
 
 async function setPlan(clubId: string, fields: Record<string, unknown>) {
   const { error } = await supabase.from('subscriptions')
@@ -40,17 +41,34 @@ Deno.serve(async (req) => {
 
   try {
     switch (event.type) {
-      // Paiement réussi : on active le forfait du club
-      case 'checkout.session.completed': {
+      // Paiement réussi : on active le forfait du club.
+      // « completed » arrive aussi pour un prélèvement pas encore encaissé (payment_status = unpaid) :
+      // dans ce cas on attend « async_payment_succeeded ».
+      case 'checkout.session.completed':
+      case 'checkout.session.async_payment_succeeded': {
         const s = event.data.object as Stripe.Checkout.Session;
+        if (s.payment_status !== 'paid' && s.payment_status !== 'no_payment_required') break;
         const clubId = s.client_reference_id;
         const plan = s.metadata?.plan;
         if (!clubId || !plan || !PLANS.has(plan)) break;
+        if (plan === 'organisateur') {
+          // Paiement unique : le forfait dure ORGA_DAYS jours, puis le club repasse en Découverte
+          // (tâche planifiée « fin-organisateur », voir schema.sql). Un club déjà abonné garde son abonnement.
+          const { data: cur } = await supabase.from('subscriptions').select('plan').eq('club_id', clubId).maybeSingle();
+          if (cur && !['decouverte', 'organisateur'].includes(cur.plan)) break;
+          await setPlan(clubId, {
+            plan, source: 'stripe',
+            stripe_customer_id: typeof s.customer === 'string' ? s.customer : null,
+            current_period_end: new Date(Date.now() + ORGA_DAYS * 864e5).toISOString(),
+          });
+          break;
+        }
         await setPlan(clubId, {
           plan,
           source: 'stripe',
           stripe_customer_id: typeof s.customer === 'string' ? s.customer : null,
           stripe_subscription: typeof s.subscription === 'string' ? s.subscription : null,
+          current_period_end: null,
         });
         break;
       }

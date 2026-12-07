@@ -560,3 +560,52 @@ grant execute on function public.join_waitlist(text, text) to anon, authenticate
 
 -- 3. Nettoyage de la sonde laissée par l'audit
 delete from public.waitlist where email = 'probe-enum@exemple-test.fr';
+
+-- ============================================================
+-- Renforcement sécurité 2026-12-07 (vérification des 14 points)
+-- À lancer une fois dans Supabase › SQL Editor (peut être relancé sans risque).
+-- ============================================================
+
+-- 1. Codes testeur / admin : 5 essais ratés par heure et par compte, au maximum.
+--    Avant, on pouvait tenter des milliers de codes à la suite.
+--    Un code raté RENVOIE « invalide » au lieu de lever une erreur, sinon
+--    l'essai noté serait annulé avec l'erreur.
+create table if not exists public.code_attempts (
+  user_id uuid not null,
+  at      timestamptz not null default now()
+);
+create index if not exists code_attempts_user_idx on public.code_attempts (user_id, at desc);
+alter table public.code_attempts enable row level security;
+revoke all on public.code_attempts from public, anon, authenticated;
+
+create or replace function public.redeem_code(p_club uuid, p_code text)
+returns text language plpgsql security definer set search_path = public as $$
+declare v access_codes%rowtype; v_n integer;
+begin
+  if not is_admin(p_club) then raise exception 'Réservé à l''administrateur du club'; end if;
+  select count(*) into v_n from code_attempts where user_id = auth.uid() and at > now() - interval '1 hour';
+  if v_n >= 5 then return 'trop'; end if;
+  select * into v from access_codes
+   where code = upper(trim(left(coalesce(p_code, ''), 40))) and active for update;
+  if not found or (v.max_uses is not null and v.uses >= v.max_uses) then
+    insert into code_attempts (user_id) values (auth.uid());
+    delete from code_attempts where at < now() - interval '1 day';
+    return 'invalide';
+  end if;
+  update access_codes set uses = uses + 1 where code = v.code;
+  update subscriptions set plan = v.plan, source = 'code', updated_at = now() where club_id = p_club;
+  return v.plan;
+end $$;
+revoke all on function public.redeem_code(uuid, text) from public, anon;
+grant execute on function public.redeem_code(uuid, text) to authenticated;
+
+-- 2. Forfait Organisateur (paiement unique) : il expire à la date posée par le
+--    webhook Stripe (90 jours après le paiement). Toutes les heures, les forfaits
+--    Organisateur expirés repassent en Découverte.
+create extension if not exists pg_cron;
+select cron.unschedule('fin-organisateur') where exists (select 1 from cron.job where jobname = 'fin-organisateur');
+select cron.schedule('fin-organisateur', '7 * * * *', $job$
+  update public.subscriptions
+     set plan = 'decouverte', source = 'gratuit', current_period_end = null, updated_at = now()
+   where plan = 'organisateur' and current_period_end is not null and current_period_end < now();
+$job$);
