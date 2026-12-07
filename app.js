@@ -58,6 +58,7 @@ function go(name) {
   if (name === 'kits') paintKits();
   if (name === 'photos' && photosList) renderDam();
   if (name === 'calendrier') paintCal();
+  if (name === 'palmares') paintPalmares();
   document.title = `${document.getElementById('v-' + name).dataset.title} — KitClub`;
   if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
   window.scrollTo({ top: 0 });
@@ -223,6 +224,147 @@ $('#logo-remove').addEventListener('click', () => {
   data.logo = ''; logoInput.value = ''; paintAll();
   KC.clearLogo().then(() => flash('Logo retiré.')).catch(() => flash('Impossible de retirer le logo.', true));
 });
+
+/* ---------- Palmarès : calculé à partir des classements collés dans les visuels ---------- */
+// Chaque visuel Podium / Résultats garde le classement collé : on y relit les places des coureurs du club.
+// Victoire = 1re place. Une même course utilisée dans plusieurs visuels ne compte qu'une fois.
+const pmNorm = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const seasonOf = (d) => (d.getMonth() >= 8 ? d.getFullYear() + 1 : d.getFullYear());
+let pmSeason = 0;
+let pmOpen = false;
+function palmares() {
+  const defV = PCT.defaults('victoire');
+  const own = (name) => data.riders.find((r) => r.last && new RegExp(`\\b${pmNorm(r.last).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(pmNorm(name)));
+  const best = new Map();
+  (data.visuals || []).forEach((vis) => {
+    const date = new Date(vis.createdAt || vis.updatedAt || 0);
+    if (!date.getTime()) return;
+    const slides = Array.isArray(vis.slides) && vis.slides.length ? vis.slides : [PCT.migrate(vis)];
+    slides.forEach((sl) => {
+      const t = sl.text || {};
+      const course = (t.course || '').trim();
+      let rows = [];
+      if ((sl.tpl === 'podium' || sl.tpl === 'resultats') && (sl.paste || '').trim()) {
+        rows = PCT.parseRanking(sl.paste, data.riders, data.club).filter((e) => e.club && e.rank <= 50)
+          .map((e) => ({ rank: e.rank, name: [e.first, e.last].filter(Boolean).join(' '), cat: e.cat }));
+      } else if (sl.tpl === 'victoire' && (t.coureur || '').trim() && !(t.coureur === defV.coureur && course === defV.course)) {
+        rows = [{ rank: 1, name: t.coureur.trim(), cat: '' }];
+      }
+      rows.forEach((r) => {
+        const rider = own(r.name);
+        const name = rider ? `${rider.first} ${rider.last.charAt(0).toUpperCase()}${rider.last.slice(1).toLowerCase()}` : r.name;
+        const season = seasonOf(date);
+        const key = `${season}|${pmNorm(course) || vis.id}|${pmNorm(name)}`;
+        const cur = best.get(key);
+        if (cur && cur.rank <= r.rank) return;
+        best.set(key, { season, course: course || 'Course sans nom', courseKey: pmNorm(course) || vis.id, rank: r.rank, name, cat: (rider && rider.cat) || r.cat || '', date, id: vis.id });
+      });
+    });
+  });
+  return [...best.values()];
+}
+function paintPalmares() {
+  const all = palmares();
+  const seasons = [...new Set(all.map((e) => e.season))].sort((a, b) => b - a);
+  if (!seasons.includes(pmSeason)) pmSeason = seasons[0] || PCT.season();
+  const list = all.filter((e) => e.season === pmSeason);
+  const empty = !all.length;
+  $('#pm-body').hidden = empty;
+  $('#pm-empty').hidden = !empty;
+  const sw = $('#pm-season');
+  sw.hidden = seasons.length < 2;
+  sw.innerHTML = '';
+  seasons.forEach((y) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = `Saison ${y}`;
+    b.setAttribute('aria-pressed', String(y === pmSeason));
+    b.addEventListener('click', () => { pmSeason = y; pmOpen = false; paintPalmares(); });
+    sw.append(b);
+  });
+  if (empty) return;
+
+  // Chiffres de la saison (et ce qui s'est ajouté ce mois-ci)
+  const now = new Date();
+  const thisMonth = (e) => e.date.getMonth() === now.getMonth() && e.date.getFullYear() === now.getFullYear();
+  const count = (f, arr = list) => arr.filter(f).length;
+  const courses = new Set(list.map((e) => e.courseKey));
+  const coursesMonth = new Set(list.filter(thisMonth).map((e) => e.courseKey));
+  const stats = [
+    { n: count((e) => e.rank === 1), m: count((e) => e.rank === 1, list.filter(thisMonth)), l: ['victoire', 'victoires'], ic: 'trophy', c: '#c98a00', b: '#fff4d6' },
+    { n: count((e) => e.rank <= 3), m: count((e) => e.rank <= 3, list.filter(thisMonth)), l: ['podium', 'podiums'], ic: 'star', c: '#0071e3', b: '#e2edff' },
+    { n: count((e) => e.rank <= 10), m: count((e) => e.rank <= 10, list.filter(thisMonth)), l: ['top 10', 'top 10'], ic: 'check', c: '#1f8a4c', b: '#dcf5e8' },
+    { n: courses.size, m: coursesMonth.size, l: ['course', 'courses'], ic: 'flag', c: '#d6336c', b: '#ffe1ec' },
+  ];
+  const box = $('#pm-stats'); box.innerHTML = '';
+  stats.forEach((st) => {
+    const d = document.createElement('div'); d.className = 'pm-stat'; d.style.setProperty('--c', st.c); d.style.setProperty('--b', st.b);
+    d.innerHTML = `<span class="pm-stat__ic" aria-hidden="true"><svg><use href="#i-${st.ic}"/></svg></span><b></b><span></span><small></small>`;
+    d.querySelector('b').textContent = st.n;
+    d.querySelector('span:not(.pm-stat__ic)').textContent = st.l[st.n > 1 ? 1 : 0];
+    d.querySelector('small').textContent = st.m ? `+${st.m} ce mois-ci` : '';
+    box.append(d);
+  });
+
+  // Classement interne : victoire 3 pts, 2e-3e 2 pts, 4e-10e 1 pt
+  const by = new Map();
+  list.forEach((e) => {
+    const k = pmNorm(e.name);
+    const r = by.get(k) || { name: e.name, cat: e.cat, v: 0, p: 0, t: 0, pts: 0, n: 0 };
+    r.n++; if (!r.cat && e.cat) r.cat = e.cat;
+    if (e.rank === 1) r.v++;
+    if (e.rank <= 3) r.p++;
+    if (e.rank <= 10) r.t++;
+    r.pts += e.rank === 1 ? 3 : e.rank <= 3 ? 2 : e.rank <= 10 ? 1 : 0;
+    by.set(k, r);
+  });
+  const riders = [...by.values()].sort((a, b) => b.pts - a.pts || b.v - a.v || b.p - a.p || b.n - a.n || a.name.localeCompare(b.name));
+  const top = riders[0] ? Math.max(1, riders[0].pts) : 1;
+  const ol = $('#pm-rank'); ol.innerHTML = '';
+  const tints = [data.c1 || '#0071e3', '#0071e3', '#1f8a4c', '#a23fd1', '#e8590c', '#0e7490', '#d6336c', '#5b5bd6'];
+  riders.slice(0, pmOpen ? riders.length : 5).forEach((r, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="pm-pos${i < 3 ? ` pm-pos--${i + 1}` : ''}">${i + 1}</span><span class="pm-av" aria-hidden="true"></span><div class="pm-who"><b></b><small></small></div><div class="pm-nums"><span title="Victoires"><b>${r.v}</b> V</span><span title="Podiums"><b>${r.p}</b> P</span><span title="Top 10"><b>${r.t}</b> T10</span></div><div class="pm-pts"><span class="pm-bar"><i style="width:${Math.round((r.pts / top) * 100)}%"></i></span><b>${r.pts}</b> pts</div>`;
+    const av = li.querySelector('.pm-av'); av.textContent = initials(r.name); av.style.setProperty('--a', tints[i % tints.length]);
+    li.querySelector('.pm-who b').textContent = r.name;
+    li.querySelector('.pm-who small').textContent = [r.cat, `${r.n} résultat${r.n > 1 ? 's' : ''}`].filter(Boolean).join(' · ');
+    ol.append(li);
+  });
+  const more = $('#pm-all');
+  more.hidden = riders.length <= 5;
+  more.textContent = pmOpen ? 'Voir moins' : `Voir les ${riders.length} coureurs`;
+  more.onclick = () => { pmOpen = !pmOpen; paintPalmares(); };
+
+  // Derniers résultats (un clic ouvre le visuel d'où vient le résultat)
+  const ul = $('#pm-feed'); ul.innerHTML = '';
+  const fmt = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+  [...list].sort((a, b) => b.date.toDateString() !== a.date.toDateString() ? b.date - a.date : a.rank - b.rank).slice(0, 6).forEach((e) => {
+    const li = document.createElement('li');
+    const a = document.createElement('a'); a.href = `editeur.html?id=${encodeURIComponent(e.id)}`;
+    a.innerHTML = `<span class="pm-medal${e.rank <= 3 ? ` pm-medal--${e.rank}` : ''}">${e.rank}<sup>${e.rank === 1 ? 'er' : 'e'}</sup></span><div><b></b><span></span></div><time></time>`;
+    a.querySelector('div b').textContent = e.name;
+    a.querySelector('div span').textContent = [e.course, e.cat && !e.course.includes('·') ? e.cat : ''].filter(Boolean).join(' · ');
+    a.querySelector('time').textContent = fmt.format(e.date);
+    li.append(a); ul.append(li);
+  });
+  $('#pm-src').textContent = `D’après ${courses.size} course${courses.size > 1 ? 's' : ''} relevée${courses.size > 1 ? 's' : ''} dans tes visuels. Supprimer un visuel retire ses résultats.`;
+
+  // Visuels pré-remplis
+  const v = stats[0].n; const p = stats[1].n; const t = stats[2].n;
+  const bilan = { sur: `Saison ${pmSeason}`, titre: 'Le bilan', n1: String(v), l1: v > 1 ? 'Victoires' : 'Victoire', n2: String(p), l2: p > 1 ? 'Podiums' : 'Podium', n3: String(t), l3: 'Top 10' };
+  const names = riders.slice(0, 3).map((r) => r.name);
+  const trio = { sur: `Saison ${pmSeason}`, titre: 'Nos leaders', ...Object.fromEntries(names.map((n, i) => [`n${i + 1}`, n])) };
+  const link = (id, txt) => `editeur.html?type=${id}&${new URLSearchParams(Object.entries(txt).map(([k, x]) => [`t_${k}`, x]))}`;
+  $('#pm-go-bilan').href = link('bilan', bilan);
+  $('#pm-go-trio').href = link('trio', trio);
+  $('#pm-go-trio').hidden = names.length < 3;
+  $('#pm-cv-trio').closest('figure').hidden = names.length < 3;
+  if (!$('#v-palmares').hidden) {
+    [['bilan', bilan, '#pm-cv-bilan'], ['trio', trio, '#pm-cv-trio']].forEach(([id, txt, sel]) => {
+      const cv = $(sel); if (cv.closest('figure').hidden) return;
+      const ex = PCT.sample(id, kitFor(), { text: txt });
+      PCT.render(cv, ex.v, ex.club, thumbScale(150)).catch(() => {});
+    });
+  }
+}
 
 function paintSponsors() {
   const ul = $('#sponsors');
@@ -1669,7 +1811,7 @@ document.addEventListener('click', (e) => {
 });
 $('#notifs-all').addEventListener('click', () => { markRead(notifList().map((n) => n.id)); paintNotifs(); $('#notifs .modal__x').focus(); });
 
-function paintAll() { paintClub(); paintHome(); paintRiders(); paintSponsors(); paintLibrary(); paintPlan(); paintKinds(); paintPhotos(); paintLogos(); paintTeam(); paintNotifs(); paintMe(); paintModules(); paintReco(); if (!$('#v-calendrier').hidden) paintCal(); }
+function paintAll() { paintClub(); paintHome(); paintRiders(); paintSponsors(); paintLibrary(); paintPlan(); paintKinds(); paintPhotos(); paintLogos(); paintTeam(); paintNotifs(); paintMe(); paintModules(); paintReco(); if (!$('#v-palmares').hidden) paintPalmares(); if (!$('#v-calendrier').hidden) paintCal(); }
 paintAll();
 document.body.classList.remove('is-booting');
 go(location.hash.slice(1) || 'accueil');

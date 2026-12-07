@@ -50,6 +50,8 @@ if (existing) {
     photos: [], text: PCT.defaults(tpl), style: { ...STYLE, ...(savedStyle() || {}) },
     paste: '', selected: [], sponsors: true,
   };
+  // Textes déjà remplis (ex. depuis le Palmarès) : ?t_n1=12&t_sur=Saison 2027
+  (PCT.TPL[tpl].fields || []).forEach((f) => { const x = params.get(`t_${f.key}`); if (x != null) v.text[f.key] = x.slice(0, 200); });
 }
 // Carrousel : chaque diapo a son modèle, ses photos et ses textes ; format et style sont communs
 if (!Array.isArray(v.slides) || !v.slides.length) {

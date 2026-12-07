@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="fonts/titres.css?v=1">
   <link rel="stylesheet" href="styles.css?v=26">
-  <link rel="stylesheet" href="app.css?v=50">
+  <link rel="stylesheet" href="app.css?v=51">
 </head>
 <body class="app-body is-booting">
 
@@ -82,6 +82,7 @@
       <a href="#visuels" data-view="visuels" data-m="vis"><svg aria-hidden="true"><use href="#i-grid"/></svg><span>Visuels</span></a>
       <a href="#photos" data-view="photos" data-m="pho"><svg aria-hidden="true"><use href="#i-media"/></svg><span>Médiathèque</span></a>
       <a href="#effectif" data-view="effectif" data-m="club"><svg aria-hidden="true"><use href="#i-users"/></svg><span>Effectif</span></a>
+      <a href="#palmares" data-view="palmares" data-m="palm"><svg aria-hidden="true"><use href="#i-trophy"/></svg><span>Palmarès</span></a>
       <a href="#kit" data-view="kit" data-m="kitc"><svg aria-hidden="true"><use href="#i-palette"/></svg><span>Kit club</span></a>
     </nav>
     <nav class="side__nav rail__nav rail__nav--tools" aria-label="Outils">
@@ -318,6 +319,40 @@
       </div>
     </section>
 
+    <!-- PALMARÈS : calculé à partir des classements collés dans les visuels enregistrés -->
+    <section class="view" id="v-palmares" data-title="Palmarès" hidden>
+      <header class="vhead vhead--hero" data-m="palm"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="palm" aria-hidden="true"><svg><use href="#i-trophy"/></svg></span>Palmarès</h1><p class="vhead__sub">Calculé tout seul à partir des classements que tu colles dans tes visuels. Rien à saisir.</p></div><div class="pm-season" id="pm-season" role="group" aria-label="Saison"></div></header>
+      <div id="pm-body">
+        <div class="pm-stats" id="pm-stats"></div>
+        <div class="pm-grid">
+          <article class="panel">
+            <div class="pm-h"><h2>Classement interne</h2><span class="pm-note">Victoire 3 pts · podium 2 pts · top 10 1 pt</span></div>
+            <ol class="pm-list" id="pm-rank"></ol>
+            <button class="more pm-all" type="button" id="pm-all" hidden></button>
+          </article>
+          <article class="panel">
+            <div class="pm-h"><h2>Derniers résultats</h2></div>
+            <ul class="pm-feed" id="pm-feed"></ul>
+            <p class="pm-src" id="pm-src"></p>
+          </article>
+        </div>
+        <article class="panel pm-make">
+          <div>
+            <h2>Ton palmarès en visuels, en un clic</h2>
+            <p>Les chiffres et les noms sont déjà remplis. Tu n’as plus qu’à choisir la photo et publier.</p>
+            <div class="pm-make__btns"><a class="pill" id="pm-go-bilan" href="editeur.html?type=bilan">Créer le bilan de saison</a><a class="pill pill--line" id="pm-go-trio" href="editeur.html?type=trio">Créer « Nos leaders »</a></div>
+          </div>
+          <div class="pm-make__vis" aria-hidden="true"><figure><canvas id="pm-cv-bilan"></canvas><figcaption>Le bilan</figcaption></figure><figure><canvas id="pm-cv-trio"></canvas><figcaption>Nos leaders</figcaption></figure></div>
+        </article>
+      </div>
+      <div class="panel empty pm-empty" id="pm-empty" hidden>
+        <span class="empty__icon"><svg><use href="#i-trophy"/></svg></span>
+        <p><b>Ton palmarès se remplira tout seul.</b></p>
+        <p>Crée un visuel Podium ou Résultats en collant le classement d’une course : les places de tes coureurs arrivent ici.</p>
+        <a class="pill pill--sm" href="editeur.html?type=podium" style="margin-top:16px">Créer un podium</a>
+      </div>
+    </section>
+
     <!-- KIT DU CLUB -->
     <section class="view" id="v-kit" data-title="Kit du club" hidden>
       <header class="vhead vhead--hero" data-m="kitc"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="kitc" aria-hidden="true"><svg><use href="#i-palette"/></svg></span>Kit du club</h1><p class="vhead__sub">Logo, couleurs et partenaires : ils s’appliquent à tous les visuels.</p></div></header>
@@ -543,7 +578,7 @@
 <script src="templates.js?v=25"></script>
 <script src="campagnes.js?v=2"></script>
 <script src="ux.js?v=1"></script>
-<script src="app.js?v=33"></script>
+<script src="app.js?v=34"></script>
 <script src="protect.js?v=2" defer></script>
 </body>
 </html>
