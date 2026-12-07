@@ -943,17 +943,37 @@ function kitCard(k) {
   card.addEventListener('click', () => openKit(k.id));
   return card;
 }
+// Couverture d'un modèle : même style que les kits (halo, icône, icône en filigrane)
+const TPL_IC = {
+  victoire: ['i-star', '#e8590c'], podium: ['i-podium', '#0071e3'], resultats: ['i-list', '#5b5bd6'], citation: ['i-quote', '#a23fd1'],
+  bilan: ['i-trophy', '#5b5bd6'], affiche: ['i-megaphone', '#e8590c'], engages: ['i-flag', '#0071e3'], programme: ['i-cal', '#1f8a4c'],
+  info: ['i-alert', '#c2410c'], bienvenue: ['i-sparkle', '#1f8a4c'], recrute: ['i-rocket', '#a23fd1'], trio: ['i-users', '#0e7490'],
+  chiffre: ['i-hash', '#0071e3'], merci: ['i-heart', '#d6336c'], partenaires: ['i-team', '#d6336c'],
+};
+function tplCover(id) {
+  const [ic, col] = TPL_IC[id] || ['i-layers', '#0071e3'];
+  const c = mk('span', 'kcov');
+  c.style.setProperty('--k', col);
+  const svg = `<svg><use href="#${ic}"/></svg>`;
+  c.innerHTML = `<span class="kcov__ic">${svg}</span><span class="kcov__deco" aria-hidden="true">${svg}</span>`;
+  const cat = (PCT.CATS || []).find((x) => x.tpls.includes(id));
+  const n = mk('span', 'kcov__n kcov__n--cat');
+  n.textContent = cat ? cat.nom : 'Modèle';
+  c.append(n);
+  return c;
+}
 function tplCard(id, fmt) {
   const t = PCT.TPL[id];
   const a = mk('a', 'opcard opcard--tpl');
   a.href = `editeur.html?type=${id}${fmt ? `&format=${fmt}` : ''}`;
-  const cover = mk('span', 'opcard__cover opcard__cover--tpl');
-  const cv = mk('canvas'); cover.append(cv);
-  renderSample(cv, id, 'post', 0.26);
+  const cover = mk('span', 'opcard__cover');
+  cover.append(tplCover(id));
   const body = mk('span', 'opcard__body');
   const top = mk('span', 'opcard__badges');
   top.append((PCT.NEW || []).includes(id) ? badge('Nouveau', 'pastille--blue') : badge('Modèle'));
-  body.append(top, mk('b', 'opcard__title', t.nom), mk('span', 'opcard__desc', t.desc), mk('span', 'opcard__meta', 'Post, story ou Facebook'));
+  const fm = mk('span', 'kfmts');
+  [['post', 'Post'], ['story', 'Story'], ['facebook', 'Facebook']].forEach(([f, n]) => { const x = mk('span', 'kfmt'); x.append(mk('i', `kfmt__${f}`), document.createTextNode(n)); fm.append(x); });
+  body.append(top, mk('b', 'opcard__title', t.nom), mk('span', 'opcard__desc', t.desc), fm);
   a.append(cover, body);
   return a;
 }

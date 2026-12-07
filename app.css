@@ -1468,3 +1468,4 @@ html.has-layer { overflow: hidden; }
 .preflight--list .linkbtn { margin-left: auto; text-decoration: none; font-weight: 700; }
 @media (max-width: 1000px) { .editor-body .stage__frame canvas { max-height: 40vh; } }
 @media (max-width: 640px) { .editor-body .ebar__title { display: none; } .wbar { margin: 0 auto; } }
+.kcov__n--cat { font-size: 14px; font-weight: 700; letter-spacing: -.01em; }
