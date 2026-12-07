@@ -16,7 +16,7 @@
   <meta name="description" content="Connecte-toi à KitClub ou crée le compte de ton club pour fabriquer tes visuels Instagram.">
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="styles.css?v=26">
-  <link rel="stylesheet" href="app.css?v=54">
+  <link rel="stylesheet" href="app.css?v=56">
 </head>
 <body class="auth-body">
 
@@ -36,7 +36,7 @@
 
       <div class="seg" role="tablist" aria-label="Connexion ou création de compte">
         <button class="seg__btn is-on" role="tab" id="tab-login" aria-selected="true" aria-controls="login">Se connecter</button>
-        <button class="seg__btn" role="tab" id="tab-signup" aria-selected="false" aria-controls="signup">Créer un compte</button>
+        <a class="seg__btn" id="tab-signup" href="inscription.html">Créer un compte</a>
         <span class="seg__thumb" aria-hidden="true"></span>
       </div>
 
@@ -59,32 +59,6 @@
         <p class="auth__msg" role="status" aria-live="polite"></p>
       </form>
 
-      <!-- CRÉATION DE COMPTE -->
-      <form class="auth__form" id="signup" role="tabpanel" aria-labelledby="tab-signup" hidden novalidate>
-        <div class="field">
-          <input id="s-club" data-empty="Écris le nom de ton club." name="club" type="text" autocomplete="organization" placeholder=" " required>
-          <label for="s-club">Nom du club</label>
-        </div>
-        <div class="field">
-          <input id="s-name" data-empty="Écris ton prénom." name="name" type="text" autocomplete="given-name" placeholder=" " required>
-          <label for="s-name">Ton prénom</label>
-        </div>
-        <div class="field">
-          <input id="s-email" data-empty="Écris ton e-mail." name="email" type="email" autocomplete="email" placeholder=" " required>
-          <label for="s-email">E-mail</label>
-        </div>
-        <div class="field">
-          <input id="s-pass" data-empty="8 caractères minimum." name="password" type="password" autocomplete="new-password" placeholder=" " minlength="8" required>
-          <label for="s-pass">Mot de passe</label>
-          <button type="button" class="field__eye" aria-label="Afficher le mot de passe" data-eye="s-pass">Afficher</button>
-        </div>
-        <div class="meter" aria-hidden="true"><span></span><span></span><span></span></div>
-        <p class="meter__txt" id="meter-txt">8 caractères minimum.</p>
-        <label class="check check--top"><input type="checkbox" name="terms" required> <span>J'accepte les <a href="conditions.html" class="more more--plain" target="_blank">conditions d'utilisation</a> et la <a href="confidentialite.html" class="more more--plain" target="_blank">politique de confidentialité</a>.</span></label>
-        <button type="submit" class="pill pill--big auth__submit">Créer le compte du club</button>
-        <p class="auth__msg" role="status" aria-live="polite"></p>
-      </form>
-
       <!-- NOUVEAU MOT DE PASSE (retour du lien « mot de passe oublié ») -->
       <form class="auth__form" id="reset" hidden novalidate>
         <div class="field">
@@ -96,7 +70,7 @@
         <p class="auth__msg" role="status" aria-live="polite"></p>
       </form>
 
-      <p class="auth__switch" id="auth-switch">Pas encore de compte&nbsp;? <a href="#creer" class="more" data-go="signup">Crée celui de ton club</a></p>
+      <p class="auth__switch" id="auth-switch">Pas encore de compte&nbsp;? <a href="inscription.html" class="more">Crée celui de ton club</a></p>
     </div>
 
 
@@ -109,9 +83,9 @@
 
 <script src="vendor/supabase.js?v=2120"></script>
 <script src="config.js?v=15"></script>
-<script src="cloud.js?v=9"></script>
+<script src="cloud.js?v=10"></script>
 <script src="ux.js?v=1"></script>
-<script src="connexion.js?v=16"></script>
+<script src="connexion.js?v=17"></script>
 <script src="protect.js?v=2" defer></script>
 </body>
 </html>

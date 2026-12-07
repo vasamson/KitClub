@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://wkjymrujrrhzxrfsrojm.supabase.co; font-src 'self'; connect-src 'self' https://wkjymrujrrhzxrfsrojm.supabase.co wss://wkjymrujrrhzxrfsrojm.supabase.co; worker-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Créer le compte du club — KitClub</title>
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://kitclub.fr/inscription.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="KitClub">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Crée le compte de ton club sur KitClub : choisis ton forfait, renseigne ton club, et fais ton premier visuel.">
+  <link rel="stylesheet" href="fonts/fonts.css?v=1">
+  <link rel="stylesheet" href="styles.css?v=26">
+  <link rel="stylesheet" href="app.css?v=56">
+</head>
+<body class="app-body ins3-body">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></symbol>
+  <symbol id="i-team" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m2.5 7 9.5 6.5L21.5 7"/></symbol>
+  <symbol id="i-chevl" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4M4 4h13l-2 4 2 4H4"/></symbol>
+</svg>
+
+<div class="ins3">
+  <!-- Les étapes, à la manière de la barre du tableau de bord -->
+  <aside class="ins3-rail" aria-label="Étapes de l’inscription">
+    <a href="index.html" class="ins3-brand"><img src="logos/2-logo-horizontal/kitclub-logo-horizontal-couleur.svg" alt="KitClub" width="120" height="30"></a>
+    <ol class="ins3-steps" id="ins-steps">
+      <li data-go="1" data-m="tpl"><button type="button"><span class="ins3-ic"><svg aria-hidden="true"><use href="#i-card"/></svg></span><span class="ins3-st"><b>Forfait</b><small id="sv-1"></small></span></button></li>
+      <li data-go="2" data-m="club"><button type="button"><span class="ins3-ic"><svg aria-hidden="true"><use href="#i-team"/></svg></span><span class="ins3-st"><b>Ton club</b><small id="sv-2">Nom et couleurs</small></span></button></li>
+      <li data-go="3" data-m="pho"><button type="button"><span class="ins3-ic"><svg aria-hidden="true"><use href="#i-lock"/></svg></span><span class="ins3-st"><b>Ton compte</b><small id="sv-3">E-mail et mot de passe</small></span></button></li>
+      <li data-go="4" data-m="cal"><button type="button"><span class="ins3-ic"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span class="ins3-st"><b id="step4-label">Paiement</b><small id="sv-4"></small></span></button></li>
+    </ol>
+    <p class="ins3-rail__foot">Déjà un compte&nbsp;?<br><a href="connexion.html" class="more">Se connecter</a></p>
+  </aside>
+
+  <main class="main ins3-main">
+
+    <!-- 1. FORFAIT -->
+    <section class="ins-step" data-step="1" aria-labelledby="t1">
+      <header class="vhead vhead--hero" data-m="tpl"><div><h1 class="vhead__title" id="t1"><span class="vhead__ic" data-m="tpl" aria-hidden="true"><svg><use href="#i-card"/></svg></span>Ton forfait</h1><p class="vhead__sub">Choisis la formule du club. Tu pourras en changer quand tu veux.</p></div><span class="vhead__deco" aria-hidden="true"><svg><use href="#i-card"/></svg></span></header>
+      <div class="billing billing--wide" id="ins-formula" role="radiogroup" aria-label="Formule des forfaits Club et Club Pro"></div>
+      <div class="offers ins3-offers" id="ins-plans"></div>
+      <p class="offers__note">Paiement sécurisé par Stripe. Avec l’engagement de 12 mois, l’abonnement continue ensuite au mois, sans engagement et au même prix, jusqu’à résiliation.</p>
+    </section>
+
+    <!-- 2. LE CLUB -->
+    <form class="ins-step" data-step="2" id="f2" aria-labelledby="t2" hidden novalidate>
+      <header class="vhead vhead--hero" data-m="club"><div><h1 class="vhead__title" id="t2"><span class="vhead__ic" data-m="club" aria-hidden="true"><svg><use href="#i-team"/></svg></span>Ton club</h1><p class="vhead__sub">Son nom et ses couleurs : ils apparaissent sur tous tes visuels.</p></div><span class="vhead__deco" aria-hidden="true"><svg><use href="#i-team"/></svg></span></header>
+      <div class="ins3-grid">
+        <article class="panel">
+          <h2>Le club</h2>
+          <p class="panel__sub">Tout se modifie ensuite dans le Kit du club.</p>
+          <div class="ins3-fields">
+            <div class="field"><input id="s-club" data-empty="Écris le nom de ton club." name="club" type="text" autocomplete="organization" maxlength="120" placeholder=" " required><label for="s-club">Nom du club</label></div>
+            <div class="field"><input id="s-name" data-empty="Écris ton prénom." name="name" type="text" autocomplete="given-name" maxlength="60" placeholder=" " required><label for="s-name">Ton prénom</label></div>
+          </div>
+        </article>
+        <article class="panel">
+          <h2>Couleurs</h2>
+          <p class="panel__sub">Les couleurs du maillot.</p>
+          <div class="colors">
+            <label class="color"><input type="color" id="s-c1" value="#0071e3"><span>Principale</span><code id="s-c1-txt">#0071E3</code></label>
+            <label class="color"><input type="color" id="s-c2" value="#0f1b3d"><span>Secondaire</span><code id="s-c2-txt">#0F1B3D</code></label>
+          </div>
+          <div class="swatch-preview ins3-swatch" id="ins-badge"><span id="ins-bname">Mon club</span><i></i></div>
+        </article>
+      </div>
+      <div class="ins3-nav"><button class="pill pill--line" type="button" data-prev><svg aria-hidden="true"><use href="#i-chevl"/></svg>Retour</button><button class="pill" type="submit">Continuer<svg aria-hidden="true"><use href="#i-chev"/></svg></button></div>
+      <p class="form-note" role="status" aria-live="polite"></p>
+    </form>
+
+    <!-- 3. LE COMPTE -->
+    <form class="ins-step" data-step="3" id="f3" aria-labelledby="t3" hidden novalidate>
+      <header class="vhead vhead--hero" data-m="pho"><div><h1 class="vhead__title" id="t3"><span class="vhead__ic" data-m="pho" aria-hidden="true"><svg><use href="#i-lock"/></svg></span>Ton compte</h1><p class="vhead__sub">Le compte est celui du club : tu pourras inviter d’autres bénévoles ensuite.</p></div><span class="vhead__deco" aria-hidden="true"><svg><use href="#i-lock"/></svg></span></header>
+      <article class="panel ins3-narrow">
+        <div class="ins3-fields">
+          <div class="field"><input id="s-email" data-empty="Écris ton e-mail." name="email" type="email" autocomplete="email" placeholder=" " required><label for="s-email">E-mail</label></div>
+          <div class="field">
+            <input id="s-pass" data-empty="8 caractères minimum." name="password" type="password" autocomplete="new-password" placeholder=" " minlength="8" required>
+            <label for="s-pass">Mot de passe</label>
+            <button type="button" class="field__eye" aria-label="Afficher le mot de passe" data-eye="s-pass">Afficher</button>
+          </div>
+        </div>
+        <div class="meter" aria-hidden="true"><span></span><span></span><span></span></div>
+        <p class="meter__txt" id="meter-txt">8 caractères minimum.</p>
+        <label class="check check--top ins3-terms"><input type="checkbox" name="terms" required> <span>J'accepte les <a href="conditions.html" class="more more--plain" target="_blank">conditions d'utilisation</a> et la <a href="confidentialite.html" class="more more--plain" target="_blank">politique de confidentialité</a>.</span></label>
+      </article>
+      <div class="ins3-nav ins3-narrow"><button class="pill pill--line" type="button" data-prev><svg aria-hidden="true"><use href="#i-chevl"/></svg>Retour</button><button class="pill" type="submit">Continuer<svg aria-hidden="true"><use href="#i-chev"/></svg></button></div>
+      <p class="form-note" role="status" aria-live="polite"></p>
+    </form>
+
+    <!-- 4. RÉCAPITULATIF ET PAIEMENT -->
+    <form class="ins-step" data-step="4" id="f4" aria-labelledby="t4" hidden novalidate>
+      <header class="vhead vhead--hero" data-m="cal"><div><h1 class="vhead__title" id="t4"><span class="vhead__ic" data-m="cal" aria-hidden="true"><svg><use href="#i-check"/></svg></span><span id="t4-txt">Paiement</span></h1><p class="vhead__sub" id="s4-sub"></p></div><span class="vhead__deco" aria-hidden="true"><svg><use href="#i-check"/></svg></span></header>
+      <article class="panel cur">
+        <div class="cur__main">
+          <p class="cur__tag">Ton forfait</p>
+          <h2 class="cur__name"><span id="cur-name"></span> <span class="cur__price" id="cur-price"></span></h2>
+          <p class="cur__desc" id="cur-desc"></p>
+          <ul class="cur__list" id="cur-list"></ul>
+        </div>
+        <div class="cur__side">
+          <p class="cur__usage" id="pay-today"></p>
+          <p class="cur__hint" id="pay-then"></p>
+          <button class="pill" type="submit" id="ins-go">Créer le compte et payer</button>
+        </div>
+      </article>
+      <article class="panel ins3-recap">
+        <h2>Tes informations</h2>
+        <dl id="ins-recap"></dl>
+      </article>
+      <p class="form-note" role="status" aria-live="polite"></p>
+      <div class="ins3-pay" id="ins-trust">
+        <ul class="paylogos" aria-label="Moyens de paiement acceptés">
+        <li title="Carte Bancaire"><svg viewBox="0 0 46 30" role="img" aria-label="CB"><defs><linearGradient id="pl-cb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a5caa"/><stop offset=".55" stop-color="#1b8fc9"/><stop offset="1" stop-color="#1aa36b"/></linearGradient></defs><rect x="7" y="6" width="32" height="18" rx="3" fill="url(#pl-cb)"/><text x="23" y="19.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#fff">CB</text></svg></li>
+        <li title="Visa"><svg viewBox="0 0 46 30" role="img" aria-label="Visa"><text x="23" y="19.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="800" font-style="italic" fill="#1a1f71" letter-spacing=".3">VISA</text></svg></li>
+        <li title="Mastercard"><svg viewBox="0 0 46 30" role="img" aria-label="Mastercard"><circle cx="19" cy="15" r="8" fill="#eb001b"/><circle cx="27" cy="15" r="8" fill="#f79e1b"/><path d="M23 8.1a8 8 0 0 1 0 13.8 8 8 0 0 1 0-13.8z" fill="#ff5f00"/></svg></li>
+        <li title="American Express"><svg viewBox="0 0 46 30" role="img" aria-label="American Express"><rect x="7" y="6" width="32" height="18" rx="3" fill="#2e77bc"/><text x="23" y="18.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="7.4" font-weight="800" fill="#fff" letter-spacing=".2">AMEX</text></svg></li>
+        <li title="Apple Pay"><svg viewBox="0 0 46 30" role="img" aria-label="Apple Pay"><path d="M15.6 11.2c.5-.6.8-1.4.7-2.2-.7 0-1.6.5-2.1 1.1-.5.5-.9 1.3-.8 2.1.8.1 1.6-.4 2.2-1zm.7 1.1c-1.2-.1-2.2.7-2.8.7s-1.4-.6-2.4-.6c-1.2 0-2.3.7-3 1.8-1.3 2.2-.3 5.5.9 7.3.6.9 1.3 1.8 2.3 1.8.9 0 1.2-.6 2.3-.6s1.4.6 2.3.6c1 0 1.6-.9 2.2-1.8.7-1 1-2 1-2.1 0 0-1.9-.7-1.9-2.9 0-1.8 1.5-2.7 1.6-2.7-.9-1.3-2.2-1.4-2.5-1.5z" fill="#000"/><text x="20" y="20" font-family="-apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#000">Pay</text></svg></li>
+        <li title="Google Pay"><svg viewBox="0 0 46 30" role="img" aria-label="Google Pay"><text x="7" y="19.6" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700"><tspan fill="#4285f4">G</tspan><tspan fill="#5f6368" font-weight="500" dx="1.5">Pay</tspan></text></svg></li>
+      </ul>
+        <p class="offers__note">Paiement sécurisé par Stripe : KitClub ne voit jamais ta carte. Prix nets, TVA non applicable.</p>
+      </div>
+      <div class="ins3-nav"><button class="pill pill--line" type="button" data-prev><svg aria-hidden="true"><use href="#i-chevl"/></svg>Retour</button><span></span></div>
+    </form>
+
+    <!-- E-MAIL À CONFIRMER -->
+    <section class="ins-step" data-step="5" aria-labelledby="t5" hidden>
+      <header class="vhead vhead--hero" data-m="tpl"><div><h1 class="vhead__title" id="t5"><span class="vhead__ic" data-m="tpl" aria-hidden="true"><svg><use href="#i-mail"/></svg></span>Plus qu’un clic</h1><p class="vhead__sub" id="done-txt"></p></div><span class="vhead__deco" aria-hidden="true"><svg><use href="#i-mail"/></svg></span></header>
+      <article class="panel ins3-narrow">
+        <h2>Rien reçu&nbsp;?</h2>
+        <p class="panel__sub">Regarde dans les spams ou les promotions. Toujours rien au bout de 5 minutes&nbsp;? Écris à <a class="more more--plain" href="mailto:contact@kitclub.fr">contact@kitclub.fr</a>.</p>
+      </article>
+    </section>
+
+    <footer class="auth__legal ins3-legal"><a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a> · <a href="conditions.html">Conditions</a></footer>
+  </main>
+</div>
+
+<script src="vendor/supabase.js?v=2120"></script>
+<script src="config.js?v=15"></script>
+<script src="cloud.js?v=10"></script>
+<script src="ux.js?v=1"></script>
+<script src="inscription.js?v=3"></script>
+<script src="protect.js?v=2" defer></script>
+</body>
+</html>

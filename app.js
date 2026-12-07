@@ -693,6 +693,16 @@ function paintPlan() {
   $('#code-panel').hidden = !(isFree() && new URLSearchParams(location.search).has('code'));
 }
 
+// Arrivée depuis l'inscription (inscription.html) : on ouvre directement le paiement du forfait choisi
+{
+  const q = new URLSearchParams(location.search);
+  if (q.has('payer') && OFFRES[q.get('offre')] && isFree() && q.get('offre') !== 'decouverte') {
+    if (KITCLUB.formules[q.get('f')]) billing = q.get('f');
+    history.replaceState(null, '', `${location.pathname}?offre=${q.get('offre')}#abonnement`);
+    setTimeout(() => { paintPlan(); if (!pay(q.get('offre'))) $('#offers-head').scrollIntoView({ block: 'start' }); }, 300);
+  }
+}
+
 // Retour de Stripe : le forfait est activé côté serveur par le webhook (supabase/functions/stripe-webhook)
 if (new URLSearchParams(location.search).has('paiement')) {
   history.replaceState(null, '', location.pathname + '#abonnement');

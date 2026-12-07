@@ -1586,3 +1586,78 @@ html.has-layer { overflow: hidden; }
   .drop--logo .drop__preview { width: 72px; height: 72px; }
   .kx-live { grid-template-columns: 120px 1fr; }
 }
+a.seg__btn { display: grid; place-items: center; text-decoration: none; }
+
+/* =========================================================
+   Inscription (inscription.html) : même allure que le tableau de bord
+   ========================================================= */
+.ins3 { display: grid; grid-template-columns: 268px minmax(0, 1fr); min-height: 100vh; }
+.ins3-rail { position: sticky; top: 16px; height: calc(100vh - 32px); margin: 16px 0 16px 16px; display: flex; flex-direction: column; gap: 22px; padding: 22px 14px 18px; border-radius: 24px; background: #fff; box-shadow: 0 1px 2px rgba(14,16,21,.05), 0 10px 30px -12px rgba(14,16,21,.12); }
+.ins3-brand { display: block; padding: 0 8px; }
+.ins3-brand img { display: block; height: 28px; width: auto; }
+.ins3-steps { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.ins3-steps button { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px; border: 0; border-radius: 16px; background: none; font: inherit; text-align: left; color: var(--ink); cursor: pointer; transition: background .2s; }
+.ins3-steps button:not(:disabled):hover { background: var(--bg); }
+.ins3-steps button:disabled { cursor: default; }
+.ins3-steps button:focus-visible { outline: none; box-shadow: var(--focus); }
+.ins3-steps li:not(:last-child) button::after { content: ""; position: absolute; left: 30px; bottom: -6px; width: 2px; height: 10px; border-radius: 2px; background: var(--light); }
+.ins3-steps li.is-done:not(:last-child) button::after { background: color-mix(in srgb, var(--m) 50%, #fff); }
+.ins3-ic { position: relative; flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: var(--bg); color: var(--grey-2); transition: background .2s, color .2s; }
+.ins3-ic svg { width: 20px; height: 20px; }
+.ins3-st { display: grid; gap: 1px; min-width: 0; }
+.ins3-st b { font-size: 14px; font-weight: 600; }
+.ins3-st small { overflow: hidden; font-size: 12px; color: var(--grey); text-overflow: ellipsis; white-space: nowrap; }
+.ins3-steps li.is-on button { background: color-mix(in srgb, var(--m) 10%, #fff); }
+.ins3-steps li.is-on .ins3-ic { background: #fff; color: var(--m); box-shadow: 0 6px 16px -10px color-mix(in srgb, var(--m) 80%, transparent); }
+.ins3-steps li.is-on .ins3-st b { color: var(--m); }
+.ins3-steps li.is-done .ins3-ic { background: color-mix(in srgb, var(--m) 12%, #fff); color: var(--m); }
+.ins3-steps li.is-done .ins3-ic::after { content: ""; position: absolute; right: -4px; bottom: -4px; width: 16px; height: 16px; border-radius: 50%; box-shadow: 0 0 0 2px #fff;
+  background: #1f8a4c url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'><path d='m5 12.5 4.5 4.5L19 7.5'/></svg>") center / 10px no-repeat; }
+.ins3-steps li:not(.is-on):not(.is-done) button:disabled .ins3-st { opacity: .55; }
+.ins3-rail__foot { margin-top: auto; padding: 14px 10px 0; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.6; color: var(--grey); }
+.ins3-main { max-width: 1240px; }
+.ins3-main .ins-step { animation: up .4s var(--ease) both; }
+.ins3-offers { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ins3-offers .sub__price { font-size: 42px; }
+.ins3-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.ins3-fields { display: grid; gap: 14px; margin-top: 18px; }
+.ins3-swatch { position: relative; margin-top: 14px; }
+.ins3-narrow { max-width: 560px; }
+.ins3-terms { margin-top: 16px; }
+.ins3-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 20px; }
+.ins3-nav .pill { gap: 6px; }
+.ins3-nav .pill svg { width: 16px; height: 16px; }
+.ins3-main .form-note { margin-top: 12px; }
+.ins3-recap { margin-top: 16px; }
+.ins3-recap dl { display: grid; margin: 12px 0 0; }
+.ins3-recap dl > div { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.ins3-recap dt { font-size: 13px; color: var(--grey); }
+.ins3-recap dd { overflow: hidden; margin: 0; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.ins3-recap .link-btn { margin: 0; font-weight: 500; }
+.ins3-pay { margin-top: 18px; }
+.ins3-pay .offers__note { margin-top: 10px; }
+.ins3-legal { margin: 48px 0 0; text-align: left; }
+@media (max-width: 1280px) { .ins3-offers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) {
+  .ins3 { grid-template-columns: 1fr; }
+  .ins3-rail { position: sticky; top: 0; z-index: 20; height: auto; margin: 0; flex-direction: row; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 0 0 20px 20px; }
+  .ins3-brand, .ins3-rail__foot { display: none; }
+  .ins3-steps { grid-template-columns: repeat(4, 1fr); flex: 1; gap: 2px; }
+  .ins3-steps button { flex-direction: column; gap: 4px; padding: 6px 2px; text-align: center; }
+  .ins3-steps li:not(:last-child) button::after { display: none; }
+  .ins3-ic { width: 36px; height: 36px; border-radius: 11px; }
+  .ins3-ic svg { width: 18px; height: 18px; }
+  .ins3-st b { font-size: 11px; }
+  .ins3-st small { display: none; }
+  .ins3-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+  .ins3-offers { grid-template-columns: 1fr; }
+  .ins3-recap dl > div { grid-template-columns: 1fr auto; }
+  .ins3-recap dt { grid-column: 1 / -1; }
+  .ins3-nav .pill { flex: 1; justify-content: center; }
+}
+.ins3-pay .paylogos { justify-content: flex-start; }
+.ins3-fields:first-child { margin-top: 0; }
+.ins3-narrow .meter { margin-top: 10px; }
+.ins3-narrow .meter__txt { margin: 6px 0 0; }

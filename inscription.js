@@ -1,0 +1,237 @@
+// KitClub — création du compte du club, en 4 étapes : forfait, club, compte, paiement.
+// Même allure que le tableau de bord. Le compte est créé à la dernière étape (Supabase, voir cloud.js),
+// puis le paiement s'ouvre depuis le tableau de bord (lien Stripe de config.js, avec l'identifiant du club).
+
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => document.querySelectorAll(s);
+const O = KITCLUB.offres;
+const PLANS = ['decouverte', 'club', 'pro', 'organisateur'];
+const qs = new URLSearchParams(location.search);
+const st = {
+  plan: PLANS.includes(qs.get('offre')) ? qs.get('offre') : 'club',
+  f: KITCLUB.formules[qs.get('f')] ? qs.get('f') : 'engage',
+  step: 1,
+};
+const eur = (n) => `${n.toLocaleString('fr-FR', { maximumFractionDigits: 2 })}&nbsp;€`;
+const paid = () => st.plan !== 'decouverte';
+
+// Prix d'un forfait : affiché, à payer aujourd'hui, et ce qui suit
+function price(key = st.plan, f = st.f) {
+  const o = O[key];
+  if (o.tarifs) {
+    const t = o.tarifs; const n = t[f];
+    const year = f === 'an' ? t.an : n * 12;
+    const save = Math.round((1 - year / (t.mois * 12)) * 100);
+    return {
+      n, per: f === 'an' ? '/an' : '/mois', save,
+      terms: f === 'mois' ? 'Sans engagement, résiliable à tout moment'
+        : f === 'engage' ? `Engagement 12 mois, soit ${eur(year)} sur l’année`
+          : `Payé d’avance, soit ${eur(Math.round((t.an / 12) * 10) / 10)} par mois`,
+      then: f === 'mois' ? `Puis ${eur(n)} les mois suivants. Sans engagement, résiliable à tout moment.`
+        : f === 'engage' ? `Puis ${eur(n)} les mois suivants, 12 mois au minimum. Ensuite, résiliable à tout moment.`
+          : `Puis ${eur(n)} chaque année, payés d’avance.`,
+    };
+  }
+  if (key === 'organisateur') return { n: 179, per: '/course', terms: 'Paiement unique, sans abonnement', then: 'Paiement unique, sans abonnement. Forfait actif 90 jours.' };
+  return { n: 0, per: '', terms: '3 visuels offerts, une seule fois', then: '3 visuels offerts, sans carte bancaire. Tu passes au forfait Club quand tu veux.' };
+}
+
+/* ---------- 1. Forfait : les cartes du tableau de bord (Abonnement) ---------- */
+function paintPlans() {
+  const fbox = $('#ins-formula');
+  fbox.innerHTML = '';
+  Object.entries(KITCLUB.formules).forEach(([k, f]) => {
+    const b = document.createElement('button'); b.type = 'button';
+    b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(k === st.f)); b.className = k === st.f ? 'is-on' : '';
+    b.textContent = f.nom;
+    const sv = price('club', k).save;
+    if (sv > 0) { const sm = document.createElement('small'); sm.textContent = `−${sv} %`; b.append(' ', sm); }
+    b.addEventListener('click', () => { st.f = k; paintAll(); });
+    fbox.append(b);
+  });
+  const box = $('#ins-plans');
+  box.innerHTML = '';
+  PLANS.forEach((k) => {
+    const o = O[k]; const p = price(k); const on = k === st.plan;
+    const card = document.createElement('article');
+    card.className = `panel sub${on ? ' is-wanted' : ''}`;
+    card.innerHTML = `${k === 'club' ? '<p class="sub__badge">Recommandé</p>' : ''}<h2></h2><p class="sub__desc"></p>
+      <p class="sub__price">${eur(p.n)}<small> ${p.per}</small></p>
+      <p class="sub__terms">${p.terms}${p.save > 0 ? ` <b class="sub__save">−${p.save}&nbsp;%</b>` : ''}</p>
+      <button class="pill${on ? '' : ' pill--line'}" type="button"></button><ul></ul>`;
+    card.querySelector('h2').textContent = o.nom;
+    card.querySelector('.sub__desc').textContent = o.desc;
+    const btn = card.querySelector('.pill');
+    btn.textContent = on ? `Continuer avec ${o.nom}` : `Choisir ${o.nom}`;
+    btn.addEventListener('click', () => { st.plan = k; done.add(1); paintAll(); go(2); });
+    o.liste.forEach((t) => { const li = document.createElement('li'); li.textContent = t; card.querySelector('ul').append(li); });
+    box.append(card);
+  });
+}
+
+/* ---------- Ce qui est déjà choisi, sous chaque étape de la barre ---------- */
+function paintRail() {
+  const o = O[st.plan]; const p = price();
+  $('#sv-1').textContent = o.tarifs ? `${o.nom} · ${KITCLUB.formules[st.f].court}` : o.nom;
+  const club = $('#s-club').value.trim();
+  $('#sv-2').textContent = club || 'Nom et couleurs';
+  const mail = $('#s-email').value.trim();
+  $('#sv-3').textContent = done.has(3) && mail ? mail : 'E-mail et mot de passe';
+  $('#step4-label').textContent = paid() ? 'Paiement' : 'Confirmation';
+  $('#sv-4').innerHTML = paid() ? `${eur(p.n)} aujourd’hui` : 'Sans carte bancaire';
+}
+
+/* ---------- 2. Couleurs et bandeau d'aperçu ---------- */
+function paintBadge() {
+  $('#ins-bname').textContent = $('#s-club').value.trim() || 'Mon club';
+  const badge = $('#ins-badge');
+  badge.style.setProperty('--c1', $('#s-c1').value);
+  badge.style.setProperty('--c2', $('#s-c2').value);
+}
+['c1', 'c2'].forEach((k) => {
+  const i = $(`#s-${k}`);
+  i.addEventListener('input', () => { $(`#s-${k}-txt`).textContent = i.value.toUpperCase(); paintBadge(); });
+});
+$('#s-club').addEventListener('input', () => { paintBadge(); paintRail(); });
+
+/* ---------- 3. Mot de passe ---------- */
+$$('[data-eye]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const input = document.getElementById(btn.dataset.eye);
+    const visible = input.type === 'text';
+    input.type = visible ? 'password' : 'text';
+    btn.textContent = visible ? 'Afficher' : 'Masquer';
+    btn.setAttribute('aria-label', visible ? 'Afficher le mot de passe' : 'Masquer le mot de passe');
+  });
+});
+const pass = $('#s-pass');
+pass.addEventListener('input', () => {
+  const v = pass.value;
+  let level = 0;
+  if (v.length >= 8) level = 1;
+  if (level && /\d/.test(v) && /[a-zA-Z]/.test(v)) level = 2;
+  if (level === 2 && v.length >= 12 && /[^a-zA-Z0-9]/.test(v)) level = 3;
+  $('.meter').dataset.level = String(level);
+  $('#meter-txt').textContent = ['8 caractères minimum.', 'Correct. Ajoute des chiffres.', 'Bien. 12 caractères et un symbole pour un très bon mot de passe.', 'Très bon mot de passe.'][level];
+  pass.closest('.field').classList.remove('is-error');
+});
+$$('.field input').forEach((input) => { if (input.id !== 's-pass') UX.live(input); });
+
+/* ---------- 4. Récapitulatif : le bandeau « forfait actuel » du tableau de bord ---------- */
+function paintRecap() {
+  const o = O[st.plan]; const p = price();
+  $('#cur-name').textContent = o.tarifs ? `${o.nom} · ${KITCLUB.formules[st.f].nom}` : o.nom;
+  $('#cur-price').innerHTML = p.n ? `${eur(p.n)}${p.per}` : 'Gratuit';
+  $('#cur-desc').textContent = o.desc;
+  const ul = $('#cur-list'); ul.innerHTML = '';
+  o.liste.forEach((t) => { const li = document.createElement('li'); li.textContent = t; ul.append(li); });
+  $('#pay-today').innerHTML = paid() ? `<b>${eur(p.n)}</b> à payer aujourd’hui` : '<b>0&nbsp;€</b> à payer';
+  $("#pay-then").textContent = p.then.replace(/&nbsp;/g, "\u00a0");
+  $('#ins-go').textContent = paid() ? 'Créer le compte et payer' : 'Créer le compte du club';
+  $('#t4-txt').textContent = paid() ? 'Paiement' : 'Confirmation';
+  $('#s4-sub').textContent = paid() ? 'Vérifie tes informations. On crée le compte, puis tu règles sur la page sécurisée de Stripe.' : 'Vérifie tes informations, puis crée le compte du club.';
+  $('#ins-trust').hidden = !paid();
+  const rows = [['Club', $('#s-club').value.trim(), 2], ['Prénom', $('#s-name').value.trim(), 2], ['E-mail', $('#s-email').value.trim(), 3]];
+  const dl = $('#ins-recap'); dl.innerHTML = '';
+  rows.forEach(([k, v, step]) => {
+    const d = document.createElement('div');
+    d.innerHTML = '<dt></dt><dd></dd><button type="button" class="link-btn link-btn--ink">Modifier</button>';
+    d.querySelector('dt').textContent = k;
+    d.querySelector('dd').textContent = v;
+    d.querySelector('button').addEventListener('click', () => go(step));
+    dl.append(d);
+  });
+}
+
+/* ---------- Navigation entre les étapes ---------- */
+const done = new Set();
+function go(n) {
+  st.step = n;
+  $$('.ins-step').forEach((s) => { s.hidden = Number(s.dataset.step) !== n; });
+  $$('#ins-steps li').forEach((li) => {
+    const k = Number(li.dataset.go);
+    li.classList.toggle('is-on', k === n);
+    li.classList.toggle('is-done', done.has(k) && k !== n);
+    const b = li.querySelector('button');
+    b.disabled = n === 5 || !(k <= n || done.has(k - 1));
+    if (k === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+  });
+  if (n === 4) paintRecap();
+  paintRail();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  const first = document.querySelector(`.ins-step[data-step="${n}"] .field input`);
+  if (first && !first.value) setTimeout(() => first.focus({ preventScroll: true }), 50);
+}
+function paintAll() { paintPlans(); paintRail(); if (st.step === 4) paintRecap(); }
+$$('#ins-steps li').forEach((li) => li.querySelector('button').addEventListener('click', () => go(Number(li.dataset.go))));
+$$('[data-prev]').forEach((b) => b.addEventListener('click', () => go(st.step - 1)));
+
+const say = (form, text, kind) => { const m = form.querySelector('.form-note'); m.className = `form-note${kind ? ` is-${kind}` : ''}`; m.textContent = text; };
+function check(form) {
+  let ok = UX.checkAll(form);
+  form.querySelectorAll('.field input').forEach((input) => {
+    const bad = !input.checkValidity();
+    input.closest('.field').classList.toggle('is-error', bad);
+    if (bad) ok = false;
+  });
+  return ok;
+}
+$('#f2').addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (!check(e.target)) { say(e.target, 'Écris le nom du club et ton prénom.', 'error'); return; }
+  say(e.target, ''); done.add(2); go(3);
+});
+$('#f3').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const f = e.target;
+  if (!check(f)) { say(f, 'Vérifie ton e-mail et ton mot de passe (8 caractères minimum).', 'error'); return; }
+  if (!f.terms.checked) { say(f, 'Accepte les conditions pour continuer.', 'error'); return; }
+  say(f, ''); done.add(3); go(4);
+});
+
+// Messages de Supabase traduits pour les clubs
+function why(error) {
+  const m = (error && error.message) || '';
+  if (/already registered|already exists/i.test(m)) return 'Un compte existe déjà avec cet e-mail. Connecte-toi.';
+  if (/security purposes|after \d+ seconds/i.test(m)) return 'Patiente une minute avant de réessayer.';
+  if (/error sending/i.test(m)) return 'L’e-mail n’a pas pu être envoyé. Réessaie dans quelques minutes, ou écris à contact@kitclub.fr.';
+  if (/rate limit|too many/i.test(m)) return 'Trop de tentatives. Patiente quelques minutes et réessaie.';
+  if (/password/i.test(m) && /least|short|weak/i.test(m)) return 'Mot de passe trop faible : 8 caractères minimum, avec des lettres et des chiffres.';
+  if (/fetch|network/i.test(m)) return 'Pas de connexion internet. Vérifie ton réseau et réessaie.';
+  return 'Une erreur est survenue. Réessaie, ou écris à contact@kitclub.fr.';
+}
+// Après la création : le tableau de bord ouvre tout de suite le paiement du forfait choisi
+const after = () => (paid() ? `tableau-de-bord.html?offre=${st.plan}&f=${st.f}&payer=1#abonnement` : 'tableau-de-bord.html#accueil');
+
+$('#f4').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  const btn = $('#ins-go');
+  UX.busy(btn, true, 'Création du compte…'); say(f, '');
+  const email = $('#s-email').value.trim();
+  const { data, error } = await KC.sb.auth.signUp({
+    email,
+    password: $('#s-pass').value,
+    options: {
+      data: { club: $('#s-club').value.trim(), name: $('#s-name').value.trim(), c1: $('#s-c1').value, c2: $('#s-c2').value },
+      emailRedirectTo: KC.base() + after(),
+    },
+  });
+  if (error) { UX.busy(btn, false); say(f, why(error), 'error'); return; }
+  if (data.session) { location.href = after(); return; }
+  UX.busy(btn, false);
+  // Supabase renvoie un compte sans identité quand l'adresse est déjà prise
+  if (data.user && Array.isArray(data.user.identities) && !data.user.identities.length) { say(f, 'Un compte existe déjà avec cet e-mail. Connecte-toi.', 'error'); return; }
+  $('#done-txt').textContent = paid()
+    ? `On vient d’envoyer un lien à ${email}. Clique dessus pour activer le compte : tu arriveras directement sur le paiement.`
+    : `On vient d’envoyer un lien à ${email}. Clique dessus pour activer le compte et faire ton premier visuel.`;
+  done.add(4);
+  go(5);
+});
+
+// Déjà connecté : direction le tableau de bord
+KC.session().then((u) => { if (u) location.href = after(); }).catch(() => {});
+
+paintBadge();
+paintAll();
+go(1);

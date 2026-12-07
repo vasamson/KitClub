@@ -2,48 +2,16 @@
 // Les comptes sont gérés par Supabase (voir cloud.js).
 
 const seg = document.querySelector('.seg');
-const tabs = { login: document.getElementById('tab-login'), signup: document.getElementById('tab-signup') };
-const panels = { login: document.getElementById('login'), signup: document.getElementById('signup') };
+const panels = { login: document.getElementById('login') };
 const title = document.getElementById('auth-title');
 const sub = document.getElementById('auth-sub');
 const sw = document.getElementById('auth-switch');
 
-const texts = {
-  login: {
-    title: 'Connecte-toi à KitClub.',
-    sub: 'Retrouve les visuels de ton club.',
-    sw: 'Pas encore de compte&nbsp;? <a href="#creer" class="more" data-go="signup">Crée celui de ton club</a>',
-  },
-  signup: {
-    title: 'Crée le compte de ton club.',
-    sub: 'Deux minutes, et tu fais ton premier visuel.',
-    sw: 'Déjà un compte&nbsp;? <a href="#" class="more" data-go="login">Connecte-toi</a>',
-  },
-};
-
-function show(mode) {
-  Object.keys(panels).forEach((k) => {
-    const on = k === mode;
-    panels[k].hidden = !on;
-    tabs[k].classList.toggle('is-on', on);
-    tabs[k].setAttribute('aria-selected', String(on));
-  });
-  seg.classList.toggle('is-signup', mode === 'signup');
-  title.textContent = texts[mode].title;
-  sub.textContent = texts[mode].sub;
-  sw.innerHTML = texts[mode].sw;
-  history.replaceState(null, '', mode === 'signup' ? '#creer' : location.pathname);
-}
-
-tabs.login.addEventListener('click', () => show('login'));
-tabs.signup.addEventListener('click', () => show('signup'));
-sw.addEventListener('click', (e) => {
-  const a = e.target.closest('[data-go]');
-  if (!a) return;
-  e.preventDefault();
-  show(a.dataset.go);
-});
-if (location.hash === '#creer') show('signup');
+// La création de compte a sa propre page, en 4 étapes (inscription.html)
+const toSignup = () => { location.replace(`inscription.html${location.search}`); };
+if (location.hash === '#creer') toSignup();
+document.getElementById('tab-signup').href = `inscription.html${location.search}`;
+sw.querySelector('a').href = `inscription.html${location.search}`;
 
 // Afficher / masquer le mot de passe
 document.querySelectorAll('[data-eye]').forEach((btn) => {
@@ -54,20 +22,6 @@ document.querySelectorAll('[data-eye]').forEach((btn) => {
     btn.textContent = visible ? 'Afficher' : 'Masquer';
     btn.setAttribute('aria-label', visible ? 'Afficher le mot de passe' : 'Masquer le mot de passe');
   });
-});
-
-// Force du mot de passe
-const pass = document.getElementById('s-pass');
-const meter = document.querySelector('.meter');
-const meterTxt = document.getElementById('meter-txt');
-pass.addEventListener('input', () => {
-  const v = pass.value;
-  let level = 0;
-  if (v.length >= 8) level = 1;
-  if (level && /\d/.test(v) && /[a-zA-Z]/.test(v)) level = 2;
-  if (level === 2 && v.length >= 12 && /[^a-zA-Z0-9]/.test(v)) level = 3;
-  meter.dataset.level = String(level);
-  meterTxt.textContent = ['8 caractères minimum.', 'Correct. Ajoute des chiffres.', 'Bien. 12 caractères et un symbole pour un très bon mot de passe.', 'Très bon mot de passe.'][level];
 });
 
 // Validation simple et envoi (simulé)
@@ -82,8 +36,7 @@ function check(form) {
 }
 // Validation pendant la saisie (le mot de passe du compte a déjà sa jauge)
 document.querySelectorAll('.field input').forEach((input) => {
-  if (input.id === 's-pass') input.addEventListener('input', () => input.closest('.field').classList.remove('is-error'));
-  else UX.live(input);
+  UX.live(input);
 });
 
 /* ---------- Offre choisie sur le site (connexion.html?offre=club) ---------- */
@@ -138,31 +91,6 @@ panels.login.addEventListener('submit', async (e) => {
   busy(f, false);
   if (error) { say(f, why(error), 'error'); return; }
   enter();
-});
-
-panels.signup.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const f = panels.signup;
-  if (!check(f)) { say(f, 'Il manque des informations, ou le mot de passe est trop court.', 'error'); return; }
-  if (!f.terms.checked) { say(f, 'Accepte les conditions pour continuer.', 'error'); return; }
-  busy(f, true, 'Création du compte…'); say(f, '');
-  const email = f.email.value.trim();
-  const { data, error } = await KC.sb.auth.signUp({
-    email,
-    password: f.password.value,
-    options: {
-      data: { club: f.club.value.trim(), name: f.name.value.trim() },
-      emailRedirectTo: KC.base() + target(),
-    },
-  });
-  busy(f, false);
-  if (error) { say(f, why(error), 'error'); return; }
-  if (data.session) { enter(); return; }
-  // Supabase renvoie un compte sans identité quand l'adresse est déjà prise
-  if (data.user && Array.isArray(data.user.identities) && !data.user.identities.length) {
-    say(f, 'Un compte existe déjà avec cet e-mail. Connecte-toi.', 'error'); return;
-  }
-  say(f, `C’est presque fini : clique sur le lien envoyé à ${email} pour activer le compte. Pense à regarder dans les spams.`, 'ok');
 });
 
 // Mot de passe oublié : envoi d'un lien par e-mail

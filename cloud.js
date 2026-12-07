@@ -36,6 +36,13 @@ const KC = (() => {
     } else {
       const { error: e3 } = await sb.rpc('create_club', { p_name: meta.club || 'Mon club', p_first_name: meta.name || null });
       fail(e3);
+      // Couleurs du maillot choisies à l'inscription (inscription.html)
+      const hex = (c) => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : null);
+      if (hex(meta.c1) && hex(meta.c2)) {
+        const row = await ensureClub();
+        await sb.from('clubs').update({ color1: meta.c1, color2: meta.c2, colors_set: true }).eq('id', row.club_id);
+        return row;
+      }
     }
     return ensureClub();
   }

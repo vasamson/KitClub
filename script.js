@@ -115,5 +115,11 @@ if (formula) {
       if (save > 0) { const b = document.createElement('b'); b.className = 'plan__save'; b.textContent = `−${save}\u00a0%`; alt.append(b); }
     });
   };
-  formula.querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => paintFormula(b.dataset.f)));
+  formula.querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => {
+    paintFormula(b.dataset.f);
+    // L'inscription s'ouvre avec la formule choisie ici
+    document.querySelectorAll('a[href^="inscription.html?offre=club"], a[href^="inscription.html?offre=pro"]').forEach((l) => {
+      l.href = `inscription.html?offre=${l.getAttribute('href').match(/offre=(\w+)/)[1]}&f=${b.dataset.f}`;
+    });
+  }));
 }
