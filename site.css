@@ -393,3 +393,85 @@ section.guide-hero:not(#faq) > .wrap > .eyebrow { text-align: left; margin-inlin
   .formula button small { display: block; margin: 0; line-height: 1; }
   .formula button { height: 48px; line-height: 1.2; }
 }
+
+/* =========================================================
+   Style du tableau de bord appliqué au site : une couleur par
+   section (data-m), dégradés pastel, étiquettes en pastille
+   ========================================================= */
+.site-body { --pk: #ffe1ec; --mn: #dcf5e8; --bl: #e2edff; }
+.site-body [data-m="tpl"] { --m: #0071e3; } .site-body [data-m="cal"] { --m: #1f8a4c; } .site-body [data-m="kits"] { --m: #e8590c; }
+.site-body [data-m="vis"] { --m: #5b5bd6; } .site-body [data-m="pho"] { --m: #d6336c; } .site-body [data-m="club"] { --m: #0e7490; }
+.site-body [data-m="kitc"] { --m: #a23fd1; }
+
+/* Étiquette de section : pastille teintée */
+.site-body [data-m] .eyebrow { display: flex; width: fit-content; align-items: center; gap: 8px; margin-bottom: 18px; padding: 7px 16px 7px 12px; border-radius: 999px;
+  font-size: 15px; letter-spacing: -.01em; color: var(--m); background: color-mix(in srgb, var(--m) 11%, #fff); }
+.site-body [data-m] .eyebrow::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+/* Accueil : halo pastel rose, menthe et bleu derrière le titre */
+.site-body .hero { background:
+  radial-gradient(42% 46% at 4% 0%, var(--pk) 0, rgba(255, 225, 236, 0) 72%),
+  radial-gradient(40% 46% at 96% 0%, var(--mn) 0, rgba(220, 245, 232, 0) 72%),
+  radial-gradient(55% 40% at 50% 8%, var(--bl) 0, rgba(226, 237, 255, 0) 72%),
+  var(--white); }
+.site-body .hero__kicker { display: inline-flex; padding: 7px 16px; border-radius: 999px; font-size: 16px; background: rgba(255, 255, 255, .75);
+  box-shadow: 0 1px 2px rgba(14, 16, 21, .05), 0 6px 18px -10px rgba(0, 113, 227, .35); }
+
+/* Sections : fond pastel aux couleurs de la section */
+.site-body .light[data-m] { background:
+  radial-gradient(55% 60% at 0% 0%, color-mix(in srgb, var(--m) 14%, #fff) 0, transparent 70%),
+  radial-gradient(45% 55% at 100% 0%, var(--bl) 0, transparent 70%),
+  radial-gradient(55% 55% at 85% 100%, color-mix(in srgb, var(--m) 9%, #fff) 0, transparent 70%),
+  #f6f7fa; }
+.site-body .white[data-m] { background:
+  radial-gradient(40% 38% at 0% 0%, color-mix(in srgb, var(--m) 8%, #fff) 0, transparent 70%),
+  radial-gradient(35% 40% at 100% 100%, color-mix(in srgb, var(--m) 6%, #fff) 0, transparent 70%),
+  var(--white); }
+
+/* Chiffres clés : une teinte par carte */
+.site-body .stats div:nth-child(1) { --m: #0071e3; } .site-body .stats div:nth-child(2) { --m: #5b5bd6; }
+.site-body .stats div:nth-child(3) { --m: #e8590c; } .site-body .stats div:nth-child(4) { --m: #1f8a4c; }
+.site-body .stats div { background: linear-gradient(160deg, color-mix(in srgb, var(--m) 11%, #fff), color-mix(in srgb, var(--m) 4%, #fff)); }
+.site-body .stats small { color: var(--m); }
+
+
+/* Pied de page : léger halo */
+.site-body .sfoot { background: radial-gradient(40% 80% at 0% 0%, var(--pk) 0, transparent 70%), radial-gradient(40% 80% at 100% 0%, var(--mn) 0, transparent 70%), #f6f7fa; }
+
+/* Guides : en-tête en carte pastel */
+.site-body .guide-hero { background: none; }
+.site-body .guide-hero > .wrap { position: relative; padding: 48px 48px 44px; border-radius: 28px; overflow: hidden; isolation: isolate;
+  background:
+    radial-gradient(60% 120% at 0% 0%, color-mix(in srgb, var(--m, #0071e3) 18%, #fff) 0, transparent 66%),
+    radial-gradient(45% 110% at 100% 0%, var(--bl) 0, transparent 62%),
+    radial-gradient(55% 120% at 80% 120%, var(--mn) 0, transparent 64%),
+    #f9f9fb; }
+.site-body .guide-more a { box-shadow: inset 0 0 0 1px rgba(14, 16, 21, .05); }
+.site-body .guide-more a:nth-child(3n+1) { background: linear-gradient(160deg, color-mix(in srgb, #0071e3 9%, #fff), #fff); }
+.site-body .guide-more a:nth-child(3n+2) { background: linear-gradient(160deg, color-mix(in srgb, #d6336c 9%, #fff), #fff); }
+.site-body .guide-more a:nth-child(3n) { background: linear-gradient(160deg, color-mix(in srgb, #1f8a4c 9%, #fff), #fff); }
+
+/* Pages légales et 404 : en-tête pastel */
+.site-body .ldoc__head { background:
+  radial-gradient(45% 90% at 0% 0%, var(--pk) 0, transparent 70%),
+  radial-gradient(40% 90% at 100% 0%, var(--mn) 0, transparent 70%),
+  radial-gradient(50% 70% at 50% 0%, var(--bl) 0, transparent 70%),
+  var(--white); }
+.site-body.legal-body:not(.legal-page) { background:
+  radial-gradient(45% 50% at 0% 0%, var(--pk) 0, transparent 70%),
+  radial-gradient(40% 50% at 100% 0%, var(--mn) 0, transparent 70%),
+  radial-gradient(60% 50% at 50% 100%, var(--bl) 0, transparent 70%),
+  #f6f7fa; }
+.site-body .legal__kicker, .site-body .ldoc__head .legal__kicker { display: inline-flex; padding: 6px 14px; border-radius: 999px; font-size: 15px; background: color-mix(in srgb, var(--blue) 10%, #fff); }
+
+@media (max-width: 734px) {
+  .site-body .guide-hero > .wrap { padding: 32px 22px 28px; border-radius: 22px; margin-inline: 12px; width: auto; }
+  .site-body [data-m] .eyebrow { font-size: 14px; }
+}
+
+/* Cartes : léger dégradé de leur couleur, numéro d'étape teinté */
+.site-body .tile { background: linear-gradient(165deg, color-mix(in srgb, var(--c) 9%, #fff) 0, #fff 58%); box-shadow: inset 0 0 0 1px rgba(14, 16, 21, .04); }
+.site-body .tile__step { padding: 4px 10px; border-radius: 999px; top: 36px; color: var(--c); background: color-mix(in srgb, var(--c) 10%, #fff); }
+.site-body section:not(#faq):not(.guide-hero) > .wrap > .eyebrow { margin-inline: auto; }
+.site-body.legal-body:not(.legal-page) { min-height: 100vh; }
+.site-body .legal__kicker { color: var(--blue); }

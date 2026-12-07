@@ -34,9 +34,9 @@
 
     /* Halo bleu en fond */
     .halo { position: absolute; inset: -10% 0 auto; height: 95vh; pointer-events: none; z-index: 0;
-      background: radial-gradient(40% 50% at 50% 40%, rgba(0,113,227,.13), transparent 70%),
-                  radial-gradient(30% 40% at 28% 62%, rgba(43,140,255,.10), transparent 70%),
-                  radial-gradient(30% 40% at 74% 55%, rgba(120,90,255,.07), transparent 70%);
+      background: radial-gradient(45% 50% at 6% 18%, #ffe1ec, rgba(255,225,236,0) 70%),
+                  radial-gradient(42% 50% at 94% 18%, #dcf5e8, rgba(220,245,232,0) 70%),
+                  radial-gradient(50% 45% at 50% 38%, #e2edff, rgba(226,237,255,0) 72%);
       filter: blur(20px); animation: drift 14s var(--ease) infinite alternate; }
     @keyframes drift { to { transform: translate3d(0, 3%, 0) scale(1.06); } }
 
@@ -51,7 +51,7 @@
 
     /* Accroche */
     .hero { position: relative; z-index: 2; text-align: center; padding: clamp(48px, 9vh, 104px) 24px 0; max-width: 1120px; }
-    .eyebrow { margin: 0 0 16px; font-size: 17px; font-weight: 600; color: var(--blue); letter-spacing: 0; }
+    .eyebrow { display: inline-flex; margin: 0 0 18px; padding: 7px 16px; border-radius: 999px; font-size: 16px; font-weight: 600; color: var(--blue); letter-spacing: 0; background: rgba(255,255,255,.75); box-shadow: 0 1px 2px rgba(14,16,21,.05), 0 6px 18px -10px rgba(0,113,227,.35); }
     h1 { margin: 0; font-size: clamp(44px, 8.2vw, 96px); line-height: 1.02; font-weight: 700; letter-spacing: -.045em; }
     /* Dégradé fixe : un dégradé animé sur du texte disparaît par moments dans Safari */
     h1 .shine { display: inline-block; color: #0071e3; padding-bottom: .06em; }

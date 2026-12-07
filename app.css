@@ -1267,3 +1267,11 @@ html.has-layer { overflow: hidden; }
   .vhead__deco { width: 110px; height: 110px; right: -8px; bottom: -24px; }
   .vhead--hero:has(> .pill) .vhead__deco { right: -8px; }
 }
+
+/* Connexion : halo pastel du tableau de bord */
+.auth-body { background:
+  radial-gradient(45% 45% at 0% 0%, #ffe1ec 0, rgba(255, 225, 236, 0) 70%),
+  radial-gradient(40% 45% at 100% 0%, #dcf5e8 0, rgba(220, 245, 232, 0) 70%),
+  radial-gradient(60% 45% at 50% 100%, #e2edff 0, rgba(226, 237, 255, 0) 70%),
+  #fafafc; background-attachment: fixed; }
+.auth-body .auth__top { border-bottom-color: transparent; }
