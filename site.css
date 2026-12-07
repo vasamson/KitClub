@@ -475,3 +475,31 @@ section.guide-hero:not(#faq) > .wrap > .eyebrow { text-align: left; margin-inlin
 .site-body section:not(#faq):not(.guide-hero) > .wrap > .eyebrow { margin-inline: auto; }
 .site-body.legal-body:not(.legal-page) { min-height: 100vh; }
 .site-body .legal__kicker { color: var(--blue); }
+
+/* Accueil : éventail en arc (comme le teaser), cartes qui se chevauchent,
+   fondu au blanc en bas et sur les côtés */
+.site-body .fan { --w: clamp(200px, 19vw, 280px); display: flex; justify-content: center; align-items: flex-start; height: auto; max-width: none; margin: 64px auto 0; padding: 14px 0 120px; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%), linear-gradient(to bottom, #000 52%, rgba(0,0,0,.35) 76%, transparent 96%);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%), linear-gradient(to bottom, #000 52%, rgba(0,0,0,.35) 76%, transparent 96%); mask-composite: intersect; }
+.site-body .fan__card { position: relative; left: auto; top: auto; flex: none; width: var(--w); margin: 0 calc(var(--w) * -.1); border-radius: 18px;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.04), 0 28px 50px -26px rgba(0,30,80,.5);
+  transform: translateY(var(--y)) rotate(var(--r)); animation: fanIn .9s var(--d, 0s) var(--ease) both, fanFloat 8s calc(var(--d, 0s) + 1s) ease-in-out infinite alternate; }
+.site-body .fan__card--1 { --y: 64px; --r: -8deg; --d: .25s; z-index: 1; }
+.site-body .fan__card--2 { --y: 22px; --r: -4deg; --d: .15s; z-index: 2; }
+.site-body .fan__card--3 { --y: 0px;  --r: 0deg;  --d: .05s; z-index: 3; }
+.site-body .fan__card--4 { --y: 22px; --r: 4deg;  --d: .15s; z-index: 2; }
+.site-body .fan__card--5 { --y: 64px; --r: 8deg;  --d: .25s; z-index: 1; }
+@keyframes fanIn { from { opacity: 0; transform: translateY(calc(var(--y) + 40px)) rotate(var(--r)); } }
+@keyframes fanFloat { from { transform: translateY(var(--y)) rotate(var(--r)); } to { transform: translateY(calc(var(--y) - 10px)) rotate(var(--r)); } }
+.site-body .hero::after { display: none; }
+@media (max-width: 734px) {
+  .site-body .fan { --w: 46vw; margin-top: 40px; padding-bottom: 70px; }
+  .site-body .fan__card { border-radius: 14px; }
+  .site-body .fan__card--1, .site-body .fan__card--5 { display: none; }
+  .site-body .fan__card--2, .site-body .fan__card--4 { --y: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .site-body .fan__card { animation: none; } }
+.site-body .fan { --w: clamp(210px, 21vw, 310px); padding-bottom: 110px;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%), linear-gradient(to bottom, #000 72%, rgba(0,0,0,.4) 88%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%), linear-gradient(to bottom, #000 72%, rgba(0,0,0,.4) 88%, transparent 100%); }
+@media (max-width: 734px) { .site-body .fan { --w: 46vw; padding-bottom: 60px; } }
