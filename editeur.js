@@ -99,7 +99,7 @@ function paintPreflight() {
   checks.push(data.logo ? { ok: true, t: 'Logo du club' } : { ok: false, t: 'Pas de logo du club', go: 'tableau-de-bord.html#kit', a: 'Ajouter' });
   const noPhoto = v.slides.map((s, i) => ((s.photos || []).some(Boolean) ? 0 : i + 1)).filter(Boolean);
   checks.push(!noPhoto.length ? { ok: true, t: v.slides.length > 1 ? 'Une photo sur chaque diapo' : 'Photo ajoutée' }
-    : { ok: false, t: v.slides.length > 1 ? `Pas encore de photo sur la diapo ${noPhoto.join(', ')}` : 'Pas encore de photo' });
+    : { ok: false, t: v.slides.length > 1 ? `Pas encore de photo sur la diapo ${noPhoto.join(', ')}` : 'Pas encore de photo', step: 'photo', a: 'Ajouter' });
   if (v.sponsors !== false) {
     const has = (data.sponsors || []).length || (data.partnerLogos || []).length;
     checks.push(has ? { ok: true, t: 'Partenaires affichés' } : { ok: false, t: 'Aucun partenaire enregistré', go: 'tableau-de-bord.html#kit', a: 'Ajouter' });
@@ -111,6 +111,7 @@ function paintPreflight() {
     li.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${c.ok ? '<path d="m5 12.5 4.5 4.5L19 7.5"/>' : '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/>'}</svg>`;
     li.append(el('span', '', c.t));
     if (c.go) { const a = el('a', '', c.a); a.href = c.go; li.append(a); }
+    if (c.step) { const b = el('button', 'linkbtn', c.a); b.type = 'button'; b.addEventListener('click', () => goStep($(`.wstep[data-step="${c.step}"]`))); li.append(b); }
     ul.append(li);
   });
 }
@@ -193,20 +194,54 @@ tplModal.addEventListener('click', (e) => { if (e.target.closest('[data-close]')
 // Même modèle recliqué : on ferme simplement
 tplsEl.addEventListener('click', (e) => { const b = e.target.closest('.tpl'); if (b && b.dataset.tpl === sl.tpl) closeTpl(); });
 
-/* ---------- Onglets Contenu / Style ---------- */
-const tabs = $$('.ctab');
-function showTab(name) {
-  tabs.forEach((t) => { const on = t.dataset.tab === name; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
-  $$('.cpanel').forEach((x) => { x.hidden = x.id !== `panel-${name}`; });
-}
-tabs.forEach((t, i) => {
-  t.addEventListener('click', () => showTab(t.dataset.tab));
-  t.addEventListener('keydown', (e) => {
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-    const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
-    showTab(n.dataset.tab); n.focus();
+/* ---------- Création pas à pas ---------- */
+// Une étape à la fois. Les étapes sans réglage pour ce modèle (classement, engagés) sont sautées.
+const STEP_NAME = { classement: 'Classement', engages: 'Engagés', textes: 'Textes', photo: 'Photo', style: 'Style', publier: 'Publier' };
+const wsteps = [...$$('.wstep')];
+const wbar = $('#wbar');
+let wcur = null;
+const wActive = () => wsteps.filter((x) => x.querySelector('.ctrl__group:not([hidden])'));
+function paintWiz() {
+  const act = wActive();
+  if (!act.includes(wcur)) wcur = act[0];
+  const i = act.indexOf(wcur);
+  wsteps.forEach((x) => { x.hidden = x !== wcur; });
+  wcur.querySelector('.wstep__kick').textContent = `Étape ${i + 1} sur ${act.length}`;
+  wbar.innerHTML = '';
+  act.forEach((x, k) => {
+    const li = el('li', `wbar__it${k < i ? ' is-done' : ''}${k === i ? ' is-on' : ''}`);
+    const b = el('button'); b.type = 'button';
+    b.innerHTML = `<i aria-hidden="true">${k < i ? '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>' : k + 1}</i>`;
+    b.append(el('span', 'wbar__lab', STEP_NAME[x.dataset.step]));
+    b.setAttribute('aria-label', `Étape ${k + 1} : ${STEP_NAME[x.dataset.step]}`);
+    if (k === i) b.setAttribute('aria-current', 'step');
+    b.addEventListener('click', () => goStep(x));
+    li.append(b);
+    wbar.append(li);
   });
-});
+  const next = act[i + 1];
+  $('#w-prev').hidden = i === 0;
+  $('#w-next').hidden = !next;
+  if (next) $('#w-next').textContent = `Suivant : ${STEP_NAME[next.dataset.step].toLowerCase()} →`;
+  $('.wnav').classList.toggle('wnav--end', !next);
+}
+function goStep(x, focus = true) {
+  wcur = x;
+  paintWiz();
+  const panel = $('.ctrl');
+  panel.scrollTop = 0;
+  if (focus) {
+    const t = wcur.querySelector('.wstep__title');
+    t.focus({ preventScroll: true });
+    if (matchMedia('(max-width: 1000px)').matches) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  if (wcur.dataset.step === 'publier') paintPreflight();
+}
+const stepBy = (d) => { const act = wActive(); const n = act[act.indexOf(wcur) + d]; if (n) goStep(n); };
+$('#w-next').addEventListener('click', () => stepBy(1));
+$('#w-prev').addEventListener('click', () => stepBy(-1));
+$$('.wstep__title').forEach((t) => { t.tabIndex = -1; });
+$$('[data-tpl-open]').forEach((b) => b.addEventListener('click', openTpl));
 
 /* ---------- 2. Photos ---------- */
 const slotsEl = $('#slots');
@@ -566,6 +601,7 @@ function syncPanels() {
   $('#g-engages').hidden = sl.tpl !== 'engages';
   paste.value = sl.paste || '';
   paintSlots(); paintFields(); paintFound(); paintPicks(); paintStyle(); paintFormats();
+  paintWiz();
 }
 
 /* ---------- Limite du forfait gratuit ---------- */
@@ -608,6 +644,8 @@ async function persist() {
   return true;
 }
 $('#save-btn').addEventListener('click', persist);
+$('#save-btn-2').addEventListener('click', persist);
+$('#dl-btn-2').addEventListener('click', () => $('#dl-btn').click());
 
 /* ---------- Télécharger ---------- */
 const slug = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
@@ -765,8 +803,8 @@ function qeBtn(row, lab, on, line = true) {
 function reveal(target) {
   closeQe();
   if (!target) return;
-  const pane = target.closest('.cpanel');
-  if (pane && pane.hidden) showTab(pane.id.replace('panel-', ''));
+  const st = target.closest('.wstep');
+  if (st && st.hidden) goStep(st, false);
   target.scrollIntoView({ behavior: 'smooth', block: 'center' });
   target.classList.remove('is-flash'); void target.offsetWidth; target.classList.add('is-flash');
   const f = target.matches('input, textarea, select') ? target : target.querySelector('input, textarea, select, button');

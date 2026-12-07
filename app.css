@@ -1379,3 +1379,92 @@ html.has-layer { overflow: hidden; }
 .editor-body .slide--add { width: 54px; height: 68px; font-size: 11px; }
 .editor-body .stage__frame canvas { max-height: calc(100vh - 350px); }
 @media (max-width: 1000px) { .editor-body .stage__frame canvas { max-height: 56vh; } }
+
+/* =========================================================
+   Éditeur pas à pas : frise des étapes en haut, une étape
+   à la fois dans le panneau, boutons Retour / Suivant
+   ========================================================= */
+.wbar { display: flex; align-items: center; gap: 6px; margin: 0 auto; padding: 0; list-style: none; }
+.wbar__it { display: flex; align-items: center; gap: 6px; }
+.wbar__it + .wbar__it::before { content: ""; width: 28px; height: 2px; border-radius: 2px; background: #e3e4e9; }
+.wbar__it.is-done + .wbar__it::before, .wbar__it.is-on::before { background: #1f8a4c; }
+.wbar__it.is-on::before { background: linear-gradient(90deg, #1f8a4c, #0071e3); }
+.wbar button { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 8px 0 4px; border: 0; border-radius: 999px; font: inherit; font-size: 13.5px; font-weight: 600; color: #8e8e93; background: none; cursor: pointer; transition: background var(--t), color var(--t); }
+.wbar button:hover { background: #f2f3f6; color: var(--ink); }
+.wbar button:focus-visible { outline: none; box-shadow: var(--focus); }
+.wbar i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-style: normal; font-size: 12.5px; color: #8e8e93; background: #f2f3f6; transition: background var(--t), box-shadow var(--t); }
+.wbar i svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.wbar__it.is-done button { color: var(--ink); }
+.wbar__it.is-done i { color: #fff; background: #1f8a4c; }
+.wbar__it.is-on button { color: var(--ink); }
+.wbar__it.is-on i { color: #fff; background: #0071e3; box-shadow: 0 0 0 4px #dbe9ff; }
+
+.editor-body .editor { grid-template-columns: 460px minmax(0, 1fr); }
+.editor-body .ctrl.wiz { display: flex; flex-direction: column; height: calc(100vh - 104px); max-height: none; overflow: hidden; }
+.wstep { flex: 1; overflow-y: auto; padding: 30px 30px 8px; animation: wIn .35s var(--ease) both; }
+@keyframes wIn { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: none; } }
+.wstep__kick { font-size: 12.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #d6336c; }
+.wstep__title { margin: 8px 0 8px; font-size: 30px; font-weight: 700; line-height: 1.12; letter-spacing: -.03em; }
+.wstep__title:focus { outline: none; }
+.wstep__sub { font-size: 15.5px; line-height: 1.5; color: #6e6e73; }
+.wstep__head { margin-bottom: 18px; }
+.wstep .ctrl__h:not(.ctrl__h--plain) { display: none; }
+.editor-body .wstep .ctrl__group { padding: 18px 0; }
+.editor-body .wstep .ctrl__group:first-of-type { padding-top: 0; border-top: 0; }
+.wstep .ctrl__hint:first-of-type { margin-top: 0; }
+.wstep .paste { min-height: 220px; font-size: 14px; border-radius: 16px; }
+
+/* Étape Photo : grandes cases */
+.wstep[data-step="photo"] .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.wstep[data-step="photo"] .slot { aspect-ratio: 4 / 3; border-radius: 18px; }
+.wstep[data-step="photo"] .slots:has(> :only-child) { grid-template-columns: 1fr; }
+.wstep[data-step="photo"] .slots:has(> :only-child) .slot { aspect-ratio: 16 / 9; }
+.wstep[data-step="photo"] .slot__add { gap: 10px; border: 2px dashed #f1b6cb; border-radius: 18px; font-size: 15px; font-weight: 600; color: #d6336c; background: #fff5f8; }
+.wstep[data-step="photo"] .slot__add svg { width: 34px; height: 34px; stroke-width: 1.8; }
+.wstep[data-step="photo"] .slot__add:hover { border-color: #d6336c; background: #ffe9f1; }
+.wstep[data-step="photo"] .crop { margin-top: 4px; border-radius: 16px; }
+
+/* Étape Style : format en tête */
+.formats--wiz { width: 100%; }
+
+/* Étape Publier */
+.preflight--list { flex-direction: column; align-items: stretch; gap: 8px; margin: 0; }
+.preflight--list li { min-height: 46px; padding: 10px 14px; border-radius: 14px; font-size: 14px; }
+.preflight--list li.is-ok { color: #13693a; background: #e8f6ee; }
+.preflight--list li a { margin-left: auto; }
+.wpub__act { display: grid; gap: 10px; margin-top: 18px; }
+.wpub__act .pill { height: 52px; font-size: 16px; border-radius: 14px; justify-content: center; }
+.wpub__dl svg { margin-right: 4px; }
+.linkbtn { padding: 0; border: 0; font: inherit; font-weight: 600; color: var(--link); background: none; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Boutons Retour / Suivant */
+.wnav { display: flex; justify-content: space-between; gap: 10px; padding: 16px 30px 22px; border-top: 1px solid rgba(14,16,21,.07); background: #fff; }
+.wnav .pill { height: 48px; padding: 0 22px; font-size: 15px; border-radius: 14px; }
+.wnav__next { margin-left: auto; }
+.wnav--end .wnav__prev { margin-right: auto; }
+.wnav [hidden] { display: none; }
+
+@media (max-width: 1180px) {
+  .editor-body .editor { grid-template-columns: 400px minmax(0, 1fr); }
+  .wbar__lab { display: none; }
+  .wbar__it.is-on .wbar__lab { display: inline; }
+}
+@media (max-width: 1000px) {
+  .editor-body .editor { grid-template-columns: 1fr; }
+  .editor-body .ctrl.wiz { height: auto; overflow: visible; scroll-margin-top: 76px; }
+  .wstep { overflow: visible; padding: 24px 20px 8px; }
+  .wstep__title { font-size: 26px; }
+  .wnav { position: sticky; bottom: 0; z-index: 5; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-radius: 0 0 24px 24px; box-shadow: 0 -10px 24px -18px rgba(14,16,21,.35); }
+  .editor-body .stage__frame canvas { max-height: 46vh; }
+}
+@media (max-width: 640px) {
+  .wbar { gap: 2px; }
+  .wbar__it + .wbar__it::before { width: 10px; }
+  .wbar button { padding: 0 2px; }
+  .wbar__it.is-on .wbar__lab { display: none; }
+  .wnav .pill { padding: 0 16px; font-size: 14px; }
+}
+.wstep[data-step="classement"] #g-ranking > .ctrl__hint:first-of-type { display: none; }
+.preflight--list .linkbtn { margin-left: auto; text-decoration: none; font-weight: 700; }
+@media (max-width: 1000px) { .editor-body .stage__frame canvas { max-height: 40vh; } }
+@media (max-width: 640px) { .editor-body .ebar__title { display: none; } .wbar { margin: 0 auto; } }
