@@ -385,6 +385,41 @@ $('#lib-file').addEventListener('change', async (e) => {
 });
 
 /* ---------- 3. Textes ---------- */
+// Champs qui désignent un coureur : nom du champ → case photo à remplir avec son portrait
+const RIDER_FIELDS = { victoire: { coureur: 0 }, bienvenue: { coureur: 0 }, citation: { auteur: 0 }, trio: { n1: 0, n2: 1, n3: 2 } };
+const riderName = (r) => `${r.first} ${r.last.charAt(0).toUpperCase()}${r.last.slice(1).toLowerCase()}`;
+// Rangée « tes coureurs » sous un champ : un clic remplit le nom et pose sa photo de profil
+function riderPick(key, inputs) {
+  const map = RIDER_FIELDS[sl.tpl];
+  if (!map || !(key in map) || !data.riders.length) return null;
+  const row = el('div', 'rpick');
+  row.setAttribute('role', 'group');
+  row.setAttribute('aria-label', 'Choisir dans ton effectif');
+  const paintOn = () => row.querySelectorAll('button').forEach((b) => {
+    const on = (sl.text[key] || '').trim().toLowerCase() === b.dataset.name.toLowerCase();
+    b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on));
+  });
+  data.riders.forEach((r) => {
+    const b = el('button', 'rpick__r'); b.type = 'button'; b.dataset.name = riderName(r);
+    const av = el('span', 'rpick__av', `${r.first[0] || ''}${r.last[0] || ''}`.toUpperCase());
+    if (r.photo) KC.photoThumb(r.photo).then((u) => { if (!u) return; const img = el('img'); img.alt = ''; img.src = u; av.append(img); }).catch(() => {});
+    b.append(av, el('span', null, r.first));
+    b.title = `${r.first} ${r.last.toUpperCase()}`;
+    b.addEventListener('click', () => {
+      sl.text[key] = riderName(r);
+      inputs().forEach((i) => { if (i) i.value = sl.text[key]; });
+      const slotI = map[key];
+      const cur = sl.photos[slotI];
+      // Son portrait, sauf si une autre photo (pas un portrait de coureur) a déjà été choisie
+      if (r.photo && (!cur || data.riders.some((x) => x.photo && x.photo === cur.id))) setPhoto(slotI, r.photo);
+      else changed();
+      paintOn();
+    });
+    row.append(b);
+  });
+  paintOn();
+  return row;
+}
 function paintFields() {
   const box = $('#fields');
   box.innerHTML = '';
@@ -405,6 +440,8 @@ function paintFields() {
     const label = el('label', null, f.label); label.htmlFor = input.id;
     wrap.append(input, label);
     box.append(wrap);
+    const pick = riderPick(f.key, () => [input, $('.qe__input')]);
+    if (pick) { input.addEventListener('input', () => pick.querySelectorAll('button').forEach((x) => x.classList.toggle('is-on', x.dataset.name.toLowerCase() === input.value.trim().toLowerCase()))); box.append(pick); }
   });
 }
 
@@ -879,6 +916,8 @@ function openQe(h) {
     input.addEventListener('input', () => { sl.text[f.key] = input.value; if (side) side.value = input.value; changed(); });
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && input.tagName === 'INPUT') { e.preventDefault(); closeQe(); } });
     qeBody.append(input); focus = input;
+    const qPick = riderPick(f.key, () => [input, side]);
+    if (qPick) qeBody.append(qPick);
     // Le grand titre : sa taille et sa couleur se règlent ici aussi
     if (['titre', 'texte', 'nombre'].includes(f.key)) {
       qeRange('Taille', 0.55, 1, 0.05, v.style.titreTaille || 1, (z) => { v.style.titreTaille = z; $('#tsize').value = z; changed(true); });
