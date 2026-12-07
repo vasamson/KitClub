@@ -20,6 +20,9 @@ try { data = { ...defaults, ...(await KC.load()) }; } catch (err) {
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
 
+// Lien « Pilotage » (les chiffres de KitClub) : visible uniquement pour le compte du patron
+KC.sb?.rpc('is_site_owner').then(({ data: owner }) => { if (owner === true) $$('[data-pilot]').forEach((n) => { n.hidden = false; }); });
+
 // Enregistre en ligne, regroupé : une frappe au clavier ne déclenche pas un envoi à chaque lettre
 let saveT;
 function save(note) {

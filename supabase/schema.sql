@@ -816,3 +816,11 @@ end;
 $$;
 revoke all on function public.admin_stats(integer) from public, anon;
 grant execute on function public.admin_stats(integer) to authenticated;
+
+-- Affiche le lien « Pilotage » dans le tableau de bord, seulement pour le patron
+create or replace function public.is_site_owner()
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from site_owners where user_id = auth.uid());
+$$;
+revoke all on function public.is_site_owner() from public, anon;
+grant execute on function public.is_site_owner() to authenticated;

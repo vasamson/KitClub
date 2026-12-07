@@ -1661,3 +1661,4 @@ a.seg__btn { display: grid; place-items: center; text-decoration: none; }
 .ins3-fields:first-child { margin-top: 0; }
 .ins3-narrow .meter { margin-top: 10px; }
 .ins3-narrow .meter__txt { margin: 6px 0 0; }
+[data-pilot][hidden] { display: none !important; }
