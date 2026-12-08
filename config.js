@@ -15,13 +15,13 @@ const KITCLUB = {
   //             métadonnées plan = club ou pro, et engagement = 12)
   //   _an     = annuel payé d'avance
   stripe: {
-    club_mois: '',
-    club_engage: '',
-    club_an: '',
-    pro_mois: '',
-    pro_engage: '',
-    pro_an: '',
-    organisateur: '',
+    club_mois: 'https://buy.stripe.com/14A6oGeoT7mQ3nb9UTfUQ03',
+    club_engage: 'https://buy.stripe.com/00wcN4bcHdLe0aZ3wvfUQ06',
+    club_an: 'https://buy.stripe.com/6oUcN46Wr7mQbTH2srfUQ05',
+    pro_mois: 'https://buy.stripe.com/28E4gyfsX5eIbTH8QPfUQ01',
+    pro_engage: 'https://buy.stripe.com/eVqcN4dkPfTm8Hv3wvfUQ04',
+    pro_an: 'https://buy.stripe.com/9B69AS80vcHa9Lz4AzfUQ02',
+    organisateur: 'https://buy.stripe.com/7sYeVc1C7az22j71onfUQ00',
   },
 
   // Les trois formules des forfaits Club et Club Pro
