@@ -231,26 +231,65 @@ $('#f4').addEventListener('submit', async (e) => {
 });
 
 // Page d'attente : dès que l'adresse est confirmée (souvent depuis le téléphone), cet écran
-// se connecte tout seul et passe au paiement. Le mot de passe reste en mémoire le temps de l'attente,
-// jamais enregistré. Toutes les 15 s, et tout de suite quand on revient sur l'onglet (limite Supabase).
+// se connecte tout seul et passe à la suite. Le mot de passe reste en mémoire le temps de l'attente,
+// jamais enregistré. Le bouton se remplit en 10 s puis vérifie ; un clic vérifie tout de suite.
+// (10 s au plus près : Supabase limite les connexions à 30 toutes les 5 minutes.)
 function waitConfirm(email, password) {
+  const CYCLE = 10e3;
   const end = Date.now() + 30 * 60e3;
+  const btn = $('#wait-btn');
+  const lbl = $('#wait-lbl');
+  const bar = btn.querySelector('i');
   let busy = false;
   let timer = 0;
-  const stop = () => { clearInterval(timer); document.removeEventListener('visibilitychange', check); window.removeEventListener('focus', check); };
+  let over = false;
+  const label = (t) => { lbl.textContent = t; };
+  function run() {
+    clearTimeout(timer);
+    btn.classList.remove('is-run', 'is-check');
+    void bar.offsetWidth; // relance l'animation de remplissage
+    bar.style.animationDuration = `${CYCLE}ms`;
+    btn.classList.add('is-run');
+    label('En attente de ta validation…');
+    timer = setTimeout(check, CYCLE);
+  }
+  function stop() {
+    over = true; clearTimeout(timer);
+    document.removeEventListener('visibilitychange', onBack);
+  }
   async function check() {
-    if (busy || document.hidden) return;
-    if (Date.now() > end) { stop(); return; }
-    busy = true;
+    if (busy || over) return;
+    if (Date.now() > end) {
+      stop(); btn.classList.remove('is-run', 'is-check');
+      label('Vérifier maintenant');
+      $('#wait-sub').textContent = 'Toujours pas validé ? Clique sur le lien reçu par e-mail, puis connecte-toi.';
+      btn.onclick = () => { location.href = 'connexion.html'; };
+      return;
+    }
+    busy = true; clearTimeout(timer);
+    btn.classList.remove('is-run'); btn.classList.add('is-check');
+    label('Vérification…');
+    let ok = false;
     try {
       const { data } = await KC.sb.auth.signInWithPassword({ email, password });
-      if (data && data.session) { stop(); location.href = after(); }
+      ok = !!(data && data.session);
     } catch { /* réseau : on réessaie au prochain tour */ }
     busy = false;
+    if (ok) {
+      stop();
+      btn.classList.add('is-ok');
+      label(paid() ? 'Adresse validée · ouverture du paiement…' : 'Adresse validée · ouverture…');
+      setTimeout(() => { location.href = after(); }, 700);
+      return;
+    }
+    if (document.hidden) { btn.classList.remove('is-check'); label('En attente de ta validation…'); return; }
+    run();
   }
-  timer = setInterval(check, 15e3);
-  document.addEventListener('visibilitychange', check);
-  window.addEventListener('focus', check);
+  // Retour sur l'onglet (après avoir validé sur le téléphone) : on vérifie tout de suite
+  function onBack() { if (!document.hidden && !over) check(); }
+  btn.onclick = () => { if (!over) check(); };
+  document.addEventListener('visibilitychange', onBack);
+  run();
 }
 
 // Déjà connecté : direction le tableau de bord

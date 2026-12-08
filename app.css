@@ -1662,3 +1662,14 @@ a.seg__btn { display: grid; place-items: center; text-decoration: none; }
 .ins3-narrow .meter { margin-top: 10px; }
 .ins3-narrow .meter__txt { margin: 6px 0 0; }
 [data-pilot][hidden] { display: none !important; }
+
+/* Inscription : attente de la validation de l'e-mail (bouton qui se remplit, comme le toast « Annuler ») */
+.ins-wait { display: grid; gap: 12px; justify-items: start; margin-bottom: 16px; }
+.ins-wait__btn { overflow: hidden; isolation: isolate; width: 100%; max-width: 360px; }
+.ins-wait__btn i { position: absolute; inset: 0; z-index: -1; background: rgba(0,0,0,.22); transform-origin: left; transform: scaleX(0); }
+.ins-wait__btn.is-run i { animation: waitFill linear both; }
+.ins-wait__btn.is-check i { transform: scaleX(1); }
+.ins-wait__btn.is-ok { background: #34c759; }
+.ins-wait .panel__sub { margin: 0; }
+@keyframes waitFill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .ins-wait__btn.is-run i { animation: none; transform: scaleX(.5); } }
