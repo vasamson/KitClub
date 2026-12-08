@@ -28,7 +28,7 @@ Site statique (HTML, CSS, JavaScript sans framework) servi par GitHub Pages sur 
 - `detourage.js` : détourage du coureur (MediaPipe, hébergé dans `vendor/mediapipe/`).
 - `protect.js` : bloque le clic droit et le glisser sur les images.
 - `script.js`, `connexion.js`, `app.js`, `editeur.js` : le code de chaque page.
-- `logos/` : le logo KitClub dans toutes ses versions (voir `logos/LISEZMOI.txt`).
+- `logos/` : le logo KitClub du graphiste dans toutes ses versions (voir `logos/LISEZ-MOI.md`).
 - `assets/` : photos de démo, exemples de visuels, logos des sources de résultats.
 - `fonts/` : polices Inter et Barlow Condensed, hébergées sur le site.
 - `vendor/` : bibliothèques Supabase et MediaPipe, hébergées sur le site.
