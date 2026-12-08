@@ -20,8 +20,17 @@ Ouverture publique prévue le **1er janvier 2027**. On peut ouvrir plus tôt : l
 - [ ] Ouvrir Pilotage une fois sur l’ordinateur et une fois sur le téléphone : ça suffit pour que tes propres visites ne soient plus comptées.
 
 **Stripe (le gros morceau, c'est lui qui débloque l'ouverture)**
-- [ ] Créer le compte Stripe avec les infos du Kbis.
-- [ ] Créer les 7 liens de paiement (détail en partie 3), puis les coller dans `config.js`.
+- [x] Compte Stripe créé le 8 décembre (sans Managed Payments). Pas encore vérifié en production : SIRET, IBAN et pièce d'identité seront demandés via « Basculer sur le compte de production ».
+- [x] **En mode test**, 3 produits créés le 8 décembre (taxes incluses « Oui ») : KitClub Club (59, 49, 490), KitClub Club Pro (99, 79, 790), KitClub Organisateur (179, ponctuel).
+- [ ] **On reprend ici** : créer les 7 liens de paiement en mode test, depuis Catalogue › produit › `…` sur le tarif › Créer un lien de paiement. Réglages de chaque lien :
+  - quantité non modifiable ; Managed Payments décoché ; **« Collecter les taxes automatiquement » décoché** ;
+  - noms des clients ✅, noms d'entreprises ✅ (facultatif), adresses de facturation uniquement ✅, téléphone ❌, essai ❌ ;
+  - Options avancées : codes promo ❌, numéro fiscal ❌ ;
+  - onglet Page de confirmation : redirection vers `https://kitclub.fr/tableau-de-bord.html?paiement=1` ;
+  - après création, sur la page du lien, métadonnée `plan` (`club`, `pro` ou `organisateur`), plus `engagement` = `12` pour les 2 liens avec engagement ;
+  - liens avec engagement : texte « Engagement de 12 mois, puis sans engagement au même prix. » ; lien Organisateur : « Créer une facture après le paiement ».
+- [ ] Stripe › Paramètres › Infos publiques : URL des conditions `https://kitclub.fr/conditions.html`, puis cocher « Exiger le consentement aux Conditions » sur chaque lien.
+- [ ] Envoyer les 7 adresses `buy.stripe.com/test_…` à Claude, qui les met dans `config.js` **en local seulement** (jamais de liens de test en ligne) pour les paiements tests.
 - [ ] Déployer le webhook et abonner les 7 événements (liste en partie 3).
 - [ ] Faire un paiement test : le club passe au bon forfait, et l'argent apparaît dans Pilotage.
 - [ ] Tester l'engagement 12 mois : résilier dans le portail, la fin doit tomber à la date d'engagement.
