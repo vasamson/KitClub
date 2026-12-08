@@ -8,11 +8,11 @@ Ouverture publique prévue le **1er janvier 2027**. On peut ouvrir plus tôt : l
 ## 0. Demain matin (mardi 8 décembre), dans l'ordre
 
 **Papiers (15 min)**
-- [ ] Sur le Kbis, lire la ligne « Date de commencement d'activité ».
-  - 7 décembre ou avant : rien à faire, on peut encaisser tout de suite.
-  - 1er janvier 2027 : l'avancer gratuitement sur formalites.entreprises.gouv.fr (modification) si on veut ouvrir avant.
+- [x] Date de début d'activité vérifiée le 8 décembre : **1er janvier 2027** (annuaire des entreprises, source Insee).
+  - Ouverture le 1er janvier : rien à faire.
+  - Pour ouvrir avant : avancer la date gratuitement sur formalites.entreprises.gouv.fr (modification), avant d'encaisser le premier paiement.
 - [ ] **ACRE** : vérifier sur urssaf.fr si on y a droit et faire la demande. Délai : 45 jours après la création, donc avant le **21 janvier 2027** environ.
-- [ ] Chercher le SIRET (SIREN 133 725 812 + 5 chiffres) sur annuaire-entreprises.data.gouv.fr. Dès qu'il apparaît, l'ajouter aux mentions légales.
+- [x] SIRET trouvé le 8 décembre : 133 725 812 00019, ajouté aux mentions légales.
 
 **Pilotage (5 min)**
 - [ ] Vérifier que la petite fonction SQL `is_site_owner` a bien été lancée dans Supabase.
@@ -66,6 +66,11 @@ Ouverture publique prévue le **1er janvier 2027**. On peut ouvrir plus tôt : l
   - Club : sans engagement 59 €/mois, engagé 12 mois 49 €/mois, annuel 490 €/an ;
   - Club Pro : sans engagement 99 €/mois, engagé 12 mois 79 €/mois, annuel 790 €/an ;
   - Organisateur : 179 € par course.
+
+  Dans Stripe (Paramètres › Entreprise et Factures), renseigner pour que les factures soient en règle :
+  - nom « Valentin Samson EI », nom commercial KitClub, adresse ;
+  - SIRET 133 725 812 00019 ;
+  - la mention « TVA non applicable, article 293 B du CGI » dans le pied de facture.
 
   Les liens « engagé » doivent porter la métadonnée `engagement=12`. Ensuite, coller les liens dans `config.js` et faire un paiement test.
   Réglages à vérifier sur **chaque** lien, pour que personne ne puisse tricher sur le prix :
