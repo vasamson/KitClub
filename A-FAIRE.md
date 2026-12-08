@@ -1,45 +1,47 @@
 # KitClub · ce qu'il reste à faire
 
-Mis à jour le lundi 7 décembre 2026 au soir, pour reprendre le mardi 8 décembre.
-Ouverture publique prévue le **1er janvier 2027**. On peut ouvrir plus tôt : l'entreprise est immatriculée, il manque surtout Stripe.
+Mis à jour le mardi 8 décembre 2026 au soir.
+Ouverture publique prévue le **1er janvier 2027**. **Stripe est prêt en production** : on peut encaisser dès maintenant.
 
 ---
 
-## 0. Demain matin (mardi 8 décembre), dans l'ordre
+## 0. Où on en est (8 décembre au soir)
 
-**Papiers (15 min)**
-- [x] Date de début d'activité vérifiée le 8 décembre : **1er janvier 2027** (annuaire des entreprises, source Insee).
-  - Ouverture le 1er janvier : rien à faire.
-  - Pour ouvrir avant : avancer la date gratuitement sur formalites.entreprises.gouv.fr (modification), avant d'encaisser le premier paiement.
-- [ ] **ACRE** : vérifier sur urssaf.fr si on y a droit et faire la demande. Délai : 45 jours après la création, donc avant le **21 janvier 2027** environ.
-- [x] SIRET trouvé le 8 décembre : 133 725 812 00019, ajouté aux mentions légales.
+**Fait le 8 décembre**
+- [x] Date de début d'activité vérifiée : **1er janvier 2027** (annuaire des entreprises). SIRET 133 725 812 00019 ajouté aux mentions légales et aux conditions.
+- [x] Nouveau logo du graphiste partout (site, favicons, mails, Instagram, charte PDF), logo empilé dans les en-têtes.
+- [x] **Stripe en mode test** : 3 produits, 7 liens de paiement, webhook déployé et branché.
+- [x] **Paiement test réussi** de bout en bout : inscription, validation du mail, paiement, forfait Club activé (engagé jusqu'au 8 déc. 2027), paiement noté dans Pilotage. Comptes, club et journal de test supprimés ensuite.
+- [x] Webhook rendu compatible avec la version d'API Stripe 2026-11-18 ; date d'échéance et frais Stripe désormais remplis dès le paiement.
+- [x] Inscription : la page d'attente passe toute seule au paiement dès que l'e-mail est validé (même depuis le téléphone), avec un bouton qui se remplit en 10 s et vérifie. Une session restée sur un compte supprimé est désormais oubliée.
+- [x] **Stripe en production** :
+  - compte activé (EI, catégorie « Logiciels en tant que service », libellé bancaire `KITCLUB.FR`, virements automatiques chaque lundi, Radar Lite gratuit, pas de Stripe Tax ni de Climate) ;
+  - produits, 7 liens et marque copiés depuis le test ; métadonnées `plan` / `engagement` vérifiées ;
+  - destination webhook de production « KitClub Supabase » (7 événements) ;
+  - clés de production dans Supabase : `STRIPE_WEBHOOK_SECRET` et `STRIPE_SECRET_KEY` (clé « accès complet sauf opérations sensibles », elle ne peut pas sortir d'argent) ;
+  - **7 liens réels en ligne dans `config.js`** (les pages d'inscription restent cachées et en noindex jusqu'au 1er janvier) ;
+  - URL des conditions et de la confidentialité dans les infos publiques, case « J'accepte les conditions » activée sur les 7 liens.
 
-**Pilotage (5 min)**
-- [ ] Vérifier que la petite fonction SQL `is_site_owner` a bien été lancée dans Supabase.
-- [ ] Recharger le tableau de bord (Cmd + Maj + R) : le lien « Pilotage » doit apparaître dans la barre et le menu du compte.
-- [ ] Ouvrir Pilotage une fois sur l’ordinateur et une fois sur le téléphone : ça suffit pour que tes propres visites ne soient plus comptées.
+**À surveiller**
+- [ ] **Premier vrai paiement** : Stripe › Webhooks › KitClub Supabase › Événements envoyés → chaque ligne doit être **200 OK**. Si erreur : capture à Claude (Stripe réessaie pendant 3 jours).
+- [ ] Vérifier sur ce premier paiement que la date d'échéance et les frais Stripe sont bien remplis.
 
-**Stripe (le gros morceau, c'est lui qui débloque l'ouverture)**
-- [x] Compte Stripe créé le 8 décembre (sans Managed Payments). Pas encore vérifié en production : SIRET, IBAN et pièce d'identité seront demandés via « Basculer sur le compte de production ».
-- [x] **En mode test**, 3 produits créés le 8 décembre (taxes incluses « Oui ») : KitClub Club (59, 49, 490), KitClub Club Pro (99, 79, 790), KitClub Organisateur (179, ponctuel).
-- [ ] **On reprend ici** : créer les 7 liens de paiement en mode test, depuis Catalogue › produit › `…` sur le tarif › Créer un lien de paiement. Réglages de chaque lien :
-  - quantité non modifiable ; Managed Payments décoché ; **« Collecter les taxes automatiquement » décoché** ;
-  - noms des clients ✅, noms d'entreprises ✅ (facultatif), adresses de facturation uniquement ✅, téléphone ❌, essai ❌ ;
-  - Options avancées : codes promo ❌, numéro fiscal ❌ ;
-  - onglet Page de confirmation : redirection vers `https://kitclub.fr/tableau-de-bord.html?paiement=1` ;
-  - après création, sur la page du lien, métadonnée `plan` (`club`, `pro` ou `organisateur`), plus `engagement` = `12` pour les 2 liens avec engagement ;
-  - liens avec engagement : texte « Engagement de 12 mois, puis sans engagement au même prix. » ; lien Organisateur : « Créer une facture après le paiement ».
-- [ ] Stripe › Paramètres › Infos publiques : URL des conditions `https://kitclub.fr/conditions.html`, puis cocher « Exiger le consentement aux Conditions » sur chaque lien.
-- [ ] Envoyer les 7 adresses `buy.stripe.com/test_…` à Claude, qui les met dans `config.js` **en local seulement** (jamais de liens de test en ligne) pour les paiements tests.
-- [ ] Déployer le webhook et abonner les 7 événements (liste en partie 3).
-- [ ] Faire un paiement test : le club passe au bon forfait, et l'argent apparaît dans Pilotage.
-- [ ] Tester l'engagement 12 mois : résilier dans le portail, la fin doit tomber à la date d'engagement.
+**À faire bientôt**
+- [ ] **ACRE** : vérifier sur urssaf.fr si on y a droit et faire la demande avant le **21 janvier 2027** environ.
+- [ ] Stripe › Paramètres › Factures : nom « Valentin Samson EI », SIRET, et la mention « TVA non applicable, article 293 B du CGI » en pied de facture.
+- [ ] Stripe › Portail client : résiliation **en fin de période** seulement.
+- [ ] Tester l'engagement 12 mois : résilier pendant l'engagement, la fin doit tomber à la date d'engagement.
+- [ ] Ouvrir un compte bancaire dédié à KitClub, puis changer l'IBAN dans Stripe (Paramètres › Virements). Obligatoire seulement au-delà de 10 000 € de CA deux années de suite, mais plus simple pour les comptes.
+- [ ] Ménage dans Stripe : le produit Club a des prix 49 € et 490 € en double. **Ne rien archiver** sans vérifier quel prix sert à quel lien.
+- [ ] Recoller les 4 modèles de mails (nouveau logo) dans Supabase › Authentication › Emails.
+- [ ] Pilotage : vérifier que `is_site_owner` est lancé, et ouvrir Pilotage une fois sur l'ordi et une fois sur le téléphone.
+- [ ] Décider si le bleu du site passe au bleu du nouveau logo (#2443CB).
 
 **Décider la date d'ouverture**
 - [ ] Si on ouvre avant le 1er janvier :
+  - avancer la date de début d'activité (gratuit, formalites.entreprises.gouv.fr) **avant** le premier paiement ;
   - changer les textes « ouverture le 1er janvier » du site (Claude s'en occupe) ;
-  - faire la bascule de la partie 6 (apercu.html devient index.html, pages guides indexées) ;
-  - envoyer le mail à la liste d'attente (« c'est ouvert en avance »).
+  - faire la bascule de la partie 6 et envoyer le mail à la liste d'attente.
 
 **Ensuite, dans la semaine**
 - [ ] Créer 2 ou 3 visuels de A à Z avec un vrai résultat du club.
@@ -64,36 +66,14 @@ Ouverture publique prévue le **1er janvier 2027**. On peut ouvrir plus tôt : l
   - remplie par le webhook Stripe quand le lien porte la métadonnée `engagement=12` ;
   - affichée sur la page Abonnement (« Engagé jusqu'au … ») ;
   - une résiliation demandée pendant l'engagement est repoussée par le webhook à la date de fin.
-  - **À tester en mode test Stripe** : abonnement engagé, résilier dans le portail, vérifier que la fin passe à la date d'engagement.
+  - Date de fin bien posée lors du paiement test du 8 décembre. **Reste à tester** : une résiliation pendant l'engagement.
 - [ ] **Captcha anti-robots (Cloudflare Turnstile)** sur la liste d'attente et l'inscription. Il faudra ajouter son domaine à la CSP de **toutes** les pages.
 - [x] Protection anti-iframe sur toutes les pages publiques (dans `protect.js`, testée le 7 décembre).
 
 ## 3. Entreprise immatriculée le 7 décembre (RCS Brest 133 725 812)
 
 - [x] Mentions légales remplies le 7 décembre (nom, EI, adresse, RCS, TVA).
-- [ ] **Stripe** : créer le compte et les **7 liens de paiement** (détail dans `SUPABASE.md`) :
-  - Club : sans engagement 59 €/mois, engagé 12 mois 49 €/mois, annuel 490 €/an ;
-  - Club Pro : sans engagement 99 €/mois, engagé 12 mois 79 €/mois, annuel 790 €/an ;
-  - Organisateur : 179 € par course.
-
-  Dans Stripe (Paramètres › Entreprise et Factures), renseigner pour que les factures soient en règle :
-  - nom « Valentin Samson EI », nom commercial KitClub, adresse ;
-  - SIRET 133 725 812 00019 ;
-  - la mention « TVA non applicable, article 293 B du CGI » dans le pied de facture.
-
-  Les liens « engagé » doivent porter la métadonnée `engagement=12`. Ensuite, coller les liens dans `config.js` et faire un paiement test.
-  Réglages à vérifier sur **chaque** lien, pour que personne ne puisse tricher sur le prix :
-  - **ne pas** cocher « autoriser le client à modifier la quantité » ;
-  - **ne pas** activer les codes promo, sauf si on le veut vraiment ;
-  - métadonnée `plan` bien remplie (club, pro ou organisateur).
-- [ ] Déployer le webhook `supabase/functions/stripe-webhook`, puis dans Stripe abonner ces événements :
-  - `checkout.session.completed` ;
-  - `checkout.session.async_payment_succeeded` ;
-  - `customer.subscription.updated` ;
-  - `customer.subscription.deleted` ;
-  - `invoice.paid`, `invoice.payment_failed` et `charge.refunded` (pour le tableau de bord pilotage.html).
-
-  Faire un paiement test, puis un faux appel sans signature : il doit répondre « Signature invalide ».
+- [x] **Stripe** : compte, 7 liens et webhook en place, en test puis en production (8 décembre, détail en partie 0).
 - [ ] Si l'adresse pose problème (248 Lankleuzen ou 248 Kergloff Vihan), demander un certificat de numérotage à la mairie.
 
 ## 4. Sécurité côté comptes (à faire soi-même)
