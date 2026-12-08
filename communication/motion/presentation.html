@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>KitClub · vidéo de présentation (source)</title>
+<!--
+  Source de la vidéo de présentation KitClub (format Reel 1080×1920, 42 s, 120 BPM : 1 temps = 0,5 s).
+  Chaque image est calculée par render(t) à partir du temps t (en secondes) :
+  export.mjs appelle render(t), capture l'image, puis ajoute flou de mouvement, grain et musique (musique.mjs).
+  Ouvrir cette page dans Chrome joue l'animation en direct (aperçu, sans son).
+-->
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+  @font-face { font-family: 'Anton'; src: url(../../fonts/anton-e66dfabd.woff2) format('woff2'), url(../../fonts/anton-2e308a05.woff2) format('woff2'); font-display: block; }
+  :root { --b1: #3B9BFF; --b2: #2443CB; --ink: #161616; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+  body { font-family: Inter, -apple-system, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; color: #fff; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+  .abs { position: absolute; }
+  .full { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+  .cx { left: 0; right: 0; text-align: center; }
+  img { display: block; }
+  #cam { transform-origin: 540px 960px; }
+  .scene { display: none; }
+
+  /* Typo */
+  .ttl { font-size: 116px; font-weight: 700; letter-spacing: -0.048em; line-height: 1.0; text-shadow: 0 10px 60px rgba(0,0,0,.6); }
+  .ttl em, .grad { font-style: normal; background: linear-gradient(90deg, #3B9BFF, #8cc8ff 45%, #5b74ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 0.03em 0.1em; margin-bottom: -0.1em; }
+  .w > span { display: inline-block; will-change: transform; }
+  .kick span { display: inline-flex; align-items: center; gap: 14px; padding: 14px 30px 14px 22px; border-radius: 999px; font-size: 32px; font-weight: 600; letter-spacing: -0.01em;
+    color: rgba(255,255,255,.9); background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 2px rgba(255,255,255,.16); }
+  .kick i { width: 16px; height: 16px; border-radius: 50%; background: var(--b1); box-shadow: 0 0 18px var(--b1); }
+  .sub { font-size: 44px; font-weight: 500; letter-spacing: -0.015em; color: rgba(255,255,255,.66); }
+
+  /* 0. Intro */
+  .strobe { object-fit: cover; filter: grayscale(.35) contrast(1.15) brightness(.62) saturate(1.1); }
+  #tint { background: linear-gradient(180deg, rgba(10,20,60,.55), rgba(0,0,0,.2) 45%, rgba(0,0,10,.85)); }
+  .hook { top: 880px; font-size: 104px; font-weight: 700; letter-spacing: -0.045em; text-shadow: 0 6px 50px rgba(0,0,0,.8); }
+  #streak { left: 0; top: 858px; width: 1080px; height: 4px; background: linear-gradient(90deg, rgba(59,155,255,0), #cfe6ff 50%, rgba(59,155,255,0));
+    box-shadow: 0 0 30px 6px rgba(59,155,255,.7); transform-origin: 50% 50%; }
+
+  /* 1. Logo */
+  #lGroup { left: 390px; top: 710px; width: 300px; height: 300px; }
+  #lIcon { width: 300px; height: 300px; filter: drop-shadow(0 30px 80px rgba(59,155,255,.55)); }
+  #lRing, #eRing { left: -150px; top: -150px; width: 600px; height: 600px; overflow: visible; }
+  .shock { left: 390px; top: 710px; width: 300px; height: 300px; border-radius: 50%; border: 5px solid #8cc8ff; box-shadow: 0 0 40px rgba(59,155,255,.8), inset 0 0 40px rgba(59,155,255,.6); }
+  #lWord { left: 220px; top: 820px; width: 640px; }
+  #lTag { top: 1060px; font-size: 64px; font-weight: 600; letter-spacing: -0.03em; color: rgba(255,255,255,.82); }
+
+  /* 2. Étape 1 : le classement */
+  #card { left: 90px; top: 700px; width: 900px; padding: 52px 54px 44px; border-radius: 44px; background: #fff; color: var(--ink);
+    box-shadow: 0 80px 160px -40px rgba(36,67,203,.75), 0 0 0 1px rgba(255,255,255,.1); }
+  #card h3 { font-size: 46px; font-weight: 700; letter-spacing: -0.02em; }
+  #card p.hint { margin-top: 12px; font-size: 30px; line-height: 1.35; color: #6e6e73; }
+  #paste { position: relative; margin-top: 30px; padding: 26px 30px; height: 382px; border: 3px solid #d2d2d7; border-radius: 28px; overflow: hidden;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 29px; line-height: 64px; color: #1d1d1f; white-space: pre; }
+  #paste .row { position: relative; }
+  #paste .row i { position: absolute; inset: 2px -14px; border-radius: 12px; background: rgba(59,155,255,.18); box-shadow: inset 3px 0 0 #3B9BFF; }
+  #paste .row span { position: relative; }
+  #scan { left: 0; right: 0; height: 90px; margin-top: -45px; background: linear-gradient(180deg, rgba(59,155,255,0), rgba(59,155,255,.22) 48%, #3B9BFF 50%, rgba(59,155,255,.22) 52%, rgba(59,155,255,0)); }
+  #chips { display: flex; gap: 16px; margin-top: 28px; flex-wrap: wrap; height: 70px; }
+  .chip { padding: 16px 26px; border-radius: 18px; font-size: 30px; font-weight: 600; color: #0058c4; background: #e8f2ff; }
+  #found { margin-top: 22px; font-size: 30px; color: #6e6e73; }
+  #keys { left: 640px; top: 600px; display: flex; gap: 18px; }
+  .key { width: 128px; height: 128px; border-radius: 30px; display: grid; place-items: center; font-size: 60px; font-weight: 600; color: #fff;
+    background: linear-gradient(180deg, #2c2c32, #18181c); box-shadow: 0 10px 0 #0b0b0d, 0 30px 60px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.18); }
+
+  /* 3. Étape 2 : la photo */
+  .ph { left: 280px; top: 685px; width: 520px; height: 650px; border-radius: 30px; overflow: hidden; background: #111;
+    box-shadow: 0 60px 120px -30px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.12); }
+  .ph > img { width: 100%; height: 100%; object-fit: cover; }
+  #band { left: 0; right: 0; bottom: 0; height: 64%; background: linear-gradient(180deg, rgba(29,63,209,0), rgba(29,63,209,.55) 35%, rgba(20,44,160,.97)); }
+  #clubLogo { left: 24px; top: 22px; width: 78px; height: 92px; filter: drop-shadow(0 6px 14px rgba(0,0,0,.5)); }
+  #clubLogo img, .pt img { width: 100%; height: 100%; object-fit: contain; }
+  #vTitle { left: 28px; bottom: 132px; font-family: Anton, Impact, sans-serif; font-size: 104px; line-height: .95; letter-spacing: .005em; text-shadow: 0 6px 24px rgba(0,0,0,.4); transform-origin: 0 100%; }
+  #vSub { left: 32px; bottom: 98px; font-size: 22px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.9); }
+  #partners { left: 26px; right: 26px; bottom: 24px; display: flex; gap: 12px; }
+  .pt { width: 70px; height: 50px; border-radius: 10px; background: rgba(255,255,255,.16); padding: 7px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
+  .callout { z-index: 5; display: inline-flex; align-items: center; gap: 14px; padding: 18px 28px; border-radius: 999px; font-size: 34px; font-weight: 600; color: var(--ink); white-space: nowrap;
+    background: rgba(255,255,255,.96); box-shadow: 0 20px 50px rgba(0,0,0,.5); }
+  .callout i { width: 18px; height: 18px; border-radius: 50%; background: var(--b1); box-shadow: 0 0 0 6px rgba(59,155,255,.2); }
+  #cursor { left: 0; top: 0; width: 70px; height: 90px; filter: drop-shadow(0 8px 16px rgba(0,0,0,.6)); }
+
+  /* 4. Le visuel prêt */
+  #hero { left: 236px; top: 690px; width: 608px; height: 760px; border-radius: 28px; overflow: hidden; transform-origin: 50% 100%;
+    box-shadow: 0 60px 120px -20px rgba(0,0,0,.85), 0 0 0 1px rgba(255,255,255,.12);
+    -webkit-box-reflect: below 6px linear-gradient(transparent 72%, rgba(255,255,255,.22)); }
+  #hero img, .side img, .mv img, .tile img, #post img { width: 100%; height: 100%; object-fit: cover; }
+  .shine { position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,0) 38%, rgba(255,255,255,.32) 50%, rgba(255,255,255,0) 62%); mix-blend-mode: screen; }
+  #pedestal { left: 140px; top: 1380px; width: 800px; height: 230px; }
+  .side { width: 420px; height: 525px; border-radius: 24px; overflow: hidden; }
+
+  /* 5. Étape 3 : le téléphone */
+  #phone { left: 250px; top: 600px; width: 580px; height: 1180px; border-radius: 86px; background: #000; border: 14px solid #1d1d21; overflow: hidden;
+    box-shadow: 0 0 0 2px #3a3a40, 0 80px 160px -30px rgba(36,67,203,.6), 0 40px 80px rgba(0,0,0,.7); transform-origin: 50% 40%; }
+  #phone .bar { height: 64px; padding: 22px 46px 0; display: flex; justify-content: space-between; font-size: 22px; font-weight: 600; }
+  #phone .isl { position: absolute; left: 50%; top: 16px; width: 150px; height: 40px; margin-left: -75px; border-radius: 20px; background: #000; box-shadow: 0 0 0 1px #111; }
+  #phone .hd { display: flex; align-items: center; gap: 16px; padding: 18px 22px; font-size: 25px; font-weight: 700; }
+  #phone .av { width: 60px; height: 60px; border-radius: 50%; background: #2f55d4; padding: 8px; box-shadow: 0 0 0 3px #000, 0 0 0 6px #3B9BFF; }
+  #phone .av img { width: 100%; height: 100%; object-fit: contain; }
+  #post { position: relative; width: 552px; height: 690px; background: #1b1b1f; overflow: hidden; }
+  #postImg { position: absolute; inset: 0; }
+  #bigHeart { left: 176px; top: 245px; width: 200px; height: 200px; }
+  #phone .acts { display: flex; gap: 26px; padding: 20px 22px 8px; }
+  #phone .acts svg { width: 44px; height: 44px; }
+  #phone .likes { padding: 6px 22px; font-size: 24px; }
+  #phone .cap { padding: 6px 22px; font-size: 24px; line-height: 1.35; color: rgba(255,255,255,.92); }
+  #phone .more { padding: 6px 22px; font-size: 22px; color: rgba(255,255,255,.5); }
+  .ok { display: inline-flex; align-items: center; gap: 16px; padding: 20px 30px 20px 22px; border-radius: 26px; font-size: 34px; font-weight: 600; color: var(--ink); white-space: nowrap;
+    background: rgba(255,255,255,.97); box-shadow: 0 30px 60px rgba(0,0,0,.55); }
+  .ok b { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: #34c759; color: #fff; font-size: 28px; }
+
+  /* 6. Montage */
+  .mbg { left: -200px; top: -200px; width: 1480px; height: 2320px; object-fit: cover; filter: blur(70px) brightness(.45) saturate(1.4); }
+  .mv { left: 190px; top: 640px; width: 700px; height: 875px; border-radius: 32px; overflow: hidden;
+    box-shadow: 0 70px 140px -30px rgba(0,0,0,.95), 0 0 0 1px rgba(255,255,255,.14); }
+  .mword { top: 330px; font-size: 150px; font-weight: 700; letter-spacing: -0.055em; text-shadow: 0 10px 60px rgba(0,0,0,.7); }
+
+  /* 7. Mur */
+  #plane { left: -366px; top: -700px; width: 1812px; display: grid; grid-template-columns: repeat(6, 280px); gap: 22px; transform-origin: 50% 50%; }
+  .tile { width: 280px; height: 350px; border-radius: 18px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,.6); }
+  #wallShade { background: radial-gradient(60% 22% at 50% 50%, rgba(0,0,0,.82), rgba(0,0,0,0)),
+    linear-gradient(180deg, #000 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 78%, #000 100%); }
+
+  /* 8. Chrono */
+  #ringSvg { left: 190px; top: 550px; width: 700px; height: 700px; }
+  #clock { top: 790px; font-size: 230px; font-weight: 700; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+  #chronoTxt { top: 1340px; font-size: 96px; font-weight: 700; letter-spacing: -0.045em; }
+
+  /* 9. Fin */
+  #eGroup { left: 430px; top: 470px; width: 220px; height: 220px; }
+  #eIcon { width: 220px; height: 220px; filter: drop-shadow(0 30px 90px rgba(59,155,255,.6)); }
+  #eRing { left: -190px; top: -190px; }
+  #eWord { left: 250px; top: 790px; width: 580px; }
+  #eTag { top: 1040px; font-size: 50px; font-weight: 500; letter-spacing: -0.02em; color: rgba(255,255,255,.78); }
+  #pill { left: 50%; top: 1220px; padding: 30px 54px; border-radius: 999px; font-size: 46px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden;
+    background: linear-gradient(90deg, var(--b1), var(--b2)); box-shadow: 0 24px 70px -10px rgba(59,155,255,.7), inset 0 1px 0 rgba(255,255,255,.35); }
+  #pill .shine { mix-blend-mode: overlay; }
+  #url { top: 1400px; font-size: 46px; font-weight: 600; letter-spacing: -0.01em; color: rgba(255,255,255,.88); }
+
+  /* Texture */
+  #leakA { left: -400px; top: -300px; width: 1400px; height: 1400px; border-radius: 50%; mix-blend-mode: screen;
+    background: radial-gradient(closest-side, rgba(255,140,60,.55), rgba(255,60,120,.18) 50%, rgba(0,0,0,0)); }
+  #leakB { left: 300px; top: 1000px; width: 1300px; height: 1300px; border-radius: 50%; mix-blend-mode: screen;
+    background: radial-gradient(closest-side, rgba(80,170,255,.6), rgba(60,80,255,.2) 50%, rgba(0,0,0,0)); }
+  #flash { background: #fff; mix-blend-mode: screen; }
+  #vig { background: radial-gradient(120% 75% at 50% 48%, rgba(0,0,0,0) 55%, rgba(0,0,0,.62) 100%); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <filter id="rgb" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/>
+    <feOffset in="r" id="rgbR" dx="0" dy="0" result="r2"/>
+    <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/>
+    <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b"/>
+    <feOffset in="b" id="rgbB" dx="0" dy="0" result="b2"/>
+    <feBlend in="r2" in2="g" mode="screen" result="rg"/>
+    <feBlend in="rg" in2="b2" mode="screen"/>
+  </filter>
+</svg>
+
+<div id="stage">
+  <canvas id="bg" class="full" width="1080" height="1920"></canvas>
+
+  <div id="cam" class="full">
+    <!-- 0. Intro -->
+    <div id="s0" class="full scene">
+      <img class="full strobe" src="../../assets/demo/race.jpg" alt="">
+      <img class="full strobe" src="../../assets/demo/sprint.jpg" alt="">
+      <img class="full strobe" src="../../assets/demo/peloton.jpg" alt="">
+      <img class="full strobe" src="../../assets/demo/action.jpg" alt="">
+      <div id="tint" class="full"></div>
+      <div id="h1" class="abs cx hook">Dimanche, 17 h.</div>
+      <div id="h2" class="abs cx hook">La course est finie.</div>
+      <div id="h3" class="abs cx hook">Et ton post&nbsp;?</div>
+      <div id="streak" class="abs"></div>
+    </div>
+
+    <!-- 1. Logo -->
+    <div id="s1" class="full scene">
+      <div class="abs shock" id="sh1"></div><div class="abs shock" id="sh2"></div>
+      <div id="lGroup" class="abs">
+        <svg id="lRing" class="abs" viewBox="0 0 600 600"></svg>
+        <img id="lIcon" src="../../logos/03-icone-application/svg/kitclub-icone-degrade.svg" alt="">
+      </div>
+      <img id="lWord" class="abs" src="../../logos/01-logo/horizontal/svg/kitclub-horizontal-blanc.svg" alt="">
+      <div id="lTag" class="abs cx"></div>
+    </div>
+
+    <!-- 2. Étape 1 -->
+    <div id="s2" class="full scene">
+      <div id="k1" class="abs cx kick" style="top:200px"><span><i></i>Étape 1</span></div>
+      <div id="t1" class="abs cx ttl" style="top:320px"></div>
+      <div id="card" class="abs">
+        <h3>Le classement</h3>
+        <p class="hint">Colle le classement tel qu’il est publié. KitClub trouve tes coureurs.</p>
+        <div id="paste"><div id="scan" class="abs"></div></div>
+        <div id="chips"></div>
+        <div id="found">5 lignes lues · 3 coureurs du club</div>
+      </div>
+      <div id="keys" class="abs"><div class="key">⌘</div><div class="key">V</div></div>
+    </div>
+
+    <!-- 3. Étape 2 -->
+    <div id="s3" class="full scene">
+      <div id="k2" class="abs cx kick" style="top:200px"><span><i></i>Étape 2</span></div>
+      <div id="t2" class="abs cx ttl" style="top:320px"></div>
+      <div class="abs ph" id="ph0"><img src="../../assets/demo/race.jpg" alt=""></div>
+      <div class="abs ph" id="ph2"><img src="../../assets/demo/sprint.jpg" alt=""></div>
+      <div class="abs ph" id="ph1">
+        <img src="../../assets/demo/action.jpg" alt="">
+        <div id="band" class="abs"></div>
+        <div id="clubLogo" class="abs"><img src="../../assets/demo/logo-1.svg" alt=""></div>
+        <div id="vTitle" class="abs">VICTOIRE&nbsp;!</div>
+        <div id="vSub" class="abs">Léo Martin · 1er</div>
+        <div id="partners" class="abs">
+          <div class="pt"><img src="../../assets/demo/logo-2.svg" alt=""></div>
+          <div class="pt"><img src="../../assets/demo/logo-3.svg" alt=""></div>
+          <div class="pt"><img src="../../assets/demo/logo-4.svg" alt=""></div>
+          <div class="pt"><img src="../../assets/demo/logo-5.svg" alt=""></div>
+        </div>
+        <div class="shine" id="phShine"></div>
+      </div>
+      <div class="abs callout" id="c1" style="left:560px;top:1120px"><i></i>Couleurs du club</div>
+      <div class="abs callout" id="c2" style="left:120px;top:560px"><i></i>Ton logo</div>
+      <div class="abs callout" id="c3" style="left:110px;top:1440px"><i></i>Tes partenaires</div>
+      <svg id="cursor" class="abs" viewBox="0 0 70 90"><path d="M6 4 L6 72 L22 58 L34 84 L46 78 L34 53 L56 53 Z" fill="#fff" stroke="#000" stroke-width="4" stroke-linejoin="round"/></svg>
+    </div>
+
+    <!-- 4. Le visuel prêt -->
+    <div id="s4" class="full scene">
+      <div class="abs side" id="sideL"><img src="../../assets/exemples/podium-cyclisme.jpg" alt=""></div>
+      <div class="abs side" id="sideR"><img src="../../assets/exemples/resultats-course-velo.jpg" alt=""></div>
+      <div id="t3" class="abs cx ttl" style="top:300px">Ton post<br>est <em>prêt.</em></div>
+      <svg id="pedestal" class="abs" viewBox="0 0 800 230">
+        <defs>
+          <linearGradient id="pTop" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#15151a"/><stop offset=".5" stop-color="#34343c"/><stop offset="1" stop-color="#15151a"/></linearGradient>
+          <linearGradient id="pSide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101014"/><stop offset="1" stop-color="#000"/></linearGradient>
+          <linearGradient id="pRim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3B9BFF" stop-opacity="0"/><stop offset=".5" stop-color="#8cc8ff" stop-opacity="1"/><stop offset="1" stop-color="#2443CB" stop-opacity="0"/></linearGradient>
+        </defs>
+        <path d="M10 70 L10 160 A390 70 0 0 0 790 160 L790 70 Z" fill="url(#pSide)"/>
+        <ellipse cx="400" cy="70" rx="390" ry="70" fill="url(#pTop)"/>
+        <ellipse cx="400" cy="70" rx="390" ry="70" fill="none" stroke="url(#pRim)" stroke-width="3"/>
+      </svg>
+      <div id="hero" class="abs"><img src="../../assets/exemples/victoire-club-cycliste.jpg" alt=""><div class="shine" id="heroShine"></div></div>
+    </div>
+
+    <!-- 5. Étape 3 -->
+    <div id="s5" class="full scene">
+      <div id="k3" class="abs cx kick" style="top:200px"><span><i></i>Étape 3</span></div>
+      <div id="t4" class="abs cx ttl" style="top:320px"></div>
+      <div id="t4s" class="abs cx sub" style="top:460px">Prêt pour Instagram et Facebook.</div>
+      <div id="phone" class="abs">
+        <div class="isl"></div>
+        <div class="bar"><span>17:02</span><span>●●● ▮</span></div>
+        <div class="hd"><div class="av"><img src="../../assets/demo/logo-1.svg" alt=""></div>vcvilaine<span style="margin-left:auto;opacity:.6">•••</span></div>
+        <div id="post">
+          <div id="postImg"><img src="../../assets/exemples/victoire-club-cycliste.jpg" alt=""></div>
+          <svg id="bigHeart" class="abs" viewBox="0 0 24 24"><path d="M12 21.2s-7.6-4.7-9.7-9.4C.8 8.3 2.9 4.4 6.8 4.4c2.2 0 3.7 1.2 5.2 3 1.5-1.8 3-3 5.2-3 3.9 0 6 3.9 4.5 7.4-2.1 4.7-9.7 9.4-9.7 9.4z" fill="#fff"/></svg>
+        </div>
+        <div class="acts">
+          <svg viewBox="0 0 24 24"><path id="smallHeart" d="M12 21.2s-7.6-4.7-9.7-9.4C.8 8.3 2.9 4.4 6.8 4.4c2.2 0 3.7 1.2 5.2 3 1.5-1.8 3-3 5.2-3 3.9 0 6 3.9 4.5 7.4-2.1 4.7-9.7 9.4-9.7 9.4z" fill="none" stroke="#fff" stroke-width="1.8"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M20.5 11.5a8.5 8.5 0 1 1-4-7.2c2.4 1.5 4 4.2 4 7.2zM20.5 11.5 21.5 20.5 16.6 18.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M22 3 2 10.5l8 3 3 8L22 3zM10 13.5 22 3" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="likes"><b id="likeN">0</b> J’aime</div>
+        <div class="cap"><b>vcvilaine</b> Victoire de Léo Martin&nbsp;! Bravo champion, et merci à nos partenaires.</div>
+        <div class="more">Voir les 18 commentaires</div>
+      </div>
+      <div class="abs ok" id="ok1" style="left:40px;top:1290px"><b>✓</b>Prêt pour Instagram</div>
+      <div class="abs ok" id="ok2" style="left:500px;top:1440px"><b>✓</b>Prêt pour Facebook</div>
+    </div>
+
+    <!-- 6. Montage -->
+    <div id="s6" class="full scene"><div id="mBgs" class="full"></div><div id="mVs" class="full"></div><div id="mWs" class="full"></div></div>
+
+    <!-- 7. Mur -->
+    <div id="s7" class="full scene">
+      <div id="wall" class="full" style="perspective:1500px"><div id="plane" class="abs"></div></div>
+      <div id="wallShade" class="full"></div>
+      <div id="t5" class="abs cx ttl" style="top:820px;font-size:128px">Tout ton feed.<br><em>Enfin pro.</em></div>
+    </div>
+
+    <!-- 8. Chrono -->
+    <div id="s8" class="full scene">
+      <svg id="ringSvg" class="abs" viewBox="0 0 700 700">
+        <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8cc8ff"/><stop offset=".5" stop-color="#3B9BFF"/><stop offset="1" stop-color="#2443CB"/></linearGradient></defs>
+        <circle cx="350" cy="350" r="300" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="20"/>
+        <circle id="arc" cx="350" cy="350" r="300" fill="none" stroke="url(#rg)" stroke-width="20" stroke-linecap="round" transform="rotate(-90 350 350)"/>
+        <g id="ticks"></g>
+      </svg>
+      <div id="clock" class="abs cx">0:00</div>
+      <div id="chronoTxt" class="abs cx">Deux minutes <span class="grad">chrono.</span></div>
+    </div>
+
+    <!-- 9. Fin -->
+    <div id="s9" class="full scene">
+      <div class="abs shock" id="sh3" style="left:390px;top:430px"></div>
+      <div id="eGroup" class="abs">
+        <svg id="eRing" class="abs" viewBox="0 0 600 600"></svg>
+        <img id="eIcon" src="../../logos/03-icone-application/svg/kitclub-icone-degrade.svg" alt="">
+      </div>
+      <img id="eWord" class="abs" src="../../logos/01-logo/horizontal/svg/kitclub-horizontal-blanc.svg" alt="">
+      <div id="eTag" class="abs cx">Les visuels de ton club en 2 minutes.</div>
+      <div id="pill" class="abs">Ouverture le 1er janvier<div class="shine" id="pillShine"></div></div>
+      <div id="url" class="abs cx">kitclub.fr</div>
+    </div>
+  </div>
+
+  <canvas id="fx" class="full" width="1080" height="1920"></canvas>
+  <div id="leakA" class="abs"></div>
+  <div id="leakB" class="abs"></div>
+  <div id="flash" class="full"></div>
+  <div id="vig" class="full"></div>
+</div>
+
+<script>
+const EX = '../../assets/exemples/';
+const DURATION = 42;
+const $ = (id) => document.getElementById(id);
+
+/* ---------- Outils d'animation ---------- */
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, p) => a + (b - a) * p;
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const outCubic = (p) => 1 - Math.pow(1 - p, 3);
+const outQuint = (p) => 1 - Math.pow(1 - p, 5);
+const outExpo = (p) => (p >= 1 ? 1 : 1 - Math.pow(2, -10 * p));
+const inOut = (p) => (p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+const inCubic = (p) => p * p * p;
+const outBack = (p, s = 1.5) => 1 + (s + 1) * Math.pow(p - 1, 3) + s * Math.pow(p - 1, 2);
+const life = (t, a, b, c, d) => outCubic(prog(t, a, b)) * (1 - inCubic(prog(t, c, d)));
+const decay = (t, c, k) => (t >= c ? Math.exp(-(t - c) * k) : 0);
+const set = (el, o) => {
+  const op = o.op ?? 1;
+  el.style.opacity = op; el.style.transform = o.tf ?? ''; el.style.filter = o.fl ?? '';
+  el.style.visibility = op <= 0.002 ? 'hidden' : 'visible';
+};
+const show = (el, on) => { el.style.display = on ? 'block' : 'none'; };
+// Bruit déterministe
+const rand = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const noise = (x) => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return lerp(rand(i), rand(i + 1), u) * 2 - 1; };
+
+/* ---------- Titres mot par mot ---------- */
+// '|' = retour à la ligne, '*mot' = mot en dégradé
+function title(el, txt) {
+  el.innerHTML = txt.split('|').map((line) => line.split(' ').map((w) => (w[0] === '*'
+    ? `<span class="w"><span><em>${w.slice(1)}</em></span></span>`
+    : `<span class="w"><span>${w}</span></span>`)).join(' ')).join('<br>');
+}
+function reveal(el, t, t0, step = 0.07) {
+  el.querySelectorAll('.w > span').forEach((s, j) => {
+    const p = outQuint(prog(t, t0 + j * step, t0 + j * step + 0.55));
+    s.style.transform = `translateY(${(1 - p) * 110}%) rotate(${(1 - p) * 7}deg)`;
+  });
+}
+title($('t1'), 'Colle ton|*classement.');
+title($('t2'), 'Ajoute une|*photo.');
+title($('t4'), '*Publie.');
+title($('lTag'), 'Les visuels de ton club.');
+
+/* ---------- Construction ---------- */
+function dots(svg, n) {
+  for (let i = 0; i < n; i++) {
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('r', i % 2 ? 4.5 : 7);
+    c.setAttribute('fill', i % 3 ? '#3B9BFF' : '#8cc8ff');
+    svg.append(c);
+  }
+}
+dots($('lRing'), 36); dots($('eRing'), 36);
+function ringAt(svg, t, t0, R) {
+  const n = svg.children.length;
+  [...svg.children].forEach((c, i) => {
+    const a = (i / n) * Math.PI * 2 + t * 0.9;
+    const p = outQuint(prog(t, t0 + i * 0.012, t0 + 0.5 + i * 0.012));
+    const r = lerp(R * 0.4, R + 10 * Math.sin(t * 3 + i), p);
+    c.setAttribute('cx', 300 + Math.cos(a) * r);
+    c.setAttribute('cy', 300 + Math.sin(a) * r);
+    c.setAttribute('opacity', p * (0.55 + 0.45 * Math.sin(t * 4 + i * 0.7) ** 2));
+  });
+}
+
+// Classement collé
+const LINES = [
+  ['1  MARTIN Léo     VC Vilaine     2h41\'12', true],
+  ['2  BERNARD Tom    UC Rance       m.t.', false],
+  ['3  PETIT Hugo     VC Vilaine     à 4s', true],
+  ['4  ROUX Adam      AC Brocéliande à 9s', false],
+  ['5  DURAND Noé     VC Vilaine     à 12s', true],
+];
+LINES.forEach(([txt]) => { const r = document.createElement('div'); r.className = 'row'; r.innerHTML = '<i></i><span></span>'; r.querySelector('span').textContent = txt; $('paste').append(r); });
+['1er · Léo MARTIN', '3e · Hugo PETIT', '5e · Noé DURAND'].forEach((c) => { const s = document.createElement('span'); s.className = 'chip'; s.textContent = c; $('chips').append(s); });
+
+// Montage : 12 coupes (une par temps), un mot par seconde
+const MONT = ['podium-cyclisme', 'victoire-club-cycliste', 'resultats-course-velo', 'engages-course-velo', 'affiche-course-cycliste', 'bienvenue-club-cycliste',
+  'programme-club-cycliste', 'citation-coureur-cycliste', 'bilan-saison-club', 'abonnes-club-cycliste', 'recrutement-club-cycliste', 'victoire-club-cycliste'];
+const MWORDS = ['Podium.', 'Résultats.', 'Affiches.', 'Programme.', 'Bilan.', 'Recrutement.'];
+MONT.forEach((f) => {
+  const b = document.createElement('img'); b.className = 'abs mbg'; b.src = EX + f + '.jpg'; $('mBgs').append(b);
+  const v = document.createElement('div'); v.className = 'abs mv'; v.innerHTML = `<img src="${EX + f}.jpg" alt="">`; $('mVs').append(v);
+});
+MWORDS.forEach((w) => { const d = document.createElement('div'); d.className = 'abs cx mword'; d.textContent = w; $('mWs').append(d); });
+
+// Mur de visuels
+const ALL = ['victoire-club-cycliste', 'podium-cyclisme', 'affiche-course-cycliste', 'resultats-course-velo', 'programme-club-cycliste', 'engages-course-velo',
+  'bienvenue-club-cycliste', 'bilan-saison-club', 'recrutement-club-cycliste', 'citation-coureur-cycliste', 'abonnes-club-cycliste'];
+for (let i = 0; i < 60; i++) { const d = document.createElement('div'); d.className = 'tile'; d.innerHTML = `<img src="${EX + ALL[(i * 7) % ALL.length]}.jpg" alt="">`; $('plane').append(d); }
+
+// Graduations du chrono
+for (let i = 0; i < 60; i++) {
+  const a = (i / 60) * Math.PI * 2, r1 = i % 5 ? 262 : 250, l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  l.setAttribute('x1', 350 + Math.sin(a) * r1); l.setAttribute('y1', 350 - Math.cos(a) * r1);
+  l.setAttribute('x2', 350 + Math.sin(a) * 272); l.setAttribute('y2', 350 - Math.cos(a) * 272);
+  l.setAttribute('stroke', i % 5 ? 'rgba(255,255,255,.18)' : 'rgba(255,255,255,.45)'); l.setAttribute('stroke-width', i % 5 ? 2 : 4);
+  $('ticks').append(l);
+}
+const ARC = 2 * Math.PI * 300;
+$('arc').setAttribute('stroke-dasharray', ARC);
+
+/* ---------- Fond : lueur, poussière, bokeh ---------- */
+const bg = $('bg').getContext('2d');
+const DUST = Array.from({ length: 170 }, (_, i) => ({ x: rand(i) * 1080, y: rand(i + 500) * 2100, z: 0.2 + rand(i + 900) * 0.8, ph: rand(i + 1300) * 6.28 }));
+const BOKEH = Array.from({ length: 12 }, (_, i) => ({ x: rand(i + 40) * 1080, y: rand(i + 80) * 1920, r: 60 + rand(i + 120) * 120, ph: rand(i + 160) * 6.28 }));
+function drawBg(t) {
+  bg.globalCompositeOperation = 'source-over';
+  bg.fillStyle = '#000'; bg.fillRect(0, 0, 1080, 1920);
+  const k = 0.35 + 0.65 * prog(t, 3.8, 4.2) + 0.25 * decay(t, 16, 1.5) + 0.25 * decay(t, 36, 1.2);
+  const g = bg.createRadialGradient(540 + 80 * Math.sin(t * 0.4), 950 + 60 * Math.cos(t * 0.3), 0, 540, 950, 1150);
+  g.addColorStop(0, `rgba(36,67,203,${0.55 * k})`); g.addColorStop(0.45, `rgba(20,40,140,${0.22 * k})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+  bg.fillStyle = g; bg.fillRect(0, 0, 1080, 1920);
+  const g2 = bg.createRadialGradient(180, 300, 0, 180, 300, 700);
+  g2.addColorStop(0, `rgba(80,170,255,${0.12 * k})`); g2.addColorStop(1, 'rgba(0,0,0,0)');
+  bg.fillStyle = g2; bg.fillRect(0, 0, 1080, 1920);
+  bg.globalCompositeOperation = 'lighter';
+  for (const b of BOKEH) {
+    const x = b.x + Math.sin(t * 0.2 + b.ph) * 60, y = b.y + Math.cos(t * 0.15 + b.ph) * 80;
+    const rg = bg.createRadialGradient(x, y, 0, x, y, b.r);
+    rg.addColorStop(0, `rgba(90,150,255,${0.07 * k})`); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    bg.fillStyle = rg; bg.fillRect(x - b.r, y - b.r, b.r * 2, b.r * 2);
+  }
+  for (const d of DUST) {
+    const y = ((d.y - t * 38 * d.z) % 2100 + 2100) % 2100 - 90;
+    const x = d.x + Math.sin(t * 0.5 + d.ph) * 24 * d.z;
+    bg.fillStyle = `rgba(185,210,255,${(0.1 + 0.4 * d.z) * (0.6 + 0.4 * Math.sin(t * 2 + d.ph))})`;
+    bg.beginPath(); bg.arc(x, y, 0.8 + 2.6 * d.z, 0, 6.283); bg.fill();
+  }
+}
+
+/* ---------- Gerbes de particules ---------- */
+const fx = $('fx').getContext('2d');
+const BURSTS = [[4.0, 540, 860, 1], [16.0, 540, 1060, 1], [36.0, 540, 580, 1], [21.5, 524, 1060, 0.45]];
+function drawFx(t) {
+  fx.clearRect(0, 0, 1080, 1920);
+  fx.globalCompositeOperation = 'lighter';
+  fx.lineCap = 'round';
+  BURSTS.forEach(([c, cx, cy, s], bi) => {
+    const dt = t - c;
+    if (dt < 0 || dt > 1.6) return;
+    const n = Math.round(110 * s);
+    for (let i = 0; i < n; i++) {
+      const a = rand(i + bi * 1000) * Math.PI * 2, sp = (300 + rand(i + bi * 1000 + 7) * 900) * s;
+      const d = sp * (1 - Math.exp(-dt * 3.2)) / 1.2, v = sp * Math.exp(-dt * 3.2) * 0.06;
+      const x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d + dt * dt * 60;
+      const al = Math.pow(1 - dt / 1.6, 2) * (0.5 + 0.5 * rand(i + 3));
+      fx.strokeStyle = i % 4 ? `rgba(120,185,255,${al})` : `rgba(255,255,255,${al})`;
+      fx.lineWidth = 1.5 + 3 * rand(i + 11);
+      fx.beginPath(); fx.moveTo(x, y); fx.lineTo(x - Math.cos(a) * (v + 2), y - Math.sin(a) * (v + 2)); fx.stroke();
+    }
+  });
+}
+
+/* ---------- Une image au temps t ---------- */
+function render(t) {
+  drawBg(t);
+  drawFx(t);
+
+  /* Caméra : léger bougé à l'épaule + secousses sur les impacts */
+  const HITS = [4, 16, 36];
+  let shake = 0; HITS.forEach((c) => { shake += 26 * decay(t, c, 7); });
+  [24, 25, 26, 27, 28, 29].forEach((c) => { shake += 7 * decay(t, c, 12); });
+  shake += 10 * decay(t, 35.5, 9) + 8 * decay(t, 15, 10);
+  const hx = 3 * noise(t * 0.7) + shake * noise(t * 31 + 5), hy = 3 * noise(t * 0.6 + 9) + shake * noise(t * 29 + 17);
+  const hr = 0.25 * noise(t * 0.5 + 3) + shake * 0.03 * noise(t * 23);
+  $('cam').style.transform = `translate(${hx}px, ${hy}px) rotate(${hr}deg)`;
+  // Décalage RVB (aberration chromatique)
+  let ab = 0; HITS.forEach((c) => { ab += 16 * decay(t, c, 6); });
+  [24, 25, 26, 27, 28, 29].forEach((c) => { ab += 6 * decay(t, c, 10); });
+  ab += 6 * decay(t, 15, 8) + 8 * decay(t, 35.5, 8) + 5 * decay(t, 2, 8) + 5 * decay(t, 3, 8);
+  if (ab > 0.4) { $('rgbR').setAttribute('dx', ab); $('rgbB').setAttribute('dx', -ab); $('cam').style.filter = 'url(#rgb)'; } else $('cam').style.filter = '';
+  // Flash, fuites de lumière
+  let fl = 0; HITS.forEach((c) => { fl += decay(t, c, 7); });
+  [24, 25, 26, 27, 28, 29].forEach((c) => { fl += 0.18 * decay(t, c, 12); });
+  fl += 0.35 * decay(t, 35.5, 9) + 0.12 * decay(t, 20.8, 10);
+  set($('flash'), { op: clamp(fl) });
+  let la = 0, lb = 0;
+  [[4, 1], [8, .6], [12, .6], [16, 1], [20, .6], [24, .7], [30, .8], [36, 1]].forEach(([c, s], i) => {
+    const e = Math.exp(-Math.pow((t - c) / 0.45, 2)) * s;
+    if (i % 2) la += e; else lb += e;
+  });
+  la += 0.18 * life(t, 36.5, 38, 41, 42); lb += 0.15 * (0.5 + 0.5 * Math.sin(t * 0.7));
+  set($('leakA'), { op: clamp(la * 0.8), tf: `translate(${200 * Math.sin(t * 0.6)}px, ${150 * Math.cos(t * 0.5)}px)` });
+  set($('leakB'), { op: clamp(lb * 0.7), tf: `translate(${-180 * Math.cos(t * 0.55)}px, ${-200 * Math.sin(t * 0.4)}px)` });
+
+  /* 0. Intro : 0 → 4 s */
+  show($('s0'), t < 4.05);
+  if (t < 4.05) {
+    const strobes = $('s0').querySelectorAll('.strobe');
+    strobes.forEach((s, k) => {
+      const c = 2 + k * 0.5, on = t >= c && t < c + 0.5;
+      set(s, { op: on ? 0.35 + 0.65 * decay(t, c, 5) : 0, tf: `scale(${1.16 - 0.1 * prog(t, c, c + 0.5)}) translateX(${(k % 2 ? 1 : -1) * 30 * prog(t, c, c + 0.5)}px)` });
+    });
+    set($('tint'), { op: t >= 2 ? 1 : 0 });
+    const hk = (el, a, b, c, d) => {
+      const p = outQuint(prog(t, a, b));
+      set(el, { op: p * (1 - inCubic(prog(t, c, d))), tf: `translateY(${(1 - p) * 40}px) scale(${lerp(1.06, 1, p)})`, fl: `blur(${(1 - p) * 14 + prog(t, c, d) * 12}px)` });
+      el.style.letterSpacing = `${lerp(0.02, -0.045, p)}em`;
+    };
+    hk($('h1'), 0.25, 0.9, 1.3, 1.5);
+    hk($('h2'), 1.5, 2.0, 2.85, 3.0);
+    hk($('h3'), 3.0, 3.3, 3.7, 3.95);
+    const st = prog(t, 3.6, 4.0);
+    set($('streak'), { op: st > 0 ? outCubic(st) : 0, tf: `scaleX(${outExpo(st)}) scaleY(${1 + 3 * st})` });
+  }
+
+  /* 1. Logo : 4 → 8 s */
+  show($('s1'), t >= 4 && t < 8.05);
+  if (t >= 4 && t < 8.05) {
+    [['sh1', 4.0], ['sh2', 4.1]].forEach(([id, c]) => {
+      const p = prog(t, c, c + 0.9);
+      set($(id), { op: p < 1 ? (1 - p) * 0.9 : 0, tf: `scale(${lerp(0.7, 5.5, outCubic(p))})` });
+    });
+    const pin = prog(t, 4.0, 4.55), up = outQuint(prog(t, 5.0, 5.7));
+    const ex = inCubic(prog(t, 7.5, 8.0));
+    set($('lGroup'), {
+      tf: `translateY(${-230 * up + 3 * Math.sin(t * 2)}px) scale(${lerp(1.7, 1, outBack(pin, 1.1)) * lerp(1, 0.72, up)})`,
+    });
+    ringAt($('lRing'), t, 4.0, 270);
+    const wm = inOut(prog(t, 5.05, 5.75));
+    set($('lWord'), { op: wm > 0 ? 1 : 0, tf: `translateX(${(1 - wm) * -30}px)`, fl: `drop-shadow(0 0 ${30 * (1 - wm)}px rgba(140,200,255,.9))` });
+    $('lWord').style.clipPath = `inset(-20% ${(1 - wm) * 100}% -20% 0)`;
+    set($('lTag'), {});
+    reveal($('lTag'), t, 6.0, 0.12);
+    set($('s1'), { op: 1 - ex, tf: `scale(${1 + ex * 2.2})`, fl: ex > 0 ? `blur(${ex * 24}px)` : '' });
+  }
+
+  /* 2. Étape 1 : 8 → 12 s */
+  show($('s2'), t >= 7.9 && t < 12.05);
+  if (t >= 7.9 && t < 12.05) {
+    const ent = outQuint(prog(t, 7.85, 8.4));
+    set($('s2'), { tf: `scale(${lerp(0.6, 1, ent)})`, op: outCubic(prog(t, 7.85, 8.1)) });
+    const k = outBack(prog(t, 8.0, 8.4), 2);
+    set($('k1'), { op: outCubic(prog(t, 8.0, 8.25)) * (1 - prog(t, 11.65, 11.85)), tf: `scale(${lerp(0.6, 1, k)})` });
+    reveal($('t1'), t, 8.05, 0.1);
+    set($('t1'), { op: 1 - prog(t, 11.7, 11.95), tf: `translateY(${-60 * inCubic(prog(t, 11.65, 12))}px)` });
+    const cIn = outQuint(prog(t, 8.2, 9.0)), cOut = inCubic(prog(t, 11.65, 12.0));
+    set($('card'), {
+      op: outCubic(prog(t, 8.2, 8.5)),
+      tf: `perspective(1800px) translate(${-1300 * cOut}px, ${(1 - cIn) * 700}px) rotateX(${(1 - cIn) * 45}deg) rotateY(${cOut * 35 + 3 * Math.sin(t * 1.4)}deg) rotateZ(${-cOut * 8}deg) scale(${lerp(0.8, 1, cIn)})`,
+    });
+    // Touches ⌘ V
+    const kp = prog(t, 8.7, 8.95), kOut = prog(t, 9.25, 9.5);
+    set($('keys'), { op: outCubic(kp) * (1 - kOut), tf: `perspective(900px) rotateX(18deg) translateY(${(1 - outBack(kp, 2)) * 80 - kOut * 40}px) scale(${lerp(0.7, 1, outBack(kp, 2))})` });
+    [8.85, 8.95].forEach((c, i) => {
+      const down = t >= c && t < 9.12 ? 1 : 0;
+      $('keys').children[i].style.transform = `translateY(${down * 9}px)`;
+      $('keys').children[i].style.boxShadow = down ? '0 1px 0 #0b0b0d, 0 10px 30px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.18)' : '';
+    });
+    // Lignes collées une à une, balayage, surlignage
+    [...$('paste').querySelectorAll('.row')].forEach((row, i) => {
+      const p = outQuint(prog(t, 9.1 + i * 0.1, 9.4 + i * 0.1));
+      row.style.opacity = p; row.style.transform = `translateX(${(1 - p) * -40}px)`;
+      const ti = 9.9 + 0.7 * ((i + 0.5) / 5);
+      row.querySelector('i').style.opacity = LINES[i][1] ? outCubic(prog(t, ti, ti + 0.12)) : 0;
+    });
+    const sc = prog(t, 9.9, 10.6);
+    set($('scan'), { op: sc > 0 && sc < 1 ? 1 : 0 });
+    $('scan').style.top = `${sc * 100}%`;
+    [...$('chips').children].forEach((c, i) => {
+      const p = prog(t, 10.8 + i * 0.2, 11.15 + i * 0.2);
+      set(c, { op: outCubic(p), tf: `translateY(${(1 - outBack(p, 2.4)) * 30}px) scale(${lerp(0.6, 1, outBack(p, 2.4))})` });
+    });
+    set($('found'), { op: outCubic(prog(t, 11.4, 11.6)) });
+  }
+
+  /* 3. Étape 2 : 12 → 16 s */
+  show($('s3'), t >= 11.9 && t < 16.0);
+  if (t >= 11.9 && t < 16.0) {
+    const k = outBack(prog(t, 12.0, 12.4), 2);
+    set($('k2'), { op: outCubic(prog(t, 12.0, 12.25)) * (1 - prog(t, 15.4, 15.7)), tf: `scale(${lerp(0.6, 1, k)})` });
+    reveal($('t2'), t, 12.05, 0.1);
+    set($('t2'), { op: 1 - prog(t, 15.5, 15.8), tf: `translateY(${-50 * inCubic(prog(t, 15.5, 15.9))}px)` });
+    const pick = outQuint(prog(t, 13.0, 13.55));
+    const POS = { ph0: [-300, -12, 12.3, -1], ph1: [0, 0, 12.45, 0], ph2: [300, 12, 12.6, 1] };
+    Object.entries(POS).forEach(([id, [x, r, c, side]]) => {
+      const p = outQuint(prog(t, c, c + 0.6));
+      const base = `translate(${x * p}px, ${(1 - p) * 1300}px) rotate(${r * p + (1 - p) * side * 25}deg)`;
+      if (side) {
+        set($(id), { op: outCubic(prog(t, c, c + 0.2)) * (1 - pick), tf: `perspective(1600px) ${base} translateX(${side * 900 * pick}px) rotate(${side * 25 * pick}deg) scale(${0.88 - 0.1 * pick})` });
+      } else {
+        const ant = inCubic(prog(t, 15.55, 16.0));
+        set($(id), {
+          op: outCubic(prog(t, c, c + 0.2)),
+          tf: `perspective(1600px) ${base} scale(${lerp(0.94, 1.23, pick) * (1 - 0.06 * ant)}) rotateY(${4 * Math.sin(t * 1.5) * pick}deg)`,
+          fl: ant > 0 ? `brightness(${1 + ant * 0.8})` : '',
+        });
+        $(id).style.zIndex = 2;
+      }
+    });
+    // Curseur : va sur la photo du centre, clic à 13 s
+    const cm = inOut(prog(t, 12.55, 12.95));
+    const press = t >= 13.0 && t < 13.12 ? 0.82 : 1;
+    set($('cursor'), { op: outCubic(prog(t, 12.55, 12.7)) * (1 - prog(t, 13.2, 13.4)), tf: `translate(${lerp(940, 560, cm)}px, ${lerp(1780, 1020, cm)}px) scale(${press})` });
+    // Habillage aux couleurs du club
+    const bandP = outQuint(prog(t, 13.6, 14.05));
+    $('band').style.clipPath = `inset(${(1 - bandP) * 100}% 0 0 0)`;
+    const lp = prog(t, 14.0, 14.35);
+    set($('clubLogo'), { op: outCubic(lp), tf: `scale(${outBack(lp, 2.6)}) rotate(${(1 - outCubic(lp)) * -40}deg)` });
+    [...$('partners').children].forEach((pt, i) => {
+      const p = prog(t, 14.5 + i * 0.08, 14.8 + i * 0.08);
+      set(pt, { op: outCubic(p), tf: `translateY(${(1 - outBack(p, 2.4)) * 40}px)` });
+    });
+    const vt = prog(t, 15.0, 15.25);
+    set($('vTitle'), { op: vt > 0 ? 1 : 0, tf: `scale(${lerp(2.2, 1, outExpo(vt))})`, fl: `blur(${(1 - outCubic(vt)) * 10}px)` });
+    set($('vSub'), { op: outCubic(prog(t, 15.15, 15.35)), tf: `translateY(${(1 - outCubic(prog(t, 15.15, 15.35))) * 16}px)` });
+    $('phShine').style.transform = `translateX(${lerp(-130, 130, prog(t, 15.1, 15.6))}%)`;
+    [['c1', 13.65], ['c2', 14.05], ['c3', 14.55]].forEach(([id, c]) => {
+      const p = prog(t, c, c + 0.35);
+      set($(id), { op: outCubic(p) * (1 - prog(t, 15.45, 15.65)), tf: `scale(${lerp(0.5, 1, outBack(p, 2.2))}) translateY(${-6 * Math.sin(t * 2 + c)}px)` });
+    });
+  }
+
+  /* 4. Le visuel prêt : 16 → 20 s */
+  show($('s4'), t >= 16 && t < 20.05);
+  if (t >= 16 && t < 20.05) {
+    const hp = outQuint(prog(t, 16.0, 16.8)), ex = inCubic(prog(t, 19.45, 20.0));
+    set($('hero'), {
+      tf: `perspective(2200px) translateY(${lerp(-60, 0, hp) - ex * 1600}px) rotateY(${lerp(0, 1, hp) * (-14 + 22 * inOut(prog(t, 16.3, 19.5)))}deg) rotateX(${3 * hp}deg) scale(${lerp(1.35, 1, hp) * (1 + 0.2 * ex)})`,
+      fl: ex > 0 ? `blur(${ex * 18}px)` : '',
+    });
+    $('heroShine').style.transform = `translateX(${prog(t, 16.4, 17.2) < 1 ? lerp(-130, 130, prog(t, 16.4, 17.2)) : lerp(-130, 130, prog(t, 18.4, 19.1))}%)`;
+    const pp = outCubic(prog(t, 16.15, 16.7));
+    set($('pedestal'), { op: pp * (1 - prog(t, 19.4, 19.8)), tf: `translateY(${(1 - pp) * 140 + prog(t, 19.4, 19.9) * 200}px)` });
+    const tp = prog(t, 16.0, 16.45);
+    set($('t3'), { op: outCubic(tp) * (1 - prog(t, 19.4, 19.7)), tf: `scale(${lerp(1.5, 1, outQuint(tp))}) translateY(${-80 * inCubic(prog(t, 19.4, 19.9))}px)`, fl: `blur(${(1 - outCubic(tp)) * 18}px)` });
+    const sp = outQuint(prog(t, 16.2, 17.0));
+    set($('sideL'), { op: sp * 0.5 * (1 - ex), tf: `perspective(1600px) translate(${-130 - (1 - sp) * 300}px, ${560 - (t - 16) * 30}px) rotateY(28deg) rotateZ(-6deg)`, fl: 'blur(5px) brightness(.8)' });
+    set($('sideR'), { op: sp * 0.5 * (1 - ex), tf: `perspective(1600px) translate(${790 + (1 - sp) * 300}px, ${900 - (t - 16) * 45}px) rotateY(-28deg) rotateZ(6deg)`, fl: 'blur(5px) brightness(.8)' });
+  }
+
+  /* 5. Étape 3 : 20 → 24 s */
+  show($('s5'), t >= 19.9 && t < 24.05);
+  if (t >= 19.9 && t < 24.05) {
+    const k = outBack(prog(t, 20.0, 20.4), 2);
+    set($('k3'), { op: outCubic(prog(t, 20.0, 20.25)) * (1 - prog(t, 23.2, 23.45)), tf: `scale(${lerp(0.6, 1, k)})` });
+    reveal($('t4'), t, 20.05);
+    set($('t4'), { op: 1 - prog(t, 23.2, 23.45) });
+    set($('t4s'), { op: outCubic(prog(t, 20.3, 20.6)) * (1 - prog(t, 23.2, 23.45)), tf: `translateY(${(1 - outCubic(prog(t, 20.3, 20.6))) * 20}px)` });
+    const pi = outQuint(prog(t, 20.1, 20.85)), dive = inCubic(prog(t, 23.45, 24.0));
+    set($('phone'), {
+      tf: `perspective(2000px) translateY(${(1 - pi) * 1300}px) rotateX(${(1 - pi) * 30 * (1 - dive)}deg) rotateY(${(-6 + 4 * Math.sin(t * 1.2)) * (1 - dive)}deg) scale(${1 + dive * 2.6})`,
+      fl: dive > 0 ? `blur(${dive * 14}px)` : '',
+    });
+    $('phone').style.opacity = 1 - prog(t, 23.8, 24.0);
+    const im = prog(t, 20.8, 21.15);
+    set($('postImg'), { op: outCubic(im), tf: `scale(${lerp(1.12, 1, outQuint(im))})` });
+    const hh = prog(t, 21.5, 21.8);
+    set($('bigHeart'), { op: outCubic(hh) * (1 - prog(t, 22.1, 22.4)), tf: `scale(${outBack(hh, 3) * (1 + 0.15 * prog(t, 22.1, 22.4))})`, fl: 'drop-shadow(0 10px 30px rgba(0,0,0,.4))' });
+    const liked = t >= 21.5;
+    $('smallHeart').setAttribute('fill', liked ? '#ff3b5c' : 'none');
+    $('smallHeart').setAttribute('stroke', liked ? '#ff3b5c' : '#fff');
+    $('smallHeart').parentNode.style.transform = `scale(${liked ? 1 + 0.35 * decay(t, 21.5, 8) : 1})`;
+    $('likeN').textContent = Math.round(248 * outCubic(prog(t, 21.5, 22.7)));
+    [['ok1', 22.0], ['ok2', 22.5]].forEach(([id, c]) => {
+      const p = prog(t, c, c + 0.4);
+      set($(id), { op: outCubic(p) * (1 - prog(t, 23.3, 23.5)), tf: `scale(${lerp(0.5, 1, outBack(p, 2.2))}) translateY(${-5 * Math.sin(t * 2 + c)}px)` });
+    });
+  }
+
+  /* 6. Montage : 24 → 30 s, une coupe par temps */
+  show($('s6'), t >= 24 && t < 30);
+  if (t >= 24 && t < 30) {
+    const k = Math.min(11, Math.floor((t - 24) * 2));
+    const bgs = $('mBgs').children, vs = $('mVs').children, ws = $('mWs').children;
+    [...bgs].forEach((b, i) => set(b, { op: i === k ? 1 : 0, tf: `scale(${1 + 0.1 * (t - 24 - i * 0.5)})` }));
+    [...vs].forEach((v, i) => {
+      if (i !== k && i !== k - 1) { set(v, { op: 0 }); return; }
+      const c = 24 + i * 0.5, p = outQuint(prog(t, c, c + 0.24)), drift = 1 + 0.05 * prog(t, c, c + 0.75);
+      let tf;
+      switch (i % 4) {
+        case 0: tf = `scale(${lerp(1.35, 1, p) * drift})`; break;
+        case 1: tf = `translateX(${(1 - p) * 900}px) skewX(${(1 - p) * -10}deg) rotate(${(1 - p) * 8}deg) scale(${drift})`; break;
+        case 2: tf = `perspective(1600px) rotateY(${(1 - p) * -80}deg) scale(${drift})`; break;
+        default: tf = `translateY(${(1 - p) * -1200}px) rotate(${(1 - p) * -10}deg) scale(${drift})`;
+      }
+      set(v, { op: 1, tf, fl: p < 1 ? `blur(${(1 - p) * 14}px)` : '' });
+      v.style.zIndex = i === k ? 2 : 1;
+    });
+    const wi = Math.min(5, Math.floor(t - 24));
+    [...ws].forEach((w, i) => {
+      const c = 24 + i, p = prog(t, c, c + 0.16);
+      set(w, { op: i === wi ? 1 : 0, tf: `scale(${lerp(1.5, 1, outExpo(p)) + 0.04 * prog(t, c, c + 1)})`, fl: p < 1 ? `blur(${(1 - p) * 12}px)` : '' });
+      w.style.letterSpacing = `${lerp(0.04, -0.055, outExpo(p))}em`;
+    });
+  }
+
+  /* 7. Mur de visuels : 30 → 34 s */
+  show($('s7'), t >= 30 && t < 34.05);
+  if (t >= 30 && t < 34.05) {
+    const z = inOut(prog(t, 30, 34));
+    $('plane').style.transform = `rotateX(${lerp(48, 30, z)}deg) rotateZ(${lerp(-22, -14, z)}deg) translateY(${-(t - 30) * 240}px) scale(${lerp(1.5, 1.05, outCubic(prog(t, 30, 31.5)))})`;
+    const ex = inCubic(prog(t, 33.5, 34.0));
+    set($('s7'), { op: outCubic(prog(t, 30, 30.25)) * (1 - ex), tf: `scale(${1 + ex * 0.3})`, fl: ex > 0 ? `blur(${ex * 16}px)` : '' });
+    const sp = $('t5').querySelectorAll('br ~ em');
+    const a = prog(t, 30.1, 30.5), b = prog(t, 31.0, 31.3);
+    $('t5').style.opacity = outCubic(a);
+    $('t5').style.transform = `scale(${lerp(1.2, 1, outQuint(a))})`;
+    $('t5').style.filter = `blur(${(1 - outCubic(a)) * 14}px)`;
+    sp.forEach((e) => { e.style.display = 'inline-block'; e.style.opacity = outCubic(b); e.style.transform = `scale(${lerp(1.6, 1, outExpo(b))})`; });
+  }
+
+  /* 8. Chrono : 34 → 36 s */
+  show($('s8'), t >= 34 && t < 36);
+  if (t >= 34 && t < 36) {
+    const p = Math.pow(prog(t, 34.1, 35.5), 2);
+    const sec = Math.round(p * 120);
+    $('clock').textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+    $('arc').setAttribute('stroke-dashoffset', ARC * (1 - p));
+    $('arc').setAttribute('stroke-width', 20 + 16 * decay(t, 35.5, 6));
+    const en = outQuint(prog(t, 34.0, 34.35)), ex = inCubic(prog(t, 35.8, 36.0));
+    set($('s8'), { op: outCubic(prog(t, 34, 34.15)) * (1 - ex), tf: `scale(${lerp(0.75, 1, en) * (1 + ex * 0.8)})` });
+    set($('clock'), { tf: `scale(${1 + 0.14 * decay(t, 35.5, 7)})` });
+    const lp = prog(t, 35.5, 35.75);
+    set($('chronoTxt'), { op: outCubic(lp), tf: `scale(${lerp(1.4, 1, outExpo(lp))})`, fl: `blur(${(1 - outCubic(lp)) * 12}px)` });
+  }
+
+  /* 9. Fin : 36 → 42 s */
+  show($('s9'), t >= 36);
+  if (t >= 36) {
+    const push = 1 + 0.035 * prog(t, 36, 42);
+    $('s9').style.transform = `scale(${push})`;
+    const p = prog(t, 36.0, 36.6);
+    set($('sh3'), { op: prog(t, 36, 36.9) < 1 ? (1 - prog(t, 36, 36.9)) * 0.9 : 0, tf: `scale(${lerp(0.7, 6, outCubic(prog(t, 36, 36.9)))})` });
+    set($('eGroup'), { tf: `scale(${lerp(1.8, 1, outBack(p, 1.1))}) translateY(${4 * Math.sin(t * 1.6)}px)` });
+    ringAt($('eRing'), t, 36.05, 230);
+    const w = inOut(prog(t, 36.5, 37.1));
+    set($('eWord'), { op: w > 0 ? 1 : 0, fl: `drop-shadow(0 0 ${30 * (1 - w)}px rgba(140,200,255,.9))` });
+    $('eWord').style.clipPath = `inset(-20% ${(1 - w) * 100}% -20% 0)`;
+    const e3 = outCubic(prog(t, 37.0, 37.45));
+    set($('eTag'), { op: e3, tf: `translateY(${(1 - e3) * 30}px)`, fl: `blur(${(1 - e3) * 8}px)` });
+    const e4 = prog(t, 37.5, 37.95);
+    set($('pill'), { op: outCubic(e4), tf: `translateX(-50%) scale(${lerp(0.6, 1, outBack(e4, 2))})` });
+    $('pillShine').style.transform = `translateX(${lerp(-130, 130, prog(t, 38.5, 39.2)) + (t > 40.4 ? lerp(0, 0, 0) : 0)}%)`;
+    if (t > 40.3) $('pillShine').style.transform = `translateX(${lerp(-130, 130, prog(t, 40.4, 41.1))}%)`;
+    const e5 = outCubic(prog(t, 37.9, 38.3));
+    set($('url'), { op: e5, tf: `translateY(${(1 - e5) * 20}px)` });
+  }
+}
+
+// Toutes les images chargées et décodées avant l'export
+window.ready = document.fonts.load('700 100px Inter').then(() => document.fonts.load('100px Anton'))
+  .then(() => Promise.all([...document.images].map((im) => im.decode().catch(() => {}))))
+  .then(() => document.fonts.ready);
+window.render = render;
+window.DURATION = DURATION;
+
+// Aperçu en direct quand on ouvre la page (pas pendant l'export)
+if (!location.search.includes('export')) {
+  window.ready.then(() => {
+    const t0 = performance.now();
+    const loop = (now) => { render(((now - t0) / 1000) % DURATION); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  });
+} else render(0);
+</script>
+</body>
+</html>

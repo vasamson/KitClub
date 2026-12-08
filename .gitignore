@@ -1,2 +1,6 @@
 .DS_Store
 .preview/
+communication/motion/.frames/
+communication/motion/.chrome-profile/
+ScreenRecording_*
+communication/motion/.audio/
