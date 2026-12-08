@@ -60,7 +60,15 @@ function invoiceSubId(inv: Loose): string | null {
 }
 async function invoiceCharge(inv: Loose): Promise<unknown> {
   if (inv.charge) return inv.charge;
-  const pi = inv.payment_intent ?? inv.payments?.data?.find((p: Loose) => p.status === 'paid')?.payment?.payment_intent;
+  let pi = inv.payment_intent ?? inv.payments?.data?.find((p: Loose) => p.status === 'paid')?.payment?.payment_intent;
+  if (!pi && inv.id) {
+    // Les appels de ce code utilisent l'ancienne version d'API, où la facture porte encore « charge »
+    try {
+      const old: Loose = await stripe.invoices.retrieve(inv.id);
+      if (old.charge) return old.charge;
+      pi = old.payment_intent;
+    } catch { /* frais inconnus */ }
+  }
   const piId = typeof pi === 'string' ? pi : pi?.id;
   if (!piId) return null;
   try { return (await stripe.paymentIntents.retrieve(piId)).latest_charge; } catch { return null; }
@@ -121,6 +129,7 @@ Deno.serve(async (req) => {
         // Valeur mensuelle de l'abonnement (un annuel compte pour 1/12) : les encaissements
         // eux-mêmes sont notés à chaque facture payée (invoice.paid), plus bas.
         let mrr: number | null = null;
+        let periodEnd: number | null = null;
         let formula: string | null = s.metadata?.engagement === String(ENGAGEMENT_MONTHS) ? 'engage' : null;
         if (typeof s.subscription === 'string') {
           try {
@@ -130,6 +139,7 @@ Deno.serve(async (req) => {
             const yearly = item?.price.recurring?.interval === 'year';
             mrr = Math.round(yearly ? cents / 12 : cents);
             formula ??= yearly ? 'an' : 'mois';
+            periodEnd = periodEndOf(sub);
           } catch (err) { console.error('mrr', err); }
         }
         await setPlan(clubId, {
@@ -139,7 +149,7 @@ Deno.serve(async (req) => {
           source: 'stripe',
           stripe_customer_id: typeof s.customer === 'string' ? s.customer : null,
           stripe_subscription: typeof s.subscription === 'string' ? s.subscription : null,
-          current_period_end: null,
+          current_period_end: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
           // s.created : la date reste la même si Stripe renvoie l'événement
           engagement_end: s.metadata?.engagement === String(ENGAGEMENT_MONTHS) ? engagementEnd(s.created) : null,
         });
