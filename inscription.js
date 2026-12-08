@@ -223,11 +223,35 @@ $('#f4').addEventListener('submit', async (e) => {
   // Supabase renvoie un compte sans identité quand l'adresse est déjà prise
   if (data.user && Array.isArray(data.user.identities) && !data.user.identities.length) { say(f, 'Un compte existe déjà avec cet e-mail. Connecte-toi.', 'error'); return; }
   $('#done-txt').textContent = paid()
-    ? `On vient d’envoyer un lien à ${email}. Clique dessus pour activer le compte : tu arriveras directement sur le paiement.`
-    : `On vient d’envoyer un lien à ${email}. Clique dessus pour activer le compte et faire ton premier visuel.`;
+    ? `On vient d’envoyer un lien à ${email}. Clique dessus pour activer le compte, même depuis ton téléphone : cette page passera toute seule au paiement.`
+    : `On vient d’envoyer un lien à ${email}. Clique dessus pour activer le compte, même depuis ton téléphone : cette page s’ouvrira toute seule sur ton tableau de bord.`;
   done.add(4);
   go(5);
+  waitConfirm(email, $('#s-pass').value);
 });
+
+// Page d'attente : dès que l'adresse est confirmée (souvent depuis le téléphone), cet écran
+// se connecte tout seul et passe au paiement. Le mot de passe reste en mémoire le temps de l'attente,
+// jamais enregistré. Toutes les 15 s, et tout de suite quand on revient sur l'onglet (limite Supabase).
+function waitConfirm(email, password) {
+  const end = Date.now() + 30 * 60e3;
+  let busy = false;
+  let timer = 0;
+  const stop = () => { clearInterval(timer); document.removeEventListener('visibilitychange', check); window.removeEventListener('focus', check); };
+  async function check() {
+    if (busy || document.hidden) return;
+    if (Date.now() > end) { stop(); return; }
+    busy = true;
+    try {
+      const { data } = await KC.sb.auth.signInWithPassword({ email, password });
+      if (data && data.session) { stop(); location.href = after(); }
+    } catch { /* réseau : on réessaie au prochain tour */ }
+    busy = false;
+  }
+  timer = setInterval(check, 15e3);
+  document.addEventListener('visibilitychange', check);
+  window.addEventListener('focus', check);
+}
 
 // Déjà connecté : direction le tableau de bord
 KC.session().then((u) => { if (u) location.href = after(); }).catch(() => {});

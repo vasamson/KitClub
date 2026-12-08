@@ -47,6 +47,25 @@ async function feeOf(charge: unknown) {
   } catch { return null; }
 }
 
+// Stripe a déplacé certains champs dans ses versions récentes (2025+). Le webhook est réglé
+// sur la version du compte : on lit les deux formes, ancienne et nouvelle.
+// deno-lint-ignore no-explicit-any
+type Loose = any;
+function periodEndOf(sub: Loose): number | null {
+  return sub.current_period_end ?? sub.items?.data?.[0]?.current_period_end ?? null;
+}
+function invoiceSubId(inv: Loose): string | null {
+  const id = inv.subscription ?? inv.parent?.subscription_details?.subscription ?? null;
+  return typeof id === 'string' ? id : (id?.id ?? null);
+}
+async function invoiceCharge(inv: Loose): Promise<unknown> {
+  if (inv.charge) return inv.charge;
+  const pi = inv.payment_intent ?? inv.payments?.data?.find((p: Loose) => p.status === 'paid')?.payment?.payment_intent;
+  const piId = typeof pi === 'string' ? pi : pi?.id;
+  if (!piId) return null;
+  try { return (await stripe.paymentIntents.retrieve(piId)).latest_charge; } catch { return null; }
+}
+
 async function setPlan(clubId: string, fields: Record<string, unknown>) {
   const { error } = await supabase.from('subscriptions')
     .update({ ...fields, updated_at: new Date().toISOString() })
@@ -132,10 +151,11 @@ Deno.serve(async (req) => {
         const sub = event.data.object as Stripe.Subscription;
         const { data } = await supabase.from('subscriptions').select('club_id, engagement_end').eq('stripe_subscription', sub.id).maybeSingle();
         if (!data) break;
-        await setPlan(data.club_id, { current_period_end: new Date(sub.current_period_end * 1000).toISOString() });
+        const periodEnd = periodEndOf(sub);
+        if (periodEnd) await setPlan(data.club_id, { current_period_end: new Date(periodEnd * 1000).toISOString() });
         const end = data.engagement_end ? Date.parse(data.engagement_end) : 0;
         if (end > Date.now()) {
-          const stopAt = sub.cancel_at ? sub.cancel_at * 1000 : sub.cancel_at_period_end ? sub.current_period_end * 1000 : null;
+          const stopAt = sub.cancel_at ? sub.cancel_at * 1000 : (sub.cancel_at_period_end && periodEnd) ? periodEnd * 1000 : null;
           // marge d'un jour : notre propre mise à jour revient ici sans relancer de modification
           if (stopAt && stopAt < end - 864e5) {
             await stripe.subscriptions.update(sub.id, { cancel_at: Math.floor(end / 1000), proration_behavior: 'none' });
@@ -158,10 +178,10 @@ Deno.serve(async (req) => {
       case 'invoice.paid': {
         const inv = event.data.object as Stripe.Invoice;
         if (!inv.amount_paid) break;
-        const subId = typeof inv.subscription === 'string' ? inv.subscription : null;
+        const subId = invoiceSubId(inv);
         const { data } = subId ? await supabase.from('subscriptions').select('plan').eq('stripe_subscription', subId).maybeSingle() : { data: null };
         await logEvent(event.id, {
-          kind: 'payment', amount_cents: inv.amount_paid, fee_cents: await feeOf(inv.charge),
+          kind: 'payment', amount_cents: inv.amount_paid, fee_cents: await feeOf(await invoiceCharge(inv)),
           plan: data?.plan ?? inv.lines?.data?.[0]?.metadata?.plan ?? null,
           stripe_customer: typeof inv.customer === 'string' ? inv.customer : null, stripe_subscription: subId,
         });
@@ -170,7 +190,7 @@ Deno.serve(async (req) => {
       // Prélèvement refusé (carte expirée…) : Stripe réessaie tout seul, on le signale dans « À faire »
       case 'invoice.payment_failed': {
         const inv = event.data.object as Stripe.Invoice;
-        const subId = typeof inv.subscription === 'string' ? inv.subscription : null;
+        const subId = invoiceSubId(inv);
         const { data } = subId ? await supabase.from('subscriptions').select('plan').eq('stripe_subscription', subId).maybeSingle() : { data: null };
         await logEvent(event.id, {
           kind: 'failed', amount_cents: inv.amount_due ?? 0, plan: data?.plan ?? null,
