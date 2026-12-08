@@ -19,6 +19,15 @@ const KC = (() => {
   async function session() {
     const { data } = await sb.auth.getSession();
     user = data.session ? data.session.user : null;
+    // La session gardée par le navigateur peut viser un compte supprimé entre-temps :
+    // on la fait confirmer par Supabase, sinon on l'oublie.
+    if (user) {
+      const { data: check, error } = await sb.auth.getUser();
+      if (!check?.user) {
+        const gone = error && (error.status === 401 || error.status === 403 || /not.*exist|not found|invalid/i.test(error.message || ''));
+        if (gone) { await sb.auth.signOut({ scope: 'local' }); user = null; }
+      } else user = check.user;
+    }
     return user;
   }
 
