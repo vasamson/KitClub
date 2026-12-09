@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Bannière Instagram KitClub (3 posts)</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+@font-face { font-family: 'Anton'; src: url('../../fonts/anton-e66dfabd.woff2') format('woff2'); }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 3240px; height: 1350px; overflow: hidden; background: #fff; }
+body { font-family: 'Inter', sans-serif; color: #0B1640; -webkit-font-smoothing: antialiased; }
+.stage { position: relative; width: 3240px; height: 1350px; overflow: hidden;
+  background:
+    radial-gradient(1100px 700px at 1620px 420px, rgba(59,155,255,.14), transparent 70%),
+    linear-gradient(180deg, #FFFFFF 0%, #F3F7FF 100%); }
+
+/* ---------- mur de visuels en perspective ---------- */
+.wall-wrap { position: absolute; inset: -400px -300px; perspective: 2400px; perspective-origin: 50% 30%; }
+.wall { position: absolute; left: 50%; top: 57%; width: 4600px; display: grid;
+  grid-template-columns: repeat(13, 1fr); gap: 34px;
+  transform: translate(-50%, -50%) rotateX(52deg) rotateZ(-14deg); transform-style: preserve-3d; }
+.wall img { width: 100%; aspect-ratio: 4/5; object-fit: cover; border-radius: 22px; display: block;
+  box-shadow: 0 30px 60px rgba(11,22,64,.35); }
+.wall .row-off { transform: translateY(-40%); }
+/* voiles pour la lisibilité */
+.veil { position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(180deg, #fff 0%, #fff 47%, rgba(255,255,255,.82) 59%, rgba(255,255,255,.3) 72%, rgba(255,255,255,0) 86%); }
+.veil2 { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, transparent 72%, rgba(59,155,255,.55) 90%, rgba(36,67,203,.92) 100%); }
+.tint { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color;
+  background: linear-gradient(90deg, rgba(36,67,203,.18), rgba(59,155,255,.08), rgba(36,67,203,.18)); }
+
+/* lignes de vitesse */
+.streaks { position: absolute; inset: 0; pointer-events: none; }
+.streak { position: absolute; height: 2px; border-radius: 2px; transform: rotate(-14deg); transform-origin: left center;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.95), transparent); filter: blur(.5px); }
+
+/* ---------- contenu ---------- */
+.post { position: absolute; top: 0; width: 1080px; height: 1350px; }
+.p1 { left: 0; } .p2 { left: 1080px; } .p3 { left: 2160px; }
+.kick { font-family: 'Barlow Condensed'; font-style: italic; font-weight: 800; font-size: 34px;
+  letter-spacing: .14em; text-transform: uppercase; color: #2F6FE8; display: flex; align-items: center; gap: 18px; }
+.kick::before { content: ''; width: 56px; height: 4px; border-radius: 4px; background: linear-gradient(90deg, #3B9BFF, #2443CB); }
+h1, h2 { font-weight: 700; letter-spacing: -.045em; line-height: .94; }
+.grad { background: linear-gradient(100deg, #3B9BFF 0%, #2E6CF0 50%, #2443CB 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sub { font-size: 40px; line-height: 1.3; color: #55627F; font-weight: 500; letter-spacing: -.01em; }
+.sub b { color: #0B1640; font-weight: 600; }
+
+/* post 1 */
+.p1 .in { position: absolute; left: 120px; top: 140px; }
+.p1 h1 { font-size: 138px; margin-top: 40px; }
+.p1 .sub { margin-top: 40px; }
+
+/* post 2 */
+.p2 .halo { position: absolute; left: 50%; top: 420px; width: 900px; height: 900px; transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(59,155,255,.22) 0%, rgba(59,155,255,.08) 40%, transparent 65%); filter: blur(10px); }
+.p2 .ring { position: absolute; left: 50%; top: 420px; border-radius: 50%; transform: translate(-50%, -50%);
+  border: 2px solid rgba(47,111,232,.14); }
+.p2 .logo { position: absolute; left: 50%; top: 420px; width: 500px; transform: translate(-50%, -50%);
+  filter: drop-shadow(0 24px 40px rgba(36,67,203,.28)); }
+.p2 .tag { position: absolute; left: 0; right: 0; top: 720px; text-align: center; }
+.p2 .tag::before { content: ''; position: absolute; left: 50%; top: 95px; width: 1300px; height: 420px; transform: translate(-50%, -50%); z-index: -1; background: radial-gradient(closest-side, rgba(255,255,255,.98), rgba(255,255,255,.9) 55%, rgba(255,255,255,.4) 80%, transparent); }
+.p2 .tag h2 { font-size: 80px; }
+.steps { display: flex; justify-content: center; gap: 18px; margin-top: 46px; }
+.chip { display: flex; align-items: center; gap: 14px; padding: 18px 30px 18px 18px; border-radius: 999px;
+  background: rgba(255,255,255,.85); border: 1.5px solid rgba(36,67,203,.14); backdrop-filter: blur(14px); box-shadow: 0 12px 30px rgba(36,67,203,.12); color: #0B1640;
+  font-size: 34px; font-weight: 600; letter-spacing: -.01em; }
+.chip i { font-style: normal; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center;
+  background: linear-gradient(135deg, #3B9BFF, #2443CB); color: #fff; font-family: 'Barlow Condensed'; font-weight: 800; font-size: 30px; }
+
+/* post 3 */
+.p3 .in { position: absolute; left: 110px; top: 140px; }
+.p3 h1 { font-size: 138px; margin-top: 40px; }
+.p3 .sub { margin-top: 34px; }
+.cta { display: inline-flex; align-items: center; gap: 22px; margin-top: 44px; padding: 26px 44px; border-radius: 999px;
+  background: linear-gradient(135deg, #3B9BFF, #2443CB); font-size: 44px; font-weight: 700; letter-spacing: -.02em; color: #fff;
+  box-shadow: 0 20px 50px rgba(36,67,203,.35), inset 0 1px 0 rgba(255,255,255,.35); }
+.cta svg { width: 40px; height: 40px; }
+
+/* cartes héros flottantes */
+.hero { position: absolute; border-radius: 30px; overflow: hidden;
+  box-shadow: 0 60px 120px rgba(0,0,0,.65), 0 0 0 2px rgba(255,255,255,.14), 0 0 80px rgba(59,155,255,.25); }
+.hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hero::after { content: ''; position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(135deg, rgba(255,255,255,.22) 0%, transparent 30%); }
+.h1 { left: 560px; top: 905px; width: 360px; height: 450px; transform: rotate(-7deg); }
+.h1b { left: 170px; top: 960px; width: 310px; height: 388px; transform: rotate(5deg); }
+.h3 { left: 2160px; top: 0; }
+.h3a { left: 2640px; top: 905px; width: 360px; height: 450px; transform: rotate(7deg); }
+.h3b { left: 2250px; top: 960px; width: 310px; height: 388px; transform: rotate(-6deg); }
+
+.foot { position: absolute; bottom: 64px; font-family: 'Barlow Condensed'; font-weight: 700; font-size: 30px;
+  letter-spacing: .16em; text-transform: uppercase; color: rgba(200,220,255,.55); }
+
+.p2 .logo.trail { transform: translate(calc(-50% + var(--dx)), -50%) scaleX(1.04); opacity: var(--o); filter: blur(var(--b)); }
+.speed { position: absolute; inset: 0; }
+.sl { position: absolute; height: var(--h); border-radius: 99px; filter: blur(var(--bl));
+  background: linear-gradient(90deg, transparent, rgba(59,155,255,var(--a)) 60%, rgba(36,67,203,0)); }
+.sign { position: absolute; left: 120px; bottom: 96px; width: 250px; opacity: .95;
+  filter: drop-shadow(0 6px 18px rgba(11,22,64,.25)); }
+.bgi { position: absolute; opacity: .55;
+  -webkit-mask-image: linear-gradient(200deg, #000 30%, transparent 95%); }
+.bgi svg { width: 100%; height: auto; display: block; }
+.feats { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 16px; margin-top: 50px; width: 880px; }
+.feat { display: flex; align-items: center; gap: 18px; padding: 14px 24px 14px 14px; border-radius: 22px;
+  background: rgba(255,255,255,.9); border: 1.5px solid rgba(36,67,203,.10); box-shadow: 0 12px 30px rgba(36,67,203,.10);
+  font-size: 34px; font-weight: 600; letter-spacing: -.015em; color: #0B1640; }
+.feat span { width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; flex: none; }
+.feat svg { width: 34px; height: 34px; }
+.dock { display: flex; justify-content: space-between; margin-top: 54px; width: 880px; padding: 26px 22px 22px;
+  border-radius: 40px; background: rgba(255,255,255,.93); border: 1.5px solid rgba(36,67,203,.10);
+  box-shadow: 0 30px 60px rgba(36,67,203,.16), 0 4px 12px rgba(36,67,203,.06); }
+.app { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 134px; padding: 12px 0 14px; border-radius: 26px;
+  font-size: 21px; font-weight: 600; color: #3A4767; letter-spacing: -.01em; }
+.app span { width: 84px; height: 84px; border-radius: 24px; display: grid; place-items: center; }
+.app svg { width: 44px; height: 44px; }
+.app.on { background: #FFF1EA; color: #D9622F; }
+.tabbar { position: absolute; left: 200px; right: 200px; bottom: 64px; height: 150px; border-radius: 48px;
+  background: rgba(255,255,255,.94); border: 1.5px solid rgba(255,255,255,.8);
+  box-shadow: 0 30px 60px rgba(11,22,64,.28), 0 2px 0 rgba(255,255,255,.6) inset; }
+.tb { position: absolute; top: 50%; left: calc(var(--x) - 200px); transform: translate(-50%, -50%);
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  font-size: 25px; font-weight: 600; color: #3A4767; letter-spacing: -.01em; white-space: nowrap; }
+.tb-lab { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); font-size: 25px; font-weight: 700; color: #2443CB; }
+.tb svg { width: 54px; height: 54px; }
+.tb-plus { position: absolute; left: 50%; top: -60px; transform: translateX(-50%); width: 140px; height: 140px; border-radius: 50%; display: grid; place-items: center;
+  background: linear-gradient(135deg, #3B9BFF, #2443CB); border: 8px solid #fff;
+  box-shadow: 0 18px 40px rgba(36,67,203,.5); }
+.tb-plus svg { width: 56px; height: 56px; }
+.wall-wrap.base { filter: blur(.7px); }
+.wall-wrap.zb { transform-origin: 1920px 820px; filter: blur(1.5px); }
+.tagline { margin-top: 26px; font-size: 40px; color: #3A4767; }
+/* grain */
+.grain { position: absolute; inset: 0; pointer-events: none; opacity: .035; mix-blend-mode: multiply; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="wall-wrap"><div class="wall" id="wall"></div></div>
+  <div class="tint"></div>
+  <div class="veil"></div>
+  <div class="veil2"></div>
+  <div class="streaks" id="streaks"></div>
+  <!-- grandes icônes en fond, comme sur les cartes de l’appli -->
+  <div class="bgi" style="left:770px;top:-22px;width:240px;transform:rotate(-10deg)"><svg viewBox="0 0 24 24" fill="none" stroke="#F0B08F" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></div>
+  <div class="bgi" style="left:1850px;top:-22px;width:240px;transform:rotate(-10deg)"><svg viewBox="0 0 24 24" fill="none" stroke="#9DBDF5" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg></div>
+  <div class="bgi" style="left:2930px;top:-22px;width:240px;transform:rotate(-10deg)"><svg viewBox="0 0 24 24" fill="none" stroke="#9FD2B4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg></div>
+
+  <!-- POST 1 -->
+  <section class="post p1"><div class="in">
+    <div class="kick">Clubs sportifs</div>
+    <h1>Ton club<br>mérite des<br><span class="grad">visuels pros</span></h1>
+    <p class="sub">Résultats, podiums, programme<br><b>Tout est automatisé</b></p>
+  </div></section>
+
+  <!-- POST 2 -->
+  <section class="post p2">
+    <div class="halo"></div>
+    <div class="ring" style="width:760px;height:760px"></div>
+    <div class="ring" style="width:1000px;height:1000px;opacity:.5"></div>
+    <img class="logo" src="../../logos/01-logo/empile/svg/kitclub-empile-degrade.svg" alt="KitClub">
+    <div class="tag">
+      <h2>En <span class="grad">2 minutes</span> chrono</h2>
+      <p class="sub tagline">Du résultat au post, aux couleurs de ton club</p>
+    </div>
+  </section>
+
+  <!-- POST 3 -->
+  <section class="post p3"><div class="in">
+    <div class="kick">Tout-en-un</div>
+    <h1>Tout ton club<br>dans une<br><span class="grad">seule appli</span></h1>
+  </div>
+  </section>
+
+  <nav class="tabbar">
+    <div class="tb" style="--x:324px"><svg viewBox="0 0 24 24" fill="none" stroke="#2F6FE8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</div>
+    <div class="tb" style="--x:540px"><svg viewBox="0 0 24 24" fill="none" stroke="#E2683C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5M2 17l10 5 10-5"/></svg>Kits</div>
+    <div class="tb" style="--x:756px"><svg viewBox="0 0 24 24" fill="none" stroke="#2443CB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>Modèles</div>
+    <div class="tb" style="--x:972px"><svg viewBox="0 0 24 24" fill="none" stroke="#1A9BAA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>Visuels</div>
+    <div class="tb" style="--x:1188px"><svg viewBox="0 0 24 24" fill="none" stroke="#7C4DDB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Effectif</div>
+    <div class="tb" style="--x:1404px"><svg viewBox="0 0 24 24" fill="none" stroke="#D94C86" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="3.5"/><path d="m14 3.5 7 7M21 3.5l-7 7"/><path d="M7 13.5 3 20.5h8z"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg>Médiathèque</div>
+    <div class="tb" style="--x:1836px"><svg viewBox="0 0 24 24" fill="none" stroke="#E07B3C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>Palmarès</div>
+    <div class="tb" style="--x:2052px"><svg viewBox="0 0 24 24" fill="none" stroke="#C2338A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4 4h-2a2 2 0 0 0-1.5 3.3A1.6 1.6 0 0 1 12 22z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="12" cy="7" r="1"/><circle cx="16.5" cy="10.5" r="1"/></svg>Kit club</div>
+    <div class="tb" style="--x:2268px"><svg viewBox="0 0 24 24" fill="none" stroke="#2E9E62" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-7"/></svg>Pilotage</div>
+    <div class="tb" style="--x:2484px"><svg viewBox="0 0 24 24" fill="none" stroke="#2F6FE8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Calendrier</div>
+    <div class="tb" style="--x:2700px"><svg viewBox="0 0 24 24" fill="none" stroke="#D99A0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Alertes</div>
+    <div class="tb" style="--x:2916px"><svg viewBox="0 0 24 24" fill="none" stroke="#55627F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.9M12 17v.01"/></svg>Aide</div>
+    <div class="tb-plus"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+    <div class="tb-lab">Créer</div>
+  </nav>
+  <canvas class="grain" id="grain" width="1620" height="675"></canvas>
+</div>
+<script>
+// mur : 13 colonnes × 6 rangées, ordre mélangé déterministe
+const files = ['victoire-club-cycliste','podium-cyclisme','resultats-course-velo','programme-club-cycliste','affiche-course-cycliste',
+  'bilan-saison-club','engages-course-velo','abonnes-club-cycliste','bienvenue-club-cycliste','citation-coureur-cycliste','recrutement-club-cycliste'];
+const wall = document.getElementById('wall');
+for (let r = 0; r < 6; r++) for (let c = 0; c < 13; c++) {
+  const img = new Image();
+  img.src = '../../assets/exemples/' + files[(r * 5 + c * 3) % files.length] + '.jpg';
+  if (c % 2) img.className = 'row-off';
+  wall.appendChild(img);
+}
+// flou de zoom : copies du mur agrandies depuis le centre du logo
+const base = document.querySelector('.wall-wrap'); base.classList.add('base');
+[[1.012,.20],[1.026,.10]].forEach(([k, o]) => {
+  const c = base.cloneNode(true); c.classList.remove('base'); c.classList.add('zb');
+  c.style.transform = 'scale(' + k + ')'; c.style.opacity = o;
+  base.after(c);
+});
+// lignes de vitesse (pseudo-aléatoire fixe)
+let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+const st = document.getElementById('streaks');
+for (let i = 0; i < 26; i++) {
+  const d = document.createElement('div'); d.className = 'streak';
+  d.style.left = (rnd() * 3400 - 100) + 'px'; d.style.top = (560 + rnd() * 820) + 'px';
+  d.style.width = (160 + rnd() * 520) + 'px'; d.style.opacity = (.15 + rnd() * .5).toFixed(2);
+  st.appendChild(d);
+}
+// lignes de vitesse autour du logo (post 2, x 0..1080, centre 540/420)
+// grain
+const g = document.getElementById('grain'), x = g.getContext('2d'), id = x.createImageData(g.width, g.height);
+for (let i = 0; i < id.data.length; i += 4) { const v = rnd() * 255; id.data[i] = id.data[i+1] = id.data[i+2] = v; id.data[i+3] = 255; }
+x.putImageData(id, 0, 0);
+</script>
+</body>
+</html>
