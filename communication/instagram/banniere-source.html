@@ -138,12 +138,11 @@ h1, h2 { font-weight: 700; letter-spacing: -.045em; line-height: .94; }
 </div>
 <script>
 // mur : 13 colonnes × 6 rangées, ordre mélangé déterministe
-const files = ['victoire-club-cycliste','podium-cyclisme','resultats-course-velo','programme-club-cycliste','affiche-course-cycliste',
-  'bilan-saison-club','engages-course-velo','abonnes-club-cycliste','bienvenue-club-cycliste','citation-coureur-cycliste','recrutement-club-cycliste'];
+const files = ['victoire','jour-de-course','podium','saison-2027','la-selection','premier'];
 const wall = document.getElementById('wall');
 for (let r = 0; r < 6; r++) for (let c = 0; c < 13; c++) {
   const img = new Image();
-  img.src = '../../assets/exemples/' + files[(r * 5 + c * 3) % files.length] + '.jpg';
+  img.src = 'visuels-pro/' + files[(r * 2 + c) % files.length] + '.jpg';
   if (c % 2) img.className = 'row-off';
   wall.appendChild(img);
 }

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Visuels pro KitClub (1080×1350) — ?v=1 à 6</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<link rel="stylesheet" href="../../fonts/titres.css">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1350px; overflow: hidden; background: #000; }
+body { font-family: 'Inter', sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
+.v { position: relative; width: 1080px; height: 1350px; overflow: hidden; display: none; }
+.v.on { display: block; }
+.ph { position: absolute; inset: 0; }
+.ph img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.25) brightness(.95); display: block; }
+.mul { position: absolute; inset: 0; mix-blend-mode: multiply; }
+.scr { position: absolute; inset: 0; mix-blend-mode: screen; }
+.fade { position: absolute; inset: 0; }
+.grain { position: absolute; inset: 0; opacity: .16; mix-blend-mode: overlay; width: 100%; height: 100%; }
+.vig { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(0,0,0,.55) 100%); }
+.crest { position: absolute; width: 92px; top: 64px; left: 70px; filter: drop-shadow(0 6px 16px rgba(0,0,0,.4)); }
+.tagk { font-family: 'Barlow Condensed'; font-weight: 800; font-style: italic; letter-spacing: .2em; text-transform: uppercase; }
+.anton { font-family: 'Anton'; text-transform: uppercase; line-height: .86; letter-spacing: -.01em; }
+.leak { position: absolute; border-radius: 50%; filter: blur(80px); mix-blend-mode: screen; }
+
+/* 1 — VICTOIRE, nuit bleue */
+.v1 .mul { background: linear-gradient(180deg, #3D7BFF 0%, #1238C9 55%, #06103F 100%); }
+.v1 .ph img, .v6 .ph img { filter: grayscale(1) contrast(1.3) brightness(1.25); }
+.v1 .scr { background: radial-gradient(600px 500px at 75% 30%, rgba(80,190,255,.55), transparent 70%); }
+.v1 .big { position: absolute; left: -20px; right: -20px; top: 690px; text-align: center; font-size: 330px; color: transparent;
+  -webkit-text-stroke: 3px rgba(255,255,255,.55); }
+.v1 .big2 { position: absolute; left: -20px; right: -20px; top: 690px; text-align: center; font-size: 330px; color: #fff;
+  -webkit-mask-image: linear-gradient(180deg, #000 0 52%, transparent 52%); text-shadow: 0 0 60px rgba(90,190,255,.6); }
+.v1 .name { position: absolute; left: 0; right: 0; bottom: 120px; text-align: center; }
+.v1 .name b { display: block; font-family: 'Anton'; font-size: 74px; letter-spacing: .02em; }
+.v1 .name span { font-size: 26px; color: #9CD3FF; }
+.v1 .bar { position: absolute; left: 50%; bottom: 96px; width: 120px; height: 5px; transform: translateX(-50%); background: #5CC8FF; box-shadow: 0 0 20px #5CC8FF; }
+
+/* 2 — JOUR DE COURSE, orange coucher de soleil */
+.v2 .ph { clip-path: polygon(0 0, 100% 0, 100% 62%, 0 76%); }
+.v2 .mul { background: linear-gradient(160deg, #FF8A3D, #8A1F12); }
+.v2 .scr { background: radial-gradient(500px 400px at 80% 15%, rgba(255,210,140,.7), transparent 70%); }
+.v2 .lower { position: absolute; inset: 0; background: #0E0F14; clip-path: polygon(0 76%, 100% 62%, 100% 100%, 0 100%); }
+.v2 .k { position: absolute; left: 70px; top: 900px; font-size: 30px; color: #FF9A55; }
+.v2 .date { position: absolute; left: 62px; top: 935px; font-size: 220px; }
+.v2 .date em { font-style: normal; color: #FF9A55; }
+.v2 .race { position: absolute; left: 70px; top: 1170px; }
+.v2 .race b { display: block; font-family: 'Anton'; font-size: 64px; text-transform: uppercase; }
+.v2 .race span { font-size: 28px; color: #B9BDC9; }
+.v2 .stripe { position: absolute; left: 0; right: 0; top: 0; height: 100%; background: linear-gradient(170deg, transparent 69.4%, #FF9A55 69.5% 70.2%, transparent 70.3%); }
+
+/* 3 — PODIUM, or */
+.v3 { background: #0A0906; }
+.v3 .ph { opacity: .45; }
+.v3 .mul { background: linear-gradient(180deg, #5A4416, #0A0906 80%); }
+.v3 .title { position: absolute; left: 0; right: 0; top: 160px; text-align: center; font-size: 190px;
+  background: linear-gradient(180deg, #FFF3C4 0%, #E8C063 45%, #9C7224 60%, #F4D88A 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.v3 .steps { position: absolute; left: 90px; right: 90px; bottom: 120px; display: flex; align-items: flex-end; gap: 22px; }
+.v3 .st { flex: 1; text-align: center; }
+.v3 .st b { display: block; font-family: 'Barlow Condensed'; font-style: italic; font-weight: 800; font-size: 36px; text-transform: uppercase; margin-bottom: 16px; }
+.v3 .blk { border-radius: 18px 18px 0 0; display: grid; place-items: center; font-family: 'Anton'; color: #1A1406;
+  background: linear-gradient(180deg, #F7E2A2, #C9973A); box-shadow: 0 0 60px rgba(232,192,99,.35); }
+.v3 .s1 .blk { height: 420px; font-size: 200px; }
+.v3 .s2 .blk { height: 300px; font-size: 140px; background: linear-gradient(180deg, #F1F1F1, #A9ADB5); }
+.v3 .s3 .blk { height: 230px; font-size: 120px; background: linear-gradient(180deg, #F0C29A, #A8673A); }
+
+/* 4 — SAISON 27, rouge */
+.v4 .mul { background: linear-gradient(200deg, #E2283A, #3A0610); }
+.v4 .scr { background: radial-gradient(500px 500px at 20% 80%, rgba(255,120,120,.4), transparent 70%); }
+.v4 .num { position: absolute; right: -40px; top: 120px; font-size: 760px; color: transparent; -webkit-text-stroke: 4px rgba(255,255,255,.85); }
+.v4 .t { position: absolute; left: 70px; bottom: 150px; }
+.v4 .t .tagk { font-size: 32px; color: #FFB3BA; }
+.v4 .t h2 { font-family: 'Anton'; font-size: 140px; text-transform: uppercase; line-height: 1.02; margin-top: 14px; }
+
+/* 5 — LA SÉLECTION, vert profond */
+.v5 { background: #04110C; }
+.v5 .ph { height: 62%; }
+.v5 .mul { height: 62%; background: linear-gradient(180deg, #1FAF7A, #04241A); }
+.v5 .fade { background: linear-gradient(180deg, transparent 30%, #04110C 62%); }
+.v5 .k { position: absolute; left: 70px; top: 560px; font-size: 30px; color: #4BE3A6; }
+.v5 h2 { position: absolute; left: 62px; top: 600px; font-size: 170px; }
+.v5 ul { position: absolute; left: 70px; right: 70px; top: 790px; list-style: none; }
+.v5 li { display: flex; align-items: baseline; gap: 28px; padding: 18px 0; border-bottom: 1.5px solid rgba(75,227,166,.22); }
+.v5 li i { font-style: normal; font-family: 'Anton'; font-size: 44px; color: #4BE3A6; width: 70px; }
+.v5 li b { font-family: 'Barlow Condensed'; font-weight: 800; font-style: italic; font-size: 48px; text-transform: uppercase; flex: 1; }
+.v5 li span { font-size: 24px; color: #8FB8A8; text-transform: uppercase; letter-spacing: .12em; }
+
+/* 6 — 1ER, violet électrique */
+.v6 .mul { background: linear-gradient(135deg, #A35BFF, #3A0F8A 60%, #12052C); }
+.v6 .scr { background: radial-gradient(520px 520px at 70% 40%, rgba(255,90,220,.45), transparent 70%); }
+.v6 .one { position: absolute; left: 40px; top: 260px; font-size: 640px; color: #fff;
+  text-shadow: -10px 0 0 rgba(255,60,200,.75), 10px 0 0 rgba(60,220,255,.75), 0 0 80px rgba(200,120,255,.6); }
+.v6 .one sup { font-size: 240px; vertical-align: top; position: relative; top: 40px; }
+.v6 .ln { position: absolute; height: 3px; border-radius: 3px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.9)); }
+.v6 .info { position: absolute; left: 70px; bottom: 120px; }
+.v6 .info .tagk { font-size: 30px; color: #E3B8FF; }
+.v6 .info b { display: block; font-family: 'Anton'; font-size: 92px; text-transform: uppercase; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<section class="v v1">
+  <div class="ph"><img src="../../assets/demo/sprint.jpg" alt=""></div><div class="mul"></div><div class="scr"></div>
+  <div class="leak" style="width:520px;height:520px;right:-120px;top:-80px;background:rgba(70,170,255,.55)"></div>
+  <div class="vig"></div>
+  <img class="crest" src="../../assets/demo/logo-1.svg" alt="">
+  <div class="big anton">Victoire</div><div class="big2 anton">Victoire</div>
+  <div class="name"><b>Léo Martin</b><span>Grand Prix de la Ville · Élite</span></div><div class="bar"></div>
+</section>
+
+<section class="v v2">
+  <div class="ph"><img src="../../assets/demo/race.jpg" alt="" style="object-position:40% 50%"></div><div class="ph mul" style="clip-path:polygon(0 0,100% 0,100% 62%,0 76%)"></div><div class="ph scr" style="clip-path:polygon(0 0,100% 0,100% 62%,0 76%)"></div>
+  <div class="lower"></div><div class="stripe"></div>
+  <img class="crest" src="../../assets/demo/logo-2.svg" alt="">
+  <div class="k tagk">Jour de course</div>
+  <div class="date anton">Dim.<em>14</em></div>
+  <div class="race"><b>GP de Plélan</b><span>Départ 13 h 30 · Place de l’église</span></div>
+</section>
+
+<section class="v v3">
+  <div class="ph"><img src="../../assets/demo/peloton.jpg" alt=""></div><div class="mul"></div>
+  <div class="leak" style="width:700px;height:500px;left:190px;top:40px;background:rgba(232,192,99,.35)"></div>
+  <img class="crest" src="../../assets/demo/logo-3.svg" alt="" style="left:50%;transform:translateX(-50%);top:56px;width:84px">
+  <div class="title anton">Le podium</div>
+  <div class="steps">
+    <div class="st s2"><b>T. Bernard</b><div class="blk">2</div></div>
+    <div class="st s1"><b>L. Martin</b><div class="blk">1</div></div>
+    <div class="st s3"><b>H. Petit</b><div class="blk">3</div></div>
+  </div>
+</section>
+
+<section class="v v4">
+  <div class="ph"><img src="../../assets/demo/action.jpg" alt=""></div><div class="mul"></div><div class="scr"></div>
+  <div class="vig"></div>
+  <img class="crest" src="../../assets/demo/logo-4.svg" alt="">
+  <div class="num anton">27</div>
+  <div class="t"><div class="tagk">Saison 2027</div><h2>Le retour<br>des ambitions</h2></div>
+</section>
+
+<section class="v v5">
+  <div class="ph"><img src="../../assets/demo/groupe.jpg" alt=""></div><div class="mul"></div><div class="fade"></div>
+  <img class="crest" src="../../assets/demo/logo-5.svg" alt="">
+  <div class="k tagk">Ce week-end</div>
+  <h2 class="anton">La sélection</h2>
+  <ul>
+    <li><i>01</i><b>Léo Martin</b><span>Élite</span></li>
+    <li><i>02</i><b>Hugo Petit</b><span>Open 1</span></li>
+    <li><i>03</i><b>Noé Durand</b><span>Junior</span></li>
+    <li><i>04</i><b>Tom Leroy</b><span>Open 2</span></li>
+  </ul>
+</section>
+
+<section class="v v6">
+  <div class="ph"><img src="../../assets/demo/action.jpg" alt="" style="transform:scaleX(-1)"></div><div class="mul"></div><div class="scr"></div>
+  <div class="vig"></div>
+  <img class="crest" src="../../assets/demo/logo-1.svg" alt="">
+  <div class="ln" style="left:0;top:520px;width:420px"></div><div class="ln" style="left:0;top:610px;width:300px;opacity:.6"></div>
+  <div class="ln" style="left:0;top:780px;width:520px;opacity:.8"></div><div class="ln" style="left:0;top:880px;width:260px;opacity:.5"></div>
+  <div class="one anton">1<sup>er</sup></div>
+  <div class="info"><div class="tagk">Prix de la Rance · Open 1</div><b>Hugo Petit</b></div>
+</section>
+
+<script>
+const n = +(new URLSearchParams(location.search).get('v') || 1);
+const v = document.querySelector('.v' + n); v.classList.add('on');
+const c = document.createElement('canvas'); c.className = 'grain'; c.width = 540; c.height = 675; v.appendChild(c);
+const x = c.getContext('2d'), d = x.createImageData(540, 675); let s = n * 97 + 3;
+for (let i = 0; i < d.data.length; i += 4) { s = (s * 16807) % 2147483647; const g = s / 2147483647 * 255; d.data[i] = d.data[i+1] = d.data[i+2] = g; d.data[i+3] = 255; }
+x.putImageData(d, 0, 0);
+</script>
+</body>
+</html>
