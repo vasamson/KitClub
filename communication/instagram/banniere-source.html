@@ -31,10 +31,6 @@ body { font-family: 'Inter', sans-serif; color: #0B1640; -webkit-font-smoothing:
 .tint { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color;
   background: linear-gradient(90deg, rgba(36,67,203,.18), rgba(59,155,255,.08), rgba(36,67,203,.18)); }
 
-/* lignes de vitesse */
-.streaks { position: absolute; inset: 0; pointer-events: none; }
-.streak { position: absolute; height: 2px; border-radius: 2px; transform: rotate(-14deg); transform-origin: left center;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,.95), transparent); filter: blur(.5px); }
 
 /* ---------- contenu ---------- */
 .post { position: absolute; top: 0; width: 1080px; height: 1350px; }
@@ -45,78 +41,27 @@ body { font-family: 'Inter', sans-serif; color: #0B1640; -webkit-font-smoothing:
 h1, h2 { font-weight: 700; letter-spacing: -.045em; line-height: .94; }
 .grad { background: linear-gradient(100deg, #3B9BFF 0%, #2E6CF0 50%, #2443CB 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent; }
-.sub { font-size: 40px; line-height: 1.3; color: #55627F; font-weight: 500; letter-spacing: -.01em; }
-.sub b { color: #0B1640; font-weight: 600; }
 
 /* post 1 */
 .p1 .in { position: absolute; left: 120px; top: 140px; }
 .p1 h1 { font-size: 138px; margin-top: 40px; }
-.p1 .sub { margin-top: 40px; }
 
 /* post 2 */
-.p2 .halo { position: absolute; left: 50%; top: 420px; width: 900px; height: 900px; transform: translate(-50%, -50%);
-  background: radial-gradient(circle, rgba(59,155,255,.22) 0%, rgba(59,155,255,.08) 40%, transparent 65%); filter: blur(10px); }
-.p2 .ring { position: absolute; left: 50%; top: 420px; border-radius: 50%; transform: translate(-50%, -50%);
-  border: 2px solid rgba(47,111,232,.14); }
-.p2 .logo { position: absolute; left: 50%; top: 420px; width: 500px; transform: translate(-50%, -50%);
+.p2 .halo { position: absolute; left: 50%; top: 530px; width: 900px; height: 900px; transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(255,255,255,.97) 0%, rgba(255,255,255,.9) 32%, rgba(235,243,255,.6) 48%, rgba(59,155,255,.08) 58%, transparent 68%); filter: blur(10px); }
+.p2 .logo { position: absolute; left: 50%; top: 530px; width: 660px; transform: translate(-50%, -50%);
   filter: drop-shadow(0 24px 40px rgba(36,67,203,.28)); }
-.p2 .tag { position: absolute; left: 0; right: 0; top: 650px; text-align: center; }
-.p2 .tag::before { content: ''; position: absolute; left: 50%; top: 95px; width: 1300px; height: 420px; transform: translate(-50%, -50%); z-index: -1; background: radial-gradient(closest-side, rgba(255,255,255,.98), rgba(255,255,255,.9) 55%, rgba(255,255,255,.4) 80%, transparent); }
-.p2 .tag h2 { font-size: 80px; }
-.steps { display: flex; justify-content: center; gap: 18px; margin-top: 46px; }
-.chip { display: flex; align-items: center; gap: 14px; padding: 18px 30px 18px 18px; border-radius: 999px;
-  background: rgba(255,255,255,.85); border: 1.5px solid rgba(36,67,203,.14); backdrop-filter: blur(14px); box-shadow: 0 12px 30px rgba(36,67,203,.12); color: #0B1640;
-  font-size: 34px; font-weight: 600; letter-spacing: -.01em; }
-.chip i { font-style: normal; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center;
-  background: linear-gradient(135deg, #3B9BFF, #2443CB); color: #fff; font-family: 'Barlow Condensed'; font-weight: 800; font-size: 30px; }
 
 /* post 3 */
 .p3 .in { position: absolute; left: 110px; top: 140px; }
 .p3 h1 { font-size: 138px; margin-top: 40px; }
-.p3 .sub { margin-top: 34px; }
-.cta { display: inline-flex; align-items: center; gap: 22px; margin-top: 44px; padding: 26px 44px; border-radius: 999px;
-  background: linear-gradient(135deg, #3B9BFF, #2443CB); font-size: 44px; font-weight: 700; letter-spacing: -.02em; color: #fff;
-  box-shadow: 0 20px 50px rgba(36,67,203,.35), inset 0 1px 0 rgba(255,255,255,.35); }
-.cta svg { width: 40px; height: 40px; }
 
-/* cartes héros flottantes */
-.hero { position: absolute; border-radius: 30px; overflow: hidden;
-  box-shadow: 0 60px 120px rgba(0,0,0,.65), 0 0 0 2px rgba(255,255,255,.14), 0 0 80px rgba(59,155,255,.25); }
-.hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.hero::after { content: ''; position: absolute; inset: 0; border-radius: inherit;
-  background: linear-gradient(135deg, rgba(255,255,255,.22) 0%, transparent 30%); }
-.h1 { left: 560px; top: 905px; width: 360px; height: 450px; transform: rotate(-7deg); }
-.h1b { left: 170px; top: 960px; width: 310px; height: 388px; transform: rotate(5deg); }
-.h3 { left: 2160px; top: 0; }
-.h3a { left: 2640px; top: 905px; width: 360px; height: 450px; transform: rotate(7deg); }
-.h3b { left: 2250px; top: 960px; width: 310px; height: 388px; transform: rotate(-6deg); }
+/* icônes de fond, barre de l’appli, textures */
 
-.foot { position: absolute; bottom: 64px; font-family: 'Barlow Condensed'; font-weight: 700; font-size: 30px;
-  letter-spacing: .16em; text-transform: uppercase; color: rgba(200,220,255,.55); }
 
-.p2 .logo.trail { transform: translate(calc(-50% + var(--dx)), -50%) scaleX(1.04); opacity: var(--o); filter: blur(var(--b)); }
-.speed { position: absolute; inset: 0; }
-.sl { position: absolute; height: var(--h); border-radius: 99px; filter: blur(var(--bl));
-  background: linear-gradient(90deg, transparent, rgba(59,155,255,var(--a)) 60%, rgba(36,67,203,0)); }
-.sign { position: absolute; left: 120px; bottom: 96px; width: 250px; opacity: .95;
-  filter: drop-shadow(0 6px 18px rgba(11,22,64,.25)); }
 .bgi { position: absolute; opacity: .55;
   -webkit-mask-image: linear-gradient(200deg, #000 30%, transparent 95%); }
 .bgi svg { width: 100%; height: auto; display: block; }
-.feats { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 16px; margin-top: 50px; width: 880px; }
-.feat { display: flex; align-items: center; gap: 18px; padding: 14px 24px 14px 14px; border-radius: 22px;
-  background: rgba(255,255,255,.9); border: 1.5px solid rgba(36,67,203,.10); box-shadow: 0 12px 30px rgba(36,67,203,.10);
-  font-size: 34px; font-weight: 600; letter-spacing: -.015em; color: #0B1640; }
-.feat span { width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; flex: none; }
-.feat svg { width: 34px; height: 34px; }
-.dock { display: flex; justify-content: space-between; margin-top: 54px; width: 880px; padding: 26px 22px 22px;
-  border-radius: 40px; background: rgba(255,255,255,.93); border: 1.5px solid rgba(36,67,203,.10);
-  box-shadow: 0 30px 60px rgba(36,67,203,.16), 0 4px 12px rgba(36,67,203,.06); }
-.app { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 134px; padding: 12px 0 14px; border-radius: 26px;
-  font-size: 21px; font-weight: 600; color: #3A4767; letter-spacing: -.01em; }
-.app span { width: 84px; height: 84px; border-radius: 24px; display: grid; place-items: center; }
-.app svg { width: 44px; height: 44px; }
-.app.on { background: #FFF1EA; color: #D9622F; }
 .tabbar { position: absolute; left: 200px; right: 200px; bottom: 64px; height: 150px; border-radius: 48px;
   background: rgba(255,255,255,.94); border: 1.5px solid rgba(255,255,255,.8);
   box-shadow: 0 30px 60px rgba(11,22,64,.28), 0 2px 0 rgba(255,255,255,.6) inset; }
@@ -131,22 +76,14 @@ h1, h2 { font-weight: 700; letter-spacing: -.045em; line-height: .94; }
 .tb-plus svg { width: 56px; height: 56px; }
 .wall-wrap.base { filter: blur(.7px); }
 .wall-wrap.zb { transform-origin: 1920px 820px; filter: blur(1.5px); }
-.tagline { margin-top: 26px; font-size: 40px; color: #3A4767; }
-.chrono { position: relative; width: 400px; height: 400px; margin: 0 auto; }
-.chrono__face { position: absolute; inset: 20px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #F3F7FF 70%);
-  box-shadow: 0 40px 80px rgba(36,67,203,.22), 0 0 0 1.5px rgba(36,67,203,.08), inset 0 -10px 24px rgba(36,67,203,.06); }
-.chrono__svg { position: absolute; inset: 20px; width: 360px; height: 360px; }
-.chrono__crown { position: absolute; left: 50%; top: -6px; width: 56px; height: 30px; transform: translateX(-50%); border-radius: 10px;
-  background: linear-gradient(135deg, #3B9BFF, #2443CB); box-shadow: 0 6px 14px rgba(36,67,203,.35); }
-.chrono__crown::after { content: ''; position: absolute; left: 50%; top: 28px; width: 20px; height: 14px; transform: translateX(-50%); background: #2E5BD8; }
-.chrono__btn { position: absolute; right: 52px; top: 40px; width: 34px; height: 22px; border-radius: 8px; background: #2E5BD8; transform: rotate(45deg); }
-.chrono__txt { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.chrono__txt b { font-size: 118px; font-weight: 700; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums;
-  background: linear-gradient(100deg, #3B9BFF, #2443CB); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.chrono__txt span { margin-top: 10px; font-family: 'Barlow Condensed'; font-style: italic; font-weight: 800; font-size: 28px;
-  letter-spacing: .16em; text-transform: uppercase; color: #0B1640; }
+.mesh { position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(700px 500px at 420px 260px, rgba(59,155,255,.10), transparent 70%),
+              radial-gradient(700px 500px at 2850px 300px, rgba(36,67,203,.09), transparent 70%),
+              radial-gradient(900px 420px at 1620px 0, rgba(124,192,255,.12), transparent 70%); }
+.topo { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 760px 560px at 1620px 530px, #000 45%, rgba(0,0,0,.5) 75%, transparent 100%); }
 /* grain */
-.grain { position: absolute; inset: 0; pointer-events: none; opacity: .035; mix-blend-mode: multiply; width: 100%; height: 100%; }
+.grain { position: absolute; inset: 0; pointer-events: none; opacity: .06; mix-blend-mode: multiply; width: 100%; height: 100%; }
 </style>
 </head>
 <body>
@@ -155,7 +92,9 @@ h1, h2 { font-weight: 700; letter-spacing: -.045em; line-height: .94; }
   <div class="tint"></div>
   <div class="veil"></div>
   <div class="veil2"></div>
-  <div class="streaks" id="streaks"></div>
+  <div class="mesh"></div>
+  <svg class="topo" id="topo" viewBox="0 0 3240 1350" preserveAspectRatio="none"></svg>
+  <canvas class="grain" id="grain" width="1620" height="675"></canvas>
   <!-- grandes icônes en fond, comme sur les cartes de l’appli -->
   <div class="bgi" style="left:770px;top:-22px;width:240px;transform:rotate(-10deg)"><svg viewBox="0 0 24 24" fill="none" stroke="#F0B08F" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></div>
   <div class="bgi" style="left:1850px;top:-22px;width:240px;transform:rotate(-10deg)"><svg viewBox="0 0 24 24" fill="none" stroke="#9DBDF5" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg></div>
@@ -164,22 +103,13 @@ h1, h2 { font-weight: 700; letter-spacing: -.045em; line-height: .94; }
   <!-- POST 1 -->
   <section class="post p1"><div class="in">
     <div class="kick">Clubs sportifs</div>
-    <h1>Ton club<br>mérite des<br><span class="grad">visuels pros</span></h1>
+    <h1>Ton club<br>mérite une<br><span class="grad">vraie identité</span></h1>
   </div></section>
 
   <!-- POST 2 -->
   <section class="post p2">
     <div class="halo"></div>
     <img class="logo" src="../../logos/01-logo/empile/svg/kitclub-empile-degrade.svg" alt="KitClub">
-    <div class="tag">
-      <div class="chrono">
-        <i class="chrono__crown"></i><i class="chrono__btn"></i>
-        <div class="chrono__face"></div>
-        <svg class="chrono__svg" viewBox="0 0 360 360"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B9BFF"/><stop offset="1" stop-color="#2443CB"/></linearGradient></defs>
-        <circle cx="180" cy="180" r="166" fill="none" stroke="#E6EDFB" stroke-width="14"/><path d="M 180 14 A 166 166 0 1 1 36.2 97.0" fill="none" stroke="url(#cg)" stroke-width="14" stroke-linecap="round"/><line x1="180.0" y1="52.0" x2="180.0" y2="34.0" stroke="#9DB4E6" stroke-width="3" stroke-linecap="round"/><line x1="194.4" y1="42.8" x2="195.3" y2="34.8" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="208.7" y1="45.0" x2="210.4" y2="37.2" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="222.6" y1="48.8" x2="225.1" y2="41.1" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="236.1" y1="53.9" x2="239.4" y2="46.6" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="244.0" y1="69.1" x2="253.0" y2="53.6" stroke="#9DB4E6" stroke-width="3" stroke-linecap="round"/><line x1="261.1" y1="68.4" x2="265.8" y2="61.9" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="272.3" y1="77.4" x2="277.7" y2="71.5" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="282.6" y1="87.7" x2="288.5" y2="82.3" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="291.6" y1="98.9" x2="298.1" y2="94.2" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="290.9" y1="116.0" x2="306.4" y2="107.0" stroke="#9DB4E6" stroke-width="3" stroke-linecap="round"/><line x1="306.1" y1="123.9" x2="313.4" y2="120.6" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="311.2" y1="137.4" x2="318.9" y2="134.9" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="315.0" y1="151.3" x2="322.8" y2="149.6" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="317.2" y1="165.6" x2="325.2" y2="164.7" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="308.0" y1="180.0" x2="326.0" y2="180.0" stroke="#9DB4E6" stroke-width="3" stroke-linecap="round"/><line x1="317.2" y1="194.4" x2="325.2" y2="195.3" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="315.0" y1="208.7" x2="322.8" y2="210.4" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="311.2" y1="222.6" x2="318.9" y2="225.1" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="306.1" y1="236.1" x2="313.4" y2="239.4" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="290.9" y1="244.0" x2="306.4" y2="253.0" stroke="#9DB4E6" stroke-width="3" stroke-linecap="round"/><line x1="291.6" y1="261.1" x2="298.1" y2="265.8" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="282.6" y1="272.3" x2="288.5" y2="277.7" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="272.3" y1="282.6" x2="277.7" y2="288.5" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="261.1" y1="291.6" x2="265.8" y2="298.1" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="244.0" y1="290.9" x2="253.0" y2="306.4" stroke="#9DB4E6" stroke-width="3" stroke-linecap="round"/><line x1="236.1" y1="306.1" x2="239.4" y2="313.4" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="222.6" y1="311.2" x2="225.1" y2="318.9" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="208.7" y1="315.0" x2="210.4" y2="322.8" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="194.4" y1="317.2" x2="195.3" y2="325.2" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="180.0" y1="308.0" x2="180.0" y2="326.0" stroke="#9DB4E6" stroke-width="3" stroke-linecap="round"/><line x1="165.6" y1="317.2" x2="164.7" y2="325.2" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="151.3" y1="315.0" x2="149.6" y2="322.8" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="137.4" y1="311.2" x2="134.9" y2="318.9" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="123.9" y1="306.1" x2="120.6" y2="313.4" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="116.0" y1="290.9" x2="107.0" y2="306.4" stroke="#9DB4E6" stroke-width="3" stroke-linecap="round"/><line x1="98.9" y1="291.6" x2="94.2" y2="298.1" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="87.7" y1="282.6" x2="82.3" y2="288.5" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="77.4" y1="272.3" x2="71.5" y2="277.7" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="68.4" y1="261.1" x2="61.9" y2="265.8" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="69.1" y1="244.0" x2="53.6" y2="253.0" stroke="#9DB4E6" stroke-width="3" stroke-linecap="round"/><line x1="53.9" y1="236.1" x2="46.6" y2="239.4" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="48.8" y1="222.6" x2="41.1" y2="225.1" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="45.0" y1="208.7" x2="37.2" y2="210.4" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="42.8" y1="194.4" x2="34.8" y2="195.3" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="52.0" y1="180.0" x2="34.0" y2="180.0" stroke="#9DB4E6" stroke-width="3" stroke-linecap="round"/><line x1="42.8" y1="165.6" x2="34.8" y2="164.7" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="45.0" y1="151.3" x2="37.2" y2="149.6" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="48.8" y1="137.4" x2="41.1" y2="134.9" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="53.9" y1="123.9" x2="46.6" y2="120.6" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="69.1" y1="116.0" x2="53.6" y2="107.0" stroke="#9DB4E6" stroke-width="3" stroke-linecap="round"/><line x1="68.4" y1="98.9" x2="61.9" y2="94.2" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="77.4" y1="87.7" x2="71.5" y2="82.3" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="87.7" y1="77.4" x2="82.3" y2="71.5" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="98.9" y1="68.4" x2="94.2" y2="61.9" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="116.0" y1="69.1" x2="107.0" y2="53.6" stroke="#9DB4E6" stroke-width="3" stroke-linecap="round"/><line x1="123.9" y1="53.9" x2="120.6" y2="46.6" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="137.4" y1="48.8" x2="134.9" y2="41.1" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="151.3" y1="45.0" x2="149.6" y2="37.2" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><line x1="165.6" y1="42.8" x2="164.7" y2="34.8" stroke="#D5E0F5" stroke-width="2" stroke-linecap="round"/><circle cx="36.2" cy="97.0" r="15" fill="#fff" stroke="#2443CB" stroke-width="6"/></svg>
-        <div class="chrono__txt"><b>2:00</b><span>minutes chrono</span></div>
-      </div>
-    </div>
   </section>
 
   <!-- POST 3 -->
@@ -205,7 +135,6 @@ h1, h2 { font-weight: 700; letter-spacing: -.045em; line-height: .94; }
     <div class="tb-plus"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
     <div class="tb-lab">Créer</div>
   </nav>
-  <canvas class="grain" id="grain" width="1620" height="675"></canvas>
 </div>
 <script>
 // mur : 13 colonnes × 6 rangées, ordre mélangé déterministe
@@ -225,17 +154,26 @@ const base = document.querySelector('.wall-wrap'); base.classList.add('base');
   c.style.transform = 'scale(' + k + ')'; c.style.opacity = o;
   base.after(c);
 });
-// lignes de vitesse (pseudo-aléatoire fixe)
-let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-const st = document.getElementById('streaks');
-for (let i = 0; i < 26; i++) {
-  const d = document.createElement('div'); d.className = 'streak';
-  d.style.left = (rnd() * 3400 - 100) + 'px'; d.style.top = (560 + rnd() * 820) + 'px';
-  d.style.width = (160 + rnd() * 520) + 'px'; d.style.opacity = (.15 + rnd() * .5).toFixed(2);
-  st.appendChild(d);
-}
 // lignes de vitesse autour du logo (post 2, x 0..1080, centre 540/420)
+// courbes de niveau : sommet sur le logo, relief irrégulier, déterministe
+(() => {
+  const svg = document.getElementById('topo'), cx = 1620, cy = 530;
+  const n = (t, k) => Math.sin(t + 1.3 + k * .4) * .5 + Math.sin(t * 2 + .7 + k * .9) * .45 + Math.sin(t * 3 + 2.1 + k * 1.3) * .3 + Math.sin(t * 5 + k * 2.1) * .14 + Math.sin(t * 8 + k * 3.1) * .06;
+  let d = '';
+  for (let i = 0; i < 9; i++) {
+    const r0 = 410 + i * 46, amp = 26 + i * 8, pts = [];
+    for (let j = 0; j <= 180; j++) {
+      const t = j / 180 * Math.PI * 2;
+      const r = r0 + amp * n(t, i * .06);
+      pts.push((cx + Math.cos(t) * r * 1.12).toFixed(1) + ' ' + (cy + Math.sin(t) * r * .86).toFixed(1));
+    }
+    const o = i % 4 === 0 ? .26 : .15;
+    d += '<path d="M' + pts.join(' L') + 'Z" fill="none" stroke="rgba(47,111,232,' + o + ')" stroke-width="' + (i % 4 === 0 ? 2.2 : 1.4) + '"/>';
+  }
+  svg.innerHTML = d;
+})();
 // grain
+let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
 const g = document.getElementById('grain'), x = g.getContext('2d'), id = x.createImageData(g.width, g.height);
 for (let i = 0; i < id.data.length; i += 4) { const v = rnd() * 255; id.data[i] = id.data[i+1] = id.data[i+2] = v; id.data[i+3] = 255; }
 x.putImageData(id, 0, 0);
