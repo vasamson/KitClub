@@ -81,17 +81,48 @@ function paintRail() {
   $('#sv-4').innerHTML = paid() ? `${eur(p.n)} aujourd’hui` : 'Sans carte bancaire';
 }
 
-/* ---------- 2. Couleurs et bandeau d'aperçu ---------- */
+/* ---------- 2. Couleurs : palette de maillots, choix libre et aperçu ---------- */
+const JERSEY = [['#d62828', 'Rouge'], ['#7a1d2e', 'Bordeaux'], ['#f77f00', 'Orange'], ['#ffd60a', 'Jaune'], ['#2a9d4b', 'Vert'],
+  ['#4cc9f0', 'Bleu ciel'], ['#0071e3', 'Bleu'], ['#1d3fd1', 'Bleu roi'], ['#0f1b3d', 'Marine'], ['#6a3fb5', 'Violet'], ['#e8508f', 'Rose'], ['#111111', 'Noir'], ['#ffffff', 'Blanc']];
+let cKey = 'c1';
+const light = (hex) => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 170; };
+const grid = $('#cpick-grid');
+JERSEY.forEach(([hex, name]) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'cpick__sw'; b.dataset.hex = hex; b.title = name;
+  b.setAttribute('role', 'radio'); b.setAttribute('aria-label', name);
+  b.style.setProperty('--sw', hex);
+  if (light(hex)) b.classList.add('is-light');
+  b.addEventListener('click', () => setColor(hex));
+  grid.insertBefore(b, grid.lastElementChild);
+});
+function setColor(hex) { $(`#s-${cKey}`).value = hex; paintBadge(); }
 function paintBadge() {
   $('#ins-bname').textContent = $('#s-club').value.trim() || 'Mon club';
-  const badge = $('#ins-badge');
-  badge.style.setProperty('--c1', $('#s-c1').value);
-  badge.style.setProperty('--c2', $('#s-c2').value);
+  const badge = $('#ins-badge'), c1 = $('#s-c1').value, c2 = $('#s-c2').value;
+  badge.style.setProperty('--c1', c1);
+  badge.style.setProperty('--c2', c2);
+  badge.classList.toggle('is-light', light(c1));
+  ['c1', 'c2'].forEach((k) => {
+    const v = $(`#s-${k}`).value;
+    $(`#s-${k}-txt`).textContent = v.toUpperCase();
+    document.querySelector(`.cpick__tab[data-k="${k}"] i`).style.background = v;
+  });
+  const cur = $(`#s-${cKey}`).value.toLowerCase();
+  let known = false;
+  $$('.cpick__sw').forEach((b) => { const on = b.dataset.hex === cur; known ||= on; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); });
+  const more = grid.querySelector('.cpick__more');
+  more.classList.toggle('is-on', !known);
+  more.style.setProperty('--sw', known ? '' : cur);
 }
-['c1', 'c2'].forEach((k) => {
-  const i = $(`#s-${k}`);
-  i.addEventListener('input', () => { $(`#s-${k}-txt`).textContent = i.value.toUpperCase(); paintBadge(); });
-});
+$$('.cpick__tab').forEach((tab) => tab.addEventListener('click', () => {
+  cKey = tab.dataset.k;
+  $$('.cpick__tab').forEach((t) => { const on = t === tab; t.classList.toggle('is-on', on); t.setAttribute('aria-selected', String(on)); });
+  ['c1', 'c2'].forEach((k) => { $(`#s-${k}`).hidden = k !== cKey; });
+  paintBadge();
+}));
+['c1', 'c2'].forEach((k) => $(`#s-${k}`).addEventListener('input', paintBadge));
+paintBadge();
 $('#s-club').addEventListener('input', () => { paintBadge(); paintRail(); });
 
 /* ---------- 3. Mot de passe ---------- */

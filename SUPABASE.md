@@ -20,19 +20,11 @@ insert into public.access_codes (code, plan, max_uses) values ('NOUVEAU-CODE', '
 
 Les codes ne sont jamais écrits dans le site : ils sont vérifiés par la base.
 
-## À faire : les paiements Stripe
+## Paiements Stripe (en production depuis le 8 décembre 2026)
 
-1. Dans Stripe, crée 7 liens de paiement :
-   - Club : sans engagement (59 €/mois), engagement 12 mois (49 €/mois), annuel (490 €/an) ;
-   - Club Pro : sans engagement (99 €/mois), engagement 12 mois (79 €/mois), annuel (790 €/an) ;
-   - Organisateur : 179 €, paiement unique.
-
-   Dans chaque lien, ajoute une métadonnée `plan` = `club`, `pro` ou `organisateur` (et `engagement` = `12` pour les liens avec engagement), et règle « Après le paiement » sur `https://kitclub.fr/tableau-de-bord.html?paiement=1`.
-   Dans le texte du lien avec engagement, écris clairement : « Engagement de 12 mois, puis sans engagement au même prix ».
-   Dans le portail client Stripe, n’autorise que la résiliation « à la fin de la période ». Pendant un engagement, le webhook repousse automatiquement la résiliation à la fin des 12 mois (date enregistrée dans `subscriptions.engagement_end`).
-2. Colle les liens dans `config.js` (rubrique `stripe`).
-3. Déploie le webhook `supabase/functions/stripe-webhook` et déclare-le dans Stripe (Developers › Webhooks) avec les événements `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed` et `charge.refunded`.
-4. Dans Supabase › Edge Functions › Secrets, ajoute `STRIPE_SECRET_KEY` et `STRIPE_WEBHOOK_SECRET`. Ce sont des clés secrètes : tu les colles toi-même, sans jamais les envoyer à personne.
-5. Si une page charge un script Stripe, ajoute ses adresses à la balise `Content-Security-Policy` de toutes les pages.
+- **Webhook** `supabase/functions/stripe-webhook` : active les forfaits et remplit le journal des paiements (`billing_events`). Événements : `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`, `charge.refunded`.
+- **Chiffres en direct** `supabase/functions/stripe-stats` : lue par Pilotage (solde, virements, abonnements actifs, retards, litiges). Lecture seule, répond uniquement aux comptes de `site_owners`. Déploiement : Edge Functions › Deploy a new function › Via Editor, nom `stripe-stats`, coller le fichier, garder « Verify JWT » activé.
+- **Secrets** (Edge Functions › Secrets) : `STRIPE_SECRET_KEY` et `STRIPE_WEBHOOK_SECRET`. Tu les colles toi-même, sans jamais les envoyer à personne.
+- Liens de paiement dans `config.js`. Si une page charge un script Stripe, ajouter ses adresses à la `Content-Security-Policy` de toutes les pages.
 
 **Ne communique jamais** la clé `service_role` ni le mot de passe de la base : elles donnent accès à tout.

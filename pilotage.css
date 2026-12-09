@@ -146,3 +146,18 @@ body.pl { margin: 0; background: var(--pbg); color: #1d1d1f; font: 14px/1.45 var
 #pl-chart svg, .pl-kpi .sp svg, .pl-ring svg { stroke: none; }
 .pl svg text, #pl-chart svg rect { stroke: none; }
 .pl-ring svg circle:first-child { stroke: #eef0f4; }
+
+/* Stripe en direct */
+.pl-stripe { display: grid; gap: 12px; }
+.pl-stripe__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pl-stripe__grid div { padding: 12px; border-radius: 14px; background: #f6f7f9; }
+.pl-stripe__grid small { display: block; font-size: 12px; color: var(--pgrey); }
+.pl-stripe__grid b { display: block; margin-top: 2px; font-size: 19px; font-weight: 700; letter-spacing: -.02em; }
+.pl-stripe__grid span { display: block; margin-top: 2px; font-size: 11.5px; color: var(--pgrey); }
+.pl-stripe__grid .is-bad { background: #fdecea; }
+.pl-stripe__grid .is-bad b { color: #d92d20; }
+.pl-stripe__foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--pgrey); }
+.pl-stripe__foot a { color: #0071e3; font-weight: 500; text-decoration: none; }
+.pl-stripe__mode { display: inline-flex; align-items: center; gap: 6px; }
+.pl-stripe__mode i { width: 7px; height: 7px; border-radius: 50%; background: #1f8a4c; }
+.pl-stripe__mode.is-test i { background: #c98a00; }

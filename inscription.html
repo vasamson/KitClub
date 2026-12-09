@@ -15,8 +15,8 @@
   <meta name="theme-color" content="#ffffff">
   <meta name="description" content="Crée le compte de ton club sur KitClub : choisis ton forfait, renseigne ton club, et fais ton premier visuel.">
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
-  <link rel="stylesheet" href="styles.css?v=28">
-  <link rel="stylesheet" href="app.css?v=60">
+  <link rel="stylesheet" href="styles.css?v=29">
+  <link rel="stylesheet" href="app.css?v=61">
 </head>
 <body class="app-body ins3-body">
 
@@ -68,12 +68,18 @@
         </article>
         <article class="panel">
           <h2>Couleurs</h2>
-          <p class="panel__sub">Les couleurs du maillot.</p>
-          <div class="colors">
-            <label class="color"><input type="color" id="s-c1" value="#0071e3"><span>Principale</span><code id="s-c1-txt">#0071E3</code></label>
-            <label class="color"><input type="color" id="s-c2" value="#0f1b3d"><span>Secondaire</span><code id="s-c2-txt">#0F1B3D</code></label>
+          <p class="panel__sub">Les couleurs du maillot, en deux clics.</p>
+          <div class="cprev" id="ins-badge" aria-hidden="true">
+            <svg class="cprev__jersey" viewBox="0 0 120 112"><path class="cprev__sl" d="M38 8 14 20 2 50l20 9 8-15"/><path class="cprev__sl" d="M82 8l24 12 12 30-20 9-8-15"/><path class="cprev__body" d="M38 8c4 9 12 14 22 14s18-5 22-14l8 36v62c-18 5-42 5-60 0V44z"/><path class="cprev__band" d="M30 62h60v14H30z"/><path class="cprev__col" d="M45 8c3 6 8 9 15 9s12-3 15-9"/></svg>
+            <div class="cprev__card"><small>Victoire&nbsp;!</small><b id="ins-bname">Mon club</b><i></i></div>
           </div>
-          <div class="swatch-preview ins3-swatch" id="ins-badge"><span id="ins-bname">Mon club</span><i></i></div>
+          <div class="cpick__tabs" role="tablist" aria-label="Couleur à choisir">
+            <button type="button" role="tab" class="cpick__tab is-on" data-k="c1" aria-selected="true"><i></i><span><b>Principale</b><code id="s-c1-txt">#0071E3</code></span></button>
+            <button type="button" role="tab" class="cpick__tab" data-k="c2" aria-selected="false"><i></i><span><b>Secondaire</b><code id="s-c2-txt">#0F1B3D</code></span></button>
+          </div>
+          <div class="cpick__grid" id="cpick-grid" role="radiogroup" aria-label="Couleurs proposées">
+            <label class="cpick__more" title="Autre couleur"><input type="color" id="s-c1" value="#0071e3" aria-label="Autre couleur principale"><input type="color" id="s-c2" value="#0f1b3d" aria-label="Autre couleur secondaire" hidden><span>+</span></label>
+          </div>
         </article>
       </div>
       <div class="ins3-nav"><button class="pill pill--line" type="button" data-prev><svg aria-hidden="true"><use href="#i-chevl"/></svg>Retour</button><button class="pill" type="submit">Continuer<svg aria-hidden="true"><use href="#i-chev"/></svg></button></div>
@@ -156,7 +162,7 @@
 <script src="config.js?v=16"></script>
 <script src="cloud.js?v=11"></script>
 <script src="ux.js?v=1"></script>
-<script src="inscription.js?v=5"></script>
+<script src="inscription.js?v=6"></script>
 <script src="protect.js?v=2" defer></script>
 <script src="mesure.js?v=1" defer></script>
 </body>

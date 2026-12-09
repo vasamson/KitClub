@@ -27,6 +27,8 @@ Ouverture publique prévue le **1er janvier 2027**. **Stripe est prêt en produc
 - [ ] Vérifier sur ce premier paiement que la date d'échéance et les frais Stripe sont bien remplis.
 
 **À faire bientôt**
+- [ ] **Déployer la fonction `stripe-stats`** (Supabase › Edge Functions › Deploy a new function › Via Editor, nom `stripe-stats`, coller `supabase/functions/stripe-stats/index.ts`, « Verify JWT » activé). Elle affiche la carte « Stripe en direct » dans Pilotage.
+- [ ] **Passer Supabase en Pro (25 $/mois)** dès les premiers clubs payants : sauvegardes quotidiennes, pas de mise en pause, 100 Go pour les photos (voir le rapport du 9 décembre).
 - [ ] **ACRE** : vérifier sur urssaf.fr si on y a droit et faire la demande avant le **21 janvier 2027** environ.
 - [ ] Stripe › Paramètres › Factures : nom « Valentin Samson EI », SIRET, et la mention « TVA non applicable, article 293 B du CGI » en pied de facture.
 - [ ] Stripe › Portail client : résiliation **en fin de période** seulement.

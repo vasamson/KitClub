@@ -11,8 +11,8 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="theme-color" content="#f2f3f6">
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
-  <link rel="stylesheet" href="styles.css?v=28">
-  <link rel="stylesheet" href="pilotage.css?v=1">
+  <link rel="stylesheet" href="styles.css?v=29">
+  <link rel="stylesheet" href="pilotage.css?v=2">
 </head>
 <body class="pl is-loading">
 
@@ -58,6 +58,9 @@
           <div id="pl-chart"></div>
         </section>
         <div class="pl-col">
+          <section class="pl-panel"><div class="pl-ph"><div><h2>Stripe en direct</h2><p class="pl-sub" id="st-sub">Solde, virements, abonnements</p></div><span class="pl-src"><i></i>Stripe</span></div>
+            <div class="pl-stripe" id="stripe"><p class="pl-empty">Chargement…</p></div>
+          </section>
           <section class="pl-panel"><div class="pl-ph"><div><h2>À faire</h2><p class="pl-sub">Ce qui demande ta main</p></div></div><ul class="pl-todo" id="todo"></ul></section>
           <section class="pl-panel"><div class="pl-ph"><div><h2>État du site</h2><p class="pl-sub">Limites du forfait gratuit Supabase</p></div></div>
             <div class="pl-health" id="health"></div>
@@ -86,7 +89,7 @@
 <script src="vendor/supabase.js?v=2120"></script>
 <script src="config.js?v=16"></script>
 <script src="cloud.js?v=11"></script>
-<script src="pilotage.js?v=1"></script>
+<script src="pilotage.js?v=2"></script>
 <script src="protect.js?v=2"></script>
 </body>
 </html>

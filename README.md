@@ -23,7 +23,7 @@ Site statique (HTML, CSS, JavaScript sans framework) servi par GitHub Pages sur 
 - `app.css` : application (connexion, tableau de bord, éditeur).
 - `config.js` : réglages communs (liens de paiement Stripe, offres) et protection anti-iframe.
 - `cloud.js` : lien avec Supabase (comptes, club, photos, quotas).
-- `templates.js` : moteur des visuels et ses 15 modèles.
+- `templates.js` : moteur des visuels et ses modèles.
 - `photos.js` : photothèque du club.
 - `detourage.js` : détourage du coureur (MediaPipe, hébergé dans `vendor/mediapipe/`).
 - `protect.js` : bloque le clic droit et le glisser sur les images.

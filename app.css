@@ -1621,7 +1621,38 @@ a.seg__btn { display: grid; place-items: center; text-decoration: none; }
 .ins3-offers .sub__price { font-size: 42px; }
 .ins3-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
 .ins3-fields { display: grid; gap: 14px; margin-top: 18px; }
-.ins3-swatch { position: relative; margin-top: 14px; }
+/* Inscription : choix des couleurs (aperçu maillot + palette) */
+.cprev { --c1: #0071e3; --c2: #0f1b3d; display: grid; grid-template-columns: 112px 1fr; gap: 14px; align-items: center; margin-top: 16px; padding: 14px; border-radius: 20px;
+  background: radial-gradient(120% 140% at 0% 0%, #fff, var(--bg)); box-shadow: inset 0 0 0 1px var(--line); }
+.cprev__jersey { width: 112px; height: auto; filter: drop-shadow(0 10px 14px rgba(15, 27, 61, .18)); }
+.cprev__jersey path { stroke: rgba(0, 0, 0, .14); stroke-width: 1.2; stroke-linejoin: round; transition: fill .25s; }
+.cprev__body { fill: var(--c1); }
+.cprev__sl, .cprev__band { fill: var(--c2); }
+.cprev__col { fill: none; stroke: var(--c2) !important; stroke-width: 4 !important; stroke-linecap: round; }
+.cprev__card { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 108px; padding: 14px 16px; overflow: hidden; border-radius: 14px; color: #fff;
+  background: linear-gradient(150deg, var(--c1) 0%, var(--c1) 55%, var(--c2) 100%); box-shadow: 0 12px 24px -12px rgba(15, 27, 61, .5); transition: background .25s; }
+.cprev__card small { font-family: var(--display); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+.cprev__card b { font-family: var(--display); font-size: 22px; line-height: 1.1; font-weight: 700; letter-spacing: -.01em; overflow-wrap: anywhere; position: relative; z-index: 1; }
+.cprev__card i { position: absolute; right: -24px; top: 0; bottom: 0; width: 64px; transform: skewX(-18deg); background: var(--c2); box-shadow: -10px 0 0 rgba(255, 255, 255, .18); }
+.cprev.is-light .cprev__card { color: #111; }
+.cpick__tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 14px; padding: 4px; border-radius: 16px; background: var(--bg); }
+.cpick__tab { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 0; border-radius: 12px; background: none; text-align: left; font: inherit; color: var(--grey); cursor: pointer; transition: background var(--t), box-shadow var(--t), color var(--t); }
+.cpick__tab i { width: 26px; height: 26px; flex: none; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .14); }
+.cpick__tab span { display: grid; line-height: 1.2; }
+.cpick__tab b { font-size: 14px; font-weight: 600; }
+.cpick__tab code { font: 11px ui-monospace, Menlo, monospace; color: var(--grey-2); }
+.cpick__tab.is-on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 4px 12px -4px rgba(0, 0, 0, .12); }
+.cpick__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 10px; margin-top: 14px; }
+.cpick__sw, .cpick__more { position: relative; aspect-ratio: 1; width: 100%; max-width: 40px; justify-self: center; padding: 0; border: 0; border-radius: 50%; background: var(--sw); cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); transition: transform .15s, box-shadow .15s; }
+.cpick__sw:hover, .cpick__more:hover { transform: scale(1.1); }
+.cpick__sw.is-on, .cpick__more.is-on { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12), 0 0 0 3px #fff, 0 0 0 5px var(--blue); }
+.cpick__sw.is-on::after { content: ""; position: absolute; left: 50%; top: 46%; width: 8px; height: 14px; border: solid #fff; border-width: 0 3px 3px 0; transform: translate(-50%, -50%) rotate(45deg); }
+.cpick__sw.is-light.is-on::after { border-color: #111; }
+.cpick__more { display: grid; place-items: center; overflow: hidden; background: conic-gradient(#ff4d4d, #ffd60a, #2ecc71, #4cc9f0, #1d3fd1, #b14cf0, #ff4d4d); }
+.cpick__more.is-on { background: var(--sw); }
+.cpick__more span { width: 62%; height: 62%; display: grid; place-items: center; border-radius: 50%; background: #fff; font-size: 16px; font-weight: 700; line-height: 1; color: var(--ink); pointer-events: none; }
+.cpick__more input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .ins3-narrow { max-width: 560px; }
 .ins3-terms { margin-top: 16px; }
 .ins3-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 20px; }

@@ -6,7 +6,7 @@ const NS = 'http://www.w3.org/2000/svg';
 const svgEl = (t, a, p) => { const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); if (p) p.append(n); return n; };
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const N = (n) => Math.round(n).toLocaleString('fr-FR');
-const EUR = (c) => `${(c / 100).toLocaleString('fr-FR', { maximumFractionDigits: Math.abs(c) < 10000 && c % 100 ? 2 : 0 })} €`;
+const EUR = (c) => { const d = Math.abs(c) < 10000 && c % 100 ? 2 : 0; return `${(c / 100).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d })} €`; };
 const PLAN = { club: 'Club', pro: 'Club Pro', organisateur: 'Organisateur', '?': 'Autre' };
 const PLAN_C = { club: '#0071e3', organisateur: '#d9480f', pro: '#5f3dc4', '?': '#86868b' };
 const SRC = { google: ['Google et moteurs', '#0071e3'], instagram: ['Instagram', '#d6336c'], facebook: ['Facebook', '#5f3dc4'], direct: ['Lien direct', '#0e7490'], mail: ['E-mails', '#c98a00'], autre: ['Autres sites', '#86868b'] };
@@ -80,6 +80,7 @@ let days = Number(localStorage.getItem('kc-pl-days')) || 30;
 let metric = 0;
 let data = null;
 let me = null;
+let st = null; // chiffres Stripe en direct (fonction stripe-stats)
 const goal = () => Number(localStorage.getItem('kc-pl-goal')) || 150000; // en centimes
 
 function gate(title, text, link) {
@@ -180,6 +181,7 @@ $('#goal').addEventListener('click', () => {
 /* ---------- À faire, état du site ---------- */
 function paintTodo() {
   const t = data.todo; const items = [];
+  if (st?.disputes > 0) items.push(['flag', '#d92d20', `${st.disputes} litige${st.disputes > 1 ? 's' : ''} ouvert${st.disputes > 1 ? 's' : ''}`, 'Réponds dans Stripe avant la date limite, sinon le paiement est perdu.', 'https://dashboard.stripe.com/disputes', 'Voir']);
   t.failed.forEach((f) => items.push(['x', '#d92d20', `Paiement refusé · ${f.name || 'club inconnu'}`, `${EUR(f.cents)} · ${ago(f.at)}. Stripe réessaie tout seul.`, 'https://dashboard.stripe.com/payments?status[0]=failed', 'Voir']));
   t.engagements.forEach((e) => items.push(['flag', '#0071e3', `Fin d’engagement · ${e.name}`, `le ${new Date(e.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`, null, '']));
   t.to_convert.forEach((c) => items.push(['user', '#a23fd1', `${c.name} a fini ses visuels offerts`, `${c.n} visuels en Découverte, inscrit ${ago(c.at)}`, null, '']));
@@ -251,6 +253,35 @@ function paintLists() {
       : '<tr><td colspan="4" class="pl-sub">Aucun paiement sur la période. Les paiements apparaîtront ici dès que Stripe sera branché.</td></tr>'}`;
 }
 
+/* ---------- Stripe en direct (fonction serveur stripe-stats, lecture seule) ---------- */
+async function loadStripe() {
+  const { data: r, error } = await KC.sb.functions.invoke('stripe-stats', { body: {} });
+  if (error) {
+    const code = error.context?.status;
+    st = { error: code === 404 ? 'La fonction stripe-stats n’est pas encore déployée dans Supabase.' : code === 403 ? 'Accès réservé au patron.' : 'Stripe ne répond pas pour le moment.' };
+  } else st = r;
+  paintStripe();
+  if (data) paintTodo();
+}
+function paintStripe() {
+  const box = $('#stripe');
+  if (!st) return;
+  if (st.error) { box.innerHTML = `<p class="pl-empty">${esc(st.error)}</p>`; return; }
+  const dt = (s) => new Date(s * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+  const b = st.balance; const np = st.next_payout; const lp = st.last_payout; const sb = st.subs; const c = st.charges_30d;
+  const tile = (label, value, sub, bad) => `<div${bad ? ' class="is-bad"' : ''}><small>${label}</small><b>${value}</b>${sub ? `<span>${sub}</span>` : ''}</div>`;
+  box.innerHTML = `<div class="pl-stripe__grid">
+      ${tile('Disponible', b ? EUR(b.available) : '—', 'prêt à être viré')}
+      ${tile('En attente', b ? EUR(b.pending) : '—', 'arrive sous quelques jours')}
+      ${tile('Prochain virement', np ? EUR(np.amount) : '—', np ? `le ${dt(np.arrival)}${np.status === 'in_transit' ? ' · en route' : ''}` : lp ? `dernier : ${EUR(lp.amount)} le ${dt(lp.arrival)}` : 'chaque lundi')}
+      ${tile('Abonnements actifs', sb ? N(sb.active) : '—', sb ? (sb.ending ? `dont ${sb.ending} s’arrête${sb.ending > 1 ? 'nt' : ''} en fin de période` : data ? `${N(data.kpi.paying)} club${data.kpi.paying > 1 ? 's' : ''} payant${data.kpi.paying > 1 ? 's' : ''} côté KitClub` : '') : '')}
+      ${tile('Paiements en retard', sb && sb.past_due != null ? N(sb.past_due) : '—', 'Stripe relance tout seul', sb?.past_due > 0)}
+      ${tile('Litiges ouverts', st.disputes != null ? N(st.disputes) : '—', st.disputes ? 'à traiter dans Stripe' : 'aucune contestation', st.disputes > 0)}
+    </div>
+    ${c ? `<p class="pl-sub">30 derniers jours : ${N(c.n)} paiement${c.n > 1 ? 's' : ''}, ${EUR(c.gross)} brut${c.refunded ? `, ${EUR(c.refunded)} remboursé${c.refunded > 100 ? 's' : ''}` : ''}${c.failed ? `, ${N(c.failed)} refusé${c.failed > 1 ? 's' : ''}` : ''}.</p>` : ''}
+    <div class="pl-stripe__foot"><span class="pl-stripe__mode${st.live ? '' : ' is-test'}"><i></i>${st.live ? 'Production' : 'Mode test'} · ${ago(st.at)}</span><a href="https://dashboard.stripe.com/${st.live ? '' : 'test/'}dashboard" target="_blank" rel="noopener">Ouvrir Stripe ›</a></div>`;
+}
+
 function paint() { paintHero(); paintKpis(); paintChart(); paintTodo(); paintHealth(); paintFeed(); paintFunnel(); paintLists(); }
 
 /* ---------- Période, rafraîchissement, navigation ---------- */
@@ -264,6 +295,7 @@ document.querySelectorAll('[data-days]').forEach((b) => {
 });
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (data) { paintKpis(); paintChart(); } }, 150); });
 setInterval(() => { if (data && document.visibilityState === 'visible') load(); }, 60000);
+setInterval(() => { if (data && document.visibilityState === 'visible') loadStripe(); }, 300000);
 const links = [...document.querySelectorAll('.pl-rail a[href^="#"]')];
 links.forEach((a) => a.addEventListener('click', () => { links.forEach((x) => x.classList.toggle('on', x === a)); }));
 
@@ -272,4 +304,5 @@ links.forEach((a) => a.addEventListener('click', () => { links.forEach((x) => x.
   me = await KC.session();
   if (!me) return gate('Connecte-toi', 'Cette page est réservée au patron de KitClub.', true);
   load();
+  loadStripe();
 })();
