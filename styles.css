@@ -52,7 +52,7 @@
 
 /* ---------- Réinitialisation ---------- */
 * { box-sizing: border-box; }
-html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
+html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; scroll-padding-top: 84px; -webkit-text-size-adjust: 100%; }
 body { margin: 0; font-family: var(--font); font-size: 17px; line-height: 1.47; color: var(--ink); background: var(--white); letter-spacing: -.022em; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 h1, h2, h3, h4, p, ul, ol, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
@@ -133,7 +133,8 @@ table, .plan__price, .sub__price, .usage__big, .stat-line b { font-variant-numer
   background: url("logos/01-logo/empile/svg/kitclub-empile-degrade.svg") left center / contain no-repeat; }
 
 /* ---------- Barre de navigation : pleine largeur, translucide ---------- */
-.gnav { position: sticky; top: 0; z-index: 30; width: 100%; height: 52px;
+:root { --nav-h: 64px; }
+.gnav { position: sticky; top: 0; z-index: 30; width: 100%; height: var(--nav-h);
   background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); transition: box-shadow .3s; }
 .gnav.is-scrolled { box-shadow: 0 1px 0 rgba(0, 0, 0, .08); }
 .gnav__row { width: min(1024px, 100% - 44px); height: 100%; margin-inline: auto; display: flex; align-items: center; gap: 8px; }
@@ -164,10 +165,11 @@ table, .plan__price, .sub__price, .usage__big, .stat-line b { font-variant-numer
   .grid3 { grid-template-columns: 1fr; }
 }
 @media (max-width: 860px) {
-  .gnav { height: 48px; }
+  :root { --nav-h: 56px; }
+  .gnav__brand::before { width: 66px; height: 38px; }
   .gnav__burger { display: block; }
   .gnav__right .pill--sm { display: none; }
-  .gnav__links { position: fixed; top: 48px; left: 0; right: 0; height: calc(100vh - 48px); flex-direction: column; gap: 0; margin: 0; padding: 16px 40px;
+  .gnav__links { position: fixed; top: var(--nav-h); left: 0; right: 0; height: calc(100vh - var(--nav-h)); flex-direction: column; gap: 0; margin: 0; padding: 16px 40px;
     background: #fbfbfd;
     opacity: 0; visibility: hidden; transform: translateY(-8px); transition: opacity .3s var(--ease), transform .3s var(--ease), visibility .3s; }
   .gnav__links a { padding: 10px 0; font-size: 28px; font-weight: 600; letter-spacing: -.02em; color: var(--ink); }

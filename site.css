@@ -9,7 +9,7 @@ section { padding: 140px 0; }
 .light { background: var(--bg); }
 
 /* ---------- Haut de page ---------- */
-.hero { position: relative; overflow: hidden; overflow: clip; margin-top: -52px; padding: 148px 24px 0; text-align: center; background: var(--white); }
+.hero { position: relative; overflow: hidden; overflow: clip; margin-top: calc(-1 * var(--nav-h, 52px)); padding: 148px 24px 0; text-align: center; background: var(--white); }
 .hero__inner { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; }
 .hero__inner > * { animation: heroIn 1.1s var(--ease) both; }
 .hero__inner > :nth-child(2) { animation-delay: .08s; }
@@ -226,7 +226,7 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline { te
 }
 @media (max-width: 860px) {
   section, .story { padding: 100px 0; }
-  .hero { margin-top: -48px; padding: 112px 16px 0; }
+  .hero { margin-top: calc(-1 * var(--nav-h, 48px)); padding: 112px 16px 0; }
   .hero__cta { flex-direction: column; width: 100%; max-width: 360px; }
   .hero__cta .pill { width: 100%; }
   .fan { --w: 260px; height: 420px; margin-top: 24px; }
