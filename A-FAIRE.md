@@ -22,6 +22,16 @@ Ouverture publique prévue le **1er janvier 2027**. **Stripe est prêt en produc
   - **7 liens réels en ligne dans `config.js`** (les pages d'inscription restent cachées et en noindex jusqu'au 1er janvier) ;
   - URL des conditions et de la confidentialité dans les infos publiques, case « J'accepte les conditions » activée sur les 7 liens.
 
+**🔴 Logo (9 décembre)**
+- [ ] Le « Kit » du logo du graphiste reprend les tracés du logo de Kit.com : il prépare une **V2 originale**. À sa réception : vérification par Claude, puis remplacement partout (site, icônes, mails, charte, Instagram, vidéo).
+- [ ] Demander au graphiste les fichiers sources et une **cession de droits d'auteur écrite**.
+- [ ] **Ne pas déposer l'INPI avec l'ancien logo.**
+
+**Pépite Bretagne (statut étudiant-entrepreneur)**
+- [ ] Envoyer le mail à contact@pepitebretagne.fr pour connaître la date du prochain comité.
+- [ ] Candidater sur la plateforme nationale SNEE en choisissant Pépite Bretagne : présentation du projet, motivation, CV (Claude peut préparer la présentation).
+- [ ] Une fois le statut obtenu : regarder le Prix Pépite (l'édition 2026 fermait le 12 juin) et le D2E.
+
 **À surveiller**
 - [ ] **Premier vrai paiement** : Stripe › Webhooks › KitClub Supabase › Événements envoyés → chaque ligne doit être **200 OK**. Si erreur : capture à Claude (Stripe réessaie pendant 3 jours).
 - [ ] Vérifier sur ce premier paiement que la date d'échéance et les frais Stripe sont bien remplis.
