@@ -308,6 +308,12 @@ const KC = (() => {
     }
     return data.url;
   }
+  // Factures et reçus du club (lecture seule, via la même fonction serveur)
+  async function billingInvoices() {
+    const { data, error } = await sb.functions.invoke('stripe-portal', { body: { action: 'invoices' } });
+    if (error || !data || !Array.isArray(data.invoices)) throw new Error('invoices');
+    return data.invoices;
+  }
   async function setMyName(name) { fail((await sb.rpc('set_my_name', { p_first_name: name })).error); }
   // Nouvelle adresse : Supabase envoie un lien de confirmation, le changement se fait au clic
   async function changeEmail(email) { fail((await sb.auth.updateUser({ email }, { emailRedirectTo: base() + 'tableau-de-bord.html#compte' })).error); }
@@ -320,7 +326,7 @@ const KC = (() => {
     sb, base, session, load, saveKit, saveStyle, setLogo, clearLogo, saveVisual, deleteVisual,
     team, invite, cancelInvite, removeMember, redeem, photoThumb, setRiderPhoto,
     addPhoto, listPhotos, photoUrl, thumbUrl, removePhoto, signOut, deleteAccount,
-    billingPortal, setMyName, changeEmail, changePassword,
+    billingPortal, billingInvoices, setMyName, changeEmail, changePassword,
     get clubId() { return clubId; },
   };
 })();

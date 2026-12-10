@@ -63,6 +63,7 @@ function go(name) {
   if (name === 'calendrier') paintCal();
   if (name === 'palmares') paintPalmares();
   if (name === 'kit') paintKitLive();
+  if (name === 'compte') paintInvoices();
   document.title = `${document.getElementById('v-' + name).dataset.title} — KitClub`;
   if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
   window.scrollTo({ top: 0 });
@@ -632,6 +633,41 @@ function paintAccount() {
   $('#acc-billing-sub').textContent = isFree() ? 'Forfait Découverte : rien à payer.' : '';
   $('#acc-billing-act').replaceChildren(...(isFree() && !data.hasBilling ? [] : billingBlock(engaged)));
 }
+// Mes factures : chargées à l'ouverture de Mon compte, une fois par visite
+let invLoaded = false;
+async function paintInvoices() {
+  const box = $('#acc-inv');
+  const list = $('#acc-inv-list');
+  if (data.role !== 'admin' || !data.hasBilling) { box.hidden = true; return; }
+  if (invLoaded) return;
+  invLoaded = true;
+  box.hidden = false;
+  const note = (t) => { const li = document.createElement('li'); li.className = 'inv__empty'; li.textContent = t; list.replaceChildren(li); };
+  note('Chargement des factures…');
+  let rows;
+  try { rows = await KC.billingInvoices(); }
+  catch (err) { console.error(err); invLoaded = false; note('Les factures ne se chargent pas pour le moment. Réessaie dans un instant.'); return; }
+  if (!rows.length) { note('Aucune facture pour l’instant.'); return; }
+  const STATUS = { paid: ['Payée', 'ok'], refunded: ['Remboursée', 'back'], due: ['À payer', 'due'] };
+  const link = (href, text) => { const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.className = 'inv__dl'; a.textContent = text; return a; };
+  list.replaceChildren(...rows.map((r) => {
+    const li = document.createElement('li');
+    const who = document.createElement('div'); who.className = 'inv__who';
+    const b = document.createElement('b'); b.textContent = new Date(r.at * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+    const sm = document.createElement('small'); sm.textContent = r.number ? `${r.label} · n° ${r.number}` : r.label;
+    who.append(b, sm);
+    const amt = document.createElement('span'); amt.className = 'inv__amt';
+    amt.textContent = (r.cents / 100).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
+    const [st, cls] = STATUS[r.status] || STATUS.paid;
+    const tag = document.createElement('span'); tag.className = `inv__st inv__st--${cls}`; tag.textContent = st;
+    const dl = document.createElement('div'); dl.className = 'inv__links';
+    if (r.pdf) dl.append(link(r.pdf, 'Facture'));
+    if (r.receipt) dl.append(link(r.receipt, 'Reçu'));
+    li.append(who, amt, tag, dl);
+    return li;
+  }));
+}
+
 // Le bouton Enregistrer ne s'active que si quelque chose a changé
 const accChanges = () => ({
   name: $('#acc-name').value.trim() !== (data.name || '') ? $('#acc-name').value.trim() : null,

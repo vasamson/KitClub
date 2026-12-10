@@ -32,9 +32,10 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 - [x] Portail client configuré (10 décembre) : résiliation en fin de période, pas de changement d'offre ni de pause. Ouvert depuis KitClub par la fonction `stripe-portal`.
 - [x] Page **Mon compte** en ligne (prénom, e-mail, mot de passe, suppression) et bouton « Gérer mon paiement et mes factures ». Prénom et mot de passe testés le 10 décembre.
 - [ ] Tester le changement d'adresse e-mail dans Mon compte.
+- [x] Factures : mémo « Facture réglée par carte bancaire à la commande… » et lien « Payer en ligne » désactivé (10 décembre). Le PDF d'une facture reste figé à « à régler » : la preuve de paiement est le **reçu**, disponible dans le portail.
 - [x] **Test de paiement réel** fait le 10 décembre : paiement de 59 €, forfait activé, portail, résiliation en fin de période, annulation, remboursement, suppression du compte. Base propre (aucun membre ni fichier orphelin).
 - [ ] Tester l'engagement 12 mois : résilier pendant l'engagement, la fin doit tomber à la date d'engagement.
-- [ ] Supabase › Authentication › URL Configuration › Redirect URLs : ajouter `https://kitclub.fr/**` (pour la page verifie.html du lien de confirmation).
+- [x] Redirect URLs Supabase : `https://kitclub.fr/**` déjà présent (vérifié le 10 décembre).
 - [ ] Ménage : le produit Club a des prix 49 € et 490 € en double. **Ne rien archiver** sans vérifier quel prix sert à quel lien.
 
 **Supabase et site**

@@ -1,8 +1,9 @@
-// KitClub : ouverture du portail client Stripe (Supabase Edge Function)
+// KitClub : portail client Stripe et liste des factures (Supabase Edge Function)
 //
 // tableau-de-bord.html appelle cette fonction avec la session du club. Elle vérifie que le compte
-// est administrateur du club, retrouve son client Stripe, puis crée une session du portail :
-// carte ou prélèvement, factures, adresse de facturation, résiliation.
+// est administrateur du club et retrouve son client Stripe, puis :
+//   { action: 'invoices' } → liste des factures et reçus (lecture seule), affichée dans Mon compte ;
+//   sinon                  → session du portail : carte ou prélèvement, adresse, résiliation.
 // KitClub ne voit jamais les coordonnées bancaires : tout se passe chez Stripe.
 //
 // Secrets utilisés (déjà en place pour le webhook) : STRIPE_SECRET_KEY.
@@ -48,7 +49,51 @@ Deno.serve(async (req) => {
   if (!customer) return json(req, { error: 'no_customer' }, 404);
   if (!KEY) return json(req, { error: 'no_key' }, 500);
 
-  // 4. Session du portail, valable quelques minutes et pour ce seul client
+  let action = '';
+  try { action = String((await req.json())?.action ?? ''); } catch { /* corps vide : portail */ }
+
+  // 4a. Factures et paiements du club (lecture seule)
+  if (action === 'invoices') {
+    try {
+      const [invoices, charges] = await Promise.all([
+        stripe.invoices.list({ customer, limit: 24, expand: ['data.charge'] }),
+        stripe.charges.list({ customer, limit: 24 }),
+      ]);
+      const rows = invoices.data
+        .filter((i) => i.status !== 'draft' && i.status !== 'void')
+        .map((i) => {
+          const ch = (i as unknown as { charge?: Stripe.Charge | string | null }).charge;
+          const charge = ch && typeof ch === 'object' ? ch : null;
+          return {
+            at: i.status_transitions?.paid_at ?? i.created,
+            label: 'Abonnement KitClub',
+            number: i.number,
+            cents: i.amount_paid || i.total,
+            status: charge?.refunded ? 'refunded' : i.status === 'paid' ? 'paid' : 'due',
+            pdf: i.invoice_pdf ?? null,
+            receipt: charge?.receipt_url ?? null,
+          };
+        });
+      // Paiements sans facture (forfait Organisateur, paiement unique) : reçu seul
+      const billed = new Set(invoices.data.map((i) => {
+        const ch = (i as unknown as { charge?: Stripe.Charge | string | null }).charge;
+        return typeof ch === 'string' ? ch : ch?.id;
+      }));
+      charges.data
+        .filter((c) => c.status === 'succeeded' && !billed.has(c.id) && !(c as unknown as { invoice?: unknown }).invoice)
+        .forEach((c) => rows.push({
+          at: c.created, label: 'Paiement KitClub', number: null, cents: c.amount,
+          status: c.refunded ? 'refunded' : 'paid', pdf: null, receipt: c.receipt_url ?? null,
+        }));
+      rows.sort((a, b) => b.at - a.at);
+      return json(req, { invoices: rows });
+    } catch (e) {
+      console.error((e as Error).message);
+      return json(req, { error: 'stripe' }, 502);
+    }
+  }
+
+  // 4b. Session du portail, valable quelques minutes et pour ce seul client
   try {
     const session = await stripe.billingPortal.sessions.create({ customer, return_url: RETURN_URL, locale: 'fr' });
     return json(req, { url: session.url });

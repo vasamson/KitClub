@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="fonts/titres.css?v=1">
   <link rel="stylesheet" href="styles.css?v=30">
-  <link rel="stylesheet" href="app.css?v=65">
+  <link rel="stylesheet" href="app.css?v=66">
 </head>
 <body class="app-body is-booting">
 
@@ -449,6 +449,10 @@
           <h2>Paiement et factures</h2>
           <p class="panel__sub" id="acc-billing-sub"></p>
           <div id="acc-billing-act"></div>
+          <div class="inv" id="acc-inv" hidden>
+            <h3 class="inv__title">Mes factures</h3>
+            <ul class="inv__list" id="acc-inv-list" aria-live="polite"></ul>
+          </div>
         </article>
         <div class="acc__danger">
           <div><b>Supprimer le compte</b><span>Efface définitivement tes données. Si tu es l’administrateur, tout le club est supprimé : kit, effectif, visuels et photos.</span></div>
@@ -634,12 +638,12 @@
 
 <script src="vendor/supabase.js?v=2120"></script>
 <script src="config.js?v=16"></script>
-<script src="cloud.js?v=14"></script>
+<script src="cloud.js?v=15"></script>
 <script src="photos.js?v=11"></script>
 <script src="templates.js?v=25"></script>
 <script src="campagnes.js?v=2"></script>
 <script src="ux.js?v=1"></script>
-<script src="app.js?v=43"></script>
+<script src="app.js?v=44"></script>
 <script src="protect.js?v=2" defer></script>
 </body>
 </html>
