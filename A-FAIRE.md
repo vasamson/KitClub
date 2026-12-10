@@ -50,8 +50,6 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 - [x] Lancé le 10 décembre : `supabase/maj-2026-12-10-jury2.sql` (auteur des visuels verrouillé, nom de coureur obligatoire, rejoindre un club quand on a déjà un compte Découverte).
 - [ ] Tester : un compte Découverte invité par un autre club voit le bandeau « … t'invite » et peut le rejoindre.
 - [ ] Tester une invitation de bout en bout : Équipe › inviter une 2e adresse › « Envoyer l'invitation » › page Rejoindre › connexion › arrivée dans le club.
-- [ ] **Mode Organisateur** (tribunal du 10/12) : import des engagés, un visuel par catégorie, export post + story + Facebook d'un coup. Aujourd'hui le forfait n'a rien de plus que Club.
-- [ ] Refaire la page de création de visuels et les exemples (photos nettes, détourage visible, mises en page variées, plus de maillots pros).
 - [ ] Club Pro : fonctions retirées de l'offre (vidéos, publication directe) à remettre quand elles existeront.
 - [ ] Relancer le tribunal (consignes dans `communication/tribunal/brief.md`) une fois tout corrigé. Notes du 10/12 : 68/100 le matin, 72/100 au 2e passage (reste : visuels d'exemple, mode Organisateur, visage sur l'accueil).
 - [ ] Recoller les 4 modèles de mails (nouveau logo) dans Supabase › Authentication › Emails.
@@ -59,6 +57,22 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 - [ ] Décider si le bleu du site passe au bleu du nouveau logo (#2443CB).
 - [ ] Créer soi-même 2 ou 3 visuels de A à Z avec un vrai résultat du club, pour voir ce qui coince à l'usage.
 - [ ] **Captcha anti-robots (Cloudflare Turnstile)** sur la liste d'attente et l'inscription. Ajouter son domaine à la CSP de **toutes** les pages.
+
+**Retours du jury (10 décembre) encore à faire**
+Gros chantiers (déjà notés plus haut : visuels d'exemple, mode Organisateur) :
+- [ ] **Visuels d'exemple** (Léa, Nathalie, Mathis) : vraies photos de club amateur nettes et autorisées, plus de maillots pros, au moins un exemple détouré avec le texte derrière le coureur, un carrousel en vitrine, mises en page variées. Corriger le vide entre le chiffre et « VICTOIRES » sur `bilan-saison-club.jpg`, et l'incohérence « Open 2 » avec des coureurs Élite et Junior.
+- [ ] **Mode Organisateur** (Julien, 64/100, n'achète pas) : import d'un fichier CSV ou d'un classement complet, un visuel de résultats par catégorie (top 10, toutes équipes), liste des engagés importable en volume (200 coureurs) sans passer par l'effectif, affiche avec horaires, parcours et QR d'inscription, format carré et affiche à imprimer (A4/A3). En attendant, la page d'accueil et le guide affiche promettent « résultats par catégorie » et « liste des engagés » : à nuancer ou à livrer avant le 1er janvier.
+- [ ] **« Je suis Valentin »** (Gérard) : un visage, un nom, une ville et deux lignes « qui je suis » sur l'accueil, à côté du téléphone. Mis de côté pour le moment.
+
+Plus petits :
+- [ ] Proposer une légende et des hashtags avec chaque visuel (Léa).
+- [ ] Moins de jargon pour les non-initiés : « post », « story », « top 10 », « Séries », « Pilotage » (Gérard). Il trouve aussi le menu du tableau de bord trop chargé.
+- [ ] Club Pro : chiffrer l'« aide prioritaire » (par exemple réponse sous 24 h), sinon difficile à défendre en AG (Nathalie, marché).
+- [ ] Rappeler l'accord des parents au moment d'ajouter un coureur mineur ou sa photo, pas seulement dans la page confidentialité (Nathalie).
+- [ ] Tableau de bord hors connexion : réessayer l'enregistrement de l'effectif et prévenir avant de quitter la page (Mathis).
+- [ ] Ne plus mettre l'adresse e-mail en clair dans le lien d'invitation `rejoindre.html?email=…` (Mathis).
+- [ ] Accessibilité et poids (Sofia) : textes alternatifs des guides plus descriptifs, `templates.js` chargé en différé sur l'accueil, images en WebP.
+- [ ] Plus tard (marché) : planification ou publication directe sur Instagram et Facebook, visuels animés pour les Reels, récupération automatique des résultats depuis les sites de classement.
 
 **Sécurité des comptes (à faire soi-même)**
 - [ ] Double authentification sur GitHub, Supabase et Ionos.
