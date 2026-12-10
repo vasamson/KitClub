@@ -46,7 +46,7 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 - [x] Stripe › Paramètres › Billing › E-mails clients : activer les mails « paiement échoué », « carte bientôt expirée » et le **rappel avant renouvellement** des abonnements annuels et engagés (obligatoire : les associations sont protégées comme les particuliers pour la reconduction).
 
 **Supabase et site**
-- [ ] Lancer `supabase/maj-2026-12-10-equipe.sql` dans Supabase › SQL Editor (rôle admin transmissible, un bénévole ne supprime que ses visuels).
+- [x] Lancé le 10 décembre : `supabase/maj-2026-12-10-equipe.sql` dans Supabase › SQL Editor (rôle admin transmissible, un bénévole ne supprime que ses visuels).
 - [ ] Tester une invitation de bout en bout : Équipe › inviter une 2e adresse › « Envoyer l'invitation » › page Rejoindre › connexion › arrivée dans le club.
 - [ ] **Mode Organisateur** (tribunal du 10/12) : import des engagés, un visuel par catégorie, export post + story + Facebook d'un coup. Aujourd'hui le forfait n'a rien de plus que Club.
 - [ ] Refaire la page de création de visuels et les exemples (photos nettes, détourage visible, mises en page variées, plus de maillots pros).
