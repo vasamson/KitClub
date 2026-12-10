@@ -894,3 +894,9 @@ begin
 end $$;
 revoke all on function public.delete_account() from public, anon;
 grant execute on function public.delete_account() to authenticated;
+
+-- Club Pro : 10 utilisateurs (10 décembre 2026)
+create or replace function public.seat_limit(p_plan text)
+returns integer language sql immutable set search_path = public as $$
+  select case p_plan when 'decouverte' then 1 when 'pro' then 10 when 'admin' then 1000 else 3 end;
+$$;

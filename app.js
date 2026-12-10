@@ -551,7 +551,7 @@ $('#sponsor-form').addEventListener('submit', (e) => {
 });
 
 /* ---------- Équipe ---------- */
-const SEATS = { decouverte: 1, admin: 1000 };
+const SEATS = { decouverte: 1, pro: 10, admin: 1000 };
 const seats = () => SEATS[data.plan] || 3;
 const inviteMsg = (text, kind) => { const m = $('#invite-msg'); m.className = `form-note${kind ? ` is-${kind}` : ''}`; m.textContent = text; };
 let teamCount = 1;
@@ -562,7 +562,7 @@ async function paintTeam() {
   teamCount = t.members.length + t.invites.length;
   memberCount = t.members.length;
   $('#team-n').textContent = `${teamCount}/${seats() >= 1000 ? '∞' : seats()}`;
-  $('#team-sub').textContent = data.plan === 'decouverte' ? 'Le forfait Découverte inclut 1 utilisateur. Le forfait Club en inclut 3.' : seats() >= 1000 ? 'Utilisateurs illimités.' : `Ton forfait inclut ${seats()} utilisateurs.`;
+  $('#team-sub').textContent = data.plan === 'decouverte' ? 'Le forfait Découverte inclut 1 utilisateur. Le forfait Club en inclut 3.' : seats() >= 1000 ? 'Utilisateurs illimités.' : `Ton forfait inclut ${seats()} utilisateurs${data.plan === 'club' ? ' (10 avec Club Pro)' : ''}.`;
   const ul = $('#members');
   ul.innerHTML = '';
   const isAdmin = data.role === 'admin';
@@ -632,7 +632,7 @@ $('#invite-form').addEventListener('submit', async (e) => {
   const email = input.value.trim();
   if (data.role !== 'admin') { inviteMsg('Seul l’administrateur du club peut inviter des bénévoles.', 'error'); return; }
   if (teamCount >= seats()) {
-    inviteMsg(data.plan === 'decouverte' ? 'Le forfait Découverte inclut 1 utilisateur. Passe au forfait Club pour inviter 2 bénévoles.' : `Ton forfait inclut ${seats()} utilisateurs : retire quelqu’un pour en inviter un autre.`, 'error');
+    inviteMsg(data.plan === 'decouverte' ? 'Le forfait Découverte inclut 1 utilisateur. Passe au forfait Club pour inviter 2 bénévoles.' : `Ton forfait inclut ${seats()} utilisateurs : retire quelqu’un pour en inviter un autre${data.plan === 'club' ? ', ou passe au Club Pro (10 utilisateurs)' : ''}.`, 'error');
     return;
   }
   if (!UX.checkAll(e.target)) return;
