@@ -1155,6 +1155,10 @@ html.has-layer { overflow: hidden; }
 .cur__bar { height: 8px; border-radius: 999px; background: #e3e4e8; overflow: hidden; }
 .cur__bar i { display: block; height: 100%; border-radius: inherit; background: var(--blue); }
 .cur__side .pill { width: 100%; margin-top: 4px; }
+.cur__manage { display: contents; }
+.cur__manage .form-note:empty, #acc-billing-act .form-note:empty { display: none; }
+#acc-billing-act { display: grid; gap: 10px; justify-items: start; margin-top: 12px; }
+#acc-billing-act .cur__hint { margin: 0; }
 
 .offers__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin: 44px 0 18px; }
 .offers__head[hidden] { display: none; }

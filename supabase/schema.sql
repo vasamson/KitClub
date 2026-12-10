@@ -283,6 +283,18 @@ grant execute on function public.create_club(text, text)   to authenticated;
 grant execute on function public.redeem_code(uuid, text)   to authenticated;
 grant execute on function public.accept_invite(uuid, text) to authenticated;
 
+-- ---------- Mon compte : changer son prénom ----------
+-- Pas de droit UPDATE sur club_members (sinon un bénévole pourrait se passer administrateur) :
+-- cette fonction ne touche qu'au prénom de la personne connectée.
+create or replace function public.set_my_name(p_first_name text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'Connexion requise'; end if;
+  update club_members set first_name = nullif(left(trim(p_first_name), 60), '') where user_id = auth.uid();
+end $$;
+revoke all on function public.set_my_name(text) from public, anon;
+grant execute on function public.set_my_name(text) to authenticated;
+
 -- ---------- Suppression du compte (droit à l'effacement, RGPD) ----------
 -- L'administrateur supprime tout son club (les données suivent en cascade) ; un bénévole supprime seulement son compte.
 -- Les fichiers du stockage sont effacés par l'appli juste avant (voir cloud.js › deleteAccount).

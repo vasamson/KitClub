@@ -84,7 +84,7 @@ const KC = (() => {
     clubId = me.club_id;
     const [club, sub, riders, visuals] = await Promise.all([
       sb.from('clubs').select('*').eq('id', clubId).single(),
-      sb.from('subscriptions').select('plan, engagement_end, current_period_end').eq('club_id', clubId).single(),
+      sb.from('subscriptions').select('plan, source, stripe_customer_id, engagement_end, current_period_end').eq('club_id', clubId).single(),
       sb.from('riders').select('id, first_name, last_name, category, photo_id').eq('club_id', clubId).order('last_name'),
       sb.from('visuals').select('id, content, created_at, updated_at').eq('club_id', clubId).order('updated_at', { ascending: false }),
     ]);
@@ -107,6 +107,8 @@ const KC = (() => {
       riders: riders.data.map((r) => ({ id: r.id, first: r.first_name, last: r.last_name, cat: r.category, photo: r.photo_id || null })),
       visuals: visuals.data.map((r) => ({ ...r.content, id: r.id, createdAt: r.created_at, updatedAt: r.updated_at })),
       plan: sub.data.plan,
+      paidByStripe: sub.data.source === 'stripe',
+      hasBilling: !!sub.data.stripe_customer_id,
       engagementEnd: sub.data.engagement_end || null,
       planEnd: sub.data.current_period_end || null,
       created: c.visuals_created,
@@ -291,6 +293,21 @@ const KC = (() => {
     await sb.auth.signOut();
   }
 
+  /* ---------- Mon compte ---------- */
+  // Portail Stripe : carte, prélèvement, factures, résiliation. Renvoie l'adresse du portail.
+  async function billingPortal() {
+    const { data, error } = await sb.functions.invoke('stripe-portal', { body: {} });
+    if (error || !data?.url) {
+      const code = error?.context?.status;
+      throw new Error(code === 404 ? 'no_customer' : code === 403 ? 'forbidden' : 'portal');
+    }
+    return data.url;
+  }
+  async function setMyName(name) { fail((await sb.rpc('set_my_name', { p_first_name: name })).error); }
+  // Nouvelle adresse : Supabase envoie un lien de confirmation, le changement se fait au clic
+  async function changeEmail(email) { fail((await sb.auth.updateUser({ email }, { emailRedirectTo: base() + 'tableau-de-bord.html#compte' })).error); }
+  async function changePassword(password) { fail((await sb.auth.updateUser({ password })).error); }
+
   /* ---------- Connexion / inscription ---------- */
   async function signOut() { await sb.auth.signOut(); }
 
@@ -298,6 +315,7 @@ const KC = (() => {
     sb, base, session, load, saveKit, saveStyle, setLogo, clearLogo, saveVisual, deleteVisual,
     team, invite, cancelInvite, removeMember, redeem, photoThumb, setRiderPhoto,
     addPhoto, listPhotos, photoUrl, thumbUrl, removePhoto, signOut, deleteAccount,
+    billingPortal, setMyName, changeEmail, changePassword,
     get clubId() { return clubId; },
   };
 })();

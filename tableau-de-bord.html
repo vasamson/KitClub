@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="fonts/titres.css?v=1">
   <link rel="stylesheet" href="styles.css?v=30">
-  <link rel="stylesheet" href="app.css?v=60">
+  <link rel="stylesheet" href="app.css?v=61">
 </head>
 <body class="app-body is-booting">
 
@@ -98,6 +98,7 @@
       <div class="menu" id="me-menu" hidden>
         <div class="menu__head"><b id="me-name">Mon compte</b><span id="side-plan" data-sk>Forfait Découverte</span></div>
         <a href="pilotage.html" data-pilot hidden><svg aria-hidden="true"><use href="#i-chart"/></svg>Pilotage</a>
+        <a href="#compte" data-view="compte"><svg aria-hidden="true"><use href="#i-lock"/></svg>Mon compte</a>
         <a href="#equipe" data-view="equipe"><svg aria-hidden="true"><use href="#i-team"/></svg>Équipe</a>
         <a href="#abonnement" data-view="abonnement"><svg aria-hidden="true"><use href="#i-card"/></svg>Abonnement</a>
         <a href="#kit" data-view="kit"><svg aria-hidden="true"><use href="#i-palette"/></svg>Kit du club</a>
@@ -423,6 +424,43 @@
         </form>
         <p class="form-note" id="invite-msg" role="status" aria-live="polite"></p>
       </article>
+    </section>
+
+    <!-- MON COMPTE -->
+    <section class="view" id="v-compte" data-title="Mon compte" hidden>
+      <header class="vhead vhead--hero" data-m="team"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="team" aria-hidden="true"><svg><use href="#i-lock"/></svg></span>Mon compte</h1><p class="vhead__sub">Tes informations de connexion, ton paiement et tes factures.</p></div></header>
+      <article class="panel">
+        <h2>Prénom</h2>
+        <p class="panel__sub">Il s’affiche dans l’équipe du club.</p>
+        <form class="sponsor-add" id="name-form">
+          <div class="field"><input id="acc-name" data-empty="Écris ton prénom." maxlength="60" placeholder=" " autocomplete="given-name" required><label for="acc-name">Prénom</label></div>
+          <button class="pill pill--line" type="submit">Enregistrer</button>
+        </form>
+        <p class="form-note" id="name-msg" role="status" aria-live="polite"></p>
+      </article>
+      <article class="panel">
+        <h2>Adresse e-mail</h2>
+        <p class="panel__sub">Adresse actuelle : <b id="acc-email"></b>. Pour la changer, on t’envoie un lien de confirmation sur la nouvelle adresse.</p>
+        <form class="sponsor-add" id="email-form">
+          <div class="field"><input id="acc-email-new" data-empty="Écris ta nouvelle adresse." type="email" placeholder=" " autocomplete="email" required><label for="acc-email-new">Nouvelle adresse e-mail</label></div>
+          <button class="pill pill--line" type="submit">Changer l’adresse</button>
+        </form>
+        <p class="form-note" id="email-msg" role="status" aria-live="polite"></p>
+      </article>
+      <article class="panel">
+        <h2>Mot de passe</h2>
+        <p class="panel__sub">8 caractères minimum.</p>
+        <form class="sponsor-add" id="pass-form">
+          <div class="field"><input id="acc-pass" data-empty="Écris ton nouveau mot de passe." type="password" minlength="8" placeholder=" " autocomplete="new-password" required><label for="acc-pass">Nouveau mot de passe</label></div>
+          <button class="pill pill--line" type="submit">Changer le mot de passe</button>
+        </form>
+        <p class="form-note" id="pass-msg" role="status" aria-live="polite"></p>
+      </article>
+      <article class="panel" id="acc-billing">
+        <h2>Paiement et factures</h2>
+        <p class="panel__sub" id="acc-billing-sub"></p>
+        <div id="acc-billing-act"></div>
+      </article>
       <article class="panel">
         <h2>Supprimer le compte</h2>
         <p class="panel__sub">Efface définitivement tes données de KitClub. Si tu es l’administrateur, tout le club est supprimé : kit, effectif, visuels et photos.</p>
@@ -607,12 +645,12 @@
 
 <script src="vendor/supabase.js?v=2120"></script>
 <script src="config.js?v=16"></script>
-<script src="cloud.js?v=11"></script>
+<script src="cloud.js?v=12"></script>
 <script src="photos.js?v=11"></script>
 <script src="templates.js?v=25"></script>
 <script src="campagnes.js?v=2"></script>
 <script src="ux.js?v=1"></script>
-<script src="app.js?v=38"></script>
+<script src="app.js?v=39"></script>
 <script src="protect.js?v=2" defer></script>
 </body>
 </html>

@@ -574,6 +574,11 @@ UX.live($('#inv-email'));
 $('#delete-account').addEventListener('click', async () => {
   const msg = $('#delete-msg');
   const admin = data.role === 'admin';
+  if (admin && data.paidByStripe && !isFree() && data.plan !== 'organisateur') {
+    msg.className = 'form-note is-error';
+    msg.textContent = 'Ton abonnement est encore actif. Résilie-le d’abord avec « Gérer mon paiement et mes factures » ci-dessus. Une fois l’abonnement terminé, tu pourras supprimer le compte.';
+    return;
+  }
   const what = admin
     ? `Tout le compte de ${clubName()} sera supprimé : kit, effectif, visuels, photos, et l’accès des bénévoles. C’est définitif.`
     : 'Ton compte sera supprimé et tu n’auras plus accès au club. Les visuels du club restent en place.';
@@ -593,6 +598,78 @@ $('#delete-account').addEventListener('click', async () => {
     UX.busy(btn, false);
   }
 });
+
+/* ---------- Mon compte ---------- */
+const accMsg = (id, text, kind) => { const m = $(id); m.className = `form-note${kind ? ` is-${kind}` : ''}`; m.textContent = text; };
+// Bouton du portail Stripe (carte, prélèvement, factures, résiliation), ou à défaut une adresse de contact
+function billingBlock(engaged) {
+  const hint = document.createElement('p'); hint.className = 'cur__hint';
+  const mail = () => { const a = document.createElement('a'); a.className = 'pill pill--line'; a.href = `mailto:contact@kitclub.fr?subject=${encodeURIComponent(`Mon abonnement KitClub (${clubName()})`)}`; a.textContent = 'Nous écrire'; return a; };
+  if (data.role !== 'admin') { hint.textContent = 'Le paiement et les factures sont gérés par l’administrateur du club.'; return [hint]; }
+  if (!data.hasBilling) { hint.textContent = 'Factures ou questions sur ton forfait : écris-nous, on répond sous 48 h.'; return [hint, mail()]; }
+  hint.textContent = `Carte ou prélèvement, factures, adresse de facturation et résiliation, sur la page sécurisée de Stripe.${engaged ? ' Une résiliation demandée pendant l’engagement prend effet à sa date de fin.' : ''}`;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'pill pill--line'; b.textContent = 'Gérer mon paiement et mes factures';
+  const note = document.createElement('p'); note.className = 'form-note'; note.setAttribute('role', 'status');
+  b.addEventListener('click', async () => {
+    UX.busy(b, true, 'Ouverture…');
+    try { location.assign(await KC.billingPortal()); }
+    catch (err) {
+      console.error(err);
+      note.className = 'form-note is-error';
+      note.textContent = 'La page de paiement ne s’ouvre pas pour le moment. Réessaie, ou écris à contact@kitclub.fr.';
+      UX.busy(b, false);
+    }
+  });
+  return [hint, b, note];
+}
+function paintAccount() {
+  $('#acc-billing').hidden = data.plan === 'admin';
+  $('#acc-email').textContent = data.email || '';
+  if (document.activeElement !== $('#acc-name')) $('#acc-name').value = data.name || '';
+  const engaged = data.engagementEnd && Date.parse(data.engagementEnd) > Date.now();
+  $('#acc-billing-sub').textContent = isFree() ? 'Forfait Découverte : rien à payer.' : '';
+  $('#acc-billing-act').replaceChildren(...(isFree() && !data.hasBilling ? [] : billingBlock(engaged)));
+}
+$('#name-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!UX.checkAll(e.target)) return;
+  const btn = e.target.querySelector('[type="submit"]');
+  const name = $('#acc-name').value.trim();
+  UX.busy(btn, true, 'Enregistrement…');
+  try { await KC.setMyName(name); data.name = name; paintMe(); paintTeam(); accMsg('#name-msg', 'Prénom enregistré.', 'ok'); }
+  catch (err) { console.error(err); accMsg('#name-msg', 'Enregistrement impossible. Réessaie.', 'error'); }
+  UX.busy(btn, false);
+});
+$('#email-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!UX.checkAll(e.target)) return;
+  const btn = e.target.querySelector('[type="submit"]');
+  const email = $('#acc-email-new').value.trim().toLowerCase();
+  if (email === (data.email || '').toLowerCase()) { accMsg('#email-msg', 'C’est déjà ton adresse actuelle.', 'error'); return; }
+  UX.busy(btn, true, 'Envoi…');
+  try {
+    await KC.changeEmail(email);
+    $('#acc-email-new').value = '';
+    accMsg('#email-msg', `C’est noté ! Clique sur le lien reçu à ${email} pour confirmer. Un e-mail part aussi sur ton adresse actuelle : confirme les deux. En attendant, tu te connectes toujours avec l’ancienne.`, 'ok');
+  } catch (err) {
+    console.error(err);
+    accMsg('#email-msg', /already|registered|exists/i.test(err.message) ? 'Cette adresse est déjà utilisée par un autre compte.' : /rate|seconds/i.test(err.message) ? 'Trop de demandes d’un coup. Réessaie dans une minute.' : 'Changement impossible. Vérifie l’adresse et réessaie.', 'error');
+  }
+  UX.busy(btn, false);
+});
+$('#pass-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!UX.checkAll(e.target)) return;
+  const btn = e.target.querySelector('[type="submit"]');
+  UX.busy(btn, true, 'Enregistrement…');
+  try { await KC.changePassword($('#acc-pass').value); $('#acc-pass').value = ''; accMsg('#pass-msg', 'Mot de passe changé.', 'ok'); }
+  catch (err) {
+    console.error(err);
+    accMsg('#pass-msg', /different|same/i.test(err.message) ? 'C’est déjà ton mot de passe actuel.' : /least|short|weak/i.test(err.message) ? 'Mot de passe trop faible : 8 caractères minimum, avec des lettres et des chiffres.' : /reauth|recent/i.test(err.message) ? 'Pour ta sécurité, déconnecte-toi, reconnecte-toi, puis réessaie.' : 'Changement impossible. Réessaie.', 'error');
+  }
+  UX.busy(btn, false);
+});
+UX.live($('#acc-name')); UX.live($('#acc-email-new')); UX.live($('#acc-pass'));
 
 /* ---------- Abonnement ---------- */
 const OFFRES = KITCLUB.offres;
@@ -667,9 +744,8 @@ function paintPlan() {
       : data.plan === 'organisateur' && data.planEnd
         ? `<p class="cur__term"><b>Actif jusqu’au ${day(data.planEnd)}</b>Forfait de 90 jours, sans renouvellement automatique.</p>`
         : '';
-    side.innerHTML = `<p class="cur__usage"><b>Visuels illimités</b></p>${term}
-      <p class="cur__hint">Factures, carte bancaire ou résiliation&nbsp;: écris-nous, on s’en occupe sous 48&nbsp;h.${engaged ? ' Une résiliation demandée pendant l’engagement prend effet à sa date de fin.' : ''}</p>
-      <a class="pill pill--line" href="mailto:contact@kitclub.fr?subject=${encodeURIComponent(`Mon abonnement KitClub (${clubName()})`)}">Gérer mon abonnement</a>`;
+    side.innerHTML = `<p class="cur__usage"><b>Visuels illimités</b></p>${term}<div class="cur__manage"></div>`;
+    side.querySelector('.cur__manage').append(...billingBlock(engaged));
   }
   const grid = $('#offers');
   grid.innerHTML = '';
@@ -1931,7 +2007,7 @@ document.addEventListener('click', (e) => {
 });
 $('#notifs-all').addEventListener('click', () => { markRead(notifList().map((n) => n.id)); paintNotifs(); $('#notifs .modal__x').focus(); });
 
-function paintAll() { paintClub(); paintHome(); paintRiders(); paintSponsors(); paintLibrary(); paintPlan(); paintKinds(); paintPhotos(); paintLogos(); paintTeam(); paintNotifs(); paintMe(); paintModules(); paintReco(); if (!$('#v-palmares').hidden) paintPalmares(); if (!$('#v-calendrier').hidden) paintCal(); }
+function paintAll() { paintClub(); paintHome(); paintRiders(); paintSponsors(); paintLibrary(); paintPlan(); paintKinds(); paintPhotos(); paintLogos(); paintTeam(); paintNotifs(); paintMe(); paintAccount(); paintModules(); paintReco(); if (!$('#v-palmares').hidden) paintPalmares(); if (!$('#v-calendrier').hidden) paintCal(); }
 paintAll();
 document.body.classList.remove('is-booting');
 go(location.hash.slice(1) || 'accueil');
