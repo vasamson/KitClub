@@ -109,7 +109,20 @@ Deno.serve(async (req) => {
           // Paiement unique : le forfait dure ORGA_DAYS jours, puis le club repasse en Découverte
           // (tâche planifiée « fin-organisateur », voir schema.sql). Un club déjà abonné garde son abonnement.
           const { data: cur } = await supabase.from('subscriptions').select('plan').eq('club_id', clubId).maybeSingle();
-          if (cur && !['decouverte', 'organisateur'].includes(cur.plan)) break;
+          if (cur && !['decouverte', 'organisateur'].includes(cur.plan)) {
+            // Club déjà abonné : le forfait Organisateur ne lui apporte rien, on rembourse tout de suite.
+            // Le paiement est noté, le remboursement aussi (charge.refunded) : le solde du journal reste juste.
+            await logEvent(event.id, {
+              kind: 'payment', amount_cents: s.amount_total ?? 0, plan,
+              stripe_customer: typeof s.customer === 'string' ? s.customer : null,
+            });
+            if (typeof s.payment_intent === 'string') {
+              try {
+                await stripe.refunds.create({ payment_intent: s.payment_intent, reason: 'duplicate' }, { idempotencyKey: `kc-refund-${s.id}` });
+              } catch (err) { console.error('remboursement organisateur', err); }
+            }
+            break;
+          }
           await setPlan(clubId, {
             plan, source: 'stripe',
             stripe_customer_id: typeof s.customer === 'string' ? s.customer : null,
@@ -142,6 +155,8 @@ Deno.serve(async (req) => {
             periodEnd = periodEndOf(sub);
           } catch (err) { console.error('mrr', err); }
         }
+        // Abonnement déjà en cours pour ce club (passage de Club à Club Pro, double clic…)
+        const { data: before } = await supabase.from('subscriptions').select('stripe_subscription').eq('club_id', clubId).maybeSingle();
         await setPlan(clubId, {
           plan,
           mrr_cents: mrr,
@@ -152,7 +167,17 @@ Deno.serve(async (req) => {
           current_period_end: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
           // s.created : la date reste la même si Stripe renvoie l'événement
           engagement_end: s.metadata?.engagement === String(ENGAGEMENT_MONTHS) ? engagementEnd(s.created) : null,
+          cancel_at: null,
         });
+        // Filet de sécurité (le tableau de bord n'affiche plus les offres à un club abonné) :
+        // l'ancien abonnement ne se renouvelle plus. Il s'arrête à la fin de la période déjà payée,
+        // donc rien n'est perdu ni prélevé deux fois ensuite. Le nouvel abonnement est déjà enregistré :
+        // la fin de l'ancien ne touchera pas au forfait du club.
+        const old = before?.stripe_subscription;
+        if (old && old !== s.subscription) {
+          try { await stripe.subscriptions.update(old, { cancel_at_period_end: true }); }
+          catch (err) { console.error('ancien abonnement', old, err); }
+        }
         break;
       }
       // Abonnement renouvelé ou modifié : on note la date de fin de période.

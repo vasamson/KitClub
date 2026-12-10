@@ -732,6 +732,7 @@ const payMsg = (text, kind) => { const m = $('#pay-msg'); m.className = `form-no
 
 // Ouvre le lien de paiement Stripe de l'offre (réglé dans config.js)
 function pay(key) {
+  if (data.role !== 'admin') { payMsg('Seul l’administrateur du club peut choisir le forfait.'); return; }
   const linkKey = OFFRES[key].tarifs ? `${key}_${billing}` : key;
   const link = KITCLUB.stripe[linkKey];
   if (!link) {
@@ -822,10 +823,21 @@ function paintPlan() {
     b.addEventListener('click', () => { billing = k; paintPlan(); });
     sw.append(b);
   });
-  sw.hidden = data.plan === 'admin';
-  $('#offers-head').hidden = data.plan === 'admin';
-  ['club', 'pro', 'organisateur'].filter((k) => data.plan !== 'admin' && k !== data.plan)
-    .forEach((k) => grid.append(offerCard(k)));
+  // Pas d'offres à acheter : compte administrateur KitClub, membre non administrateur du club,
+  // ou club déjà abonné par Stripe (un 2e paiement créerait un 2e abonnement prélevé en plus du premier)
+  const subscribed = data.paidByStripe && !!OFFRES[data.plan]?.tarifs && !(data.cancelAt && Date.parse(data.cancelAt) <= Date.now());
+  const noOffers = data.plan === 'admin' || data.role !== 'admin' || subscribed;
+  sw.hidden = noOffers;
+  $('#offers-head').hidden = noOffers;
+  if (subscribed && data.role === 'admin') {
+    const p = document.createElement('p'); p.className = 'panel__sub offers__note';
+    const other = data.plan === 'club' ? 'Club Pro' : 'Club';
+    p.append(`Envie de passer au forfait ${other} ou de changer de formule ? Écris à `);
+    const a = document.createElement('a'); a.className = 'more more--plain'; a.href = `mailto:contact@kitclub.fr?subject=${encodeURIComponent(`Changer de forfait (${clubName()})`)}`; a.textContent = 'contact@kitclub.fr';
+    p.append(a, ' : on fait le changement sans double paiement, au prorata.');
+    grid.append(p);
+  }
+  if (!noOffers) ['club', 'pro', 'organisateur'].filter((k) => k !== data.plan).forEach((k) => grid.append(offerCard(k)));
   const wanted = new URLSearchParams(location.search).get('offre');
   const card = wanted && grid.querySelector(`[data-offre="${wanted}"]`);
   if (card) card.classList.add('is-wanted');

@@ -38,6 +38,10 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 - [ ] Tester l'engagement 12 mois : résilier pendant l'engagement, la fin doit tomber à la date d'engagement.
 - [x] Redirect URLs Supabase : `https://kitclub.fr/**` déjà présent (vérifié le 10 décembre).
 - [ ] Ménage : le produit Club a des prix 49 € et 490 € en double. **Ne rien archiver** sans vérifier quel prix sert à quel lien.
+- [ ] Redéployer la fonction `stripe-webhook` (sécurité double paiement du 10/12).
+- [ ] Stripe › Paramètres › Billing › Récupération des revenus : après les relances, **résilier l'abonnement** (sinon un club qui ne paie plus garde son forfait).
+- [ ] Stripe › Paramètres › Billing › E-mails clients : activer les mails « paiement échoué », « carte bientôt expirée » et le **rappel avant renouvellement** des abonnements annuels et engagés (obligatoire : les associations sont protégées comme les particuliers pour la reconduction).
+- [ ] Factures Stripe : vérifier la mention « TVA non applicable, art. 293 B du CGI » et ajouter le SIRET dès qu'il arrive.
 
 **Supabase et site**
 - [ ] Recoller les 4 modèles de mails (nouveau logo) dans Supabase › Authentication › Emails.
@@ -48,8 +52,8 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 
 **Sécurité des comptes (à faire soi-même)**
 - [ ] Double authentification sur GitHub, Supabase et Ionos.
-- [ ] Supabase : mot de passe d'au moins 8 caractères, avec des lettres et des chiffres.
-- [ ] GitHub Pages : cocher « Enforce HTTPS ».
+- [x] Supabase : mot de passe d’au moins 8 caractères, avec des lettres et des chiffres (+ Secure password change, mails « mot de passe / e-mail changé »).
+- [x] GitHub Pages : « Enforce HTTPS » coché (vérifié le 10/12).
 - [ ] Facultatif : DMARC en « quarantine » et un enregistrement CAA chez Ionos.
 
 **Communication**
