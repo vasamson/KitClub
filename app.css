@@ -1166,19 +1166,13 @@ html.has-layer { overflow: hidden; }
 .acc__id div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .acc__id b { font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
 .acc__id div span { font-size: 13px; color: var(--grey); }
-.acc__row { border-top: 1px solid var(--line); padding: 14px 0; }
-.acc__row > .form-note:empty { display: none; }
-.acc__line { display: grid; grid-template-columns: 130px 1fr auto; align-items: center; gap: 12px; min-height: 32px; }
-.acc__k { font-size: 14px; color: var(--grey); }
-.acc__v { font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.acc__edit { padding: 6px 10px; margin-right: -10px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 14px; font-weight: 500; color: var(--link); cursor: pointer; transition: background var(--t); }
-.acc__edit:hover { background: var(--bg); }
-.acc__row.is-open .acc__edit { visibility: hidden; }
-.acc__form { display: grid; gap: 10px; margin: 12px 0 4px 142px; animation: up .25s var(--ease) both; }
-.acc__form .field label { font-size: 13px; }
-.acc__form .field input { height: 40px; }
-.acc__help { margin: -2px 0 0; font-size: 13px; color: var(--grey); }
-.acc__btns { display: flex; justify-content: flex-end; gap: 8px; }
+.acc__form { display: grid; gap: 14px; padding: 20px 0 16px; border-top: 1px solid var(--line); }
+.acc__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.acc__form .field input { height: 44px; }
+.acc__form .field input::placeholder { color: var(--grey-2); opacity: .7; }
+.acc__help { margin: 0; font-size: 13px; color: var(--grey); }
+.acc__btns { display: flex; justify-content: flex-end; }
+.acc__btns .pill { height: 38px; padding: 0 20px; }
 #acc-billing { padding: 22px 24px; }
 #acc-billing-act { display: grid; gap: 10px; justify-items: start; margin-top: 10px; }
 #acc-billing-act .cur__hint { margin: 0; }
@@ -1191,10 +1185,7 @@ html.has-layer { overflow: hidden; }
 #v-compte > .acc > .form-note { margin: 0 24px; }
 @media (max-width: 640px) {
   .acc__card { padding: 4px 18px; }
-  .acc__line { grid-template-columns: 1fr auto; }
-  .acc__k { grid-column: 1 / -1; font-size: 13px; }
-  .acc__v { grid-row: 2; }
-  .acc__form { margin-left: 0; }
+  .acc__grid { grid-template-columns: 1fr; }
   .acc__danger { flex-direction: column; align-items: flex-start; gap: 10px; padding: 0 18px; }
 }
 

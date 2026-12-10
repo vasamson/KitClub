@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="fonts/titres.css?v=1">
   <link rel="stylesheet" href="styles.css?v=30">
-  <link rel="stylesheet" href="app.css?v=62">
+  <link rel="stylesheet" href="app.css?v=63">
 </head>
 <body class="app-body is-booting">
 
@@ -435,34 +435,15 @@
             <span class="avatar acc__av" id="acc-av" aria-hidden="true">?</span>
             <div><b id="acc-id-name"></b><span id="acc-id-role"></span></div>
           </div>
-          <ul class="acc__rows">
-            <li class="acc__row">
-              <div class="acc__line"><span class="acc__k">Prénom</span><span class="acc__v" id="acc-name-v"></span><button type="button" class="acc__edit" aria-controls="name-form" aria-expanded="false">Modifier</button></div>
-              <form class="acc__form" id="name-form" hidden novalidate>
-                <div class="field"><input id="acc-name" data-empty="Écris ton prénom." maxlength="60" placeholder=" " autocomplete="given-name" required><label for="acc-name">Nouveau prénom</label></div>
-                <div class="acc__btns"><button type="button" class="pill pill--sm pill--line acc__cancel">Annuler</button><button type="submit" class="pill pill--sm">Enregistrer</button></div>
-              </form>
-              <p class="form-note" id="name-msg" role="status" aria-live="polite"></p>
-            </li>
-            <li class="acc__row">
-              <div class="acc__line"><span class="acc__k">E-mail</span><span class="acc__v" id="acc-email"></span><button type="button" class="acc__edit" aria-controls="email-form" aria-expanded="false">Modifier</button></div>
-              <form class="acc__form" id="email-form" hidden novalidate>
-                <div class="field"><input id="acc-email-new" data-empty="Écris ta nouvelle adresse." type="email" placeholder=" " autocomplete="email" required><label for="acc-email-new">Nouvelle adresse e-mail</label></div>
-                <p class="acc__help">On t’envoie un lien de confirmation sur la nouvelle adresse.</p>
-                <div class="acc__btns"><button type="button" class="pill pill--sm pill--line acc__cancel">Annuler</button><button type="submit" class="pill pill--sm">Changer l’adresse</button></div>
-              </form>
-              <p class="form-note" id="email-msg" role="status" aria-live="polite"></p>
-            </li>
-            <li class="acc__row">
-              <div class="acc__line"><span class="acc__k">Mot de passe</span><span class="acc__v" aria-label="Mot de passe masqué">••••••••</span><button type="button" class="acc__edit" aria-controls="pass-form" aria-expanded="false">Modifier</button></div>
-              <form class="acc__form" id="pass-form" hidden novalidate>
-                <div class="field"><input id="acc-pass" data-empty="Écris ton nouveau mot de passe." type="password" minlength="8" placeholder=" " autocomplete="new-password" required><label for="acc-pass">Nouveau mot de passe</label></div>
-                <p class="acc__help">8 caractères minimum, avec des lettres et des chiffres.</p>
-                <div class="acc__btns"><button type="button" class="pill pill--sm pill--line acc__cancel">Annuler</button><button type="submit" class="pill pill--sm">Enregistrer</button></div>
-              </form>
-              <p class="form-note" id="pass-msg" role="status" aria-live="polite"></p>
-            </li>
-          </ul>
+          <form class="acc__form" id="acc-form" novalidate>
+            <div class="acc__grid">
+              <div class="field"><input id="acc-name" data-empty="Écris ton prénom." maxlength="60" placeholder=" " autocomplete="given-name" required><label for="acc-name">Prénom</label></div>
+              <div class="field"><input id="acc-email" data-empty="Écris ton adresse e-mail." type="email" placeholder=" " autocomplete="email" required><label for="acc-email">Adresse e-mail</label></div>
+              <div class="field"><input id="acc-pass" type="password" minlength="8" placeholder="Laisser vide pour le garder" autocomplete="new-password"><label for="acc-pass">Nouveau mot de passe</label></div>
+            </div>
+            <p class="acc__help">Si tu changes d’adresse e-mail, on t’envoie un lien de confirmation avant de l’appliquer.</p>
+            <div class="acc__btns"><button type="submit" class="pill pill--sm" id="acc-save" disabled>Enregistrer</button></div>
+          </form>
         </article>
         <article class="panel acc__card" id="acc-billing">
           <h2>Paiement et factures</h2>
@@ -658,7 +639,7 @@
 <script src="templates.js?v=25"></script>
 <script src="campagnes.js?v=2"></script>
 <script src="ux.js?v=1"></script>
-<script src="app.js?v=40"></script>
+<script src="app.js?v=41"></script>
 <script src="protect.js?v=2" defer></script>
 </body>
 </html>
