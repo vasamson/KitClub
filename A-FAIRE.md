@@ -34,8 +34,8 @@ Ouverture publique prévue le **1er janvier 2027**. **Stripe est prêt en produc
 - [ ] Si une alternance reprend : vérifier dans le contrat l'absence de clause d'exclusivité ou de non-concurrence, et prévenir l'employeur pour Pépite.
 
 **Pépite Bretagne (statut étudiant-entrepreneur)**
-- [ ] Envoyer le mail (avec la phrase sur la fin de l'alternance) à contact@pepitebretagne.fr pour connaître la date du prochain comité.
-- [ ] Candidater sur la plateforme nationale SNEE en choisissant Pépite Bretagne : présentation du projet, motivation, CV (Claude peut préparer la présentation).
+- [x] Candidature envoyée sur la plateforme SNEE le 10 décembre 2026 (dossier, CV Pépite, certificat de scolarité, avis SIRENE). Pas de mail à envoyer en plus.
+- [ ] Préparer l'oral devant le comité (Claude peut aider à préparer le pitch).
 - [ ] Une fois le statut obtenu : regarder le Prix Pépite (l'édition 2026 fermait le 12 juin) et le D2E.
 
 **À surveiller**
