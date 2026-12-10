@@ -435,6 +435,7 @@ function paintFields() {
       input = el('textarea'); input.rows = 3;
     } else {
       input = el('input'); input.autocomplete = 'off';
+      if (f.type === 'date') input.type = 'date';
     }
     input.id = `f-${f.key}`;
     input.value = sl.text[f.key] ?? '';
@@ -692,16 +693,23 @@ $('#dl-btn-2').addEventListener('click', () => $('#dl-btn').click());
 
 /* ---------- Télécharger ---------- */
 const slug = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
-async function downloadSlide(i, total) {
+// Fabrique l'image d'une diapo, dans le format du visuel ou un autre (post, story, Facebook)
+async function slideFile(i, total, format = v.format) {
   const c = document.createElement('canvas');
-  await PCT.render(c, view(i), club());
+  await PCT.render(c, { ...view(i), format }, club());
   const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
-  if (!blob) return;
+  if (!blob) return null;
   const tx = v.slides[i].text || {};
   const label = tx.course || tx.titre || tx.haut || '';
+  const name = ['kitclub', v.slides[i].tpl, slug(label), format, total > 1 ? `${i + 1}-sur-${total}` : ''].filter(Boolean).join('-') + '.png';
+  return new File([blob], name, { type: 'image/png' });
+}
+async function downloadSlide(i, total, format = v.format) {
+  const file = await slideFile(i, total, format);
+  if (!file) return;
   const link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
-  link.download = ['kitclub', v.slides[i].tpl, slug(label), v.format, total > 1 ? `${i + 1}-sur-${total}` : ''].filter(Boolean).join('-') + '.png';
+  link.href = URL.createObjectURL(file);
+  link.download = file.name;
   document.body.append(link);
   link.click();
   link.parentNode.removeChild(link);
@@ -732,6 +740,49 @@ $('#dl-btn').addEventListener('click', async () => {
   $('#saved-state').textContent = offline ? 'Téléchargé, mais pas encore enregistré : réessaie « Enregistrer » quand le réseau revient.'
     : n > 1 ? `${n} images téléchargées` : 'Téléchargé et enregistré';
 });
+
+// Les 3 formats d'un coup (post, story, Facebook), pour chaque diapo
+$('#dl-all').addEventListener('click', async () => {
+  const btn = $('#dl-all');
+  if (btn.classList.contains('is-loading')) return;
+  UX.busy(btn, true, 'Préparation…');
+  try {
+    const saved = await persist();
+    if (!saved && !(netFail && !isFree())) return;
+    const n = v.slides.length;
+    const fmts = Object.keys(PCT.FORMATS);
+    let k = 0;
+    for (const f of fmts) {
+      for (let i = 0; i < n; i++) {
+        k += 1; btn.lastChild.textContent = `Image ${k} sur ${fmts.length * n}…`;
+        await downloadSlide(i, n, f);
+        await new Promise((r) => setTimeout(r, 400));
+      }
+    }
+    $('#saved-state').textContent = `${fmts.length * n} images téléchargées (post, story et Facebook)`;
+  } finally { UX.busy(btn, false); }
+});
+
+// Partager directement (téléphone) : Instagram, WhatsApp… reçoivent toutes les images d'un coup
+{
+  const shareBtn = $('#share-btn');
+  let canFiles = false;
+  try { canFiles = !!navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.png', { type: 'image/png' })] }); } catch { /* non */ }
+  shareBtn.hidden = !canFiles;
+  shareBtn.addEventListener('click', async () => {
+    if (shareBtn.classList.contains('is-loading')) return;
+    UX.busy(shareBtn, true, 'Préparation…');
+    try {
+      const saved = await persist();
+      if (!saved && !(netFail && !isFree())) return;
+      const n = v.slides.length;
+      const files = (await Promise.all(v.slides.map((_, i) => slideFile(i, n)))).filter(Boolean);
+      await navigator.share({ files, title: 'Visuel KitClub' });
+    } catch (err) {
+      if (err && err.name !== 'AbortError') { console.error(err); UX.toast('Partage impossible : utilise « Télécharger ».', true); }
+    } finally { UX.busy(shareBtn, false); }
+  });
+}
 
 // Travail non enregistré (visuel déjà enregistré modifié, ou nouveau visuel commencé) : on prévient avant de quitter
 addEventListener('beforeunload', (e) => { if (dirty && (v.id || touched)) { e.preventDefault(); e.returnValue = ''; } });

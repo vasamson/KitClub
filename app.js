@@ -212,10 +212,12 @@ function paintRiders() {
     pic.addEventListener('click', () => openRiderPhoto(r));
     li.querySelector('.rl__txt b').textContent = `${r.first} ${r.last.toUpperCase()}`;
     li.querySelector('.rl__cat').textContent = r.cat;
+    // Retirer un coureur : réservé à l'administrateur (règle aussi vérifiée par la base)
+    if (data.role !== 'admin') li.querySelector('.rl__del').remove();
     const ed = li.querySelector('.rl__edit');
     ed.setAttribute('aria-label', `Modifier ${r.first} ${r.last}`);
     ed.addEventListener('click', () => editRider(r));
-    const del = li.querySelector('.rl__del');
+    const del = li.querySelector('.rl__del') || document.createElement('button'); // bouton absent pour un bénévole
     del.setAttribute('aria-label', `Retirer ${r.first} ${r.last}`);
     del.addEventListener('click', () => {
       data.riders.splice(data.riders.indexOf(r), 1); save(); paintAll();
@@ -406,11 +408,13 @@ function palmares() {
       rows.forEach((r) => {
         const rider = own(r.name);
         const name = rider ? `${rider.first} ${PCT.cap(rider.last)}` : r.name;
-        const season = seasonOf(date);
+        // Saison de la course si sa date est connue, sinon celle de la création du visuel
+        const race = /^\d{4}-\d{2}-\d{2}$/.test(t.jour || '') ? new Date(`${t.jour}T12:00:00`) : null;
+        const season = seasonOf(race || date);
         const key = `${season}|${pmNorm(course) || vis.id}|${pmNorm(name)}`;
         const cur = best.get(key);
         if (cur && cur.rank <= r.rank) return;
-        best.set(key, { season, course: course || 'Course sans nom', courseKey: pmNorm(course) || vis.id, rank: r.rank, name, cat: (rider && rider.cat) || r.cat || '', date, id: vis.id });
+        best.set(key, { season, course: course || 'Course sans nom', courseKey: pmNorm(course) || vis.id, rank: r.rank, name, cat: (rider && rider.cat) || r.cat || '', date: race || date, id: vis.id });
       });
     });
   });
@@ -649,6 +653,51 @@ $('#invite-form').addEventListener('submit', async (e) => {
 });
 UX.live($('#inv-email'));
 
+/* ---------- Télécharger les données du club (.zip) ---------- */
+$('#export-data').addEventListener('click', async () => {
+  const btn = $('#export-data');
+  if (btn.disabled) return;
+  btn.disabled = true;
+  const label = btn.textContent;
+  const step = (t) => { btn.textContent = t; };
+  try {
+    const files = [];
+    const csv = (rows) => '\ufeff' + rows.map((r) => r.map((x) => `"${String(x ?? '').replace(/"/g, '""')}"`).join(';')).join('\n');
+    files.push({ name: 'effectif.csv', data: csv([['Prénom', 'Nom', 'Catégorie'], ...data.riders.map((r) => [r.first, r.last, r.cat])]) });
+    files.push({ name: 'club.json', data: JSON.stringify({ club: data.club, couleurs: [data.c1, data.c2], partenaires: data.sponsors, effectif: data.riders.map(({ first, last, cat }) => ({ first, last, cat })), visuels: data.visuals.map(({ by, ...v }) => v), exporte_le: new Date().toISOString() }, null, 2) }); // eslint-disable-line no-unused-vars
+    // Chaque visuel redessiné en PNG, diapo par diapo
+    const slug = (x) => (x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+    for (const [k, vis] of data.visuals.entries()) {
+      step(`Visuel ${k + 1} sur ${data.visuals.length}…`);
+      const views = Array.isArray(vis.slides) && vis.slides.length ? vis.slides.map((_, i) => PCT.slide(vis, i)) : [PCT.migrate(vis)];
+      for (const [i, view] of views.entries()) {
+        const c = document.createElement('canvas');
+        try { await PCT.render(c, view, kitFor()); } catch { continue; }
+        const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+        const day = (vis.createdAt || '').slice(0, 10);
+        if (blob) files.push({ name: `visuels/${day}-${slug(visTitle(vis)) || 'visuel'}-${k + 1}${views.length > 1 ? `-${i + 1}` : ''}.png`, data: blob });
+      }
+    }
+    files.push(...await KC.exportPhotos((i, n) => step(`Photo ${i} sur ${n}…`)));
+    step('Création du fichier…');
+    // Le petit outil zip n'est chargé qu'au moment où on en a besoin
+    if (typeof KCZip === 'undefined') {
+      await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'zip.js?v=1'; sc.onload = res; sc.onerror = rej; document.head.append(sc); });
+    }
+    const zip = await KCZip.build(files); // eslint-disable-line no-undef
+    const a = document.createElement('a'); a.href = URL.createObjectURL(zip);
+    a.download = `kitclub-${slug(data.club) || 'club'}-${new Date().toISOString().slice(0, 10)}.zip`;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    UX.toast('Données du club téléchargées.');
+  } catch (err) {
+    console.error(err);
+    UX.toast('Téléchargement impossible. Vérifie ta connexion et réessaie.', true);
+  }
+  btn.textContent = label;
+  btn.disabled = false;
+});
+
 /* ---------- Suppression du compte ---------- */
 $('#delete-account').addEventListener('click', async () => {
   const msg = $('#delete-msg');
@@ -818,7 +867,7 @@ const eur = (n) => `${n.toLocaleString('fr-FR')}&nbsp;€`;
 const payMsg = (text, kind) => { const m = $('#pay-msg'); m.className = `form-note${kind ? ` is-${kind}` : ''}`; m.textContent = text; };
 
 // Ouvre le lien de paiement Stripe de l'offre (réglé dans config.js)
-function pay(key) {
+function pay(key, direct) {
   if (data.role !== 'admin') { payMsg('Seul l’administrateur du club peut choisir le forfait.'); return; }
   const linkKey = OFFRES[key].tarifs ? `${key}_${billing}` : key;
   const link = KITCLUB.stripe[linkKey];
@@ -830,8 +879,23 @@ function pay(key) {
   const url = new URL(link);
   if (data.email) url.searchParams.set('prefilled_email', data.email);
   url.searchParams.set('client_reference_id', data.clubId); // le webhook Stripe sait ainsi quel club activer
-  location.href = url.toString();
-  return true;
+  if (direct) { location.href = url.toString(); return true; }
+  // Récapitulatif avant de partir chez Stripe
+  const o = OFFRES[key];
+  let plan = o.nom, now, then;
+  if (o.tarifs) {
+    const t = o.tarifs;
+    plan += ` · ${KITCLUB.formules[billing].nom}`;
+    if (billing === 'mois') { now = `${eur(t.mois)}`; then = `${eur(t.mois)} chaque mois, résiliable à tout moment`; }
+    else if (billing === 'engage') { now = `${eur(t.engage)}`; then = `${eur(t.engage)} chaque mois pendant 12 mois, soit ${eur(t.engage * 12)} au total`; }
+    else { now = `${eur(t.an)}`; then = `Renouvelé dans un an, résiliable avant l’échéance`; }
+  } else { now = o.prix.replace(' ', '&nbsp;'); then = 'Rien, paiement unique sans abonnement'; }
+  $('#paycf-plan').textContent = plan;
+  $('#paycf-now').innerHTML = now;
+  $('#paycf-then').innerHTML = then;
+  $('#paycf-go').onclick = (e) => { UX.busy(e.currentTarget, true, 'Ouverture du paiement…'); location.href = url.toString(); };
+  openLayer($('#paycf'));
+  return false;
 }
 
 function offerCard(key) {
@@ -851,7 +915,7 @@ function offerCard(key) {
   } else price = `<p class="sub__price">${o.prix.replace(' ', '&nbsp;')}<small> ${o.detail.startsWith('par') ? '/' + o.detail.replace('par ', '') : ''}</small></p>
       <p class="sub__terms">Paiement unique, sans abonnement</p>`;
   card.innerHTML = `${tag}<h2>${o.nom}</h2><p class="sub__desc">${o.desc || ''}</p>${price}<button class="pill${key === 'club' ? '' : ' pill--line'}" type="button">Choisir ${o.nom}</button><ul>${o.liste.map((t) => `<li>${t}</li>`).join('')}</ul>`;
-  card.querySelector('.pill').addEventListener('click', (e) => { if (pay(key)) UX.busy(e.currentTarget, true, 'Ouverture du paiement…'); });
+  card.querySelector('.pill').addEventListener('click', (e) => { pay(key); });
   return card;
 }
 
@@ -939,7 +1003,7 @@ function paintPlan() {
   if (q.has('payer') && OFFRES[q.get('offre')] && isFree() && q.get('offre') !== 'decouverte') {
     if (KITCLUB.formules[q.get('f')]) billing = q.get('f');
     history.replaceState(null, '', `${location.pathname}?offre=${q.get('offre')}#abonnement`);
-    setTimeout(() => { paintPlan(); if (!pay(q.get('offre'))) $('#offers-head').scrollIntoView({ block: 'start' }); }, 300);
+    setTimeout(() => { paintPlan(); if (!pay(q.get('offre'), true)) $('#offers-head').scrollIntoView({ block: 'start' }); }, 300);
   }
 }
 
@@ -1181,7 +1245,8 @@ async function paintLogos() {
       const before = [...data.partnerLogos];
       data.partnerLogos = data.partnerLogos.filter((x) => x !== id); save(); paintLogos();
       UX.undo('Logo retiré.', {
-        commit: () => PCPhotos.remove(id),
+        // Le fichier n'est effacé que par l'administrateur ; pour un bénévole, le logo quitte seulement les visuels
+        commit: () => (data.role === 'admin' ? PCPhotos.remove(id) : null),
         restore: () => { data.partnerLogos = before; save(); paintLogos(); },
       });
     });
@@ -2044,6 +2109,8 @@ function renderDam() {
   $('#dam-where').textContent = DAM_NOM[damFolder];
   const res = damFolder === 'ressources';
   ['#dam-selwrap', '#dam-del', '#dam-import'].forEach((s) => { $(s).hidden = res; });
+  // Supprimer des photos : réservé à l'administrateur (règle aussi vérifiée par la base)
+  if (data.role !== 'admin') ['#dam-selwrap', '#dam-del'].forEach((s) => { $(s).hidden = true; });
   $('#dam-perwrap').hidden = damFolder !== 'photos';
   $('#dam-import-txt').textContent = damFolder === 'logos' ? 'Importer des logos' : 'Importer des photos';
   $('#res-grid').hidden = !res;
@@ -2081,7 +2148,8 @@ function renderDam() {
     it.src().then((u) => { if (u) img.src = u; });
     th.append(img);
     const cap = mk('figcaption', '', it.logo ? 'Logo partenaire' : it.date ? `Ajoutée le ${fmtDay(dayKey(it.date))}` : 'Photo');
-    fig.append(pick, th, cap);
+    // Case de sélection (pour supprimer) : administrateur seulement
+    fig.append(...(data.role === 'admin' ? [pick] : []), th, cap);
     grid.append(fig);
   });
   const empty = !items.length && photosList;

@@ -1783,3 +1783,9 @@ a.seg__btn { display: grid; place-items: center; text-decoration: none; }
   .pill--sm { min-height: 44px; }
   .field__eye { min-height: 44px; }
 }
+.ins3-pay .paylogos__txt { text-align: left; }
+.paycf { display: grid; gap: 10px; margin: 16px 0; }
+.paycf div { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.paycf dt { color: var(--grey); font-size: 14px; }
+.paycf dd { margin: 0; font-weight: 600; text-align: right; }
+.paycf__act { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }

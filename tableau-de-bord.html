@@ -15,8 +15,18 @@
   <meta name="description" content="Ton tableau de bord KitClub : retrouve les visuels de ton club et crée-en de nouveaux.">
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="fonts/titres.css?v=1">
-  <link rel="stylesheet" href="styles.css?v=30">
-  <link rel="stylesheet" href="app.css?v=69">
+  <link rel="stylesheet" href="styles.css?v=31">
+  <link rel="stylesheet" href="app.css?v=70">
+  <!-- Scripts dans l’en-tête en « defer » : téléchargés pendant l’affichage, lancés dans l’ordre une fois la page prête -->
+  <script src="vendor/supabase.js?v=2120" defer></script>
+  <script src="config.js?v=18" defer></script>
+  <script src="cloud.js?v=18" defer></script>
+  <script src="photos.js?v=11" defer></script>
+  <script src="templates.js?v=27" defer></script>
+  <script src="campagnes.js?v=2" defer></script>
+  <script src="ux.js?v=2" defer></script>
+  <script src="app.js?v=49" defer></script>
+  <script src="protect.js?v=2" defer></script>
 </head>
 <body class="app-body is-booting">
 
@@ -457,8 +467,12 @@
             <ul class="inv__list" id="acc-inv-list" aria-live="polite"></ul>
           </div>
         </article>
+        <div class="acc__danger acc__export">
+          <div><b>Télécharger les données du club</b><span>Un fichier .zip avec l’effectif, tous les visuels en images, les photos et les logos.</span></div>
+          <button class="link-btn link-btn--ink" type="button" id="export-data">Télécharger</button>
+        </div>
         <div class="acc__danger">
-          <div><b>Supprimer le compte</b><span>Efface définitivement tes données. Si tu es l’administrateur, tout le club est supprimé : kit, effectif, visuels et photos.</span></div>
+          <div><b>Supprimer le compte</b><span>Efface définitivement tes données. Si tu es l’administrateur (et seul dans le club), tout le club est supprimé : logo, effectif, visuels et photos. Pense à télécharger les données avant.</span></div>
           <button class="link-btn" type="button" id="delete-account">Supprimer</button>
         </div>
         <p class="form-note" id="delete-msg" role="status" aria-live="polite"></p>
@@ -493,6 +507,7 @@
         <li title="Apple Pay"><svg viewBox="0 0 46 30" role="img" aria-label="Apple Pay"><path d="M15.6 11.2c.5-.6.8-1.4.7-2.2-.7 0-1.6.5-2.1 1.1-.5.5-.9 1.3-.8 2.1.8.1 1.6-.4 2.2-1zm.7 1.1c-1.2-.1-2.2.7-2.8.7s-1.4-.6-2.4-.6c-1.2 0-2.3.7-3 1.8-1.3 2.2-.3 5.5.9 7.3.6.9 1.3 1.8 2.3 1.8.9 0 1.2-.6 2.3-.6s1.4.6 2.3.6c1 0 1.6-.9 2.2-1.8.7-1 1-2 1-2.1 0 0-1.9-.7-1.9-2.9 0-1.8 1.5-2.7 1.6-2.7-.9-1.3-2.2-1.4-2.5-1.5z" fill="#000"/><text x="20" y="20" font-family="-apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#000">Pay</text></svg></li>
         <li title="Google Pay"><svg viewBox="0 0 46 30" role="img" aria-label="Google Pay"><text x="7" y="19.6" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700"><tspan fill="#4285f4">G</tspan><tspan fill="#5f6368" font-weight="500" dx="1.5">Pay</tspan></text></svg></li>
       </ul>
+      <p class="paylogos__txt">Carte bancaire (CB, Visa, Mastercard, American Express), Apple Pay ou Google Pay.</p>
       <article class="panel code-panel" id="code-panel">
         <h2>Tu as un code&nbsp;?</h2>
         <p class="panel__sub">Entre le code reçu par e-mail pour activer ton forfait.</p>
@@ -591,6 +606,23 @@
 </div>
 
 <!-- PORTRAIT D'UN COUREUR -->
+<div class="modal" id="paycf" role="dialog" aria-modal="true" aria-labelledby="paycf-title" hidden>
+  <div class="modal__back" data-close></div>
+  <div class="modal__box">
+    <button class="modal__x" type="button" data-close aria-label="Fermer"><svg><use href="#i-x"/></svg></button>
+    <h2 class="modal__title" id="paycf-title">Récapitulatif</h2>
+    <dl class="paycf">
+      <div><dt>Forfait</dt><dd id="paycf-plan"></dd></div>
+      <div><dt>À payer aujourd’hui</dt><dd id="paycf-now"></dd></div>
+      <div><dt>Ensuite</dt><dd id="paycf-then"></dd></div>
+    </dl>
+    <p class="panel__sub">Tu vas passer sur la page de paiement sécurisée de Stripe. Une facture t’est envoyée par e-mail après le paiement. Satisfait ou remboursé pendant 14 jours.</p>
+    <div class="paycf__act">
+      <button class="pill" type="button" id="paycf-go">Continuer vers le paiement</button>
+      <button class="pill pill--line" type="button" data-close>Annuler</button>
+    </div>
+  </div>
+</div>
 <div class="modal" id="rphoto" role="dialog" aria-modal="true" aria-labelledby="rphoto-title" hidden>
   <div class="modal__back" data-close></div>
   <div class="modal__box">
@@ -639,14 +671,5 @@
   </aside>
 </div>
 
-<script src="vendor/supabase.js?v=2120"></script>
-<script src="config.js?v=18"></script>
-<script src="cloud.js?v=17"></script>
-<script src="photos.js?v=11"></script>
-<script src="templates.js?v=26"></script>
-<script src="campagnes.js?v=2"></script>
-<script src="ux.js?v=2"></script>
-<script src="app.js?v=48"></script>
-<script src="protect.js?v=2" defer></script>
 </body>
 </html>

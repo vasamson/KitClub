@@ -35,6 +35,9 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 - [x] Factures : mémo « Facture réglée par carte bancaire à la commande… » et lien « Payer en ligne » désactivé (10 décembre). Le PDF d'une facture reste figé à « à régler » : la preuve de paiement est le **reçu**, disponible dans le portail.
 - [x] Nouveau parcours d'inscription testé le 10 décembre : page « Adresse e-mail vérifiée » sans connexion, puis passage au paiement.
 - [x] **Test de paiement réel** fait le 10 décembre : paiement de 59 €, forfait activé, portail, résiliation en fin de période, annulation, remboursement, suppression du compte. Base propre (aucun membre ni fichier orphelin).
+- [ ] **Factures au nom de l'association** : dans chacun des 7 liens de paiement (Stripe › Liens de paiement › Modifier), cocher « Collecter l'adresse de facturation » et « Autoriser les achats en tant qu'entreprise » (nom et n° fiscal). La facture portera alors le nom du club.
+- [x] SQL `supabase/maj-2026-12-10-suppressions.sql` lancé le 10 décembre (seul l'admin supprime coureurs et photos).
+- [ ] Tester : « Télécharger les données du club » (Mon compte), « Les 3 formats d'un coup » et « Partager » sur téléphone dans l'éditeur, le récapitulatif avant paiement, la date de course dans un visuel de victoire.
 - [ ] Tester l'engagement 12 mois : résilier pendant l'engagement, la fin doit tomber à la date d'engagement.
 - [x] Redirect URLs Supabase : `https://kitclub.fr/**` déjà présent (vérifié le 10 décembre).
 - [ ] Ménage : le produit Club a des prix 49 € et 490 € en double. **Ne rien archiver** sans vérifier quel prix sert à quel lien.

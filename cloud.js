@@ -289,6 +289,19 @@ const KC = (() => {
     fail(error);
     return data;
   }
+  // Toutes les photos et tous les logos du club, en fichiers (pour le téléchargement des données)
+  async function exportPhotos(onStep) {
+    const { data, error } = await sb.from('photos').select('kind, path').eq('club_id', clubId).neq('kind', 'detourage');
+    fail(error);
+    const out = [];
+    for (const [i, r] of data.entries()) {
+      if (onStep) onStep(i + 1, data.length);
+      const { data: blob } = await sb.storage.from(BUCKET).download(r.path);
+      if (blob) out.push({ name: `${r.kind === 'logo' ? 'logos' : 'photos'}/${r.path.split('/').pop()}`, data: blob });
+    }
+    if (logoPath) { const { data: blob } = await sb.storage.from(BUCKET).download(logoPath); if (blob) out.push({ name: `logo-du-club.${logoPath.split('.').pop()}`, data: blob }); }
+    return out;
+  }
   async function photoUrl(id) {
     const { data } = await sb.from('photos').select('path').eq('id', id).maybeSingle();
     return data ? download(data.path) : '';
@@ -365,7 +378,7 @@ const KC = (() => {
   return {
     sb, base, session, load, saveKit, saveStyle, setLogo, clearLogo, saveVisual, deleteVisual,
     team, invite, cancelInvite, removeMember, transferAdmin, inviteLink, redeem, photoThumb, setRiderPhoto,
-    addPhoto, listPhotos, photoUrl, thumbUrl, removePhoto, signOut, deleteAccount,
+    addPhoto, listPhotos, exportPhotos, photoUrl, thumbUrl, removePhoto, signOut, deleteAccount,
     billingPortal, billingInvoices, setMyName, changeEmail, changePassword, checkPassword,
     get clubId() { return clubId; },
   };
