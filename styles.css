@@ -60,7 +60,7 @@ a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; letter-spacing: inherit; }
 img { max-width: 100%; display: block; }
 svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-:focus-visible { outline: none; box-shadow: var(--focus); border-radius: var(--r-s); }
+:focus-visible { outline: 2px solid transparent; box-shadow: var(--focus); border-radius: var(--r-s); }
 [hidden] { display: none !important; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 table, .plan__price, .sub__price, .usage__big, .stat-line b { font-variant-numeric: tabular-nums; }
@@ -79,7 +79,7 @@ table, .plan__price, .sub__price, .usage__big, .stat-line b { font-variant-numer
 .muted { color: var(--grey-2); }
 .lede { margin-top: 20px; max-width: 600px; font-size: 21px; line-height: 1.38; letter-spacing: .011em; color: var(--grey); }
 .center .lede { margin-inline: auto; }
-.fineprint { margin-top: 24px; font-size: 12px; letter-spacing: -.01em; color: var(--grey-2); }
+.fineprint { margin-top: 24px; font-size: 13px; letter-spacing: -.01em; color: var(--grey-2); }
 
 /* ---------- Boutons : pilules ---------- */
 .pill { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 28px; height: 44px; padding: 0 22px; border: 0; border-radius: 980px; cursor: pointer; white-space: nowrap;
@@ -111,7 +111,7 @@ table, .plan__price, .sub__price, .usage__big, .stat-line b { font-variant-numer
 .field textarea, .paste { height: auto; padding: 12px 16px; line-height: 1.47; resize: vertical; }
 .paste { font: 13px/1.65 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: 0; }
 .field input:hover, .field select:hover, .field textarea:hover, .paste:hover { border-color: #86868b; }
-.field input:focus, .field select:focus, .field textarea:focus, .paste:focus { outline: none; border-color: var(--blue); box-shadow: var(--focus); }
+.field input:focus, .field select:focus, .field textarea:focus, .paste:focus { outline: 2px solid transparent; border-color: var(--blue); box-shadow: var(--focus); }
 .field input::placeholder, .paste::placeholder { color: var(--grey-2); }
 .field--select select { appearance: none; -webkit-appearance: none; padding-right: 40px; cursor: pointer;
   background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236e6e73' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center; }
@@ -140,10 +140,10 @@ table, .plan__price, .sub__price, .usage__big, .stat-line b { font-variant-numer
 .gnav__row { width: min(1024px, 100% - 44px); height: 100%; margin-inline: auto; display: flex; align-items: center; gap: 8px; }
 .gnav__brand { flex: 1; }
 .gnav__links { display: flex; gap: 8px; }
-.gnav__links a { padding: 6px 12px; font-size: 12px; font-weight: 400; letter-spacing: -.01em; color: rgba(0, 0, 0, .8); transition: color var(--t); }
+.gnav__links a { padding: 6px 12px; font-size: 14px; font-weight: 400; letter-spacing: -.01em; color: rgba(0, 0, 0, .8); transition: color var(--t); }
 .gnav__links a:hover { color: var(--blue); }
 .gnav__right { flex: 1; display: flex; justify-content: flex-end; align-items: center; }
-.gnav__right .pill--sm { height: 28px; padding: 0 12px; font-size: 12px; letter-spacing: -.01em; }
+.gnav__right .pill--sm { height: 34px; padding: 0 16px; font-size: 14px; letter-spacing: -.01em; }
 .gnav__burger { display: none; position: relative; width: 44px; height: 44px; margin-right: -12px; border: 0; background: none; cursor: pointer; }
 .gnav__burger span { position: absolute; left: 14px; right: 14px; height: 1.5px; border-radius: 2px; background: var(--ink); transition: transform .3s var(--ease); }
 .gnav__burger span:first-child { top: 18px; }
@@ -152,7 +152,7 @@ table, .plan__price, .sub__price, .usage__big, .stat-line b { font-variant-numer
 .gnav.is-open .gnav__burger span:last-child { transform: translateY(-3.5px) rotate(-45deg); }
 
 /* ---------- Pied de page simple (pages légales) ---------- */
-.foot { padding: 40px 0 24px; font-size: 12px; letter-spacing: -.01em; color: var(--grey); background: var(--bg); }
+.foot { padding: 40px 0 24px; font-size: 13px; letter-spacing: -.01em; color: var(--grey); background: var(--bg); }
 .foot a:hover { text-decoration: underline; color: var(--ink); }
 .foot__row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding-top: 16px; border-top: 1px solid var(--line-strong); }
 
@@ -204,4 +204,7 @@ table, .plan__price, .sub__price, .usage__big, .stat-line b { font-variant-numer
 .ig svg .ig__dot { fill: #fff; stroke: none; }
 .ig-link { display: inline-flex !important; align-items: center; gap: 6px; vertical-align: middle; }
 .ig-link .ig { width: 17px; height: 17px; border-radius: 5px; vertical-align: 0; }
-.paylogos__txt { margin: 8px 0 0; font-size: 13px; color: var(--grey, #6e6e73); text-align: center; }
+.paylogos__txt { margin: 8px 0 0; font-size: 14px; color: var(--grey, #6e6e73); text-align: center; }
+
+/* Mode contraste élevé (Windows) : le focus reste visible */
+@media (forced-colors: active) { :focus-visible { outline: 2px solid CanvasText; outline-offset: 2px; } }

@@ -35,6 +35,30 @@ const $$ = (s) => document.querySelectorAll(s);
 // Lien « Pilotage » (les chiffres de KitClub) : visible uniquement pour le compte du patron
 KC.sb?.rpc('is_site_owner').then(({ data: owner }) => { if (owner === true) $$('[data-pilot]').forEach((n) => { n.hidden = false; }); });
 
+// Invitation d'un autre club reçue alors qu'on a déjà son propre club gratuit : proposer de le rejoindre
+if (data.role === 'admin' && data.plan === 'decouverte') {
+  KC.pendingInvite().then((inv) => {
+    if (!inv) return;
+    const bar = document.createElement('div'); bar.className = 'invite-bar'; bar.setAttribute('role', 'status');
+    const p = document.createElement('p');
+    p.innerHTML = '<b></b> t’invite à rejoindre son équipe sur KitClub.';
+    p.querySelector('b').textContent = inv.club;
+    const go = document.createElement('button'); go.type = 'button'; go.className = 'pill'; go.textContent = 'Rejoindre ce club';
+    const msg = document.createElement('p'); msg.className = 'form-note';
+    go.addEventListener('click', async () => {
+      if (!confirm(`Rejoindre « ${inv.club} » ? Ton club actuel « ${data.club || 'Mon club'} » sera supprimé, avec ses visuels, son effectif et ses photos.`)) return;
+      UX.busy(go, true, 'Un instant…');
+      try { await KC.switchToInvite(inv.id); location.reload(); } catch (e) {
+        UX.busy(go, false);
+        msg.className = 'form-note is-error';
+        msg.textContent = /bénévoles|payant|complet/.test(e.message || '') ? e.message : 'Impossible pour le moment. Vérifie ta connexion et réessaie.';
+      }
+    });
+    bar.append(p, go, msg);
+    $('main.main')?.prepend(bar);
+  });
+}
+
 // Enregistre en ligne, regroupé : une frappe au clavier ne déclenche pas un envoi à chaque lettre
 let saveT;
 function save(note) {
@@ -888,7 +912,7 @@ function pay(key, direct) {
     plan += ` · ${KITCLUB.formules[billing].nom}`;
     if (billing === 'mois') { now = `${eur(t.mois)}`; then = `${eur(t.mois)} chaque mois, résiliable à tout moment`; }
     else if (billing === 'engage') { now = `${eur(t.engage)}`; then = `${eur(t.engage)} chaque mois pendant 12 mois, soit ${eur(t.engage * 12)} au total`; }
-    else { now = `${eur(t.an)}`; then = `Renouvelé dans un an, résiliable avant l’échéance`; }
+    else { now = `${eur(t.an)}`; then = `Renouvelé dans un an, avec un e-mail de rappel avant. Résiliable avant l’échéance`; }
   } else { now = o.prix.replace(' ', '&nbsp;'); then = 'Rien, paiement unique sans abonnement'; }
   $('#paycf-plan').textContent = plan;
   $('#paycf-now').innerHTML = now;

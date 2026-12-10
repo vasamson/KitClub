@@ -341,6 +341,22 @@ const KC = (() => {
     await sb.auth.signOut();
   }
 
+  /* ---------- Invitation reçue alors qu'on a déjà son propre club ---------- */
+  async function pendingInvite() {
+    const { data, error } = await sb.rpc('pending_invite');
+    return error || !data || !data.length ? null : data[0];
+  }
+  // Quitte son club (seul et gratuit) pour rejoindre celui qui invite : fichiers effacés d'abord
+  async function switchToInvite(id) {
+    for (;;) {
+      const { data } = await sb.storage.from(BUCKET).list(clubId, { limit: 1000 });
+      if (!data || !data.length) break;
+      const { error } = await sb.storage.from(BUCKET).remove(data.map((f) => `${clubId}/${f.name}`));
+      if (error) throw error;
+    }
+    fail((await sb.rpc('switch_to_invite', { p_invite: id })).error);
+  }
+
   /* ---------- Mon compte ---------- */
   // Portail Stripe : carte, prélèvement, factures, résiliation. Renvoie l'adresse du portail.
   async function billingPortal() {
@@ -378,7 +394,7 @@ const KC = (() => {
   return {
     sb, base, session, load, saveKit, saveStyle, setLogo, clearLogo, saveVisual, deleteVisual,
     team, invite, cancelInvite, removeMember, transferAdmin, inviteLink, redeem, photoThumb, setRiderPhoto,
-    addPhoto, listPhotos, exportPhotos, photoUrl, thumbUrl, removePhoto, signOut, deleteAccount,
+    addPhoto, listPhotos, exportPhotos, photoUrl, thumbUrl, removePhoto, signOut, deleteAccount, pendingInvite, switchToInvite,
     billingPortal, billingInvoices, setMyName, changeEmail, changePassword, checkPassword,
     get clubId() { return clubId; },
   };

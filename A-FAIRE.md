@@ -47,11 +47,13 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 
 **Supabase et site**
 - [x] Lancé le 10 décembre : `supabase/maj-2026-12-10-equipe.sql` dans Supabase › SQL Editor (rôle admin transmissible, un bénévole ne supprime que ses visuels).
+- [x] Lancé le 10 décembre : `supabase/maj-2026-12-10-jury2.sql` (auteur des visuels verrouillé, nom de coureur obligatoire, rejoindre un club quand on a déjà un compte Découverte).
+- [ ] Tester : un compte Découverte invité par un autre club voit le bandeau « … t'invite » et peut le rejoindre.
 - [ ] Tester une invitation de bout en bout : Équipe › inviter une 2e adresse › « Envoyer l'invitation » › page Rejoindre › connexion › arrivée dans le club.
 - [ ] **Mode Organisateur** (tribunal du 10/12) : import des engagés, un visuel par catégorie, export post + story + Facebook d'un coup. Aujourd'hui le forfait n'a rien de plus que Club.
 - [ ] Refaire la page de création de visuels et les exemples (photos nettes, détourage visible, mises en page variées, plus de maillots pros).
 - [ ] Club Pro : fonctions retirées de l'offre (vidéos, publication directe) à remettre quand elles existeront.
-- [ ] Relancer le tribunal (consignes dans `communication/tribunal/brief.md`) une fois tout corrigé. Note du 10/12 : 68/100.
+- [ ] Relancer le tribunal (consignes dans `communication/tribunal/brief.md`) une fois tout corrigé. Notes du 10/12 : 68/100 le matin, 72/100 au 2e passage (reste : visuels d'exemple, mode Organisateur, visage sur l'accueil).
 - [ ] Recoller les 4 modèles de mails (nouveau logo) dans Supabase › Authentication › Emails.
 - [ ] Pilotage : vérifier que `is_site_owner` est lancé, et ouvrir Pilotage une fois sur l'ordi et une fois sur le téléphone.
 - [ ] Décider si le bleu du site passe au bleu du nouveau logo (#2443CB).

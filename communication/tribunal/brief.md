@@ -9,7 +9,7 @@ KitClub (https://kitclub.fr) est un service en ligne français pour les **clubs 
 Forfaits :
 - Découverte : gratuit, 3 visuels, filigrane.
 - Club : 59 € par mois sans engagement, 49 € par mois avec 12 mois d'engagement, ou 490 € par an. Illimité, 3 utilisateurs.
-- Club Pro : 99 / 79 / 790 €. Vidéos et publication directe annoncées « dès leur sortie », aide prioritaire.
+- Club Pro : 99 / 79 / 790 €. Tout le forfait Club, 10 utilisateurs, aide prioritaire.
 - Organisateur : 179 € par course, paiement unique, 90 jours.
 
 ## Où regarder

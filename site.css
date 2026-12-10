@@ -36,7 +36,7 @@ section { padding: 140px 0; }
 .pf--wa svg { color: #25d366; }
 .pf--x svg { color: #000; }
 .pf--li svg { color: #0a66c2; }
-.platforms .platforms__label { flex-basis: 100%; justify-content: center; font-size: 12px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--grey-2); }
+.platforms .platforms__label { flex-basis: 100%; justify-content: center; font-size: 13px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--grey-2); }
 
 /* Vitrine : éventail de visuels aux couleurs de clubs différents */
 .fan { --w: 330px; position: relative; width: 100%; max-width: 1180px; height: 540px; margin: 32px auto 0; }
@@ -72,7 +72,7 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline { te
 .sources__list .src--directvelo { height: 22px; }
 .sources__list .src--letelegramme, .sources__list .src--vpc { height: 24px; }
 .sources__what { font-size: 13px; letter-spacing: -.01em; color: var(--grey); }
-.sources__note { margin-top: 24px; font-size: 12px; color: #6e6e73; }
+.sources__note { margin-top: 24px; font-size: 13px; color: #6e6e73; }
 @media (max-width: 960px) { .sources__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .sources__list { gap: 12px; } .sources__list a { padding: 22px 12px 18px; } .sources__list img { zoom: .85; } }
 .story { padding: 120px 0 160px; background: var(--white); }
@@ -128,7 +128,7 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline { te
 /* ---------- Tarifs ---------- */
 .plan { position: relative; display: flex; flex-direction: column; padding: 40px 36px; }
 .plan--main { box-shadow: 0 0 0 2px var(--blue); }
-.plan__tag { position: absolute; top: 38px; right: 32px; padding: 4px 11px; border-radius: 980px; font-size: 12px; font-weight: 600; letter-spacing: -.01em; color: #fff; background: var(--blue); }
+.plan__tag { position: absolute; top: 38px; right: 32px; padding: 4px 11px; border-radius: 980px; font-size: 13px; font-weight: 600; letter-spacing: -.01em; color: #fff; background: var(--blue); }
 .plan__name { font-size: 24px; font-weight: 600; letter-spacing: -.02em; }
 .plan__desc { margin-top: 4px; font-size: 14px; letter-spacing: -.016em; color: var(--grey); }
 .plan__price { margin-top: 36px; font-family: var(--display); font-size: 56px; font-weight: 700; line-height: 1; letter-spacing: -.035em; }
@@ -140,7 +140,7 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline { te
 .plan__list li::before { content: ""; flex: none; width: 16px; height: 16px; margin-top: 2px;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230071e3' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 16px no-repeat; }
 .plan-orga { display: grid; grid-template-columns: 1.1fr 1fr auto; gap: 36px; align-items: center; margin-top: 20px; padding: 40px 36px; }
-.plan-orga__kicker { margin-bottom: 8px; font-size: 12px; font-weight: 600; color: #b64400; }
+.plan-orga__kicker { margin-bottom: 8px; font-size: 13px; font-weight: 600; color: #b64400; }
 .plan-orga__list { margin: 0; padding: 0 0 0 36px; border-top: 0; border-left: 1px solid var(--line-strong); }
 .plan-orga__price { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
 .plan-orga__price .plan__price { margin-top: 4px; font-size: 48px; }
@@ -177,7 +177,7 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline { te
 /* ---------- Dernier appel : carte noire avec deux vrais visuels ---------- */
 
 /* ---------- Pied de page du site : gris clair, petit texte ---------- */
-.sfoot { padding: 48px 0 24px; color: var(--grey); background: var(--bg); font-size: 12px; letter-spacing: -.01em; }
+.sfoot { padding: 48px 0 24px; color: var(--grey); background: var(--bg); font-size: 13px; letter-spacing: -.01em; }
 .sfoot__top { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 2fr); gap: 48px; padding-bottom: 40px; }
 .sfoot__logo { color: var(--ink); }
 .sfoot__logo::before { width: 84px; height: 48px; }
@@ -185,7 +185,7 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline { te
 .sfoot__text { max-width: 320px; margin-top: 8px; font-size: 14px; line-height: 1.43; letter-spacing: -.016em; }
 .sfoot__cta { margin-top: 12px; font-size: 14px; }
 .sfoot__cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.45fr); gap: 28px; }
-.sfoot h4 { margin-bottom: 12px; font-size: 12px; font-weight: 600; color: var(--ink); }
+.sfoot h4 { margin-bottom: 12px; font-size: 13px; font-weight: 600; color: var(--ink); }
 .sfoot .sfoot__h4-gap { margin-top: 28px; }
 .sfoot__cols a { display: block; width: fit-content; margin-bottom: 10px; }
 .sfoot__cols .sfoot__contact a { max-width: 100%; overflow-wrap: break-word; }
@@ -195,7 +195,7 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline { te
 
 /* ---------- Pages légales ---------- */
 .legal-body { background: var(--bg); }
-.legal__back { margin-left: auto; font-size: 12px; color: var(--grey); transition: color var(--t); }
+.legal__back { margin-left: auto; font-size: 13px; color: var(--grey); transition: color var(--t); }
 .legal__back::before { content: "← "; }
 .legal__back:hover { color: var(--blue); }
 .legal { padding: 56px 0 96px; }
@@ -283,7 +283,7 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline { te
 .ldoc__num { font-size: 14px; font-weight: 600; color: var(--blue); font-variant-numeric: tabular-nums; }
 .ldoc__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
 .ldoc__facts div { padding: 18px 20px; border-radius: var(--r-s); background: var(--bg); }
-.ldoc__facts dt { margin-bottom: 4px; font-size: 12px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--grey-2); }
+.ldoc__facts dt { margin-bottom: 4px; font-size: 13px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--grey-2); }
 .ldoc__facts dd { margin: 0; font-size: 17px; line-height: 1.45; color: var(--ink); overflow-wrap: anywhere; }
 .ldoc__facts div:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .ldoc__facts small { font-size: 13px; color: var(--grey); }
@@ -384,10 +384,10 @@ section.guide-hero:not(#faq) > .wrap > .eyebrow { text-align: left; margin-inlin
 /* Tarifs : choix de la formule */
 .formula { display: flex; width: max-content; max-width: 100%; margin: 32px auto 32px; padding: 4px; border-radius: 980px; background: #e8e8ed; }
 .formula button { height: 40px; padding: 0 20px; border: 0; border-radius: 980px; font: inherit; font-size: 15px; font-weight: 600; letter-spacing: -.016em; color: var(--grey); background: none; cursor: pointer; transition: background .2s, color .2s, box-shadow .2s; white-space: nowrap; }
-.formula button small { margin-left: 4px; font-size: 12px; font-weight: 700; color: #248a3d; }
+.formula button small { margin-left: 4px; font-size: 13px; font-weight: 700; color: #248a3d; }
 .formula button.is-on { color: var(--ink); background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 .formula button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-.plan__save { display: inline-block; margin-left: 2px; padding: 1px 8px; border-radius: 980px; font-size: 12px; font-weight: 700; color: #248a3d; background: rgba(36,138,61,.1); }
+.plan__save { display: inline-block; margin-left: 2px; padding: 1px 8px; border-radius: 980px; font-size: 13px; font-weight: 700; color: #248a3d; background: rgba(36,138,61,.1); }
 @media (max-width: 640px) {
   .formula { width: 100%; }
   .formula button { flex: 1; padding: 0 6px; font-size: 13px; }
