@@ -41,7 +41,6 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 - [x] Redéployer la fonction `stripe-webhook` (sécurité double paiement du 10/12).
 - [x] Stripe › Paramètres › Billing › Récupération des revenus : après les relances, **résilier l'abonnement** (sinon un club qui ne paie plus garde son forfait).
 - [x] Stripe › Paramètres › Billing › E-mails clients : activer les mails « paiement échoué », « carte bientôt expirée » et le **rappel avant renouvellement** des abonnements annuels et engagés (obligatoire : les associations sont protégées comme les particuliers pour la reconduction).
-- [ ] Factures Stripe : vérifier la mention « TVA non applicable, art. 293 B du CGI » et ajouter le SIRET dès qu'il arrive.
 
 **Supabase et site**
 - [ ] Recoller les 4 modèles de mails (nouveau logo) dans Supabase › Authentication › Emails.
