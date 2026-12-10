@@ -33,6 +33,7 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 - [x] Page **Mon compte** en ligne (prénom, e-mail, mot de passe, suppression) et bouton « Gérer mon paiement et mes factures ». Prénom et mot de passe testés le 10 décembre.
 - [ ] Tester le changement d'adresse e-mail dans Mon compte.
 - [x] Factures : mémo « Facture réglée par carte bancaire à la commande… » et lien « Payer en ligne » désactivé (10 décembre). Le PDF d'une facture reste figé à « à régler » : la preuve de paiement est le **reçu**, disponible dans le portail.
+- [x] Nouveau parcours d'inscription testé le 10 décembre : page « Adresse e-mail vérifiée » sans connexion, puis passage au paiement.
 - [x] **Test de paiement réel** fait le 10 décembre : paiement de 59 €, forfait activé, portail, résiliation en fin de période, annulation, remboursement, suppression du compte. Base propre (aucun membre ni fichier orphelin).
 - [ ] Tester l'engagement 12 mois : résilier pendant l'engagement, la fin doit tomber à la date d'engagement.
 - [x] Redirect URLs Supabase : `https://kitclub.fr/**` déjà présent (vérifié le 10 décembre).

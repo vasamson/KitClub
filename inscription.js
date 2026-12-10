@@ -137,13 +137,16 @@ $$('[data-eye]').forEach((btn) => {
 });
 const pass = $('#s-pass');
 pass.addEventListener('input', () => {
+  // Même règle que partout sur le site (UX.passRule) ; la jauge dit seulement si on peut faire mieux
   const v = pass.value;
+  const err = UX.passRule(v);
   let level = 0;
-  if (v.length >= 8) level = 1;
-  if (level && /\d/.test(v) && /[a-zA-Z]/.test(v)) level = 2;
-  if (level === 2 && v.length >= 12 && /[^a-zA-Z0-9]/.test(v)) level = 3;
+  if (v && !err) level = v.length >= 12 && /[^a-zA-Z0-9]/.test(v) ? 3 : 2;
+  else if (v.length >= 8) level = 1;
   $('.meter').dataset.level = String(level);
-  $('#meter-txt').textContent = ['8 caractères minimum.', 'Correct. Ajoute des chiffres.', 'Bien. 12 caractères et un symbole pour un très bon mot de passe.', 'Très bon mot de passe.'][level];
+  $('#meter-txt').textContent = !v ? '8 caractères minimum, avec au moins une lettre et un chiffre.'
+    : err || (level === 3 ? 'Très bon mot de passe.' : 'Bien. 12 caractères et un symbole pour un très bon mot de passe.');
+  $('#meter-txt').classList.toggle('is-error', Boolean(err && v.length >= 8));
   pass.closest('.field').classList.remove('is-error');
 });
 $$('.field input').forEach((input) => { if (input.id !== 's-pass') UX.live(input); });
@@ -215,7 +218,13 @@ $('#f2').addEventListener('submit', (e) => {
 $('#f3').addEventListener('submit', (e) => {
   e.preventDefault();
   const f = e.target;
-  if (!check(f)) { say(f, 'Vérifie ton e-mail et ton mot de passe (8 caractères minimum).', 'error'); return; }
+  const perr = UX.passRule(f.password.value);
+  if (perr) { pass.closest('.field').classList.add('is-error'); $('#meter-txt').textContent = perr; $('#meter-txt').classList.add('is-error'); }
+  if (!check(f) || perr) { say(f, perr ? `Mot de passe : ${perr}` : 'Vérifie ton e-mail et ton mot de passe.', 'error'); return; }
+  if (f.password.value.toLowerCase().includes(f.email.value.trim().toLowerCase().split('@')[0]) && f.email.value.split('@')[0].length >= 4) {
+    pass.closest('.field').classList.add('is-error');
+    say(f, 'Le mot de passe ne doit pas reprendre ton adresse e-mail.', 'error'); return;
+  }
   if (!f.terms.checked) { say(f, 'Accepte les conditions pour continuer.', 'error'); return; }
   say(f, ''); done.add(3); go(4);
 });

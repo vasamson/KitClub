@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="fonts/titres.css?v=1">
   <link rel="stylesheet" href="styles.css?v=30">
-  <link rel="stylesheet" href="app.css?v=66">
+  <link rel="stylesheet" href="app.css?v=67">
 </head>
 <body class="app-body is-booting">
 
@@ -439,9 +439,10 @@
             <div class="acc__grid">
               <div class="field"><input id="acc-name" data-empty="Écris ton prénom." maxlength="60" placeholder=" " autocomplete="given-name" required><label for="acc-name">Prénom</label></div>
               <div class="field"><input id="acc-email" data-empty="Écris ton adresse e-mail." type="email" placeholder=" " autocomplete="email" required><label for="acc-email">Adresse e-mail</label></div>
-              <div class="field"><input id="acc-pass" type="password" minlength="8" placeholder="Laisser vide pour le garder" autocomplete="new-password"><label for="acc-pass">Nouveau mot de passe</label></div>
+              <div class="field"><input id="acc-pass" type="password" data-pass minlength="8" maxlength="72" placeholder="Laisser vide pour le garder" autocomplete="new-password"><label for="acc-pass">Nouveau mot de passe</label></div>
+              <div class="field" id="acc-cur-f" hidden><input id="acc-cur" type="password" data-empty="Écris ton mot de passe actuel pour confirmer." maxlength="72" placeholder=" " autocomplete="current-password"><label for="acc-cur">Mot de passe actuel</label></div>
             </div>
-            <p class="acc__help">Si tu changes d’adresse e-mail, on t’envoie un lien de confirmation avant de l’appliquer.</p>
+            <p class="acc__help">Pour changer d’adresse e-mail ou de mot de passe, on te demande ton mot de passe actuel. Une nouvelle adresse doit être confirmée par un lien avant d’être appliquée.</p>
             <div class="acc__btns"><button type="submit" class="pill pill--sm" id="acc-save" disabled>Enregistrer</button></div>
           </form>
         </article>
@@ -638,12 +639,12 @@
 
 <script src="vendor/supabase.js?v=2120"></script>
 <script src="config.js?v=16"></script>
-<script src="cloud.js?v=15"></script>
+<script src="cloud.js?v=16"></script>
 <script src="photos.js?v=11"></script>
 <script src="templates.js?v=25"></script>
 <script src="campagnes.js?v=2"></script>
-<script src="ux.js?v=1"></script>
-<script src="app.js?v=44"></script>
+<script src="ux.js?v=2"></script>
+<script src="app.js?v=45"></script>
 <script src="protect.js?v=2" defer></script>
 </body>
 </html>

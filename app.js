@@ -674,20 +674,39 @@ const accChanges = () => ({
   email: $('#acc-email').value.trim().toLowerCase() !== (data.email || '').toLowerCase() ? $('#acc-email').value.trim().toLowerCase() : null,
   pass: $('#acc-pass').value || null,
 });
-function accDirty() { const c = accChanges(); $('#acc-save').disabled = !(c.name || c.email || c.pass); }
-['#acc-name', '#acc-email', '#acc-pass'].forEach((id) => { $(id).addEventListener('input', accDirty); UX.live($(id)); });
+function accDirty() {
+  const c = accChanges();
+  $('#acc-save').disabled = !(c.name || c.email || c.pass);
+  // Mot de passe actuel demandé seulement pour l'e-mail ou le mot de passe
+  const sensitive = !!(c.email || c.pass);
+  $('#acc-cur-f').hidden = !sensitive;
+  $('#acc-cur').required = sensitive;
+  if (!sensitive) { $('#acc-cur').value = ''; $('#acc-cur-f').classList.remove('is-error'); }
+}
+['#acc-name', '#acc-email', '#acc-pass', '#acc-cur'].forEach((id) => { $(id).addEventListener('input', accDirty); UX.live($(id)); });
 $('#acc-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!UX.checkAll(e.target)) return;
   const c = accChanges();
   if (!(c.name || c.email || c.pass)) return;
+  if (c.pass && data.email && c.pass.toLowerCase().includes(data.email.split('@')[0].toLowerCase()) && data.email.split('@')[0].length >= 4) {
+    $('#acc-pass').closest('.field').classList.add('is-error');
+    UX.toast('Le mot de passe ne doit pas reprendre ton adresse e-mail.', true); return;
+  }
   const btn = $('#acc-save');
   UX.busy(btn, true, 'Enregistrement…');
   const done = [];
   try {
+    if ((c.email || c.pass) && !(await KC.checkPassword($('#acc-cur').value))) {
+      UX.busy(btn, false);
+      $('#acc-cur-f').classList.add('is-error');
+      UX.toast('Mot de passe actuel incorrect.', true);
+      return;
+    }
     if (c.name) { await KC.setMyName(c.name); data.name = c.name; done.push('Prénom enregistré.'); paintMe(); paintTeam(); }
     if (c.pass) { await KC.changePassword(c.pass); $('#acc-pass').value = ''; done.push('Mot de passe changé.'); }
-    if (c.email) { await KC.changeEmail(c.email); $('#acc-email').value = data.email || ''; done.push(`Lien de confirmation envoyé à ${c.email}.`); }
+    if (c.email) { await KC.changeEmail(c.email); $('#acc-email').value = data.email || ''; done.push(`Lien de confirmation envoyé à ${c.email}. Regarde aussi ton ancienne adresse.`); }
+    $('#acc-cur').value = '';
     done.forEach((t) => UX.toast(t));
   } catch (err) {
     console.error(err);

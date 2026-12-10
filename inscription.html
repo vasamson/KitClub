@@ -16,7 +16,7 @@
   <meta name="description" content="Crée le compte de ton club sur KitClub : choisis ton forfait, renseigne ton club, et fais ton premier visuel.">
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="styles.css?v=30">
-  <link rel="stylesheet" href="app.css?v=66">
+  <link rel="stylesheet" href="app.css?v=67">
 </head>
 <body class="app-body ins3-body">
 
@@ -93,13 +93,13 @@
         <div class="ins3-fields">
           <div class="field"><input id="s-email" data-empty="Écris ton e-mail." name="email" type="email" autocomplete="email" placeholder=" " required><label for="s-email">E-mail</label></div>
           <div class="field">
-            <input id="s-pass" data-empty="8 caractères minimum." name="password" type="password" autocomplete="new-password" placeholder=" " minlength="8" required>
+            <input id="s-pass" data-empty="Choisis un mot de passe." data-pass name="password" type="password" autocomplete="new-password" placeholder=" " minlength="8" maxlength="72" required>
             <label for="s-pass">Mot de passe</label>
             <button type="button" class="field__eye" aria-label="Afficher le mot de passe" data-eye="s-pass">Afficher</button>
           </div>
         </div>
         <div class="meter" aria-hidden="true"><span></span><span></span><span></span></div>
-        <p class="meter__txt" id="meter-txt">8 caractères minimum.</p>
+        <p class="meter__txt" id="meter-txt">8 caractères minimum, avec au moins une lettre et un chiffre.</p>
         <label class="check check--top ins3-terms"><input type="checkbox" name="terms" required> <span>J'accepte les <a href="conditions.html" class="more more--plain" target="_blank">conditions d'utilisation</a> et la <a href="confidentialite.html" class="more more--plain" target="_blank">politique de confidentialité</a>.</span></label>
       </article>
       <div class="ins3-nav ins3-narrow"><button class="pill pill--line" type="button" data-prev><svg aria-hidden="true"><use href="#i-chevl"/></svg>Retour</button><button class="pill" type="submit">Continuer<svg aria-hidden="true"><use href="#i-chev"/></svg></button></div>
@@ -160,9 +160,9 @@
 
 <script src="vendor/supabase.js?v=2120"></script>
 <script src="config.js?v=16"></script>
-<script src="cloud.js?v=15"></script>
-<script src="ux.js?v=1"></script>
-<script src="inscription.js?v=7"></script>
+<script src="cloud.js?v=16"></script>
+<script src="ux.js?v=2"></script>
+<script src="inscription.js?v=8"></script>
 <script src="protect.js?v=2" defer></script>
 <script src="mesure.js?v=1" defer></script>
 </body>

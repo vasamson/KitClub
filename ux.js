@@ -67,10 +67,23 @@
   /* ---------- Validation pendant la saisie ---------- */
   // Le message apparaît quand on quitte le champ (pas dès la première lettre), puis se met à jour à chaque frappe.
   const MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  // Règle unique du mot de passe, partout sur le site (inscription, oubli, Mon compte).
+  // Supabase applique la même côté serveur (Authentication › Policies du mot de passe).
+  const WEAK = ['password', 'motdepasse', 'azerty', 'qwerty', '123456', 'kitclub', 'velo', 'cyclisme', 'club'];
+  function passRule(v) {
+    if (!v) return '';
+    if (v.length < 8) return `8 caractères minimum (encore ${8 - v.length}).`;
+    if (v.length > 72) return '72 caractères maximum.';
+    if (!/[a-zA-ZÀ-ÿ]/.test(v) || !/\d/.test(v)) return 'Mets au moins une lettre et un chiffre.';
+    const low = v.toLowerCase().replace(/[^a-z]/g, '');
+    if (/^(.)\1+$/.test(v) || WEAK.some((w) => low === w || low.replace(/\d/g, '') === w)) return 'Trop facile à deviner : choisis un mot de passe plus personnel.';
+    return '';
+  }
   function rule(input) {
     const v = input.value.trim();
     if (input.required && !v) return input.dataset.empty || 'À remplir.';
     if (!v) return '';
+    if (input.dataset.pass !== undefined) return passRule(input.value);
     if (input.type === 'email' && !MAIL.test(v)) return 'Adresse e-mail incomplète (ex. : prenom@club.fr).';
     const min = Number(input.getAttribute('minlength')) || 0;
     if (min && input.value.length < min) return `${min} caractères minimum (encore ${min - input.value.length}).`;
@@ -119,5 +132,5 @@
     list._uxT = setTimeout(() => list.classList.remove('is-cascading'), 1200);
   }
 
-  window.UX = { busy, undo, toast, live, checkAll, cascade };
+  window.UX = { busy, undo, toast, live, checkAll, cascade, passRule };
 })();

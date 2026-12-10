@@ -60,6 +60,7 @@
 .meter[data-level="2"] span:nth-child(-n+2) { background: #eab308; }
 .meter[data-level="3"] span { background: #22c55e; }
 .meter__txt { margin-top: -8px; font-size: 12px; color: var(--grey-2); }
+.meter__txt.is-error { color: var(--red); }
 .auth__submit { width: 100%; margin-top: 8px; }
 .auth__msg { min-height: 0; font-size: 14px; line-height: 1.45; font-weight: 500; text-align: left; color: var(--ink); }
 .auth__msg:not(:empty) { display: flex; gap: 10px; align-items: flex-start; padding: 13px 16px; border-radius: 14px; background: var(--bg); animation: msgIn .35s cubic-bezier(.28,.11,.32,1); }
@@ -1768,3 +1769,5 @@ a.seg__btn { display: grid; place-items: center; text-decoration: none; }
 .verif.is-ko .verif__ic { background: #ff9f0a; }
 .verif h1 { font-size: 28px; font-weight: 700; letter-spacing: -.03em; }
 .verif p { max-width: 380px; font-size: 17px; line-height: 1.45; color: var(--grey); }
+.auth__row--end { justify-content: flex-end; }
+.auth__resend { display: block; margin: 6px auto 0; }

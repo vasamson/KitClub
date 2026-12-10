@@ -16,7 +16,7 @@
   <meta name="description" content="Connecte-toi à KitClub ou crée le compte de ton club pour fabriquer tes visuels Instagram.">
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="styles.css?v=30">
-  <link rel="stylesheet" href="app.css?v=66">
+  <link rel="stylesheet" href="app.css?v=67">
 </head>
 <body class="auth-body">
 
@@ -51,18 +51,18 @@
           <label for="l-pass">Mot de passe</label>
           <button type="button" class="field__eye" aria-label="Afficher le mot de passe" data-eye="l-pass">Afficher</button>
         </div>
-        <div class="auth__row">
-          <label class="check"><input type="checkbox" name="remember"> <span>Rester connecté</span></label>
+        <div class="auth__row auth__row--end">
           <a href="#" class="more more--plain" id="forgot">Mot de passe oublié&nbsp;?</a>
         </div>
         <button type="submit" class="pill pill--big auth__submit">Se connecter</button>
         <p class="auth__msg" role="status" aria-live="polite"></p>
+        <button type="button" class="link-btn link-btn--ink auth__resend" id="resend" hidden>Renvoyer le lien de confirmation</button>
       </form>
 
       <!-- NOUVEAU MOT DE PASSE (retour du lien « mot de passe oublié ») -->
       <form class="auth__form" id="reset" hidden novalidate>
         <div class="field">
-          <input id="r-pass" data-empty="8 caractères minimum." name="password" type="password" autocomplete="new-password" placeholder=" " minlength="8" required>
+          <input id="r-pass" data-empty="Choisis un nouveau mot de passe." data-pass name="password" type="password" autocomplete="new-password" placeholder=" " minlength="8" maxlength="72" required>
           <label for="r-pass">Nouveau mot de passe</label>
           <button type="button" class="field__eye" aria-label="Afficher le mot de passe" data-eye="r-pass">Afficher</button>
         </div>
@@ -83,9 +83,9 @@
 
 <script src="vendor/supabase.js?v=2120"></script>
 <script src="config.js?v=16"></script>
-<script src="cloud.js?v=15"></script>
-<script src="ux.js?v=1"></script>
-<script src="connexion.js?v=18"></script>
+<script src="cloud.js?v=16"></script>
+<script src="ux.js?v=2"></script>
+<script src="connexion.js?v=19"></script>
 <script src="protect.js?v=2" defer></script>
 <script src="mesure.js?v=1" defer></script>
 </body>

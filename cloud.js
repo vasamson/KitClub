@@ -316,8 +316,18 @@ const KC = (() => {
   }
   async function setMyName(name) { fail((await sb.rpc('set_my_name', { p_first_name: name })).error); }
   // Nouvelle adresse : Supabase envoie un lien de confirmation, le changement se fait au clic
-  async function changeEmail(email) { fail((await sb.auth.updateUser({ email }, { emailRedirectTo: base() + 'tableau-de-bord.html#compte' })).error); }
-  async function changePassword(password) { fail((await sb.auth.updateUser({ password })).error); }
+  // Le lien de confirmation ouvre une page simple (pas de « # » dans l'adresse de retour : il casserait le lien)
+  async function changeEmail(email) { fail((await sb.auth.updateUser({ email }, { emailRedirectTo: base() + 'verifie.html?suite=email' })).error); }
+  // Vérifie le mot de passe actuel avant un changement sensible (renvoie false s'il est faux)
+  async function checkPassword(password) {
+    const { data: { user } } = await sb.auth.getUser();
+    if (!user?.email) return false;
+    const { error } = await sb.auth.signInWithPassword({ email: user.email, password });
+    if (error && /rate|too many/i.test(error.message || '')) throw error;
+    return !error;
+  }
+  // Nouveau mot de passe : les autres appareils connectés sont déconnectés
+  async function changePassword(password) { fail((await sb.auth.updateUser({ password })).error); try { await sb.auth.signOut({ scope: 'others' }); } catch { /* rien */ } }
 
   /* ---------- Connexion / inscription ---------- */
   async function signOut() { await sb.auth.signOut(); }
@@ -326,7 +336,7 @@ const KC = (() => {
     sb, base, session, load, saveKit, saveStyle, setLogo, clearLogo, saveVisual, deleteVisual,
     team, invite, cancelInvite, removeMember, redeem, photoThumb, setRiderPhoto,
     addPhoto, listPhotos, photoUrl, thumbUrl, removePhoto, signOut, deleteAccount,
-    billingPortal, billingInvoices, setMyName, changeEmail, changePassword,
+    billingPortal, billingInvoices, setMyName, changeEmail, changePassword, checkPassword,
     get clubId() { return clubId; },
   };
 })();

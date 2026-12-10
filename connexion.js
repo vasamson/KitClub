@@ -1,6 +1,7 @@
 // KitClub — page de connexion / création de compte
 // Les comptes sont gérés par Supabase (voir cloud.js).
 
+const $ = (q) => document.querySelector(q);
 const seg = document.querySelector('.seg');
 const panels = { login: document.getElementById('login') };
 const title = document.getElementById('auth-title');
@@ -24,7 +25,7 @@ document.querySelectorAll('[data-eye]').forEach((btn) => {
   });
 });
 
-// Validation simple et envoi (simulé)
+// Validation des champs avant l'envoi
 function check(form) {
   let ok = UX.checkAll(form);
   form.querySelectorAll('.field input').forEach((input) => {
@@ -34,7 +35,7 @@ function check(form) {
   });
   return ok;
 }
-// Validation pendant la saisie (le mot de passe du compte a déjà sa jauge)
+// Validation pendant la saisie
 document.querySelectorAll('.field input').forEach((input) => {
   UX.live(input);
 });
@@ -88,10 +89,28 @@ panels.login.addEventListener('submit', async (e) => {
   const f = panels.login;
   if (!check(f)) { say(f, 'Vérifie ton e-mail et ton mot de passe.', 'error'); return; }
   busy(f, true, 'Connexion…'); say(f, '');
+  $('#resend').hidden = true;
   const { error } = await KC.sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value });
   busy(f, false);
-  if (error) { say(f, why(error), 'error'); return; }
+  if (error) {
+    say(f, why(error), 'error');
+    // Adresse jamais confirmée : on propose de renvoyer le lien
+    if (/email not confirmed/i.test(error.message || '')) $('#resend').hidden = false;
+    return;
+  }
   enter();
+});
+
+// Renvoyer le lien de confirmation de l'inscription (même page « adresse vérifiée » que l'inscription)
+$('#resend').addEventListener('click', async () => {
+  const f = panels.login;
+  const email = f.email.value.trim();
+  const btn = $('#resend');
+  btn.disabled = true;
+  const { error } = await KC.sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: KC.base() + 'verifie.html' } });
+  if (error) { say(f, why(error), 'error'); btn.disabled = false; return; }
+  say(f, `Nouveau lien envoyé à ${email}. Clique dessus, puis reviens te connecter ici.`, 'ok');
+  setTimeout(() => { btn.disabled = false; }, 60e3);
 });
 
 // Mot de passe oublié : envoi d'un lien par e-mail
@@ -104,9 +123,15 @@ document.getElementById('forgot').addEventListener('click', async (e) => {
     say(f, 'Écris ton e-mail ci-dessus, puis clique à nouveau sur « Mot de passe oublié ».', 'error');
     return;
   }
+  const link = e.currentTarget;
+  if (link.getAttribute('aria-disabled') === 'true') return;
+  link.setAttribute('aria-disabled', 'true');
+  say(f, 'Envoi du lien…');
   const { error } = await KC.sb.auth.resetPasswordForEmail(email, { redirectTo: KC.base() + 'connexion.html' });
-  if (error) { say(f, why(error), 'error'); return; }
-  say(f, `Si un compte existe pour ${email}, un lien pour changer le mot de passe vient d’y être envoyé.`, 'ok');
+  if (error) { link.removeAttribute('aria-disabled'); say(f, why(error), 'error'); return; }
+  // Même message que le compte existe ou non : on ne révèle pas quelles adresses sont inscrites
+  say(f, `Si un compte existe pour ${email}, un lien pour changer le mot de passe vient d’y être envoyé. Pense à regarder dans les indésirables.`, 'ok');
+  setTimeout(() => link.removeAttribute('aria-disabled'), 60e3);
 });
 
 // Retour du lien « mot de passe oublié » : choisir un nouveau mot de passe
@@ -116,16 +141,20 @@ function showReset() {
   seg.hidden = true; sw.hidden = true;
   reset.hidden = false;
   title.textContent = 'Choisis un nouveau mot de passe.';
-  sub.textContent = '8 caractères minimum.';
+  sub.textContent = '8 caractères minimum, avec au moins une lettre et un chiffre.';
   reset.password.focus();
 }
 reset.addEventListener('submit', async (e) => {
   e.preventDefault();
-  if (!check(reset)) { say(reset, '8 caractères minimum.', 'error'); return; }
+  if (!check(reset)) { say(reset, UX.passRule(reset.password.value) || 'Choisis un nouveau mot de passe.', 'error'); return; }
   busy(reset, true, 'Enregistrement…');
   const { error } = await KC.sb.auth.updateUser({ password: reset.password.value });
   busy(reset, false);
-  if (error) { say(reset, why(error), 'error'); return; }
+  if (error) { say(reset, /different|same/i.test(error.message || '') ? 'C’est déjà ton mot de passe actuel : choisis-en un autre.' : why(error), 'error'); return; }
+  // Le lien a servi : il ne doit plus traîner dans la barre d'adresse ni l'historique
+  history.replaceState(null, '', location.pathname);
+  // Mot de passe changé : on déconnecte les autres appareils (au cas où quelqu'un y était connecté)
+  try { await KC.sb.auth.signOut({ scope: 'others' }); } catch { /* rien */ }
   say(reset, 'Mot de passe changé. Direction ton tableau de bord…', 'ok');
   setTimeout(() => { location.href = 'tableau-de-bord.html#accueil'; }, 1200);
 });
