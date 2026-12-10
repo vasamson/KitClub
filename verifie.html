@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Adresse e-mail vérifiée — KitClub</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="stylesheet" href="fonts/fonts.css?v=1">
+  <link rel="stylesheet" href="styles.css?v=30">
+  <link rel="stylesheet" href="app.css?v=65">
+</head>
+<body class="auth-body">
+<main class="verif" id="verif" hidden>
+  <span class="verif__ic" aria-hidden="true">
+    <svg viewBox="0 0 24 24" class="verif__ok"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+    <svg viewBox="0 0 24 24" class="verif__ko"><path d="M12 7.5v6M12 16.5v.01"/></svg>
+  </span>
+  <h1 id="verif-t">Adresse e-mail vérifiée</h1>
+  <p id="verif-p">Retourne sur la page où tu étais pour finir le paiement.</p>
+</main>
+<script src="verifie.js?v=1"></script>
+<script src="protect.js?v=2" defer></script>
+</body>
+</html>

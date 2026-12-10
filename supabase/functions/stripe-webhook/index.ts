@@ -162,7 +162,12 @@ Deno.serve(async (req) => {
         const { data } = await supabase.from('subscriptions').select('club_id, engagement_end').eq('stripe_subscription', sub.id).maybeSingle();
         if (!data) break;
         const periodEnd = periodEndOf(sub);
-        if (periodEnd) await setPlan(data.club_id, { current_period_end: new Date(periodEnd * 1000).toISOString() });
+        // Résiliation programmée (depuis le portail) : date affichée au club, « Se termine le … »
+        const cancelAt = sub.cancel_at ?? (sub.cancel_at_period_end ? periodEnd : null);
+        await setPlan(data.club_id, {
+          ...(periodEnd ? { current_period_end: new Date(periodEnd * 1000).toISOString() } : {}),
+          cancel_at: cancelAt ? new Date(cancelAt * 1000).toISOString() : null,
+        });
         const end = data.engagement_end ? Date.parse(data.engagement_end) : 0;
         if (end > Date.now()) {
           const stopAt = sub.cancel_at ? sub.cancel_at * 1000 : (sub.cancel_at_period_end && periodEnd) ? periodEnd * 1000 : null;
@@ -181,7 +186,7 @@ Deno.serve(async (req) => {
           kind: 'cancel', amount_cents: -(data?.mrr_cents ?? 0), plan: data?.plan ?? null,
           stripe_customer: typeof sub.customer === 'string' ? sub.customer : null, stripe_subscription: sub.id,
         });
-        if (data) await setPlan(data.club_id, { plan: 'decouverte', source: 'gratuit', stripe_subscription: null, current_period_end: null, engagement_end: null, mrr_cents: null, formula: null });
+        if (data) await setPlan(data.club_id, { plan: 'decouverte', source: 'gratuit', stripe_subscription: null, current_period_end: null, engagement_end: null, mrr_cents: null, formula: null, cancel_at: null });
         break;
       }
       // Facture d'abonnement payée (la première comme les suivantes) : argent encaissé

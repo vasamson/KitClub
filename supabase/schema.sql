@@ -836,3 +836,7 @@ returns boolean language sql stable security definer set search_path = public as
 $$;
 revoke all on function public.is_site_owner() from public, anon;
 grant execute on function public.is_site_owner() to authenticated;
+
+-- ---------- Résiliation programmée (10 décembre 2026) ----------
+-- Date de fin d'un abonnement résilié depuis le portail Stripe, écrite par le webhook.
+alter table public.subscriptions add column if not exists cancel_at timestamptz;

@@ -606,8 +606,8 @@ function billingBlock(engaged) {
   const mail = () => { const a = document.createElement('a'); a.className = 'pill pill--line'; a.href = `mailto:contact@kitclub.fr?subject=${encodeURIComponent(`Mon abonnement KitClub (${clubName()})`)}`; a.textContent = 'Nous écrire'; return a; };
   if (data.role !== 'admin') { hint.textContent = 'Le paiement et les factures sont gérés par l’administrateur du club.'; return [hint]; }
   if (!data.hasBilling) { hint.textContent = 'Factures ou questions sur ton forfait : écris-nous, on répond sous 48 h.'; return [hint, mail()]; }
-  hint.textContent = `Carte ou prélèvement, factures, adresse de facturation et résiliation, sur la page sécurisée de Stripe.${engaged ? ' Une résiliation demandée pendant l’engagement prend effet à sa date de fin.' : ''}`;
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'pill pill--line'; b.textContent = 'Gérer mon paiement et mes factures';
+  hint.textContent = `Moyen de paiement, factures et résiliation, sur la page sécurisée de Stripe.${engaged ? ' Une résiliation demandée pendant l’engagement prend effet à sa date de fin.' : ''}`;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'pill pill--line cur__btn'; b.innerHTML = '<svg aria-hidden="true"><use href="#i-card"/></svg>Gérer mon abonnement';
   const note = document.createElement('p'); note.className = 'form-note'; note.setAttribute('role', 'status');
   b.addEventListener('click', async () => {
     UX.busy(b, true, 'Ouverture…');
@@ -717,7 +717,11 @@ function paintPlan() {
   $('#side-plan').textContent = data.plan === 'admin' ? 'Administrateur' : `Forfait ${cur.nom}`;
   $('#cur-name').textContent = cur.nom;
   // prix du forfait actuel : la formule exacte n'est connue que de Stripe, on affiche « dès … »
-  $('#cur-price').innerHTML = cur.tarifs ? `dès ${eur(cur.tarifs.engage)}/mois` : cur.prix === '0 €' ? 'Gratuit' : `${cur.prix.replace(' ', '&nbsp;')} ${cur.detail}`;
+  // Prix réellement payé quand la formule est connue (posée par le webhook), sinon « dès … »
+  const f = data.paidByStripe && cur.tarifs && cur.tarifs[data.formula] ? data.formula : null;
+  $('#cur-price').innerHTML = f ? `${eur(cur.tarifs[f])}/${f === 'an' ? 'an' : 'mois'}`
+    : cur.tarifs ? `dès ${eur(cur.tarifs.engage)}/mois` : cur.prix === '0 €' ? 'Gratuit' : `${cur.prix.replace(' ', '&nbsp;')} ${cur.detail}`;
+  $('#cur-name').textContent = f ? `${cur.nom} · ${KITCLUB.formules[f].nom}` : cur.nom;
   $('#cur-desc').textContent = cur.desc || '';
   const ul = $('#cur-list');
   ul.innerHTML = '';
@@ -736,12 +740,17 @@ function paintPlan() {
     // Engagement 12 mois en cours, ou fin du forfait Organisateur (dates posées par le webhook Stripe)
     const day = (iso) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
     const engaged = data.engagementEnd && Date.parse(data.engagementEnd) > Date.now();
-    const term = engaged
+    const ending = data.cancelAt && Date.parse(data.cancelAt) > Date.now();
+    const term = ending
+      ? `<p class="cur__term cur__term--end"><b>Se termine le ${day(data.cancelAt)}</b>Résiliation enregistrée. Ton forfait reste actif jusque-là, puis repasse en Découverte.</p>`
+      : engaged
       ? `<p class="cur__term"><b>Engagé jusqu’au ${day(data.engagementEnd)}</b>Ensuite, l’abonnement continue au même prix, résiliable à tout moment.</p>`
+      : data.plan !== 'organisateur' && data.paidByStripe && data.planEnd && Date.parse(data.planEnd) > Date.now()
+      ? `<p class="cur__term"><b>Prochain paiement le ${day(data.planEnd)}</b>Renouvellement automatique, résiliable à tout moment.</p>`
       : data.plan === 'organisateur' && data.planEnd
         ? `<p class="cur__term"><b>Actif jusqu’au ${day(data.planEnd)}</b>Forfait de 90 jours, sans renouvellement automatique.</p>`
         : '';
-    side.innerHTML = `<p class="cur__usage"><b>Visuels illimités</b></p>${term}<div class="cur__manage"></div>`;
+    side.innerHTML = `${term || '<p class="cur__usage"><b>Visuels illimités</b></p>'}<div class="cur__manage"></div>`;
     side.querySelector('.cur__manage').append(...billingBlock(engaged));
   }
   const grid = $('#offers');
@@ -776,6 +785,23 @@ function paintPlan() {
     if (KITCLUB.formules[q.get('f')]) billing = q.get('f');
     history.replaceState(null, '', `${location.pathname}?offre=${q.get('offre')}#abonnement`);
     setTimeout(() => { paintPlan(); if (!pay(q.get('offre'))) $('#offers-head').scrollIntoView({ block: 'start' }); }, 300);
+  }
+}
+
+// Forfait payant choisi à l'inscription mais pas encore payé (connexion plus tard, onglet fermé…) :
+// on ouvre l'abonnement avec ce forfait mis en avant, une fois par session.
+{
+  const q = new URLSearchParams(location.search);
+  const want = data.signupOffer;
+  let asked = false; try { asked = sessionStorage.getItem('kc-offer-asked') === '1'; } catch { /* rien */ }
+  if (!asked && !q.has('payer') && !q.has('paiement') && isFree() && data.role === 'admin' && want && want !== 'decouverte' && OFFRES[want]) {
+    try { sessionStorage.setItem('kc-offer-asked', '1'); } catch { /* rien */ }
+    if (KITCLUB.formules[data.signupF]) billing = data.signupF;
+    history.replaceState(null, '', `${location.pathname}?offre=${want}#abonnement`);
+    setTimeout(() => {
+      go('abonnement'); paintPlan();
+      payMsg(`Tu as choisi le forfait ${OFFRES[want].nom} à l’inscription. Finis le paiement pour l’activer : en attendant, ton club est sur le forfait Découverte.`);
+    }, 300);
   }
 }
 

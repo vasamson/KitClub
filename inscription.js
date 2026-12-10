@@ -244,8 +244,10 @@ $('#f4').addEventListener('submit', async (e) => {
     email,
     password: $('#s-pass').value,
     options: {
-      data: { club: $('#s-club').value.trim(), name: $('#s-name').value.trim(), c1: $('#s-c1').value, c2: $('#s-c2').value },
-      emailRedirectTo: KC.base() + after(),
+      // offre et f : le forfait choisi, pour le reproposer si le club se connecte sans avoir payé
+      data: { club: $('#s-club').value.trim(), name: $('#s-name').value.trim(), c1: $('#s-c1').value, c2: $('#s-c2').value, ...(paid() ? { offre: st.plan, f: st.f } : {}) },
+      // Le lien du mail ouvre une simple page « adresse vérifiée » qui ne connecte pas l'appareil (voir verifie.js)
+      emailRedirectTo: KC.base() + (paid() ? 'verifie.html?suite=paiement' : 'verifie.html'),
     },
   });
   if (error) { UX.busy(btn, false); say(f, why(error), 'error'); return; }
@@ -253,37 +255,30 @@ $('#f4').addEventListener('submit', async (e) => {
   UX.busy(btn, false);
   // Supabase renvoie un compte sans identité quand l'adresse est déjà prise
   if (data.user && Array.isArray(data.user.identities) && !data.user.identities.length) { say(f, 'Un compte existe déjà avec cet e-mail. Connecte-toi.', 'error'); return; }
-  $('#done-txt').textContent = paid()
-    ? `On vient d’envoyer un lien à ${email}. Clique dessus pour activer le compte, même depuis ton téléphone : cette page passera toute seule au paiement.`
-    : `On vient d’envoyer un lien à ${email}. Clique dessus pour activer le compte, même depuis ton téléphone : cette page s’ouvrira toute seule sur ton tableau de bord.`;
+  $('#done-txt').textContent = `On vient d’envoyer un lien à ${email}. Clique dessus pour vérifier ton adresse, même depuis ton téléphone.`;
+  $('#wait-sub').textContent = paid()
+    ? 'Garde cette page ouverte : dès que l’adresse est vérifiée, elle passe toute seule au paiement.'
+    : 'Garde cette page ouverte : dès que l’adresse est vérifiée, elle ouvre ton tableau de bord.';
   done.add(4);
   go(5);
   waitConfirm(email, $('#s-pass').value);
 });
 
-// Page d'attente : dès que l'adresse est confirmée (souvent depuis le téléphone), cet écran
+// Page d'attente : dès que l'adresse est vérifiée (souvent depuis le téléphone), cet écran
 // se connecte tout seul et passe à la suite. Le mot de passe reste en mémoire le temps de l'attente,
-// jamais enregistré. Le bouton se remplit en 10 s puis vérifie ; un clic vérifie tout de suite.
-// (10 s au plus près : Supabase limite les connexions à 30 toutes les 5 minutes.)
+// jamais enregistré. Vérification discrète toutes les 10 s, et tout de suite au retour sur l'onglet
+// ou au clic sur le bouton. (Supabase limite les connexions à 30 toutes les 5 minutes.)
 function waitConfirm(email, password) {
   const CYCLE = 10e3;
   const end = Date.now() + 30 * 60e3;
   const btn = $('#wait-btn');
   const lbl = $('#wait-lbl');
-  const bar = btn.querySelector('i');
   let busy = false;
   let timer = 0;
   let over = false;
   const label = (t) => { lbl.textContent = t; };
-  function run() {
-    clearTimeout(timer);
-    btn.classList.remove('is-run', 'is-check');
-    void bar.offsetWidth; // relance l'animation de remplissage
-    bar.style.animationDuration = `${CYCLE}ms`;
-    btn.classList.add('is-run');
-    label('En attente de ta validation…');
-    timer = setTimeout(check, CYCLE);
-  }
+  label('En attente de validation');
+  const later = () => { clearTimeout(timer); timer = setTimeout(check, CYCLE); };
   function stop() {
     over = true; clearTimeout(timer);
     document.removeEventListener('visibilitychange', onBack);
@@ -291,15 +286,13 @@ function waitConfirm(email, password) {
   async function check() {
     if (busy || over) return;
     if (Date.now() > end) {
-      stop(); btn.classList.remove('is-run', 'is-check');
-      label('Vérifier maintenant');
-      $('#wait-sub').textContent = 'Toujours pas validé ? Clique sur le lien reçu par e-mail, puis connecte-toi.';
+      stop();
+      label('Se connecter');
+      $('#wait-sub').textContent = 'Toujours pas vérifiée ? Clique sur le lien reçu par e-mail, puis connecte-toi.';
       btn.onclick = () => { location.href = 'connexion.html'; };
       return;
     }
     busy = true; clearTimeout(timer);
-    btn.classList.remove('is-run'); btn.classList.add('is-check');
-    label('Vérification…');
     let ok = false;
     try {
       const { data } = await KC.sb.auth.signInWithPassword({ email, password });
@@ -309,18 +302,19 @@ function waitConfirm(email, password) {
     if (ok) {
       stop();
       btn.classList.add('is-ok');
-      label(paid() ? 'Adresse validée · ouverture du paiement…' : 'Adresse validée · ouverture…');
-      setTimeout(() => { location.href = after(); }, 700);
+      btn.disabled = true;
+      lbl.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Adresse e-mail vérifiée';
+      $('#wait-sub').textContent = paid() ? 'Ouverture du paiement…' : 'Ouverture de ton tableau de bord…';
+      setTimeout(() => { location.href = after(); }, 1400);
       return;
     }
-    if (document.hidden) { btn.classList.remove('is-check'); label('En attente de ta validation…'); return; }
-    run();
+    if (!document.hidden) later();
   }
   // Retour sur l'onglet (après avoir validé sur le téléphone) : on vérifie tout de suite
   function onBack() { if (!document.hidden && !over) check(); }
   btn.onclick = () => { if (!over) check(); };
   document.addEventListener('visibilitychange', onBack);
-  run();
+  later();
 }
 
 // Déjà connecté : direction le tableau de bord

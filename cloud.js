@@ -84,7 +84,7 @@ const KC = (() => {
     clubId = me.club_id;
     const [club, sub, riders, visuals] = await Promise.all([
       sb.from('clubs').select('*').eq('id', clubId).single(),
-      sb.from('subscriptions').select('plan, source, stripe_customer_id, engagement_end, current_period_end').eq('club_id', clubId).single(),
+      sb.from('subscriptions').select('plan, source, stripe_customer_id, formula, cancel_at, engagement_end, current_period_end').eq('club_id', clubId).single(),
       sb.from('riders').select('id, first_name, last_name, category, photo_id').eq('club_id', clubId).order('last_name'),
       sb.from('visuals').select('id, content, created_at, updated_at').eq('club_id', clubId).order('updated_at', { ascending: false }),
     ]);
@@ -108,9 +108,14 @@ const KC = (() => {
       visuals: visuals.data.map((r) => ({ ...r.content, id: r.id, createdAt: r.created_at, updatedAt: r.updated_at })),
       plan: sub.data.plan,
       paidByStripe: sub.data.source === 'stripe',
+      // Forfait choisi à l'inscription (avant paiement) : reproposé tant que le club est en Découverte
+      signupOffer: (user.user_metadata || {}).offre || null,
+      signupF: (user.user_metadata || {}).f || null,
       hasBilling: !!sub.data.stripe_customer_id,
       engagementEnd: sub.data.engagement_end || null,
       planEnd: sub.data.current_period_end || null,
+      formula: sub.data.formula || null,
+      cancelAt: sub.data.cancel_at || null,
       created: c.visuals_created,
       style: c.style || null,
     };
