@@ -28,7 +28,7 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 ## 2. 🟠 Avant l'ouverture
 
 **Stripe**
-- [ ] Paramètres › Factures : nom « Valentin Samson EI », SIRET, et la mention « TVA non applicable, article 293 B du CGI » en pied de facture.
+- [x] Paramètres › Factures (10 décembre) : préfixe KITCLUB, mémo, bas de page avec Valentin Samson EI, SIRET, « TVA non applicable, article 293 B du CGI » et pénalités de retard.
 - [ ] Portail client : résiliation **en fin de période** seulement.
 - [ ] Tester l'engagement 12 mois : résilier pendant l'engagement, la fin doit tomber à la date d'engagement.
 - [ ] Ménage : le produit Club a des prix 49 € et 490 € en double. **Ne rien archiver** sans vérifier quel prix sert à quel lien.
@@ -82,7 +82,7 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 - [ ] Une fois le statut obtenu : regarder le Prix Pépite (l'édition 2026 fermait le 12 juin) et le D2E.
 
 **Si besoin**
-- [ ] Si l'adresse pose problème (248 Lankleuzen ou 248 Kergloff Vihan), demander un certificat de numérotage à la mairie.
+- [x] Adresse officielle (avis SIRENE) : 248 Kergloff Vihan, 29270 Kergloff. Reportée dans les mentions légales et dans Stripe le 10 décembre.
 
 ---
 
