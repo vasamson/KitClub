@@ -625,18 +625,39 @@ function billingBlock(engaged) {
 function paintAccount() {
   $('#acc-billing').hidden = data.plan === 'admin';
   $('#acc-email').textContent = data.email || '';
-  if (document.activeElement !== $('#acc-name')) $('#acc-name').value = data.name || '';
+  $('#acc-name-v').textContent = data.name || 'Pas encore renseigné';
+  $('#acc-av').textContent = initials(data.name || clubName());
+  $('#acc-id-name').textContent = data.name || clubName();
+  $('#acc-id-role').textContent = `${data.role === 'admin' ? 'Administrateur' : 'Bénévole'} · ${clubName()}`;
   const engaged = data.engagementEnd && Date.parse(data.engagementEnd) > Date.now();
   $('#acc-billing-sub').textContent = isFree() ? 'Forfait Découverte : rien à payer.' : '';
   $('#acc-billing-act').replaceChildren(...(isFree() && !data.hasBilling ? [] : billingBlock(engaged)));
 }
+function accRow(form, open) {
+  const row = form.closest('.acc__row');
+  row.classList.toggle('is-open', open);
+  form.hidden = !open;
+  row.querySelector('.acc__edit').setAttribute('aria-expanded', String(open));
+  if (open) {
+    row.querySelector('.form-note').textContent = '';
+    const input = form.querySelector('input');
+    if (input.id === 'acc-name') input.value = data.name || '';
+    input.focus();
+  } else { form.reset(); form.querySelectorAll('.field').forEach((f) => f.classList.remove('is-error', 'is-valid')); form.querySelectorAll('.field__msg').forEach((m) => { m.textContent = ''; }); }
+}
+$$('#v-compte .acc__edit').forEach((b) => b.addEventListener('click', () => {
+  $$('#v-compte .acc__form').forEach((f) => { if (!f.hidden) accRow(f, false); });
+  accRow(document.getElementById(b.getAttribute('aria-controls')), true);
+}));
+$$('#v-compte .acc__cancel').forEach((b) => b.addEventListener('click', () => accRow(b.closest('form'), false)));
+$$('#v-compte .acc__form').forEach((f) => f.addEventListener('keydown', (e) => { if (e.key === 'Escape') accRow(f, false); }));
 $('#name-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!UX.checkAll(e.target)) return;
   const btn = e.target.querySelector('[type="submit"]');
   const name = $('#acc-name').value.trim();
   UX.busy(btn, true, 'Enregistrement…');
-  try { await KC.setMyName(name); data.name = name; paintMe(); paintTeam(); accMsg('#name-msg', 'Prénom enregistré.', 'ok'); }
+  try { await KC.setMyName(name); data.name = name; accRow(e.target, false); paintMe(); paintAccount(); paintTeam(); accMsg('#name-msg', 'Prénom enregistré.', 'ok'); }
   catch (err) { console.error(err); accMsg('#name-msg', 'Enregistrement impossible. Réessaie.', 'error'); }
   UX.busy(btn, false);
 });
@@ -649,7 +670,7 @@ $('#email-form').addEventListener('submit', async (e) => {
   UX.busy(btn, true, 'Envoi…');
   try {
     await KC.changeEmail(email);
-    $('#acc-email-new').value = '';
+    accRow(e.target, false);
     accMsg('#email-msg', `C’est noté ! Clique sur le lien reçu à ${email} pour confirmer. Un e-mail part aussi sur ton adresse actuelle : confirme les deux. En attendant, tu te connectes toujours avec l’ancienne.`, 'ok');
   } catch (err) {
     console.error(err);
@@ -662,7 +683,7 @@ $('#pass-form').addEventListener('submit', async (e) => {
   if (!UX.checkAll(e.target)) return;
   const btn = e.target.querySelector('[type="submit"]');
   UX.busy(btn, true, 'Enregistrement…');
-  try { await KC.changePassword($('#acc-pass').value); $('#acc-pass').value = ''; accMsg('#pass-msg', 'Mot de passe changé.', 'ok'); }
+  try { await KC.changePassword($('#acc-pass').value); accRow(e.target, false); accMsg('#pass-msg', 'Mot de passe changé.', 'ok'); }
   catch (err) {
     console.error(err);
     accMsg('#pass-msg', /different|same/i.test(err.message) ? 'C’est déjà ton mot de passe actuel.' : /least|short|weak/i.test(err.message) ? 'Mot de passe trop faible : 8 caractères minimum, avec des lettres et des chiffres.' : /reauth|recent/i.test(err.message) ? 'Pour ta sécurité, déconnecte-toi, reconnecte-toi, puis réessaie.' : 'Changement impossible. Réessaie.', 'error');

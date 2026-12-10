@@ -1157,8 +1157,46 @@ html.has-layer { overflow: hidden; }
 .cur__side .pill { width: 100%; margin-top: 4px; }
 .cur__manage { display: contents; }
 .cur__manage .form-note:empty, #acc-billing-act .form-note:empty { display: none; }
-#acc-billing-act { display: grid; gap: 10px; justify-items: start; margin-top: 12px; }
+
+/* ---------- Mon compte : une carte, une ligne par information ---------- */
+.acc { display: grid; gap: 16px; max-width: 720px; }
+.acc__card { padding: 8px 24px; }
+.acc__id { display: flex; align-items: center; gap: 14px; padding: 18px 0; }
+.acc__av { width: 48px; height: 48px; font-size: 16px; }
+.acc__id div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.acc__id b { font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
+.acc__id div span { font-size: 13px; color: var(--grey); }
+.acc__row { border-top: 1px solid var(--line); padding: 14px 0; }
+.acc__row > .form-note:empty { display: none; }
+.acc__line { display: grid; grid-template-columns: 130px 1fr auto; align-items: center; gap: 12px; min-height: 32px; }
+.acc__k { font-size: 14px; color: var(--grey); }
+.acc__v { font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acc__edit { padding: 6px 10px; margin-right: -10px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 14px; font-weight: 500; color: var(--link); cursor: pointer; transition: background var(--t); }
+.acc__edit:hover { background: var(--bg); }
+.acc__row.is-open .acc__edit { visibility: hidden; }
+.acc__form { display: grid; gap: 10px; margin: 12px 0 4px 142px; animation: up .25s var(--ease) both; }
+.acc__form .field label { font-size: 13px; }
+.acc__form .field input { height: 40px; }
+.acc__help { margin: -2px 0 0; font-size: 13px; color: var(--grey); }
+.acc__btns { display: flex; justify-content: flex-end; gap: 8px; }
+#acc-billing { padding: 22px 24px; }
+#acc-billing-act { display: grid; gap: 10px; justify-items: start; margin-top: 10px; }
 #acc-billing-act .cur__hint { margin: 0; }
+#acc-billing-act .pill { height: 36px; padding: 0 16px; font-size: 14px; }
+.acc__danger { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 4px 24px 0; }
+.acc__danger div { display: flex; flex-direction: column; gap: 2px; }
+.acc__danger b { font-size: 14px; font-weight: 600; }
+.acc__danger span { font-size: 13px; color: var(--grey); max-width: 460px; }
+.acc__danger .link-btn { margin: 0; flex: none; }
+#v-compte > .acc > .form-note { margin: 0 24px; }
+@media (max-width: 640px) {
+  .acc__card { padding: 4px 18px; }
+  .acc__line { grid-template-columns: 1fr auto; }
+  .acc__k { grid-column: 1 / -1; font-size: 13px; }
+  .acc__v { grid-row: 2; }
+  .acc__form { margin-left: 0; }
+  .acc__danger { flex-direction: column; align-items: flex-start; gap: 10px; padding: 0 18px; }
+}
 
 .offers__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin: 44px 0 18px; }
 .offers__head[hidden] { display: none; }
