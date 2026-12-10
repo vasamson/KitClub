@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://wkjymrujrrhzxrfsrojm.supabase.co; font-src 'self'; connect-src 'self' https://wkjymrujrrhzxrfsrojm.supabase.co wss://wkjymrujrrhzxrfsrojm.supabase.co; worker-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rejoindre ton club — KitClub</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="stylesheet" href="fonts/fonts.css?v=1">
+  <link rel="stylesheet" href="styles.css?v=30">
+  <link rel="stylesheet" href="app.css?v=69">
+</head>
+<body class="auth-body">
+
+<div class="auth">
+  <main class="auth__panel">
+    <header class="auth__top">
+      <a href="index.html" class="gnav__brand">KitClub</a>
+      <a href="connexion.html" class="auth-back">J’ai déjà un compte</a>
+    </header>
+
+    <div class="auth__box">
+      <div class="auth__icon" aria-hidden="true"><img src="logos/03-icone-application/svg/kitclub-icone-degrade.svg" alt=""></div>
+      <h1 class="auth__title">Rejoins ton club sur KitClub.</h1>
+      <p class="auth__sub">Ton club t’a invité. Crée ton accès en 30 secondes : pas de club à créer, rien à payer.</p>
+
+      <form class="auth__form" id="join" novalidate>
+        <div class="field">
+          <input id="j-name" data-empty="Écris ton prénom." name="name" autocomplete="given-name" maxlength="60" placeholder=" " required>
+          <label for="j-name">Prénom</label>
+        </div>
+        <div class="field">
+          <input id="j-email" data-empty="Écris l’adresse e-mail où tu as reçu l’invitation." name="email" type="email" autocomplete="email" placeholder=" " required>
+          <label for="j-email">E-mail (celle de l’invitation)</label>
+        </div>
+        <div class="field">
+          <input id="j-pass" data-empty="Choisis un mot de passe." data-pass name="password" type="password" autocomplete="new-password" placeholder=" " minlength="8" maxlength="72" required>
+          <label for="j-pass">Mot de passe</label>
+          <button type="button" class="field__eye" aria-label="Afficher le mot de passe" data-eye="j-pass">Afficher</button>
+        </div>
+        <p class="meter__txt">8 caractères minimum, avec au moins une lettre et un chiffre.</p>
+        <label class="check check--top"><input type="checkbox" name="terms" required> <span>J’accepte les <a href="conditions.html" class="more more--plain" target="_blank" rel="noopener">conditions d’utilisation</a> et la <a href="confidentialite.html" class="more more--plain" target="_blank" rel="noopener">politique de confidentialité</a>.</span></label>
+        <button type="submit" class="pill pill--big auth__submit">Rejoindre le club</button>
+        <p class="auth__msg" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+
+    <footer class="auth__legal">
+      <a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a> · <a href="conditions.html">Conditions</a>
+    </footer>
+  </main>
+</div>
+
+<script src="vendor/supabase.js?v=2120"></script>
+<script src="config.js?v=17"></script>
+<script src="cloud.js?v=17"></script>
+<script src="ux.js?v=2"></script>
+<script src="rejoindre.js?v=1"></script>
+<script src="protect.js?v=2" defer></script>
+</body>
+</html>

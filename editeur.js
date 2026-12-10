@@ -69,6 +69,8 @@ let sl = v.slides[0];
 const view = (i = ci) => PCT.slide(v, i);
 if (copyOf) { delete v.id; delete v.createdAt; delete v.updatedAt; }
 let dirty = !existing || !!copyOf;
+let touched = false; // l'utilisateur a vraiment modifié quelque chose sur cette page
+let netFail = false; // dernier enregistrement raté à cause du réseau (et pas du forfait)
 let slot = 0; // case photo sélectionnée
 
 /* ---------- Aperçu ---------- */
@@ -76,7 +78,7 @@ const canvas = $('#canvas');
 const hits = []; // zones cliquables de l'aperçu (voir « Modifier directement sur l'aperçu »)
 let timer;
 function changed(soft) {
-  dirty = true;
+  dirty = true; touched = true;
   if (v.id) $('#saved-state').textContent = 'Modifications non enregistrées';
   clearTimeout(timer);
   timer = setTimeout(draw, soft ? 60 : 120);
@@ -387,7 +389,7 @@ $('#lib-file').addEventListener('change', async (e) => {
 /* ---------- 3. Textes ---------- */
 // Champs qui désignent un coureur : nom du champ → case photo à remplir avec son portrait
 const RIDER_FIELDS = { victoire: { coureur: 0 }, bienvenue: { coureur: 0 }, citation: { auteur: 0 }, trio: { n1: 0, n2: 1, n3: 2 } };
-const riderName = (r) => `${r.first} ${r.last.charAt(0).toUpperCase()}${r.last.slice(1).toLowerCase()}`;
+const riderName = (r) => `${r.first} ${PCT.cap(r.last)}`;
 // Rangée « tes coureurs » sous un champ : un clic remplit le nom et pose sa photo de profil
 function riderPick(key, inputs) {
   const map = RIDER_FIELDS[sl.tpl];
@@ -661,6 +663,7 @@ let saving = null;
 async function persist() {
   if (blocked()) { showLimit(); return false; }
   if (saving) return saving; // un double clic n'enregistre pas deux fois
+  netFail = false;
   $('#saved-state').textContent = '';
   const sb = $('#save-btn'); const dlBusy = $('#dl-btn').classList.contains('is-loading');
   if (!dlBusy) UX.busy(sb, true, 'Enregistrement…');
@@ -672,6 +675,7 @@ async function persist() {
   }).catch((err) => {
     console.error(err);
     if (/visuels offerts/.test(err.message || '')) { data.created = FREE_LIMIT; showLimit(); $('#saved-state').textContent = ''; return false; }
+    netFail = true;
     $('#saved-state').textContent = 'Enregistrement impossible. Vérifie ta connexion et réessaie.';
     return false;
   }).finally(() => { saving = null; UX.busy(sb, false); });
@@ -705,13 +709,18 @@ async function downloadSlide(i, total) {
 }
 $('#dl-btn').addEventListener('click', async () => {
   const btn = $('#dl-btn');
+  let offline = false;
   if (btn.classList.contains('is-loading')) return;
   clearTimeout(timer);
   UX.busy(btn, true, 'Préparation…');
   try {
     await draw();
     v.downloadedAt = new Date().toISOString();
-    if (!(await persist())) return;
+    // Forfait payant et réseau en panne (bord de route, 4G faible) : on télécharge quand même,
+    // l'image est fabriquée sur l'appareil. Le forfait gratuit, lui, doit enregistrer (visuels comptés).
+    const saved = await persist();
+    if (!saved && !(netFail && !isFree())) return;
+    if (!saved) offline = true;
     const n = v.slides.length;
     for (let i = 0; i < n; i++) {
       if (n > 1) btn.lastChild.textContent = `Image ${i + 1} sur ${n}…`;
@@ -720,10 +729,12 @@ $('#dl-btn').addEventListener('click', async () => {
     }
   } finally { UX.busy(btn, false); }
   const n = v.slides.length;
-  $('#saved-state').textContent = n > 1 ? `${n} images téléchargées` : 'Téléchargé et enregistré';
+  $('#saved-state').textContent = offline ? 'Téléchargé, mais pas encore enregistré : réessaie « Enregistrer » quand le réseau revient.'
+    : n > 1 ? `${n} images téléchargées` : 'Téléchargé et enregistré';
 });
 
-addEventListener('beforeunload', (e) => { if (dirty && v.id) { e.preventDefault(); e.returnValue = ''; } });
+// Travail non enregistré (visuel déjà enregistré modifié, ou nouveau visuel commencé) : on prévient avant de quitter
+addEventListener('beforeunload', (e) => { if (dirty && (v.id || touched)) { e.preventDefault(); e.returnValue = ''; } });
 
 /* ---------- Modifier directement sur l'aperçu ----------
    Le moteur note où chaque élément est dessiné (hits) : survol = contour, clic = petit panneau

@@ -33,6 +33,8 @@
     document.title = 'Vérification de l’adresse — KitClub';
     t.textContent = 'Ouvre le lien reçu par e-mail';
     p.textContent = 'Cette page s’affiche quand tu cliques sur le lien de confirmation.';
+  } else if (suite === 'rejoindre') {
+    p.textContent = 'Connecte-toi sur kitclub.fr avec cette adresse : tu arriveras directement dans ton club.';
   } else if (suite === 'email') {
     document.title = 'Adresse e-mail changée — KitClub';
     t.textContent = 'Nouvelle adresse e-mail confirmée';

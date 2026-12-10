@@ -43,6 +43,12 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 - [x] Stripe › Paramètres › Billing › E-mails clients : activer les mails « paiement échoué », « carte bientôt expirée » et le **rappel avant renouvellement** des abonnements annuels et engagés (obligatoire : les associations sont protégées comme les particuliers pour la reconduction).
 
 **Supabase et site**
+- [ ] Lancer `supabase/maj-2026-12-10-equipe.sql` dans Supabase › SQL Editor (rôle admin transmissible, un bénévole ne supprime que ses visuels).
+- [ ] Tester une invitation de bout en bout : Équipe › inviter une 2e adresse › « Envoyer l'invitation » › page Rejoindre › connexion › arrivée dans le club.
+- [ ] **Mode Organisateur** (tribunal du 10/12) : import des engagés, un visuel par catégorie, export post + story + Facebook d'un coup. Aujourd'hui le forfait n'a rien de plus que Club.
+- [ ] Refaire la page de création de visuels et les exemples (photos nettes, détourage visible, mises en page variées, plus de maillots pros).
+- [ ] Club Pro : fonctions retirées de l'offre (vidéos, publication directe) à remettre quand elles existeront.
+- [ ] Relancer le tribunal (consignes dans `communication/tribunal/brief.md`) une fois tout corrigé. Note du 10/12 : 68/100.
 - [ ] Recoller les 4 modèles de mails (nouveau logo) dans Supabase › Authentication › Emails.
 - [ ] Pilotage : vérifier que `is_site_owner` est lancé, et ouvrir Pilotage une fois sur l'ordi et une fois sur le téléphone.
 - [ ] Décider si le bleu du site passe au bleu du nouveau logo (#2443CB).
@@ -63,7 +69,7 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 ## 3. 🟢 Le jour J (1er janvier 2027)
 
 - [ ] Déposer la marque **KitClub à l'INPI** juste avant, avec le nouveau logo : classes 09, 35 et 42, ou seulement la 42 (190 €) si le budget est serré.
-- [ ] Remplacer le teaser `index.html` par `apercu.html` (renommer apercu.html en index.html), enlever sa ligne robots noindex et remettre la balise canonical.
+- [ ] Remplacer le teaser `index.html` par `apercu.html` (renommer apercu.html en index.html), enlever sa ligne robots noindex (la balise canonical est déjà en place).
 - [ ] Enlever le noindex des 4 pages guides et les ajouter à `sitemap.xml` :
   - communication-club-cycliste ;
   - visuel-podium-cyclisme ;

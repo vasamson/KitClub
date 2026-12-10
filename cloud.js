@@ -11,6 +11,8 @@ const KC = (() => {
   let user = null;
   let clubId = null;
   let riderIds = new Set(); // coureurs connus en base, pour repérer les suppressions
+  let savedClub = {}; // dernier état du club connu en base (pour n'envoyer que les changements)
+  const savedRiders = new Map(); // dernier état de chaque coureur en base (pour les modifications)
 
   const fail = (error) => { if (error) throw error; };
   const base = () => location.href.replace(/[^/]*([?#].*)?$/, '');
@@ -42,6 +44,10 @@ const KC = (() => {
     if (invites && invites.length) {
       const { error: e2 } = await sb.rpc('accept_invite', { p_invite: invites[0].id, p_first_name: meta.name || null });
       fail(e2);
+    } else if (meta.join || !meta.club) {
+      // Bénévole sans club : invitation annulée, ou retiré du club par l'administrateur.
+      // On ne lui crée PAS un club vide en silence : le tableau de bord lui explique la situation.
+      throw new Error('sans club');
     } else {
       const { error: e3 } = await sb.rpc('create_club', { p_name: meta.club || 'Mon club', p_first_name: meta.name || null });
       fail(e3);
@@ -86,12 +92,15 @@ const KC = (() => {
       sb.from('clubs').select('*').eq('id', clubId).single(),
       sb.from('subscriptions').select('plan, source, stripe_customer_id, formula, cancel_at, engagement_end, current_period_end').eq('club_id', clubId).single(),
       sb.from('riders').select('id, first_name, last_name, category, photo_id').eq('club_id', clubId).order('last_name'),
-      sb.from('visuals').select('id, content, created_at, updated_at').eq('club_id', clubId).order('updated_at', { ascending: false }),
+      sb.from('visuals').select('id, content, created_at, updated_at, created_by').eq('club_id', clubId).order('updated_at', { ascending: false }),
     ]);
     [club, sub, riders, visuals].forEach((r) => fail(r.error));
     const c = club.data;
     logoPath = c.logo_path;
     riderIds = new Set(riders.data.map((r) => r.id));
+    savedClub = JSON.parse(JSON.stringify({ name: c.name, color1: c.color1, color2: c.color2, colors_set: c.colors_set, sponsors: c.sponsors || [], partner_logos: c.partner_logos || [] }));
+    savedRiders.clear();
+    riders.data.forEach((r) => savedRiders.set(r.id, `${r.first_name}|${r.last_name}|${r.category}`));
     return {
       clubId,
       role: me.role,
@@ -105,7 +114,8 @@ const KC = (() => {
       sponsors: c.sponsors || [],
       partnerLogos: c.partner_logos || [],
       riders: riders.data.map((r) => ({ id: r.id, first: r.first_name, last: r.last_name, cat: r.category, photo: r.photo_id || null })),
-      visuals: visuals.data.map((r) => ({ ...r.content, id: r.id, createdAt: r.created_at, updatedAt: r.updated_at })),
+      visuals: visuals.data.map((r) => ({ ...r.content, id: r.id, createdAt: r.created_at, updatedAt: r.updated_at, by: r.created_by || null })),
+      userId: user.id,
       plan: sub.data.plan,
       paidByStripe: sub.data.source === 'stripe',
       // Forfait choisi à l'inscription (avant paiement) : reproposé tant que le club est en Découverte
@@ -126,22 +136,38 @@ const KC = (() => {
   let queue = Promise.resolve();
   function saveKit(d) {
     const run = async () => {
-      const { error } = await sb.from('clubs').update({
+      // Seuls les champs modifiés sur cet appareil partent : deux bénévoles qui travaillent
+      // en même temps n'écrasent plus les changements de l'autre
+      const next = {
         name: (d.club || 'Mon club').slice(0, 120),
         color1: d.c1, color2: d.c2, colors_set: !!d.colorsSet,
         sponsors: d.sponsors, partner_logos: d.partnerLogos || [],
-      }).eq('id', clubId);
-      fail(error);
+      };
+      const diff = {};
+      Object.keys(next).forEach((k) => { if (JSON.stringify(next[k]) !== JSON.stringify(savedClub[k])) diff[k] = next[k]; });
+      if (Object.keys(diff).length) {
+        const { error } = await sb.from('clubs').update(diff).eq('id', clubId);
+        fail(error);
+        Object.assign(savedClub, JSON.parse(JSON.stringify(diff)));
+      }
       const kept = new Set(d.riders.filter((r) => r.id).map((r) => r.id));
       const gone = [...riderIds].filter((id) => !kept.has(id));
       if (gone.length) { const { error: e } = await sb.from('riders').delete().in('id', gone); fail(e); }
+      // Coureurs modifiés (nom, prénom ou catégorie)
+      for (const r of d.riders.filter((x) => x.id && savedRiders.has(x.id))) {
+        const now = `${r.first}|${r.last}|${r.cat}`;
+        if (now === savedRiders.get(r.id)) continue;
+        const { error: e } = await sb.from('riders').update({ first_name: r.first, last_name: r.last, category: r.cat }).eq('id', r.id);
+        fail(e);
+        savedRiders.set(r.id, now);
+      }
       const fresh = d.riders.filter((r) => !r.id);
       if (fresh.length) {
         const { data, error: e } = await sb.from('riders')
           .insert(fresh.map((r) => ({ club_id: clubId, first_name: r.first, last_name: r.last, category: r.cat, photo_id: r.photo || null })))
           .select('id');
         fail(e);
-        fresh.forEach((r, i) => { r.id = data[i].id; });
+        fresh.forEach((r, i) => { r.id = data[i].id; savedRiders.set(r.id, `${r.first}|${r.last}|${r.cat}`); });
       }
       riderIds = new Set(d.riders.map((r) => r.id));
     };
@@ -199,7 +225,7 @@ const KC = (() => {
 
   /* ---------- Visuels ---------- */
   async function saveVisual(v) {
-    const { id, createdAt, updatedAt, ...content } = v;
+    const { id, createdAt, updatedAt, by, ...content } = v; // eslint-disable-line no-unused-vars
     const first = (v.slides && v.slides[0]) || {};
     const tx = first.text || {};
     const row = { template: first.tpl || 'victoire', format: v.format || 'post', title: tx.course || tx.titre || tx.haut || null, content };
@@ -232,6 +258,10 @@ const KC = (() => {
     fail(error);
   }
   async function cancelInvite(id) { fail((await sb.from('club_invites').delete().eq('id', id)).error); }
+  // Transmettre le rôle d'administrateur à un bénévole (l'ancien admin devient bénévole)
+  async function transferAdmin(uid) { fail((await sb.rpc('transfer_admin', { p_user: uid })).error); }
+  // Lien à envoyer au bénévole invité : il crée son accès sans créer de club
+  const inviteLink = (email) => `${base()}rejoindre.html?email=${encodeURIComponent(email)}`;
   async function removeMember(uid) { fail((await sb.from('club_members').delete().eq('club_id', clubId).eq('user_id', uid)).error); }
 
   /* ---------- Codes club ---------- */
@@ -334,7 +364,7 @@ const KC = (() => {
 
   return {
     sb, base, session, load, saveKit, saveStyle, setLogo, clearLogo, saveVisual, deleteVisual,
-    team, invite, cancelInvite, removeMember, redeem, photoThumb, setRiderPhoto,
+    team, invite, cancelInvite, removeMember, transferAdmin, inviteLink, redeem, photoThumb, setRiderPhoto,
     addPhoto, listPhotos, photoUrl, thumbUrl, removePhoto, signOut, deleteAccount,
     billingPortal, billingInvoices, setMyName, changeEmail, changePassword, checkPassword,
     get clubId() { return clubId; },

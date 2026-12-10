@@ -72,7 +72,7 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline { te
 .sources__list .src--directvelo { height: 22px; }
 .sources__list .src--letelegramme, .sources__list .src--vpc { height: 24px; }
 .sources__what { font-size: 13px; letter-spacing: -.01em; color: var(--grey); }
-.sources__note { margin-top: 24px; font-size: 11px; color: #a1a1a6; }
+.sources__note { margin-top: 24px; font-size: 12px; color: #6e6e73; }
 @media (max-width: 960px) { .sources__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .sources__list { gap: 12px; } .sources__list a { padding: 22px 12px 18px; } .sources__list img { zoom: .85; } }
 .story { padding: 120px 0 160px; background: var(--white); }
@@ -300,7 +300,7 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline { te
 .ldoc__cards span { font-size: 14px; line-height: 1.45; color: var(--grey); }
 .ldoc__cards em { margin-top: auto; padding-top: 12px; font-size: 13px; font-style: normal; font-weight: 500; color: var(--blue); }
 .ldoc__callout { margin-top: 16px; padding: 16px 20px; border-radius: var(--r-s); background: var(--blue-soft); color: var(--ink) !important; }
-.legal-doc .todo { padding: 0; font-size: 15px; font-weight: 500; color: #a1a1a6; background: none; font-style: italic; }
+.legal-doc .todo { padding: 0; font-size: 15px; font-weight: 500; color: #6e6e73; background: none; font-style: italic; }
 @media (max-width: 734px) {
   .ldoc__head { padding: 48px 0 40px; }
   .ldoc__facts, .ldoc__cards { grid-template-columns: 1fr; }

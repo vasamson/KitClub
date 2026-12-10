@@ -10,6 +10,18 @@ const isFree = () => !(KITCLUB.offres[data.plan] || KITCLUB.offres.decouverte).i
 const usedCount = () => Math.max(data.created || 0, (data.visuals || []).length);
 let data;
 try { data = { ...defaults, ...(await KC.load()) }; } catch (err) {
+  if (err.message === 'sans club') {
+    // Bénévole retiré du club (ou invitation annulée) : message clair, pas de club vide créé
+    const box = document.createElement('main'); box.className = 'verif is-ko';
+    const t = document.createElement('h1'); t.textContent = 'Ton compte n’est rattaché à aucun club';
+    const p = document.createElement('p'); p.textContent = `Aucune invitation n’attend l’adresse de ce compte : elle a peut-être été annulée, envoyée à une autre adresse, ou tu as été retiré du club. Demande à l’administrateur de ton club de t’inviter avec cette adresse, puis reconnecte-toi.`;
+    const out = document.createElement('button'); out.type = 'button'; out.className = 'pill pill--line'; out.textContent = 'Se déconnecter';
+    out.addEventListener('click', async () => { await KC.signOut(); location.replace('connexion.html'); });
+    box.append(t, p, out);
+    document.body.replaceChildren(box);
+    document.body.className = 'auth-body';
+    return;
+  }
   if (err.message !== 'non connecté') {
     console.error(err);
     document.body.insertAdjacentHTML('afterbegin', '<p style="position:fixed;inset:auto 16px 16px;z-index:99;padding:14px 18px;border-radius:14px;background:#1d1d1f;color:#fff;font-size:14px">Impossible de charger ton club. Vérifie ta connexion internet puis recharge la page.</p>');
@@ -185,6 +197,7 @@ function paintRiders() {
     li.style.setProperty('--k', CAT_COLOR[r.cat] || '#6e6e73');
     li.innerHTML = `<button type="button" class="rl__pic"><span class="rl__ini"></span><span class="rl__cam" aria-hidden="true"><svg><use href="#i-camera"/></svg></span></button>
       <div class="rl__txt"><b></b><span class="rl__sub"><span class="rl__cat"></span></span></div>
+      <button class="icon-btn rl__edit" type="button"><svg aria-hidden="true"><use href="#i-pen"/></svg></button>
       <button class="icon-btn rl__del" type="button"><svg aria-hidden="true"><use href="#i-trash"/></svg></button>`;
     const pic = li.querySelector('.rl__pic');
     pic.setAttribute('aria-label', `${r.photo ? 'Changer la photo de' : 'Ajouter une photo à'} ${r.first} ${r.last}`);
@@ -199,6 +212,9 @@ function paintRiders() {
     pic.addEventListener('click', () => openRiderPhoto(r));
     li.querySelector('.rl__txt b').textContent = `${r.first} ${r.last.toUpperCase()}`;
     li.querySelector('.rl__cat').textContent = r.cat;
+    const ed = li.querySelector('.rl__edit');
+    ed.setAttribute('aria-label', `Modifier ${r.first} ${r.last}`);
+    ed.addEventListener('click', () => editRider(r));
     const del = li.querySelector('.rl__del');
     del.setAttribute('aria-label', `Retirer ${r.first} ${r.last}`);
     del.addEventListener('click', () => {
@@ -271,16 +287,38 @@ $('#rphoto-file').addEventListener('change', async (e) => {
   $('#rphoto-busy').hidden = true;
 });
 $('#riders-first')?.addEventListener('click', () => $('#r-first').focus());
+// Modifier un coureur : le formulaire d'ajout se remplit avec ses informations
+let editing = null;
+function editRider(r) {
+  const f = $('#rider-form');
+  editing = r;
+  f.first.value = r.first; f.last.value = r.last; f.cat.value = r.cat;
+  $('#rider-submit').textContent = 'Enregistrer';
+  $('#rider-cancel').hidden = false;
+  f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  f.first.focus();
+}
+function stopEdit() {
+  const f = $('#rider-form');
+  editing = null;
+  f.first.value = ''; f.last.value = '';
+  $('#rider-submit').textContent = 'Ajouter le coureur';
+  $('#rider-cancel').hidden = true;
+}
+$('#rider-cancel').addEventListener('click', stopEdit);
 $('#rider-form').addEventListener('submit', (e) => {
   e.preventDefault();
   const f = e.target;
   const first = f.first.value.trim();
   const last = f.last.value.trim();
   if (!first || !last) return;
-  data.riders.push({ first, last, cat: f.cat.value });
+  if (editing && data.riders.includes(editing)) {
+    Object.assign(editing, { first, last, cat: f.cat.value });
+    UX.toast(`${first} ${last} modifié.`);
+  } else data.riders.push({ first, last, cat: f.cat.value });
   data.riders.sort((a, b) => a.last.localeCompare(b.last, 'fr'));
   save();
-  f.first.value = ''; f.last.value = '';
+  stopEdit();
   f.first.focus();
   paintAll();
 });
@@ -343,7 +381,13 @@ let pmSeason = 0;
 let pmOpen = false;
 function palmares() {
   const defV = PCT.defaults('victoire');
-  const own = (name) => data.riders.find((r) => r.last && new RegExp(`\\b${pmNorm(r.last).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(pmNorm(name)));
+  // Coureur du club correspondant à un nom du classement : nom ET prénom si possible
+  // (deux frères Martin ne sont plus confondus), sinon le nom seul s'il est unique dans l'effectif
+  const word = (w, name) => w && new RegExp(`(^|[^a-z])${pmNorm(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z]|$)`).test(pmNorm(name));
+  const own = (name) => {
+    const byLast = data.riders.filter((r) => r.last && word(r.last, name));
+    return byLast.find((r) => word(r.first, name)) || (byLast.length === 1 ? byLast[0] : undefined);
+  };
   const best = new Map();
   (data.visuals || []).forEach((vis) => {
     const date = new Date(vis.createdAt || vis.updatedAt || 0);
@@ -361,7 +405,7 @@ function palmares() {
       }
       rows.forEach((r) => {
         const rider = own(r.name);
-        const name = rider ? `${rider.first} ${rider.last.charAt(0).toUpperCase()}${rider.last.slice(1).toLowerCase()}` : r.name;
+        const name = rider ? `${rider.first} ${PCT.cap(rider.last)}` : r.name;
         const season = seasonOf(date);
         const key = `${season}|${pmNorm(course) || vis.id}|${pmNorm(name)}`;
         const cur = best.get(key);
@@ -511,10 +555,12 @@ const SEATS = { decouverte: 1, admin: 1000 };
 const seats = () => SEATS[data.plan] || 3;
 const inviteMsg = (text, kind) => { const m = $('#invite-msg'); m.className = `form-note${kind ? ` is-${kind}` : ''}`; m.textContent = text; };
 let teamCount = 1;
+let memberCount = 1;
 async function paintTeam() {
   let t;
   try { t = await KC.team(); } catch { return; }
   teamCount = t.members.length + t.invites.length;
+  memberCount = t.members.length;
   $('#team-n').textContent = `${teamCount}/${seats() >= 1000 ? '∞' : seats()}`;
   $('#team-sub').textContent = data.plan === 'decouverte' ? 'Le forfait Découverte inclut 1 utilisateur. Le forfait Club en inclut 3.' : seats() >= 1000 ? 'Utilisateurs illimités.' : `Ton forfait inclut ${seats()} utilisateurs.`;
   const ul = $('#members');
@@ -546,8 +592,39 @@ async function paintTeam() {
     const nm = m.me ? `${m.first_name || data.name || 'Toi'} (toi)` : (m.first_name || 'Bénévole');
     row(initials(m.first_name || (m.me ? data.name : '') || '?'), nm, m.role === 'admin' ? 'Administrateur' : 'Bénévole',
       m.me ? null : () => KC.removeMember(m.user_id), `Retirer ${m.first_name || 'ce bénévole'} du club`);
+    // L'administrateur peut transmettre son rôle (avant de partir, par exemple)
+    if (isAdmin && !m.me) {
+      const li = ul.lastElementChild;
+      const up = document.createElement('button'); up.type = 'button'; up.className = 'link-btn link-btn--ink team__up';
+      up.textContent = 'Nommer administrateur';
+      up.addEventListener('click', async () => {
+        if (!confirm(`${m.first_name || 'Ce bénévole'} deviendra administrateur du club (paiement, équipe, suppression). Toi, tu deviendras bénévole. Continuer ?`)) return;
+        try { await KC.transferAdmin(m.user_id); location.reload(); }
+        catch (err) { console.error(err); inviteMsg('Changement impossible. Réessaie.', 'error'); }
+      });
+      li.insertBefore(up, li.querySelector('.icon-btn'));
+    }
   });
-  t.invites.forEach((i) => row('@', i.email, 'Invitation en attente', () => KC.cancelInvite(i.id), `Annuler l’invitation de ${i.email}`));
+  t.invites.forEach((i) => {
+    row('@', i.email, 'Invitation en attente', () => KC.cancelInvite(i.id), `Annuler l’invitation de ${i.email}`);
+    if (isAdmin) { const li = ul.lastElementChild; li.insertBefore(shareInvite(i.email, true), li.querySelector('.icon-btn')); }
+  });
+}
+// Envoyer l'invitation : un e-mail préparé depuis la boîte de l'administrateur, ou le lien à copier
+function shareInvite(email, compact) {
+  const link = KC.inviteLink(email);
+  const wrap = document.createElement('span'); wrap.className = 'team__share';
+  const mail = document.createElement('a'); mail.className = compact ? 'link-btn link-btn--ink' : 'pill pill--sm';
+  mail.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(`Rejoins ${clubName()} sur KitClub`)}&body=${encodeURIComponent(`Bonjour,\n\nJe t’invite à rejoindre ${clubName()} sur KitClub pour créer nos visuels Instagram.\n\nCrée ton accès ici (30 secondes, rien à payer) :\n${link}\n\nÀ bientôt,\n${data.name || ''}`)}`;
+  mail.textContent = compact ? 'Renvoyer' : 'Envoyer l’invitation par e-mail';
+  const copy = document.createElement('button'); copy.type = 'button'; copy.className = compact ? 'link-btn link-btn--ink' : 'pill pill--sm pill--line';
+  copy.textContent = compact ? 'Copier le lien' : 'Copier le lien';
+  copy.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(link); UX.toast('Lien copié : colle-le dans un SMS ou WhatsApp.'); }
+    catch { prompt('Copie ce lien :', link); }
+  });
+  wrap.append(mail, copy);
+  return wrap;
 }
 $('#invite-form').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -564,7 +641,8 @@ $('#invite-form').addEventListener('submit', async (e) => {
   try {
     await KC.invite(email);
     input.value = '';
-    inviteMsg(`C’est noté ! Dis à ${email} de créer son compte sur kitclub.fr avec cette adresse : il rejoindra ton club automatiquement.`, 'ok');
+    inviteMsg(`Invitation prête pour ${email}. Envoie-lui le lien : il crée son accès et arrive directement dans ton club.`, 'ok');
+    $('#invite-msg').append(document.createElement('br'), shareInvite(email, false));
     paintTeam();
   } catch (err) { inviteMsg(err.message.includes('déjà') ? err.message : 'Invitation impossible. Réessaie.', 'error'); }
   UX.busy(btn, false);
@@ -577,7 +655,15 @@ $('#delete-account').addEventListener('click', async () => {
   const admin = data.role === 'admin';
   if (admin && data.paidByStripe && !isFree() && data.plan !== 'organisateur') {
     msg.className = 'form-note is-error';
-    msg.textContent = 'Ton abonnement est encore actif. Résilie-le d’abord avec « Gérer mon paiement et mes factures » ci-dessus. Une fois l’abonnement terminé, tu pourras supprimer le compte.';
+    msg.textContent = 'Ton abonnement est encore actif. Résilie-le d’abord avec « Gérer mon abonnement ». Une fois l’abonnement terminé, tu pourras supprimer le compte.';
+    return;
+  }
+  // Compté à neuf (la liste Équipe n'a peut-être pas encore été ouverte) : les photos du club
+  // sont effacées avant le compte, il ne faut donc jamais lancer la suppression s'il reste des bénévoles
+  if (admin) { try { memberCount = (await KC.team()).members.length; } catch { msg.className = 'form-note is-error'; msg.textContent = 'Vérifie ta connexion et réessaie.'; return; } }
+  if (admin && memberCount > 1) {
+    msg.className = 'form-note is-error';
+    msg.textContent = 'D’autres bénévoles utilisent le club. Nomme l’un d’eux administrateur dans Équipe (ou retire-les), puis supprime ton compte : leur travail sera conservé.';
     return;
   }
   const what = admin
@@ -595,7 +681,8 @@ $('#delete-account').addEventListener('click', async () => {
   } catch (err) {
     console.error(err);
     msg.className = 'form-note is-error';
-    msg.textContent = 'La suppression n’a pas abouti. Écris à contact@kitclub.fr, on s’en occupe sous 48 h.';
+    msg.textContent = /Nomme/.test(err.message || '') ? 'D’autres bénévoles utilisent le club. Nomme l’un d’eux administrateur dans Équipe, puis supprime ton compte.'
+      : 'La suppression n’a pas abouti. Écris à contact@kitclub.fr, on s’en occupe sous 48 h.';
     UX.busy(btn, false);
   }
 });
@@ -726,7 +813,7 @@ $('#acc-form').addEventListener('submit', async (e) => {
 /* ---------- Abonnement ---------- */
 const OFFRES = KITCLUB.offres;
 // Formule des forfaits Club et Club Pro : sans engagement, engagement 12 mois ou annuel
-let billing = 'engage';
+let billing = 'mois';
 const eur = (n) => `${n.toLocaleString('fr-FR')}&nbsp;€`;
 const payMsg = (text, kind) => { const m = $('#pay-msg'); m.className = `form-note${kind ? ` is-${kind}` : ''}`; m.textContent = text; };
 
@@ -759,7 +846,7 @@ function offerCard(key) {
     const save = Math.round((1 - year / (t.mois * 12)) * 100);
     price = `<p class="sub__price">${eur(t[billing])}<small> ${billing === 'an' ? '/an' : '/mois'}</small></p>
       <p class="sub__terms">${billing === 'mois' ? 'Sans engagement, résiliable à tout moment'
-        : billing === 'engage' ? `Engagement 12 mois, soit ${eur(year)} sur l’année`
+        : billing === 'engage' ? `Engagement 12 mois, soit ${eur(year)} au total (l’annuel revient à ${eur(t.an)})`
           : `Payé d’avance, soit ${eur(Math.round((t.an / 12) * 10) / 10)} par mois`}${save > 0 ? ` <b class="sub__save">−${save}&nbsp;%</b>` : ''}</p>`;
   } else price = `<p class="sub__price">${o.prix.replace(' ', '&nbsp;')}<small> ${o.detail.startsWith('par') ? '/' + o.detail.replace('par ', '') : ''}</small></p>
       <p class="sub__terms">Paiement unique, sans abonnement</p>`;
@@ -819,7 +906,8 @@ function paintPlan() {
     b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(k === billing));
     b.className = k === billing ? 'is-on' : '';
     b.textContent = f.nom;
-    if (k !== 'mois') { const t = OFFRES.club.tarifs; const sv = Math.round((1 - (k === 'an' ? t.an : t[k] * 12) / (t.mois * 12)) * 100); const sm = document.createElement('small'); sm.textContent = `−${sv} %`; b.append(' ', sm); }
+    // Remise la plus forte des forfaits (elle diffère entre Club et Club Pro)
+    if (k !== 'mois') { const sv = Math.max(...['club', 'pro'].map((o) => { const t = OFFRES[o].tarifs; return Math.round((1 - (k === 'an' ? t.an : t[k] * 12) / (t.mois * 12)) * 100); })); const sm = document.createElement('small'); sm.textContent = `jusqu’à −${sv} %`; b.append(' ', sm); }
     b.addEventListener('click', () => { billing = k; paintPlan(); });
     sw.append(b);
   });
@@ -970,7 +1058,9 @@ function paintLibrary() {
     plan.setAttribute('aria-label', `Prévoir la publication de « ${visTitle(vis)} »`);
     plan.innerHTML = '<svg><use href="#i-cal"/></svg>';
     plan.addEventListener('click', () => openPlan(vis));
-    actions.append(open, copy, plan, del);
+    // Un bénévole ne supprime que ses propres visuels (règle aussi vérifiée par la base)
+    const canDel = data.role === 'admin' || (vis.by && vis.by === data.userId);
+    actions.append(open, copy, plan, ...(canDel ? [del] : []));
     card.append(actions);
     card._vis = vis;
     lib.append(card);
@@ -1281,9 +1371,9 @@ function paintCreate() {
   const full = isFree() && usedCount() >= FREE_LIMIT;
   const opts = [
     { m: 'tpl', ic: 'i-new', t: 'Un visuel', d: 'Podium, résultats, affiche… à partir d’un modèle.', run: () => go('nouveau'), off: full && 'Tes 3 visuels offerts sont utilisés.' },
-    { m: 'kits', ic: 'i-layers', t: 'Un kit de campagne', d: 'Plusieurs visuels pensés ensemble, au bon moment.', run: () => go('kits') },
+    { m: 'kits', ic: 'i-layers', t: 'Une série de posts', d: 'Plusieurs visuels pensés ensemble, au bon moment.', run: () => go('kits') },
     { m: 'cal', ic: 'i-cal', t: 'Prévoir une publication', d: 'Placer un visuel dans le calendrier.', run: () => { calMode = 'liste'; go('calendrier'); } },
-    { m: 'pho', ic: 'i-media', t: 'Des photos', d: 'Les ranger dans la médiathèque du club.', run: () => { damFolder = 'photos'; go('photos'); $('#ph-file').click(); } },
+    { m: 'pho', ic: 'i-media', t: 'Des photos', d: 'Les ranger dans les photos du club.', run: () => { damFolder = 'photos'; go('photos'); $('#ph-file').click(); } },
     { m: 'club', ic: 'i-users', t: 'Un coureur', d: 'L’ajouter à l’effectif.', run: () => { go('effectif'); $('#r-first').focus(); } },
   ];
   opts.forEach((o) => {
@@ -1421,10 +1511,10 @@ function paintModules() {
   if (!box) return;
   const planned = (data.visuals || []).filter((x) => x.planned && !x.published && x.planned >= todayKey()).length;
   const mods = [
-    { m: 'kits', view: 'kits', t: 'Kits de campagne', n: plural(KCK.KITS.length, 'kit'), ic: 'i-layers' },
+    { m: 'kits', view: 'kits', t: 'Séries de posts', n: plural(KCK.KITS.length, 'série'), ic: 'i-layers' },
     { m: 'tpl', view: 'nouveau', t: 'Modèles', n: plural(PCT.LIST.length, 'modèle'), ic: 'i-new' },
     { m: 'cal', view: 'calendrier', t: 'Calendrier', n: planned ? `${planned} publication${planned > 1 ? 's' : ''} prévue${planned > 1 ? 's' : ''}` : 'Rien de prévu', ic: 'i-cal' },
-    { m: 'pho', view: 'photos', t: 'Médiathèque', n: photoCount == null ? 'Photos et logos' : plural(photoCount, 'photo'), ic: 'i-media' },
+    { m: 'pho', view: 'photos', t: 'Photos et logos', n: photoCount == null ? 'Photos et logos' : plural(photoCount, 'photo'), ic: 'i-media' },
   ];
   box.innerHTML = '';
   mods.forEach((o) => {
@@ -1467,8 +1557,8 @@ function paintReco() {
 
 // Recherche globale : kits, modèles, visuels et pages, depuis l'accueil
 const PAGES = [
-  { t: 'Effectif', d: 'Les coureurs du club', view: 'effectif' }, { t: 'Kit du club', d: 'Logo, couleurs, partenaires', view: 'kit' },
-  { t: 'Calendrier', d: 'Les publications prévues', view: 'calendrier' }, { t: 'Médiathèque', d: 'Photos, logos et guides', view: 'photos' },
+  { t: 'Effectif', d: 'Les coureurs du club', view: 'effectif' }, { t: 'Logo et couleurs', d: 'Logo, couleurs, partenaires', view: 'kit' },
+  { t: 'Calendrier', d: 'Les publications prévues', view: 'calendrier' }, { t: 'Photos et logos', d: 'Photos, logos et guides', view: 'photos' },
   { t: 'Équipe', d: 'Les bénévoles du club', view: 'equipe' }, { t: 'Abonnement', d: 'Forfait et paiement', view: 'abonnement' },
 ];
 let hubHits = [];
@@ -2052,7 +2142,7 @@ function notifList() {
     else if (vis.planned === addDays(t, 1)) out.push({ id: `demain-${vis.id}-${t}`, ic: 'i-clock', m: 'cal', t: `Demain : ${visTitle(vis)}`, d: 'Pense à le télécharger ce soir.', vis });
     else if (vis.planned < t) out.push({ id: `retard-${vis.id}-${vis.planned}`, ic: 'i-alert', m: 'late', t: `En retard : ${visTitle(vis)}`, d: `Prévu le ${fmtDay(vis.planned)}. Publie-le ou change sa date.`, vis });
   });
-  if (setupDone < 5) out.push({ id: `kit-club-${setupDone}`, ic: 'i-palette', m: 'tpl', t: `Ton kit du club est rempli à ${setupDone}/5`, d: 'Logo, couleurs, partenaires, coureurs : chaque visuel sort ensuite tout seul à tes couleurs.', view: 'accueil' });
+  if (setupDone < 5) out.push({ id: `kit-club-${setupDone}`, ic: 'i-palette', m: 'tpl', t: `Ton club est configuré à ${setupDone}/5`, d: 'Logo, couleurs, partenaires, coureurs : chaque visuel sort ensuite tout seul à tes couleurs.', view: 'accueil' });
   KCK.duMois().forEach((k) => out.push({ id: `moment-${k.id}-${month}`, ic: 'i-layers', m: 'kits', t: `C’est le moment : ${k.nom}`, d: k.accroche, kit: k.id }));
   if (isFree() && usedCount() >= FREE_LIMIT) out.push({ id: 'quota', ic: 'i-card', m: 'late', t: 'Tes 3 visuels offerts sont utilisés', d: 'Passe au forfait Club pour des visuels illimités et sans filigrane.', view: 'abonnement' });
   if ((PCT.NEW || []).length) out.push({ id: `nouveaux-${PCT.NEW.join('-')}`, ic: 'i-sparkle', m: 'tpl', t: `${PCT.NEW.length} nouveaux modèles`, d: PCT.NEW.map((id) => PCT.TPL[id].nom).join(', '), view: 'nouveau' });

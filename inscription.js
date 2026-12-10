@@ -8,8 +8,9 @@ const O = KITCLUB.offres;
 const PLANS = ['decouverte', 'club', 'pro', 'organisateur'];
 const qs = new URLSearchParams(location.search);
 const st = {
-  plan: PLANS.includes(qs.get('offre')) ? qs.get('offre') : 'club',
-  f: KITCLUB.formules[qs.get('f')] ? qs.get('f') : 'engage',
+  // Sans offre choisie : l'essai gratuit (rien de payant n'est coché d'office)
+  plan: PLANS.includes(qs.get('offre')) ? qs.get('offre') : 'decouverte',
+  f: KITCLUB.formules[qs.get('f')] ? qs.get('f') : 'mois',
   step: 1,
 };
 const eur = (n) => `${n.toLocaleString('fr-FR', { maximumFractionDigits: 2 })}&nbsp;€`;
@@ -25,7 +26,7 @@ function price(key = st.plan, f = st.f) {
     return {
       n, per: f === 'an' ? '/an' : '/mois', save,
       terms: f === 'mois' ? 'Sans engagement, résiliable à tout moment'
-        : f === 'engage' ? `Engagement 12 mois, soit ${eur(year)} sur l’année`
+        : f === 'engage' ? `Engagement 12 mois, soit ${eur(year)} au total (l’annuel revient à ${eur(t.an)})`
           : `Payé d’avance, soit ${eur(Math.round((t.an / 12) * 10) / 10)} par mois`,
       then: f === 'mois' ? `Puis ${eur(n)} les mois suivants. Sans engagement, résiliable à tout moment.`
         : f === 'engage' ? `Puis ${eur(n)} les mois suivants, 12 mois au minimum. Ensuite, résiliable à tout moment.`
@@ -44,8 +45,8 @@ function paintPlans() {
     const b = document.createElement('button'); b.type = 'button';
     b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(k === st.f)); b.className = k === st.f ? 'is-on' : '';
     b.textContent = f.nom;
-    const sv = price('club', k).save;
-    if (sv > 0) { const sm = document.createElement('small'); sm.textContent = `−${sv} %`; b.append(' ', sm); }
+    const sv = Math.max(price('club', k).save, price('pro', k).save);
+    if (sv > 0) { const sm = document.createElement('small'); sm.textContent = `jusqu’à −${sv} %`; b.append(' ', sm); }
     b.addEventListener('click', () => { st.f = k; paintAll(); });
     fbox.append(b);
   });

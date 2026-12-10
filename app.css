@@ -1564,9 +1564,9 @@ html.has-layer { overflow: hidden; }
 .rl__txt > b { overflow: hidden; font-size: 15px; font-weight: 600; letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; }
 .rl__sub { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; font-size: 12px; color: var(--grey); }
 .rl__cat { padding: 3px 9px; border-radius: 99px; background: color-mix(in srgb, var(--k) 12%, #fff); font-weight: 600; color: var(--k); white-space: nowrap; }
-.rl__del { flex: none; opacity: 0; transition: opacity .2s; }
-.rl:hover .rl__del, .rl__del:focus-visible { opacity: 1; }
-@media (hover: none) { .rl__del { opacity: 1; } }
+.rl__del, .rl__edit { flex: none; opacity: 0; transition: opacity .2s; }
+.rl:hover .rl__del, .rl:hover .rl__edit, .rl__del:focus-visible, .rl__edit:focus-visible { opacity: 1; }
+@media (hover: none) { .rl__del, .rl__edit { opacity: 1; } }
 @media (max-width: 900px) { .rlist { grid-template-columns: 1fr; } }
 /* Fenêtre « Photo du coureur » */
 .rp-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 4px; }
@@ -1772,3 +1772,14 @@ a.seg__btn { display: grid; place-items: center; text-decoration: none; }
 .verif p { max-width: 380px; font-size: 17px; line-height: 1.45; color: var(--grey); }
 .auth__row--end { justify-content: flex-end; }
 .auth__resend { display: block; margin: 6px auto 0; }
+.team__share { display: inline-flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-left: auto; }
+.form-note .team__share { margin: 10px 0 0; }
+.team__up { margin: 0 0 0 auto; }
+.team__up + .icon-btn, .team__share + .icon-btn { margin-left: 4px !important; }
+
+/* Écrans tactiles : cibles d'au moins 44 px pour les doigts (recommandation d'accessibilité) */
+@media (pointer: coarse) {
+  .icon-btn { width: 44px; height: 44px; }
+  .pill--sm { min-height: 44px; }
+  .field__eye { min-height: 44px; }
+}

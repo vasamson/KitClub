@@ -111,15 +111,29 @@ if (formula) {
       box.querySelector('.plan__price').textContent = `${nb(t[f])}\u00a0€`;
       box.querySelector('.plan__per').textContent = f === 'mois' ? 'par mois, sans engagement' : f === 'engage' ? 'par mois, engagement 12\u00a0mois' : 'par an, payé d’avance';
       const alt = box.querySelector('.plan__alt');
-      alt.textContent = f === 'mois' ? 'Résiliable à tout moment' : f === 'engage' ? `soit ${nb(year)}\u00a0€ sur l’année ` : `soit ${nb(Math.round((t.an / 12) * 100) / 100)}\u00a0€ par mois `;
+      // Engagement 12 mois : on affiche le total, et on dit honnêtement que l'annuel revient moins cher
+      alt.textContent = f === 'mois' ? 'Résiliable à tout moment' : f === 'engage' ? `soit ${nb(year)}\u00a0€ sur 12\u00a0mois (l’annuel revient à ${nb(t.an)}\u00a0€) ` : `soit ${nb(Math.round((t.an / 12) * 100) / 100)}\u00a0€ par mois `;
       if (save > 0) { const b = document.createElement('b'); b.className = 'plan__save'; b.textContent = `−${save}\u00a0%`; alt.append(b); }
     });
   };
-  formula.querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => {
+  const choose = (b) => {
     paintFormula(b.dataset.f);
+    formula.querySelectorAll('[data-f]').forEach((x) => { x.tabIndex = x === b ? 0 : -1; });
     // L'inscription s'ouvre avec la formule choisie ici
     document.querySelectorAll('a[href^="inscription.html?offre=club"], a[href^="inscription.html?offre=pro"]').forEach((l) => {
       l.href = `inscription.html?offre=${l.getAttribute('href').match(/offre=(\w+)/)[1]}&f=${b.dataset.f}`;
     });
-  }));
+  };
+  const btns = [...formula.querySelectorAll('[data-f]')];
+  btns.forEach((b, i) => {
+    b.addEventListener('click', () => choose(b));
+    // Clavier : flèches gauche/droite comme un vrai groupe de boutons radio
+    b.addEventListener('keydown', (e) => {
+      const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      const n = btns[(i + d + btns.length) % btns.length];
+      choose(n); n.focus();
+    });
+  });
 }

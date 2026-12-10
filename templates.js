@@ -49,7 +49,13 @@ const PCT = (() => {
   /* ================= Outils ================= */
   const norm = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const cap = (s) => s.toLowerCase().replace(/(^|[\s-])(\S)/g, (m, a, b) => a + b.toUpperCase());
+  // Majuscule à chaque partie d'un nom : « LE GALL » → « Le Gall », « DUPONT-MOREAU » → « Dupont-Moreau »,
+  // « D'ARGENT » → « D'Argent » ; les particules « de », « du », « des » restent en minuscules au milieu
+  const cap = (s) => (s || '').toLowerCase()
+    .replace(/(^|[\s\-'’])(\p{L})/gu, (m, a, b) => a + b.toUpperCase())
+    .replace(/(\s)(De|Du|Des)(?=\s)/g, (m, a, b) => a + b.toLowerCase());
+  // Premiers mots fréquents des prénoms composés écrits sans trait d'union (JEAN MARC, MARIE CLAIRE…)
+  const FIRST_PREFIX = /^(JEAN|MARIE|ANNE|PIERRE|PAUL|LOUIS|CHARLES|MARC|LUC|JEANNE|ROSE)$/;
   const ordinal = (n) => (n === 1 ? '1er' : `${n}e`);
   const season = () => { const d = new Date(); return d.getMonth() >= 8 ? d.getFullYear() + 1 : d.getFullYear(); };
   function rgb(hex) {
@@ -80,7 +86,12 @@ const PCT = (() => {
     const last = words.filter(up); const first = words.filter((w) => !up(w));
     if (last.length && first.length) return { first: first.join(' '), last: cap(last.join(' ')) };
     // Tout en majuscules (PDF de la fédération) : « NOM PRÉNOM », le prénom est le dernier mot
-    if (last.length >= 2 && last.length === words.length) return { first: cap(words[words.length - 1]), last: cap(words.slice(0, -1).join(' ')) };
+    if (last.length >= 2 && last.length === words.length) {
+      // « LE GALL JEAN MARC » : le prénom composé prend les deux derniers mots
+      const two = words.length >= 3 && FIRST_PREFIX.test(words[words.length - 2].replace(/[^A-ZÀ-Ý]/g, ''));
+      const k = two ? 2 : 1;
+      return { first: cap(words.slice(-k).join(' ')), last: cap(words.slice(0, -k).join(' ')) };
+    }
     // Sans majuscules pour repérer le nom : on suppose « Prénom Nom », comme dans la presse
     if (words.length >= 2) return { first: words[0], last: cap(words.slice(1).join(' ')) };
     return { first: '', last: cap(raw) };
@@ -1438,5 +1449,5 @@ const PCT = (() => {
     return canvas;
   }
 
-  return { FORMATS, FONTS, FILTERS, FRAMES, LOGO_POS, TITLE_COLORS, TPL, LIST, CATS, NEW, render, sample, parseRanking, ordinal, defaults, migrate, slide, season };
+  return { FORMATS, FONTS, FILTERS, FRAMES, LOGO_POS, TITLE_COLORS, TPL, LIST, CATS, NEW, render, sample, parseRanking, ordinal, defaults, migrate, slide, season, cap };
 })();

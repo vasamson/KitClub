@@ -7,6 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- Aperçu caché avant le lancement : au lancement, renommer ce fichier en index.html et retirer cette ligne -->
   <meta name="robots" content="noindex, nofollow">
+  <link rel="canonical" href="https://kitclub.fr/">
   <title>KitClub — Visuels Instagram pour clubs cyclistes, prêts en 2 minutes</title>
   <meta name="description" content="Colle ton classement, KitClub crée les visuels Instagram et Facebook de ton club cycliste à ses couleurs : podiums, victoires, engagés, affiches de course. 3 visuels offerts.">
   <meta name="theme-color" content="#ffffff">
@@ -100,7 +101,7 @@
    {
     "@type": "Offer",
     "name": "Organisateur",
-    "price": "149",
+    "price": "179",
     "priceCurrency": "EUR"
    }
   ]
@@ -154,7 +155,7 @@
 ]
   </script>
   <link rel="stylesheet" href="styles.css?v=30">
-  <link rel="stylesheet" href="site.css?v=81">
+  <link rel="stylesheet" href="site.css?v=82">
 </head>
 <body class="site-body">
 <a class="skip" href="#contenu">Aller au contenu</a>
@@ -408,9 +409,9 @@
       <h2 class="headline">Quel forfait pour ton club&nbsp;?</h2>
       <!-- Choix de la formule : change les prix des forfaits Club et Club Pro (script.js) -->
       <div class="formula" role="radiogroup" aria-label="Formule d’abonnement">
-        <button type="button" role="radio" aria-checked="false" data-f="mois">Sans engagement</button>
-        <button type="button" role="radio" aria-checked="true" data-f="engage" class="is-on">Engagement 12&nbsp;mois <small>−17&nbsp;%</small></button>
-        <button type="button" role="radio" aria-checked="false" data-f="an">Annuel <small>−31&nbsp;%</small></button>
+        <button type="button" role="radio" aria-checked="true" data-f="mois" class="is-on">Sans engagement</button>
+        <button type="button" role="radio" aria-checked="false" data-f="engage" tabindex="-1">Engagement 12&nbsp;mois <small>jusqu’à −20&nbsp;%</small></button>
+        <button type="button" role="radio" aria-checked="false" data-f="an" tabindex="-1">Annuel <small>jusqu’à −33&nbsp;%</small></button>
       </div>
       <div class="grid3 plans">
         <div class="plan">
@@ -431,11 +432,11 @@
           <h3 class="plan__name">Club</h3>
           <p class="plan__desc">Tout ce qu'il faut pour la saison.</p>
           <div class="plan__pricing" data-prix='{"mois":59,"engage":49,"an":490}'>
-            <p class="plan__price">49&nbsp;€</p>
-            <p class="plan__per">par mois, engagement 12&nbsp;mois</p>
-            <p class="plan__alt">soit 588&nbsp;€ sur l’année <b class="plan__save">−17&nbsp;%</b></p>
+            <p class="plan__price">59&nbsp;€</p>
+            <p class="plan__per">par mois, sans engagement</p>
+            <p class="plan__alt">Résiliable à tout moment</p>
           </div>
-          <a href="inscription.html?offre=club" class="pill">Choisir Club</a>
+          <a href="inscription.html?offre=club&amp;f=mois" class="pill">Choisir Club</a>
           <ul class="plan__list">
             <li>Visuels illimités, sans filigrane</li>
             <li>Tous les modèles et formats</li>
@@ -448,15 +449,13 @@
           <h3 class="plan__name">Club Pro</h3>
           <p class="plan__desc">Pour les clubs qui publient beaucoup.</p>
           <div class="plan__pricing" data-prix='{"mois":99,"engage":79,"an":790}'>
-            <p class="plan__price">79&nbsp;€</p>
-            <p class="plan__per">par mois, engagement 12&nbsp;mois</p>
-            <p class="plan__alt">soit 948&nbsp;€ sur l’année <b class="plan__save">−20&nbsp;%</b></p>
+            <p class="plan__price">99&nbsp;€</p>
+            <p class="plan__per">par mois, sans engagement</p>
+            <p class="plan__alt">Résiliable à tout moment</p>
           </div>
-          <a href="inscription.html?offre=pro" class="pill pill--line">Choisir Club Pro</a>
+          <a href="inscription.html?offre=pro&amp;f=mois" class="pill pill--line">Choisir Club Pro</a>
           <ul class="plan__list">
             <li>Tout le forfait Club</li>
-            <li>Vidéos automatiques, dès leur sortie</li>
-            <li>Publication directe, dès sa sortie</li>
             <li>Aide prioritaire</li>
           </ul>
         </div>
@@ -474,13 +473,12 @@
           <li>Visuels partenaires</li>
         </ul>
         <div class="plan-orga__price">
-          <p class="plan__per">à partir de</p>
           <p class="plan__price">179&nbsp;€</p>
-          <p class="plan__per">par course</p>
+          <p class="plan__per">par course, paiement unique</p>
           <a href="inscription.html?offre=organisateur" class="pill pill--line">Choisir Organisateur</a>
         </div>
       </div>
-      <p class="fineprint">Paiement sécurisé par Stripe. Trois formules au choix : sans engagement, engagement 12 mois ou annuel. Après 12 mois, l’abonnement avec engagement continue au mois, sans engagement et au même prix.</p>
+      <p class="fineprint">Paiement sécurisé par Stripe. Trois formules au choix : sans engagement, engagement 12 mois ou annuel. Après 12 mois, l’abonnement avec engagement continue au mois, sans engagement et au même prix. Ton association préfère payer par virement, avec une facture au nom du club&nbsp;? Écris à <a href="mailto:contact@kitclub.fr" class="more more--plain">contact@kitclub.fr</a>.</p>
       <ul class="paylogos" aria-label="Moyens de paiement acceptés">
         <li title="Carte Bancaire"><svg viewBox="0 0 46 30" role="img" aria-label="CB"><defs><linearGradient id="pl-cb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a5caa"/><stop offset=".55" stop-color="#1b8fc9"/><stop offset="1" stop-color="#1aa36b"/></linearGradient></defs><rect x="7" y="6" width="32" height="18" rx="3" fill="url(#pl-cb)"/><text x="23" y="19.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#fff">CB</text></svg></li>
         <li title="Visa"><svg viewBox="0 0 46 30" role="img" aria-label="Visa"><text x="23" y="19.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="800" font-style="italic" fill="#1a1f71" letter-spacing=".3">VISA</text></svg></li>
@@ -578,8 +576,8 @@
         <div>
           <h4>Forfaits</h4>
           <a href="inscription.html?offre=decouverte">Découverte</a>
-          <a href="inscription.html?offre=club">Club</a>
-          <a href="inscription.html?offre=pro">Club Pro</a>
+          <a href="inscription.html?offre=club&amp;f=mois">Club</a>
+          <a href="inscription.html?offre=pro&amp;f=mois">Club Pro</a>
           <a href="inscription.html?offre=organisateur">Organisateur</a>
         </div>
         <div>
@@ -600,8 +598,8 @@
   </div>
 </footer>
 
-<script src="templates.js?v=25"></script>
-<script src="script.js?v=26"></script>
+<script src="templates.js?v=26"></script>
+<script src="script.js?v=27"></script>
 <script src="protect.js?v=2" defer></script>
 <script src="mesure.js?v=1" defer></script>
 </body>

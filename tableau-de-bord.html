@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="fonts/titres.css?v=1">
   <link rel="stylesheet" href="styles.css?v=30">
-  <link rel="stylesheet" href="app.css?v=68">
+  <link rel="stylesheet" href="app.css?v=69">
 </head>
 <body class="app-body is-booting">
 
@@ -42,6 +42,7 @@
     <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7.5 6.5H4a2 2 0 0 0-2 2V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8.5a2 2 0 0 0-2-2h-3.5z"/><circle cx="12" cy="13" r="3.5"/></symbol>
     <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-13M9 7V4h6v3"/></symbol>
     <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 20h16"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
@@ -75,17 +76,17 @@
   <!-- BARRE D'ICÔNES (libellé sous chaque icône) -->
   <aside class="side rail" id="side" aria-label="Navigation">
     <button class="icon-btn side__close" type="button" data-side-close aria-label="Fermer le menu"><svg><use href="#i-x"/></svg></button>
-    <a href="#kit" data-view="kit" class="rail__club" title="Kit du club"><span class="side__logo" id="side-logo" aria-hidden="true"></span><span class="rail__name" id="side-club" data-sk>Mon club</span></a>
+    <a href="#kit" data-view="kit" class="rail__club" title="Logo et couleurs du club"><span class="side__logo" id="side-logo" aria-hidden="true"></span><span class="rail__name" id="side-club" data-sk>Mon club</span></a>
     <button class="rail__create" type="button" data-create><svg aria-hidden="true"><use href="#i-plus"/></svg><span>Créer</span></button>
     <nav class="side__nav rail__nav" aria-label="Sections">
       <a href="#accueil" data-view="accueil" data-m="home"><svg aria-hidden="true"><use href="#i-home"/></svg><span>Accueil</span></a>
-      <a href="#kits" data-view="kits" data-m="kits"><svg aria-hidden="true"><use href="#i-layers"/></svg><span>Kits</span></a>
-      <a href="#nouveau" data-view="nouveau" data-m="tpl"><svg aria-hidden="true"><use href="#i-new"/></svg><span>Modèles</span></a>
+      <a href="#kits" data-view="kits" data-m="kits"><svg aria-hidden="true"><use href="#i-layers"/></svg><span>Séries</span></a>
+      <a href="#nouveau" data-view="nouveau" data-m="tpl"><svg aria-hidden="true"><use href="#i-new"/></svg><span>Créer</span></a>
       <a href="#visuels" data-view="visuels" data-m="vis"><svg aria-hidden="true"><use href="#i-grid"/></svg><span>Visuels</span></a>
-      <a href="#photos" data-view="photos" data-m="pho"><svg aria-hidden="true"><use href="#i-media"/></svg><span>Médiathèque</span></a>
+      <a href="#photos" data-view="photos" data-m="pho"><svg aria-hidden="true"><use href="#i-media"/></svg><span>Photos</span></a>
       <a href="#effectif" data-view="effectif" data-m="club"><svg aria-hidden="true"><use href="#i-users"/></svg><span>Effectif</span></a>
       <a href="#palmares" data-view="palmares" data-m="palm"><svg aria-hidden="true"><use href="#i-trophy"/></svg><span>Palmarès</span></a>
-      <a href="#kit" data-view="kit" data-m="kitc"><svg aria-hidden="true"><use href="#i-palette"/></svg><span>Kit club</span></a>
+      <a href="#kit" data-view="kit" data-m="kitc"><svg aria-hidden="true"><use href="#i-palette"/></svg><span>Logo et couleurs</span></a>
     </nav>
     <nav class="side__nav rail__nav rail__nav--tools" aria-label="Outils">
       <a href="pilotage.html" data-pilot hidden data-m="vis" title="Les chiffres de KitClub"><svg aria-hidden="true"><use href="#i-chart"/></svg><span>Pilotage</span></a>
@@ -101,7 +102,7 @@
         <a href="#compte" data-view="compte"><svg aria-hidden="true"><use href="#i-lock"/></svg>Mon compte</a>
         <a href="#equipe" data-view="equipe"><svg aria-hidden="true"><use href="#i-team"/></svg>Équipe</a>
         <a href="#abonnement" data-view="abonnement"><svg aria-hidden="true"><use href="#i-card"/></svg>Abonnement</a>
-        <a href="#kit" data-view="kit"><svg aria-hidden="true"><use href="#i-palette"/></svg>Kit du club</a>
+        <a href="#kit" data-view="kit"><svg aria-hidden="true"><use href="#i-palette"/></svg>Logo et couleurs</a>
         <a href="index.html" id="logout" class="menu__out"><svg aria-hidden="true"><use href="#i-logout"/></svg>Se déconnecter</a>
       </div>
     </div>
@@ -152,9 +153,9 @@
             <div class="ring" id="ring" style="--p:0"><span id="ring-txt" data-sk>0/5</span></div>
           </div>
           <ol class="todo" id="todo">
-            <li data-step="logo"><span class="todo__dot"><svg><use href="#i-check"/></svg></span><div><b>Ajoute le logo du club</b><span>PNG ou SVG, fond transparent de préférence.</span></div><a href="#kit" data-view="kit" class="todo__go">Kit du club<svg><use href="#i-chev"/></svg></a></li>
-            <li data-step="colors"><span class="todo__dot"><svg><use href="#i-check"/></svg></span><div><b>Choisis les couleurs</b><span>Celles du maillot.</span></div><a href="#kit" data-view="kit" class="todo__go">Kit du club<svg><use href="#i-chev"/></svg></a></li>
-            <li data-step="sponsors"><span class="todo__dot"><svg><use href="#i-check"/></svg></span><div><b>Ajoute tes partenaires</b><span>Ils apparaîtront en bas des visuels.</span></div><a href="#kit" data-view="kit" class="todo__go">Kit du club<svg><use href="#i-chev"/></svg></a></li>
+            <li data-step="logo"><span class="todo__dot"><svg><use href="#i-check"/></svg></span><div><b>Ajoute le logo du club</b><span>PNG ou SVG, fond transparent de préférence.</span></div><a href="#kit" data-view="kit" class="todo__go">Logo et couleurs<svg><use href="#i-chev"/></svg></a></li>
+            <li data-step="colors"><span class="todo__dot"><svg><use href="#i-check"/></svg></span><div><b>Choisis les couleurs</b><span>Celles du maillot.</span></div><a href="#kit" data-view="kit" class="todo__go">Logo et couleurs<svg><use href="#i-chev"/></svg></a></li>
+            <li data-step="sponsors"><span class="todo__dot"><svg><use href="#i-check"/></svg></span><div><b>Ajoute tes partenaires</b><span>Ils apparaîtront en bas des visuels.</span></div><a href="#kit" data-view="kit" class="todo__go">Logo et couleurs<svg><use href="#i-chev"/></svg></a></li>
             <li data-step="riders"><span class="todo__dot"><svg><use href="#i-check"/></svg></span><div><b>Ajoute tes coureurs</b><span>Pour qu'ils soient repérés dans les classements.</span></div><a href="#effectif" data-view="effectif" class="todo__go">Effectif<svg><use href="#i-chev"/></svg></a></li>
             <li data-step="first"><span class="todo__dot"><svg><use href="#i-check"/></svg></span><div><b>Crée ton premier visuel</b><span>Colle un classement, c'est parti.</span></div><a href="#nouveau" data-view="nouveau" class="todo__go">Créer<svg><use href="#i-chev"/></svg></a></li>
           </ol>
@@ -201,8 +202,8 @@
     <!-- CRÉER UN VISUEL -->
 
     <!-- KITS DE CAMPAGNE -->
-    <section class="view" id="v-kits" data-title="Kits de campagne" hidden>
-      <header class="vhead vhead--hero" data-m="kits"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="kits" aria-hidden="true"><svg><use href="#i-layers"/></svg></span>Kits de campagne</h1><p class="vhead__sub">Plusieurs visuels pensés ensemble, au bon format et au bon moment. Choisis un kit, puis crée chaque visuel quand tu en as besoin.</p></div></header>
+    <section class="view" id="v-kits" data-title="Séries de posts" hidden>
+      <header class="vhead vhead--hero" data-m="kits"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="kits" aria-hidden="true"><svg><use href="#i-layers"/></svg></span>Séries de posts</h1><p class="vhead__sub">Plusieurs visuels pensés ensemble, au bon format et au bon moment. Choisis un kit, puis crée chaque visuel quand tu en as besoin.</p></div></header>
       <div class="toolbar">
         <label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><span class="sr">Rechercher un kit</span><input type="search" id="kits-q" placeholder="Rechercher un kit" autocomplete="off"></label>
         <label class="dd"><span class="sr">Format</span><select id="kits-fmt"><option value="">Format</option><option value="post">Post Instagram</option><option value="story">Story</option><option value="facebook">Facebook</option></select></label>
@@ -240,7 +241,7 @@
     </section>
 
     <section class="view" id="v-nouveau" data-title="Créer un visuel" hidden>
-      <header class="vhead vhead--hero" data-m="tpl"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="tpl" aria-hidden="true"><svg><use href="#i-new"/></svg></span>Modèles</h1><p class="vhead__sub">Choisis un modèle : il sort tout seul aux couleurs du club, avec ton logo et tes partenaires.</p></div></header>
+      <header class="vhead vhead--hero" data-m="tpl"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="tpl" aria-hidden="true"><svg><use href="#i-new"/></svg></span>Créer un visuel</h1><p class="vhead__sub">Choisis un modèle : il sort tout seul aux couleurs du club, avec ton logo et tes partenaires.</p></div></header>
       <div class="tfilter tfilter--big" id="kinds-cats" aria-label="Filtrer les modèles"></div>
       <div class="kinds-app" id="kinds-app"></div>
     </section>
@@ -269,8 +270,8 @@
     </section>
 
     <!-- MÉDIATHÈQUE -->
-    <section class="view" id="v-photos" data-title="Médiathèque" hidden>
-      <header class="vhead vhead--hero" data-m="pho"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="pho" aria-hidden="true"><svg><use href="#i-media"/></svg></span>Médiathèque</h1><p class="vhead__sub">Les photos de course et les logos des partenaires, rangés pour tout le club.</p></div></header>
+    <section class="view" id="v-photos" data-title="Photos et logos" hidden>
+      <header class="vhead vhead--hero" data-m="pho"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="pho" aria-hidden="true"><svg><use href="#i-media"/></svg></span>Photos et logos</h1><p class="vhead__sub">Les photos de course et les logos des partenaires, rangés pour tout le club.</p></div></header>
       <div class="dam">
         <nav class="dam__tree" aria-label="Dossiers">
           <p class="dam__label">Fichiers du club</p>
@@ -287,7 +288,7 @@
             <span class="toolbar__grow"></span>
             <label class="pill" id="dam-import"><input type="file" id="ph-file" accept="image/*" multiple hidden><svg aria-hidden="true"><use href="#i-upload"/></svg><span id="dam-import-txt">Importer des photos</span></label>
           </div>
-          <p class="dam__crumb" id="dam-crumb"><svg aria-hidden="true"><use href="#i-folder"/></svg><span>Médiathèque</span><span aria-hidden="true">›</span><b id="dam-where">Photos de course</b></p>
+          <p class="dam__crumb" id="dam-crumb"><svg aria-hidden="true"><use href="#i-folder"/></svg><span>Photos et logos</span><span aria-hidden="true">›</span><b id="dam-where">Photos de course</b></p>
           <p class="form-note" id="ph-msg" role="status" aria-live="polite"></p>
           <div class="photos-grid" id="photos-grid" aria-busy="true"><span class="sk sk-photo" aria-hidden="true"></span><span class="sk sk-photo" aria-hidden="true"></span><span class="sk sk-photo" aria-hidden="true"></span><span class="sk sk-photo" aria-hidden="true"></span></div>
           <div class="empty-box" id="photos-empty" hidden><p id="photos-empty-txt">Aucune photo pour l’instant. Ajoute tes photos de course et les portraits de tes coureurs : tu les retrouveras dans l’éditeur.</p><button class="pill" type="button" id="dam-first">Importer mes premières photos</button></div>
@@ -308,7 +309,8 @@
           </select>
           <label for="r-cat">Catégorie</label>
         </div>
-        <button class="pill" type="submit">Ajouter le coureur</button>
+        <button class="pill" type="submit" id="rider-submit">Ajouter le coureur</button>
+        <button class="pill pill--line" type="button" id="rider-cancel" hidden>Annuler</button>
       </form>
       <div class="panel rlist-wrap">
         <div class="rlist-head" id="riders-head"><h2>Tes coureurs</h2><span class="rlist-n" id="riders-n"></span></div>
@@ -357,8 +359,8 @@
     </section>
 
     <!-- KIT DU CLUB -->
-    <section class="view" id="v-kit" data-title="Kit du club" hidden>
-      <header class="vhead vhead--hero" data-m="kitc"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="kitc" aria-hidden="true"><svg><use href="#i-palette"/></svg></span>Kit du club</h1><p class="vhead__sub">Logo, couleurs et partenaires : ils s’appliquent à tous les visuels.</p></div></header>
+    <section class="view" id="v-kit" data-title="Logo et couleurs du club" hidden>
+      <header class="vhead vhead--hero" data-m="kitc"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="kitc" aria-hidden="true"><svg><use href="#i-palette"/></svg></span>Logo et couleurs</h1><p class="vhead__sub">Logo, couleurs et partenaires : ils s’appliquent à tous les visuels.</p></div></header>
       <div class="kitx">
         <div class="kitx__main">
           <article class="panel kx">
@@ -482,7 +484,7 @@
         <div class="billing billing--wide" id="billing" role="radiogroup" aria-label="Formule"></div>
       </div>
       <div class="offers" id="offers"></div>
-      <p class="offers__note">Paiement sécurisé par Stripe. Avec l’engagement de 12 mois, l’abonnement continue ensuite au mois, sans engagement et au même prix, jusqu’à résiliation.</p>
+      <p class="offers__note">Paiement sécurisé par Stripe. Avec l’engagement de 12 mois, l’abonnement continue ensuite au mois, sans engagement et au même prix, jusqu’à résiliation. Ton association préfère payer par virement, avec une facture au nom du club&nbsp;? Écris à <a href="mailto:contact@kitclub.fr" class="more more--plain">contact@kitclub.fr</a>.</p>
       <ul class="paylogos" aria-label="Moyens de paiement acceptés">
         <li title="Carte Bancaire"><svg viewBox="0 0 46 30" role="img" aria-label="CB"><defs><linearGradient id="pl-cb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a5caa"/><stop offset=".55" stop-color="#1b8fc9"/><stop offset="1" stop-color="#1aa36b"/></linearGradient></defs><rect x="7" y="6" width="32" height="18" rx="3" fill="url(#pl-cb)"/><text x="23" y="19.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#fff">CB</text></svg></li>
         <li title="Visa"><svg viewBox="0 0 46 30" role="img" aria-label="Visa"><text x="23" y="19.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="800" font-style="italic" fill="#1a1f71" letter-spacing=".3">VISA</text></svg></li>
@@ -599,7 +601,7 @@
       <label class="pill"><svg aria-hidden="true"><use href="#i-upload"/></svg>Importer une photo<input type="file" accept="image/png,image/jpeg,image/webp" id="rphoto-file" hidden></label>
       <button class="pill pill--line" type="button" id="rphoto-del" hidden>Retirer la photo</button>
     </div>
-    <p class="rp-label" id="rphoto-lib-label" hidden>Ou choisis dans ta médiathèque</p>
+    <p class="rp-label" id="rphoto-lib-label" hidden>Ou choisis parmi les photos du club</p>
     <div class="rp-grid" id="rphoto-grid"></div>
     <p class="rp-busy" id="rphoto-busy" hidden>Envoi de la photo…</p>
   </div>
@@ -638,13 +640,13 @@
 </div>
 
 <script src="vendor/supabase.js?v=2120"></script>
-<script src="config.js?v=16"></script>
-<script src="cloud.js?v=16"></script>
+<script src="config.js?v=17"></script>
+<script src="cloud.js?v=17"></script>
 <script src="photos.js?v=11"></script>
-<script src="templates.js?v=25"></script>
+<script src="templates.js?v=26"></script>
 <script src="campagnes.js?v=2"></script>
 <script src="ux.js?v=2"></script>
-<script src="app.js?v=46"></script>
+<script src="app.js?v=47"></script>
 <script src="protect.js?v=2" defer></script>
 </body>
 </html>
