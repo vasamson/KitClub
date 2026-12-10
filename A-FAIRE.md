@@ -13,7 +13,11 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 - [ ] **Ne pas déposer l'INPI avec l'ancien logo.**
 
 **Aides et statut**
-- [ ] S'inscrire à France Travail et demander si on a droit au chômage (ARE). Si oui, choisir entre ARE mensuelle et ARCE (capital) **avant** de faire la demande d'ACRE.
+- [x] Inscrit à France Travail le 10 décembre 2026 (motif : rupture anticipée du contrat d'apprentissage d'un commun accord, projet : trouver un emploi).
+- [x] Adresse e-mail France Travail validée le 10 décembre.
+- [ ] Déposer l'**attestation employeur Italvet** (01/09/2025 au 27/11/2026) dans l'espace France Travail › Mon inscription et mes allocations › Pièces justificatives. Si on ne l'a pas, la réclamer à Italvet.
+- [ ] Au rendez-vous : parler de KitClub (micro-entreprise, début le 1er janvier) et choisir entre ARE mensuelle et ARCE **avant** de faire la demande d'ACRE.
+- [ ] Chaque mois : s'actualiser, et déclarer tout contrat signé ou chiffre d'affaires KitClub.
 - [ ] **ACRE** : vérifier sur urssaf.fr si on y a droit et faire la demande avant le **21 janvier 2027** environ.
 
 **Études et alternance (contrat terminé le 27 novembre)**
