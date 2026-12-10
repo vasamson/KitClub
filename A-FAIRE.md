@@ -27,8 +27,14 @@ Ouverture publique prévue le **1er janvier 2027**. **Stripe est prêt en produc
 - [ ] Demander au graphiste les fichiers sources et une **cession de droits d'auteur écrite**.
 - [ ] **Ne pas déposer l'INPI avec l'ancien logo.**
 
+**Études et alternance (contrat terminé le 27 novembre)**
+- [ ] Date limite pour trouver une nouvelle alternance : **vers le 27 février 2027**. Sinon, stage pour valider le diplôme.
+- [ ] Demander à l'école si, avec le statut étudiant-entrepreneur, le stage peut être **remplacé par le travail sur KitClub**.
+- [ ] S'inscrire à France Travail et demander si on a droit au chômage (ARE). Si oui, choisir entre ARE mensuelle et ARCE (capital) **avant** de faire la demande d'ACRE.
+- [ ] Si une alternance reprend : vérifier dans le contrat l'absence de clause d'exclusivité ou de non-concurrence, et prévenir l'employeur pour Pépite.
+
 **Pépite Bretagne (statut étudiant-entrepreneur)**
-- [ ] Envoyer le mail à contact@pepitebretagne.fr pour connaître la date du prochain comité.
+- [ ] Envoyer le mail (avec la phrase sur la fin de l'alternance) à contact@pepitebretagne.fr pour connaître la date du prochain comité.
 - [ ] Candidater sur la plateforme nationale SNEE en choisissant Pépite Bretagne : présentation du projet, motivation, CV (Claude peut préparer la présentation).
 - [ ] Une fois le statut obtenu : regarder le Prix Pépite (l'édition 2026 fermait le 12 juin) et le D2E.
 
