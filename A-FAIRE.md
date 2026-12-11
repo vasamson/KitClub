@@ -77,7 +77,7 @@ Plus petits :
 - [ ] Plus tard (marché) : planification ou publication directe sur Instagram et Facebook, visuels animés pour les Reels, récupération automatique des résultats depuis les sites de classement.
 
 **Sécurité des comptes (à faire soi-même)**
-- [ ] Double authentification sur GitHub, Supabase et Ionos.
+- [x] Double authentification sur GitHub, Supabase et Ionos (faite le 11 décembre).
 - [x] Supabase : mot de passe d’au moins 8 caractères, avec des lettres et des chiffres (+ Secure password change, mails « mot de passe / e-mail changé »).
 - [x] GitHub Pages : « Enforce HTTPS » coché (vérifié le 10/12).
 - [ ] Facultatif : DMARC en « quarantine » et un enregistrement CAA chez Ionos.
