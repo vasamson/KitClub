@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="fonts/titres.css?v=1">
   <link rel="stylesheet" href="styles.css?v=32">
-  <link rel="stylesheet" href="app.css?v=72">
+  <link rel="stylesheet" href="app.css?v=73">
   <!-- Scripts dans l’en-tête en « defer » : téléchargés pendant l’affichage, lancés dans l’ordre une fois la page prête -->
   <script src="vendor/supabase.js?v=2120" defer></script>
   <script src="config.js?v=19" defer></script>
@@ -443,6 +443,7 @@
     <section class="view" id="v-compte" data-title="Mon compte" hidden>
       <header class="vhead vhead--hero" data-m="team"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="team" aria-hidden="true"><svg><use href="#i-lock"/></svg></span>Mon compte</h1><p class="vhead__sub">Tes informations de connexion, ton paiement et tes factures.</p></div></header>
       <div class="acc">
+        <div class="acc__main">
         <article class="panel acc__card">
           <div class="acc__id">
             <span class="avatar acc__av" id="acc-av" aria-hidden="true">?</span>
@@ -468,15 +469,22 @@
             <ul class="inv__list" id="acc-inv-list" aria-live="polite"></ul>
           </div>
         </article>
-        <div class="acc__danger acc__export">
-          <div><b>Télécharger les données du club</b><span>Un fichier .zip avec l’effectif, tous les visuels en images, les photos et les logos.</span></div>
-          <button class="link-btn link-btn--ink" type="button" id="export-data">Télécharger</button>
         </div>
-        <div class="acc__danger">
-          <div><b>Supprimer le compte</b><span>Efface définitivement tes données. Si tu es l’administrateur (et seul dans le club), tout le club est supprimé : logo, effectif, visuels et photos. Pense à télécharger les données avant.</span></div>
-          <button class="link-btn" type="button" id="delete-account">Supprimer</button>
-        </div>
-        <p class="form-note" id="delete-msg" role="status" aria-live="polite"></p>
+        <aside class="acc__side">
+          <article class="panel acc__tile">
+            <span class="acc__tic" aria-hidden="true"><svg><use href="#i-down"/></svg></span>
+            <h2 class="acc__tt">Télécharger les données du club</h2>
+            <p class="acc__tx">Un fichier .zip avec l’effectif, tous les visuels en images, les photos et les logos.</p>
+            <button class="pill pill--sm pill--line" type="button" id="export-data">Télécharger</button>
+          </article>
+          <article class="panel acc__tile acc__tile--danger">
+            <span class="acc__tic" aria-hidden="true"><svg><use href="#i-trash"/></svg></span>
+            <h2 class="acc__tt">Supprimer le compte</h2>
+            <p class="acc__tx">Efface définitivement tes données. Si tu es l’administrateur et seul dans le club, tout le club est supprimé : logo, effectif, visuels et photos. Pense à télécharger les données avant.</p>
+            <button class="pill pill--sm acc__del" type="button" id="delete-account">Supprimer</button>
+            <p class="form-note" id="delete-msg" role="status" aria-live="polite"></p>
+          </article>
+        </aside>
       </div>
     </section>
 
