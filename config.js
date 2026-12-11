@@ -46,7 +46,7 @@ const KITCLUB = {
       liste: ['Visuels illimités, sans filigrane', 'Tous les modèles et formats', 'Effectif et import des résultats', '3 utilisateurs'] },
     pro: { nom: 'Club Pro', desc: 'Pour les clubs qui publient beaucoup.', prix: '79 €', detail: 'par mois avec engagement 12 mois · 99 € sans engagement · 790 € par an', illimite: true,
       tarifs: { mois: 99, engage: 79, an: 790 },
-      liste: ['Tout le forfait Club', '10 utilisateurs', 'Aide prioritaire'] },
+      liste: ['Tout le forfait Club', '10 utilisateurs', 'Aide prioritaire : réponse sous 24 h en semaine'] },
     organisateur: { nom: 'Organisateur', desc: 'Toute la com de ton épreuve, sans abonnement.', prix: '179 €', detail: 'par course', illimite: true,
       liste: ['Affiche de la course', 'Liste des engagés', 'Résultats par catégorie', 'Visuels partenaires'] },
     admin: { nom: 'Administrateur', desc: 'Accès complet à KitClub.', prix: '0 €', detail: 'accès complet', illimite: true,

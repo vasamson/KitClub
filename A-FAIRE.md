@@ -67,11 +67,12 @@ Gros chantiers (déjà notés plus haut : visuels d'exemple, mode Organisateur) 
 Plus petits :
 - [ ] Proposer une légende et des hashtags avec chaque visuel (Léa).
 - [ ] Moins de jargon pour les non-initiés : « post », « story », « top 10 », « Séries », « Pilotage » (Gérard). Il trouve aussi le menu du tableau de bord trop chargé.
-- [ ] Club Pro : chiffrer l'« aide prioritaire » (par exemple réponse sous 24 h), sinon difficile à défendre en AG (Nathalie, marché).
-- [ ] Rappeler l'accord des parents au moment d'ajouter un coureur mineur ou sa photo, pas seulement dans la page confidentialité (Nathalie).
-- [ ] Tableau de bord hors connexion : réessayer l'enregistrement de l'effectif et prévenir avant de quitter la page (Mathis).
-- [ ] Ne plus mettre l'adresse e-mail en clair dans le lien d'invitation `rejoindre.html?email=…` (Mathis).
-- [ ] Accessibilité et poids (Sofia) : textes alternatifs des guides plus descriptifs, `templates.js` chargé en différé sur l'accueil, images en WebP.
+- [x] (11 déc., réponse sous 24 h en semaine) Club Pro : chiffrer l'« aide prioritaire » (par exemple réponse sous 24 h), sinon difficile à défendre en AG (Nathalie, marché).
+- [x] (11 déc.) Rappeler l'accord des parents au moment d'ajouter un coureur mineur ou sa photo, pas seulement dans la page confidentialité (Nathalie).
+- [x] (11 déc.) Tableau de bord hors connexion : réessayer l'enregistrement de l'effectif et prévenir avant de quitter la page (Mathis).
+- [x] (11 déc.) Ne plus mettre l'adresse e-mail en clair dans le lien d'invitation `rejoindre.html?email=…` (Mathis).
+- [x] (11 déc.) Textes alternatifs des guides et scripts de l'accueil en différé (Sofia).
+- [ ] Images d'exemple en WebP (Sofia) : à faire avec les nouveaux visuels d'exemple.
 - [ ] Plus tard (marché) : planification ou publication directe sur Instagram et Facebook, visuels animés pour les Reels, récupération automatique des résultats depuis les sites de classement.
 
 **Sécurité des comptes (à faire soi-même)**

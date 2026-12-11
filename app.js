@@ -60,24 +60,41 @@ if (data.role === 'admin' && data.plan === 'decouverte') {
 }
 
 // Enregistre en ligne, regroupé : une frappe au clavier ne déclenche pas un envoi à chaque lettre
-let saveT;
+let saveT, retryT, unsaved = false, retryDelay = 5000;
 function save(note) {
-  clearTimeout(saveT);
+  unsaved = true;
+  clearTimeout(saveT); clearTimeout(retryT);
   saveT = setTimeout(() => {
+    saveT = null;
     KC.saveKit(data)
-      .then(() => { if (note) flash(note); paintRiders(); })
-      .catch((err) => { console.error(err); flash('Enregistrement impossible. Vérifie ta connexion.', true); });
+      .then(() => {
+        unsaved = false; retryDelay = 5000;
+        if (note) flash(note); paintRiders();
+      })
+      .catch((err) => {
+        // Pas de réseau ou serveur indisponible : on garde les changements et on réessaie tout seul
+        console.error(err);
+        const offline = !navigator.onLine || err instanceof TypeError || /fetch|network|timeout/i.test(err?.message || '');
+        if (!offline) { unsaved = false; flash('Enregistrement refusé. Recharge la page et réessaie.', true); return; }
+        flash('Pas de connexion : tes changements sont gardés, nouvel essai dans un instant.', true, true);
+        retryT = setTimeout(() => save(note), retryDelay);
+        retryDelay = Math.min(retryDelay * 2, 60000);
+      });
   }, 400);
   return true;
 }
+// Retour du réseau : on renvoie tout de suite
+window.addEventListener('online', () => { if (unsaved) { retryDelay = 5000; save('Enregistré.'); } });
+// Quitter la page avec des changements pas encore en ligne : le navigateur demande confirmation
+window.addEventListener('beforeunload', (e) => { if (unsaved) { e.preventDefault(); e.returnValue = ''; } });
 let flashT;
-function flash(text, bad) {
+function flash(text, bad, stay) {
   const el = $('#saved');
   if (!el) return;
   el.textContent = text;
   el.style.color = bad ? '#e30000' : '';
   clearTimeout(flashT);
-  flashT = setTimeout(() => { el.textContent = ''; }, 2400);
+  if (!stay) flashT = setTimeout(() => { el.textContent = ''; }, 2400);
 }
 const initials = (s) => { const w = (s || '?').trim().split(/\s+/); return /^[A-Z]{2,3}$/.test(w[0]) ? w[0] : (w.map((x) => x[0]).join('').slice(0, 2).toUpperCase() || '?'); };
 const clubName = () => data.club || 'Mon club';
@@ -643,12 +660,12 @@ function shareInvite(email, compact) {
   const link = KC.inviteLink(email);
   const wrap = document.createElement('span'); wrap.className = 'team__share';
   const mail = document.createElement('a'); mail.className = compact ? 'link-btn link-btn--ink' : 'pill pill--sm';
-  mail.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(`Rejoins ${clubName()} sur KitClub`)}&body=${encodeURIComponent(`Bonjour,\n\nJe t’invite à rejoindre ${clubName()} sur KitClub pour créer nos visuels Instagram.\n\nCrée ton accès ici (30 secondes, rien à payer) :\n${link}\n\nÀ bientôt,\n${data.name || ''}`)}`;
+  mail.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(`Rejoins ${clubName()} sur KitClub`)}&body=${encodeURIComponent(`Bonjour,\n\nJe t’invite à rejoindre ${clubName()} sur KitClub pour créer nos visuels Instagram.\n\nCrée ton accès ici avec cette adresse e-mail (30 secondes, rien à payer) :\n${link}\n\nÀ bientôt,\n${data.name || ''}`)}`;
   mail.textContent = compact ? 'Renvoyer' : 'Envoyer l’invitation par e-mail';
   const copy = document.createElement('button'); copy.type = 'button'; copy.className = compact ? 'link-btn link-btn--ink' : 'pill pill--sm pill--line';
   copy.textContent = compact ? 'Copier le lien' : 'Copier le lien';
   copy.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(link); UX.toast('Lien copié : colle-le dans un SMS ou WhatsApp.'); }
+    try { await navigator.clipboard.writeText(link); UX.toast(`Lien copié. Précise au bénévole de créer son accès avec ${email}.`); }
     catch { prompt('Copie ce lien :', link); }
   });
   wrap.append(mail, copy);

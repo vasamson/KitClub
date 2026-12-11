@@ -16,16 +16,16 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="fonts/titres.css?v=1">
   <link rel="stylesheet" href="styles.css?v=32">
-  <link rel="stylesheet" href="app.css?v=71">
+  <link rel="stylesheet" href="app.css?v=72">
   <!-- Scripts dans l’en-tête en « defer » : téléchargés pendant l’affichage, lancés dans l’ordre une fois la page prête -->
   <script src="vendor/supabase.js?v=2120" defer></script>
-  <script src="config.js?v=18" defer></script>
-  <script src="cloud.js?v=19" defer></script>
+  <script src="config.js?v=19" defer></script>
+  <script src="cloud.js?v=20" defer></script>
   <script src="photos.js?v=11" defer></script>
   <script src="templates.js?v=27" defer></script>
   <script src="campagnes.js?v=2" defer></script>
   <script src="ux.js?v=2" defer></script>
-  <script src="app.js?v=50" defer></script>
+  <script src="app.js?v=51" defer></script>
   <script src="protect.js?v=2" defer></script>
 </head>
 <body class="app-body is-booting">
@@ -321,6 +321,7 @@
         </div>
         <button class="pill" type="submit" id="rider-submit">Ajouter le coureur</button>
         <button class="pill pill--line" type="button" id="rider-cancel" hidden>Annuler</button>
+        <p class="addrow__note">Coureur mineur (Junior, Cadet, Minime) : garde l’accord écrit d’un parent avant d’ajouter son nom ou sa photo. <a href="confidentialite.html#mineurs" target="_blank" rel="noopener">Modèle à coller dans la fiche d’inscription</a></p>
       </form>
       <div class="panel rlist-wrap">
         <div class="rlist-head" id="riders-head"><h2>Tes coureurs</h2><span class="rlist-n" id="riders-n"></span></div>

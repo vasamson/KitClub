@@ -1796,3 +1796,7 @@ a.seg__btn { display: grid; place-items: center; text-decoration: none; }
 .invite-bar > p:first-child { flex: 1 1 260px; margin: 0; font-size: 15px; }
 .invite-bar .form-note { flex-basis: 100%; margin: 0; }
 .invite-bar .form-note:empty { display: none; }
+
+/* Rappel accord parental sous l'ajout d'un coureur */
+.addrow__note { grid-column: 1 / -1; margin: 0; font-size: 14px; line-height: 1.45; color: var(--grey); }
+.addrow__note a { color: var(--blue); font-weight: 600; }

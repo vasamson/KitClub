@@ -261,7 +261,8 @@ const KC = (() => {
   // Transmettre le rôle d'administrateur à un bénévole (l'ancien admin devient bénévole)
   async function transferAdmin(uid) { fail((await sb.rpc('transfer_admin', { p_user: uid })).error); }
   // Lien à envoyer au bénévole invité : il crée son accès sans créer de club
-  const inviteLink = (email) => `${base()}rejoindre.html?email=${encodeURIComponent(email)}`;
+  // (l'adresse n'est plus mise dans le lien : elle finirait dans l'historique et les messageries)
+  const inviteLink = () => `${base()}rejoindre.html`;
   async function removeMember(uid) { fail((await sb.from('club_members').delete().eq('club_id', clubId).eq('user_id', uid)).error); }
 
   /* ---------- Codes club ---------- */
