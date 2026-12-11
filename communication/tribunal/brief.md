@@ -10,7 +10,7 @@ Forfaits :
 - Découverte : gratuit, 3 visuels, filigrane.
 - Club : 59 € par mois sans engagement, 49 € par mois avec 12 mois d'engagement, ou 490 € par an. Illimité, 3 utilisateurs.
 - Club Pro : 99 / 79 / 790 €. Tout le forfait Club, 10 utilisateurs, aide prioritaire.
-- Organisateur : 179 € par course, paiement unique, 90 jours.
+- Organisateur : 179 € par course, paiement unique, actif jusqu'à 30 jours après la course. L'espace « Mon épreuve » (engagés, dossards, émargement, résultats par catégorie, page publique de la course) est aussi inclus dans Club et Club Pro.
 
 ## Où regarder
 Code source local (lecture seule, NE MODIFIE RIEN) : `/Users/valentinsamson/Downloads/KitClub`
@@ -24,6 +24,8 @@ Code source local (lecture seule, NE MODIFIE RIEN) : `/Users/valentinsamson/Down
 | Confirmation d'e-mail | `verifie.html`, `verifie.js` |
 | Tableau de bord | `tableau-de-bord.html`, `app.js`, `app.css` |
 | Éditeur de visuels | `editeur.html`, `editeur.js`, `templates.js`, `photos.js` |
+| Espace Organisateur « Mon épreuve » | `tableau-de-bord.html` (section `v-orga`), `orga.js`, `cloud.js` |
+| Page publique d'une course | `course.html`, `course.js`, `course.css` |
 
 Autres fichiers à connaître :
 - Offres et prix : `config.js`.
