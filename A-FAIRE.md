@@ -83,6 +83,9 @@ Plus petits :
 - [x] GitHub Pages : « Enforce HTTPS » coché (vérifié le 10/12).
 - [ ] Facultatif : DMARC en « quarantine » et un enregistrement CAA chez Ionos.
 
+**Supabase**
+- [ ] Passer Supabase en **Pro** (environ 25 $ par mois) juste avant l'ouverture : Settings › Billing. Même projet, mêmes clés, rien à changer dans le site. Surtout pour la **sauvegarde quotidienne** (aucune en gratuit) et pour que le projet ne soit plus mis en pause. Garder le plafond de dépenses activé. Si un jour on prend un serveur plus puissant, le faire le soir : redémarrage d'une à deux minutes.
+
 **Communication**
 - [ ] Instagram @kitclub.fr : préparer les **9 premiers posts** (règles dans `communication/instagram/strategie-instagram.md`).
 - [ ] Créer la page Facebook.

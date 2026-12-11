@@ -19,12 +19,29 @@
   const isToday = () => race.date === today();
   const showEng = () => race.show_entries !== false;
 
+  // Le jour de la course, la page se recharge toute seule toutes les 2 minutes,
+  // seulement quand elle est à l'écran, et s'arrête au bout de 6 heures (ménage le trafic Supabase)
+  const REFRESH = 120000;
+  const STOP_AT = Date.now() + 6 * 3600000;
+  function schedule() {
+    clearTimeout(timer); timer = null;
+    if (!race || !isToday() || Date.now() > STOP_AT || document.hidden) return;
+    timer = setTimeout(() => load(false), REFRESH);
+  }
+  let lastLoad = Date.now();
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { clearTimeout(timer); timer = null; return; }
+    // Retour sur la page : on recharge tout de suite si la dernière mise à jour date de plus de 2 minutes
+    if (race && isToday() && Date.now() <= STOP_AT) { if (Date.now() - lastLoad >= REFRESH) load(false); else schedule(); }
+  });
+
   async function load(first) {
     let r = null;
+    lastLoad = Date.now();
     let failed = false;
     try { r = slug.length >= 3 ? await KC.publicRace(slug) : null; } catch (err) { console.error(err); failed = true; }
     // Pendant le rafraîchissement du jour J, une coupure réseau garde la page affichée
-    if (failed && !first) { clearTimeout(timer); timer = setTimeout(() => load(false), 60000); return; }
+    if (failed && !first) { schedule(); return; }
     $('#cr').setAttribute('aria-busy', 'false');
     $('#cr-load').hidden = true;
     if (!r) {
@@ -34,8 +51,7 @@
     race = r;
     paint(first);
     // Le jour de la course : la page se met à jour toute seule
-    clearTimeout(timer);
-    if (isToday()) timer = setTimeout(() => load(false), 60000);
+    schedule();
   }
 
   function paint(first) {
