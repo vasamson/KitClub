@@ -9,12 +9,12 @@ window.Orga = (() => {
   const TODO = ['Autorisation de la préfecture', 'Arbitres confirmés', 'Secouristes réservés', 'Signaleurs au complet',
     'Dossards attribués', 'Feuilles d’émargement imprimées', 'Résultats envoyés à la fédération'];
   const PUBS = [
-    ['affiche', 'Affiche de la course', 'Dès que la date est fixée'],
-    ['programme', 'Programme et horaires', 'Une semaine avant'],
-    ['engages', 'Les engagés', 'Deux jours avant'],
-    ['podium', 'Podiums', 'Juste après l’arrivée'],
-    ['resultats', 'Résultats par catégorie', 'Le soir de la course'],
-    ['partenaires', 'Merci aux partenaires', 'Le lendemain'],
+    ['affiche', 'Affiche de la course', 'Dès que la date est fixée', 'flag'],
+    ['programme', 'Programme et horaires', 'Une semaine avant', 'cal'],
+    ['engages', 'Les engagés', 'Deux jours avant', 'users'],
+    ['podium', 'Podiums', 'Juste après l’arrivée', 'podium'],
+    ['resultats', 'Résultats par catégorie', 'Le soir de la course', 'list'],
+    ['partenaires', 'Merci aux partenaires', 'Le lendemain', 'heart'],
   ];
   const STATUS = { '': 'Normal', dns: 'Non partant', dnf: 'Abandon', dsq: 'Disqualifié' };
   const SANS = '_sans'; // engagés dont le départ n'existe plus
@@ -174,10 +174,11 @@ window.Orga = (() => {
     $('#o-pubstate').classList.toggle('is-on', !!race.published);
     // Publications : un modèle par moment de la course, déjà rempli
     const pubs = $('#o-pubs'); pubs.innerHTML = '';
-    PUBS.forEach(([tpl, nom, quand]) => {
+    PUBS.forEach(([tpl, nom, quand, ic]) => {
       const li = el('li'); const box = el('div'); box.append(el('b', '', nom), el('span', '', quand));
+      const t = el('span', 'tic tic--sm'); t.setAttribute('aria-hidden', 'true'); t.innerHTML = `<svg><use href="#i-${ic}"/></svg>`;
       const a = el('a', 'pill pill--sm pill--line', 'Créer'); a.href = pubLink(tpl);
-      li.append(box, a); pubs.append(li);
+      li.append(t, box, a); pubs.append(li);
     });
     $('#o-eng-vis').href = pubLink('engages');
     // À faire
@@ -352,7 +353,7 @@ window.Orga = (() => {
   }
   // Le lien « Podiums » suit le départ choisi dans Résultats
   function paintHomePodium() {
-    const a = [...document.querySelectorAll('#o-pubs a')][3]; if (a) a.href = pubLink('podium');
+    const a = [...document.querySelectorAll('#o-pubs a.pill')][3]; if (a) a.href = pubLink('podium');
   }
 
   function paintPage() {
