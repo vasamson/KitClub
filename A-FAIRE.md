@@ -12,10 +12,14 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 - [ ] Demander au graphiste les fichiers sources et une **cession de droits d'auteur écrite**.
 - [ ] **Ne pas déposer l'INPI avec l'ancien logo.**
 
+**Adresse de l'entreprise (erreur au registre)**
+- [ ] Le registre (INPI / Kbis) indique « 248 Lankleuzen, 29270 Kergloff » alors que la bonne adresse est **248 Kergloff Vihan, 29270 Kergloff** (celle du site, qui est juste). Faire corriger sur le **guichet unique** (formalites.entreprises.gouv.fr › Modifier une entreprise › adresse), en précisant qu'il s'agit d'une erreur de saisie. En cas de doute, appeler le greffe de Brest.
+- [ ] Une fois corrigé : vérifier le nouveau Kbis et l'avis de situation INSEE. Si le SIRET change, mettre à jour `mentions-legales.html`, `conditions.html` et le bas de page des factures Stripe. Sinon rien à changer sur le site.
+
 **Aides et statut**
 - [x] Inscrit à France Travail le 10 décembre 2026 (motif : rupture anticipée du contrat d'apprentissage d'un commun accord, projet : trouver un emploi).
 - [x] Adresse e-mail France Travail validée le 10 décembre.
-- [ ] Déposer l'**attestation employeur Italvet** (01/09/2025 au 27/11/2026) dans l'espace France Travail › Mon inscription et mes allocations › Pièces justificatives. Si on ne l'a pas, la réclamer à Italvet.
+- [x] **Attestation employeur Italvet** et **certificat de travail** (01/09/2025 au 27/11/2026) envoyés à France Travail le 11 décembre (Mes échanges et documents › Informer d'un événement › Reprise ou perte d'emploi). Suivi : « Transmettre et suivre un document ».
 - [ ] Au rendez-vous : parler de KitClub (micro-entreprise, début le 1er janvier) et choisir entre ARE mensuelle et ARCE **avant** de faire la demande d'ACRE.
 - [ ] Chaque mois : s'actualiser, et déclarer tout contrat signé ou chiffre d'affaires KitClub.
 - [ ] **ACRE** : vérifier sur urssaf.fr si on y a droit et faire la demande avant le **21 janvier 2027** environ.
@@ -114,7 +118,11 @@ Plus petits :
 
 **Dès les premiers clubs payants**
 - [ ] **Passer Supabase en Pro (25 $/mois)** : sauvegardes quotidiennes, pas de mise en pause, 100 Go pour les photos (voir le rapport du 9 décembre).
-- [ ] Ouvrir un compte bancaire dédié à KitClub, puis changer l'IBAN dans Stripe (Paramètres › Virements). Obligatoire seulement au-delà de 10 000 € de CA deux années de suite, mais plus simple pour les comptes.
+- [x] Compte bancaire pro ouvert le 11 décembre (RIB dédié KitClub).
+- [ ] Mettre le RIB pro dans **Stripe** (Paramètres › Comptes bancaires et virements). Stripe peut demander une vérification : les virements du lundi passent alors sur le nouveau compte.
+- [ ] Mettre le RIB pro pour le **prélèvement URSSAF** des cotisations (autoentrepreneur.urssaf.fr › Mon compte › Coordonnées bancaires), avant la première déclaration.
+- [ ] Payer les frais KitClub (Ionos, Supabase Pro, graphiste) avec la carte pro.
+- [ ] Garder le RIB perso pour **France Travail** (les allocations sont personnelles, pas à changer).
 
 **Pépite Bretagne**
 - [x] Candidature envoyée sur la plateforme SNEE le 10 décembre 2026 (dossier, CV Pépite, certificat de scolarité, avis SIRENE). Pas de mail à envoyer en plus.
