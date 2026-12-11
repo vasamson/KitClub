@@ -162,7 +162,8 @@ function paintKitLive() {
   const total = Object.keys(done).length;
   const n = Object.values(done).filter(Boolean).length;
   const pct = Math.round((n / total) * 100);
-  $('#kx-score-txt').textContent = n === total ? 'Club prêt : tes visuels sont complets.' : `Club prêt à ${pct} %`;
+  $('#kx-pct').textContent = pct;
+  $('#kx-score-txt').textContent = n === total ? 'Tout est rempli : tes visuels sont complets.' : `${n} partie${n > 1 ? 's' : ''} sur ${total} remplie${n > 1 ? 's' : ''}.`;
   $('#kx-score').style.width = `${Math.max(4, pct)}%`;
 }
 // Menu : va à la partie choisie

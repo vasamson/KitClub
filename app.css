@@ -1608,7 +1608,8 @@ html.has-layer { overflow: hidden; }
    ========================================================= */
 .cset { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 20px; align-items: start; }
 .cset__nav { position: sticky; top: 24px; display: grid; gap: 2px; padding: 10px; }
-.cset__club { display: flex; align-items: center; gap: 12px; padding: 12px 12px 16px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
+.cset__hero { margin-bottom: 8px; padding: 18px 16px 16px; border-radius: 16px; background: linear-gradient(160deg, color-mix(in srgb, var(--m) 16%, #fff), color-mix(in srgb, var(--m) 4%, #fff) 80%); }
+.cset__club { display: flex; align-items: center; gap: 12px; padding-bottom: 16px; margin-bottom: 14px; border-bottom: 1px solid color-mix(in srgb, var(--m) 18%, transparent); }
 .cset__club b { display: block; font-size: 15px; line-height: 1.25; overflow-wrap: anywhere; }
 .cset__club small { font-size: 12px; color: var(--grey); }
 .cset__logo { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%; font-size: 14px; font-weight: 700; color: var(--c2, #fff); background: var(--c1, var(--blue)) center / 74% no-repeat; box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--c2, #fff) 60%, transparent); }
@@ -1619,12 +1620,15 @@ html.has-layer { overflow: hidden; }
 .cset__link.is-on { font-weight: 600; color: var(--m); background: color-mix(in srgb, var(--m) 10%, #fff); }
 .cset__dot { width: 8px; height: 8px; margin-left: auto; border-radius: 50%; background: #d2d2d7; }
 .cset__dot.is-done { background: #34c759; }
-.cset__prog { margin: 14px 12px 6px; font-size: 12px; color: var(--grey); }
-.cset__bar { display: block; height: 6px; margin: 0 12px 8px; overflow: hidden; border-radius: 99px; background: var(--light); }
-.cset__bar i { display: block; height: 100%; width: 4%; border-radius: 99px; background: var(--m); transition: width .4s var(--ease); }
+.cset__pct { margin: 8px 0 4px; font-size: 56px; }
+.cset__pct small { margin-left: 2px; }
+.cset__prog { font-size: 13px; color: var(--grey); }
+.cset__hero .tstat__bar { margin-top: 12px; background: rgba(255, 255, 255, .8); }
 .cset__main { display: grid; gap: 16px; }
 .cset__card { scroll-margin-top: 24px; padding: 8px 28px; }
-.cset__h { padding: 20px 0 4px; font-size: 18px !important; font-weight: 700; letter-spacing: -.02em; }
+.cset__h { display: flex; align-items: center; gap: 14px; padding: 22px 0 8px; }
+.cset__h h2 { font-size: 18px !important; font-weight: 700; letter-spacing: -.02em; }
+.cset__h .panel__sub { margin-top: 1px; }
 .cset__row { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: start; padding: 20px 0; border-top: 1px solid var(--line); }
 .cset__h + .cset__row { border-top: 0; }
 .cset__lab h3 { font-size: 14px; font-weight: 600; }
@@ -1657,7 +1661,7 @@ html.has-layer { overflow: hidden; }
 @media (max-width: 1000px) {
   .cset { grid-template-columns: 1fr; }
   .cset__nav { position: static; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
-  .cset__club, .cset__prog, .cset__bar { grid-column: 1 / -1; }
+  .cset__hero { grid-column: 1 / -1; }
   .cset__link { justify-content: center; }
   .cset__dot { margin-left: 0; }
 }

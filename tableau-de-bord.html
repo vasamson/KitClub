@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="fonts/titres.css?v=1">
   <link rel="stylesheet" href="styles.css?v=32">
-  <link rel="stylesheet" href="app.css?v=76">
+  <link rel="stylesheet" href="app.css?v=77">
   <!-- Scripts dans l’en-tête en « defer » : téléchargés pendant l’affichage, lancés dans l’ordre une fois la page prête -->
   <script src="vendor/supabase.js?v=2120" defer></script>
   <script src="config.js?v=19" defer></script>
@@ -25,7 +25,7 @@
   <script src="templates.js?v=27" defer></script>
   <script src="campagnes.js?v=2" defer></script>
   <script src="ux.js?v=2" defer></script>
-  <script src="app.js?v=54" defer></script>
+  <script src="app.js?v=55" defer></script>
   <script src="protect.js?v=2" defer></script>
 </head>
 <body class="app-body is-booting">
@@ -383,17 +383,21 @@
       <header class="vhead vhead--hero" data-m="kitc"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="kitc" aria-hidden="true"><svg><use href="#i-palette"/></svg></span>Logo et couleurs</h1><p class="vhead__sub">Logo, couleurs et partenaires : ils s’appliquent à tous les visuels.</p></div></header>
       <div class="cset">
         <nav class="panel cset__nav" aria-label="Parties des réglages du club">
-          <div class="cset__club"><span class="cset__logo" id="cs-logo" aria-hidden="true"></span><div><b id="cs-name"></b><small>Réglages du club</small></div></div>
+          <div class="cset__hero">
+            <div class="cset__club"><span class="cset__logo" id="cs-logo" aria-hidden="true"></span><div><b id="cs-name"></b><small>Réglages du club</small></div></div>
+            <p class="tstat__k">Club prêt</p>
+            <p class="tstat__big cset__pct"><span id="kx-pct">0</span><small>%</small></p>
+            <p class="cset__prog" id="kx-score-txt"></p>
+            <span class="tstat__bar" aria-hidden="true"><i id="kx-score"></i></span>
+          </div>
           <button type="button" class="cset__link is-on" data-cs="cs-id"><svg aria-hidden="true"><use href="#i-team"/></svg>Identité<i class="cset__dot" id="kx-ok-id" aria-hidden="true"></i></button>
           <button type="button" class="cset__link" data-cs="cs-col"><svg aria-hidden="true"><use href="#i-palette"/></svg>Couleurs<i class="cset__dot" id="kx-ok-col" aria-hidden="true"></i></button>
           <button type="button" class="cset__link" data-cs="cs-sp"><svg aria-hidden="true"><use href="#i-heart"/></svg>Partenaires<i class="cset__dot" id="kx-ok-sp" aria-hidden="true"></i></button>
           <button type="button" class="cset__link" data-cs="cs-net" id="cs-net-link" hidden><svg aria-hidden="true"><use href="#i-at"/></svg>Réseaux et infos<i class="cset__dot" id="kx-ok-net" aria-hidden="true"></i></button>
-          <p class="cset__prog" id="kx-score-txt"></p>
-          <span class="cset__bar" aria-hidden="true"><i id="kx-score"></i></span>
         </nav>
         <div class="cset__main">
           <article class="panel cset__card" id="cs-id">
-            <h2 class="cset__h">Identité</h2>
+            <div class="cset__h"><span class="tic" aria-hidden="true"><svg><use href="#i-team"/></svg></span><div><h2>Identité</h2><p class="panel__sub">Le nom et le logo, en haut de chaque visuel.</p></div></div>
             <div class="cset__row">
               <div class="cset__lab"><h3>Logo</h3><p>PNG, SVG ou JPG, 1&nbsp;Mo max. Un fond transparent rend mieux.</p></div>
               <div class="cset__logoedit">
@@ -411,7 +415,7 @@
             </div>
           </article>
           <article class="panel cset__card" id="cs-col">
-            <h2 class="cset__h">Couleurs</h2>
+            <div class="cset__h"><span class="tic" aria-hidden="true"><svg><use href="#i-palette"/></svg></span><div><h2>Couleurs</h2><p class="panel__sub">Celles du maillot, sur tous les visuels.</p></div></div>
             <div class="cset__row">
               <div class="cset__lab"><h3>Couleurs du maillot</h3><p>Clique sur une couleur pour la changer. Elles s’appliquent à tous les visuels.</p></div>
               <div>
@@ -424,7 +428,7 @@
             </div>
           </article>
           <article class="panel cset__card" id="cs-sp">
-            <h2 class="cset__h">Partenaires</h2>
+            <div class="cset__h"><span class="tic" aria-hidden="true"><svg><use href="#i-heart"/></svg></span><div><h2>Partenaires</h2><p class="panel__sub">Ceux qui soutiennent le club.</p></div></div>
             <div class="cset__row">
               <div class="cset__lab"><h3>Noms</h3><p>Ils apparaissent en bas des visuels.</p></div>
               <div>
@@ -444,7 +448,7 @@
             </div>
           </article>
           <article class="panel cset__card" id="cs-net" hidden>
-            <h2 class="cset__h">Réseaux et infos</h2>
+            <div class="cset__h"><span class="tic" aria-hidden="true"><svg><use href="#i-at"/></svg></span><div><h2>Réseaux et infos</h2><p class="panel__sub">Pour présenter et retrouver le club.</p></div></div>
             <div class="cset__row">
               <div class="cset__lab"><h3>Discipline</h3><p>Ce que pratique ton club.</p></div>
               <div class="cset__disc" id="k-disc" role="radiogroup" aria-label="Discipline">
