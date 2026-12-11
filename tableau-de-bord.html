@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="fonts/titres.css?v=1">
   <link rel="stylesheet" href="styles.css?v=32">
-  <link rel="stylesheet" href="app.css?v=73">
+  <link rel="stylesheet" href="app.css?v=74">
   <!-- Scripts dans l’en-tête en « defer » : téléchargés pendant l’affichage, lancés dans l’ordre une fois la page prête -->
   <script src="vendor/supabase.js?v=2120" defer></script>
   <script src="config.js?v=19" defer></script>
@@ -25,7 +25,7 @@
   <script src="templates.js?v=27" defer></script>
   <script src="campagnes.js?v=2" defer></script>
   <script src="ux.js?v=2" defer></script>
-  <script src="app.js?v=51" defer></script>
+  <script src="app.js?v=52" defer></script>
   <script src="protect.js?v=2" defer></script>
 </head>
 <body class="app-body is-booting">
@@ -212,7 +212,7 @@
     <!-- CRÉER UN VISUEL -->
 
     <!-- KITS DE CAMPAGNE -->
-    <section class="view" id="v-kits" data-title="Séries de posts" hidden>
+    <section class="view" id="v-kits" data-title="Séries de posts" data-m="kits" hidden>
       <header class="vhead vhead--hero" data-m="kits"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="kits" aria-hidden="true"><svg><use href="#i-layers"/></svg></span>Séries de posts</h1><p class="vhead__sub">Plusieurs visuels pensés ensemble, au bon format et au bon moment. Choisis un kit, puis crée chaque visuel quand tu en as besoin.</p></div></header>
       <div class="toolbar">
         <label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><span class="sr">Rechercher un kit</span><input type="search" id="kits-q" placeholder="Rechercher un kit" autocomplete="off"></label>
@@ -226,7 +226,7 @@
     </section>
 
     <!-- CALENDRIER -->
-    <section class="view" id="v-calendrier" data-title="Calendrier" hidden>
+    <section class="view" id="v-calendrier" data-title="Calendrier" data-m="cal" hidden>
       <header class="vhead vhead--hero" data-m="cal"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="cal" aria-hidden="true"><svg><use href="#i-cal"/></svg></span>Calendrier</h1><p class="vhead__sub">Prévois tes publications. KitClub te le rappelle le jour J ; c’est toi qui publies sur tes réseaux.</p></div>
       </header>
       <div class="tabs" role="tablist" aria-label="Affichage">
@@ -250,14 +250,14 @@
       <div class="cal-list" id="cal-list" hidden></div>
     </section>
 
-    <section class="view" id="v-nouveau" data-title="Créer un visuel" hidden>
+    <section class="view" id="v-nouveau" data-title="Créer un visuel" data-m="tpl" hidden>
       <header class="vhead vhead--hero" data-m="tpl"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="tpl" aria-hidden="true"><svg><use href="#i-new"/></svg></span>Créer un visuel</h1><p class="vhead__sub">Choisis un modèle : il sort tout seul aux couleurs du club, avec ton logo et tes partenaires.</p></div></header>
       <div class="tfilter tfilter--big" id="kinds-cats" aria-label="Filtrer les modèles"></div>
       <div class="kinds-app" id="kinds-app"></div>
     </section>
 
     <!-- MES VISUELS -->
-    <section class="view" id="v-visuels" data-title="Mes visuels" hidden>
+    <section class="view" id="v-visuels" data-title="Mes visuels" data-m="vis" hidden>
       <header class="vhead vhead--hero" data-m="vis"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="vis" aria-hidden="true"><svg><use href="#i-grid"/></svg></span>Mes visuels</h1><p class="vhead__sub">Tous les visuels du club, à reprendre, dupliquer ou prévoir dans le calendrier.</p></div><button class="pill" data-create>Créer un visuel</button></header>
       <div class="tabs" id="vis-status" role="tablist" aria-label="Statut"></div>
       <div class="toolbar" id="vis-filters">
@@ -280,7 +280,7 @@
     </section>
 
     <!-- MÉDIATHÈQUE -->
-    <section class="view" id="v-photos" data-title="Photos et logos" hidden>
+    <section class="view" id="v-photos" data-title="Photos et logos" data-m="pho" hidden>
       <header class="vhead vhead--hero" data-m="pho"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="pho" aria-hidden="true"><svg><use href="#i-media"/></svg></span>Photos et logos</h1><p class="vhead__sub">Les photos de course et les logos des partenaires, rangés pour tout le club.</p></div></header>
       <div class="dam">
         <nav class="dam__tree" aria-label="Dossiers">
@@ -308,8 +308,14 @@
     </section>
 
     <!-- EFFECTIF -->
-    <section class="view" id="v-effectif" data-title="Effectif" hidden>
+    <section class="view" id="v-effectif" data-title="Effectif" data-m="club" hidden>
       <header class="vhead vhead--hero" data-m="club"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="club" aria-hidden="true"><svg><use href="#i-users"/></svg></span>Effectif</h1><p class="vhead__sub">Tes coureurs : KitClub les repère dans les classements que tu colles.</p></div></header>
+      <div class="tgrid">
+      <article class="panel tstat">
+        <p class="tstat__k">Coureurs</p>
+        <p class="tstat__big"><span id="riders-big">0</span></p>
+        <p class="tstat__sub" id="riders-cats">Ajoute tes coureurs pour qu’ils soient repérés dans les classements.</p>
+      </article>
       <form class="panel addrow" id="rider-form">
         <div class="field"><input id="r-first" name="first" placeholder=" " required><label for="r-first">Prénom</label></div>
         <div class="field"><input id="r-last" name="last" placeholder=" " required><label for="r-last">Nom</label></div>
@@ -323,6 +329,7 @@
         <button class="pill pill--line" type="button" id="rider-cancel" hidden>Annuler</button>
         <p class="addrow__note">Coureur mineur (Junior, Cadet, Minime) : garde l’accord écrit d’un parent avant d’ajouter son nom ou sa photo. <a href="confidentialite.html#mineurs" target="_blank" rel="noopener">Modèle à coller dans la fiche d’inscription</a></p>
       </form>
+      </div>
       <div class="panel rlist-wrap">
         <div class="rlist-head" id="riders-head"><h2>Tes coureurs</h2><span class="rlist-n" id="riders-n"></span></div>
         <ul class="rlist" id="riders-body"></ul>
@@ -336,7 +343,7 @@
     </section>
 
     <!-- PALMARÈS : calculé à partir des classements collés dans les visuels enregistrés -->
-    <section class="view" id="v-palmares" data-title="Palmarès" hidden>
+    <section class="view" id="v-palmares" data-title="Palmarès" data-m="palm" hidden>
       <header class="vhead vhead--hero" data-m="palm"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="palm" aria-hidden="true"><svg><use href="#i-trophy"/></svg></span>Palmarès</h1><p class="vhead__sub">Calculé tout seul à partir des classements que tu colles dans tes visuels. Rien à saisir.</p></div><div class="pm-season" id="pm-season" role="group" aria-label="Saison"></div></header>
       <div id="pm-body">
         <div class="pm-stats" id="pm-stats"></div>
@@ -370,7 +377,7 @@
     </section>
 
     <!-- KIT DU CLUB -->
-    <section class="view" id="v-kit" data-title="Logo et couleurs du club" hidden>
+    <section class="view" id="v-kit" data-title="Logo et couleurs du club" data-m="kitc" hidden>
       <header class="vhead vhead--hero" data-m="kitc"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="kitc" aria-hidden="true"><svg><use href="#i-palette"/></svg></span>Logo et couleurs</h1><p class="vhead__sub">Logo, couleurs et partenaires : ils s’appliquent à tous les visuels.</p></div></header>
       <div class="kitx">
         <div class="kitx__main">
@@ -425,22 +432,34 @@
     </section>
 
     <!-- ÉQUIPE -->
-    <section class="view" id="v-equipe" data-title="Équipe" hidden>
+    <section class="view" id="v-equipe" data-title="Équipe" data-m="team" hidden>
       <header class="vhead vhead--hero" data-m="team"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="team" aria-hidden="true"><svg><use href="#i-team"/></svg></span>Équipe</h1><p class="vhead__sub">Les bénévoles qui créent les visuels du club avec toi.</p></div></header>
-      <article class="panel">
-        <h2>Membres <span class="muted-n" id="team-n">1/1</span></h2>
-        <p class="panel__sub" id="team-sub">Le forfait Découverte inclut 1 utilisateur. Le forfait Club en inclut 3.</p>
-        <ul class="members" id="members"></ul>
-        <form class="sponsor-add" id="invite-form">
-          <div class="field"><input id="inv-email" data-empty="Écris l’e-mail du bénévole." type="email" placeholder=" " required><label for="inv-email">E-mail du bénévole à inviter</label></div>
-          <button class="pill pill--line" type="submit">Envoyer l’invitation</button>
-        </form>
-        <p class="form-note" id="invite-msg" role="status" aria-live="polite"></p>
-      </article>
+      <div class="tgrid">
+        <article class="panel tstat">
+          <p class="tstat__k">Membres</p>
+          <p class="tstat__big"><span id="team-big">1</span> <small id="team-n">/ 1</small></p>
+          <p class="tstat__sub" id="team-sub">Le forfait Découverte inclut 1 utilisateur. Le forfait Club en inclut 3.</p>
+          <span class="tstat__bar" aria-hidden="true"><i id="team-bar"></i></span>
+        </article>
+        <article class="panel">
+          <h2>Qui a accès</h2>
+          <p class="panel__sub">Les personnes qui peuvent créer et publier les visuels du club.</p>
+          <ul class="members" id="members"></ul>
+        </article>
+        <article class="panel tgrid__full tact">
+          <span class="tic" aria-hidden="true"><svg><use href="#i-mail"/></svg></span>
+          <div class="tact__txt"><h2>Inviter un bénévole</h2><p class="panel__sub">Il reçoit un lien pour rejoindre le club avec cette adresse e-mail.</p></div>
+          <form class="sponsor-add tact__form" id="invite-form">
+            <div class="field"><input id="inv-email" data-empty="Écris l’e-mail du bénévole." type="email" placeholder=" " required><label for="inv-email">E-mail du bénévole</label></div>
+            <button class="pill" type="submit">Envoyer l’invitation</button>
+          </form>
+          <p class="form-note tgrid__note" id="invite-msg" role="status" aria-live="polite"></p>
+        </article>
+      </div>
     </section>
 
     <!-- MON COMPTE -->
-    <section class="view" id="v-compte" data-title="Mon compte" hidden>
+    <section class="view" id="v-compte" data-title="Mon compte" data-m="team" hidden>
       <header class="vhead vhead--hero" data-m="team"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="team" aria-hidden="true"><svg><use href="#i-lock"/></svg></span>Mon compte</h1><p class="vhead__sub">Tes informations de connexion, ton paiement et tes factures.</p></div></header>
       <div class="acc">
         <div class="acc__main">
@@ -489,7 +508,7 @@
     </section>
 
     <!-- ABONNEMENT -->
-    <section class="view" id="v-abonnement" data-title="Abonnement" hidden>
+    <section class="view" id="v-abonnement" data-title="Abonnement" data-m="card" hidden>
       <header class="vhead vhead--hero" data-m="card"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="card" aria-hidden="true"><svg><use href="#i-card"/></svg></span>Abonnement</h1><p class="vhead__sub">Ton forfait, ce qu’il comprend, et les autres formules.</p></div></header>
       <!-- Forfait actuel : un bandeau, avec l'utilisation pour le forfait gratuit -->
       <article class="panel cur">
@@ -507,7 +526,7 @@
         <div class="billing billing--wide" id="billing" role="radiogroup" aria-label="Formule"></div>
       </div>
       <div class="offers" id="offers"></div>
-      <p class="offers__note">Paiement sécurisé par Stripe. Avec l’engagement de 12 mois, l’abonnement continue ensuite au mois, sans engagement et au même prix, jusqu’à résiliation. Par carte, indique le nom de l’association au moment du paiementTon association préfère payer par virement, avec une facture au nom du club&nbsp;? Écris ànbsp;: il apparaîtra sur la facture. Pour payer par virement, écris à <a href="mailto:contact@kitclub.fr" class="more more--plain">contact@kitclub.fr</a>.</p>
+      <p class="offers__note">Paiement sécurisé par Stripe. Avec l’engagement de 12 mois, l’abonnement continue ensuite au mois, sans engagement et au même prix, jusqu’à résiliation. Par carte, indique le nom de l’association au moment du paiement&nbsp;: il apparaîtra sur la facture. Pour payer par virement, écris à <a href="mailto:contact@kitclub.fr" class="more more--plain">contact@kitclub.fr</a>.</p>
       <ul class="paylogos" aria-label="Moyens de paiement acceptés">
         <li title="Carte Bancaire"><svg viewBox="0 0 46 30" role="img" aria-label="CB"><defs><linearGradient id="pl-cb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a5caa"/><stop offset=".55" stop-color="#1b8fc9"/><stop offset="1" stop-color="#1aa36b"/></linearGradient></defs><rect x="7" y="6" width="32" height="18" rx="3" fill="url(#pl-cb)"/><text x="23" y="19.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#fff">CB</text></svg></li>
         <li title="Visa"><svg viewBox="0 0 46 30" role="img" aria-label="Visa"><text x="23" y="19.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="800" font-style="italic" fill="#1a1f71" letter-spacing=".3">VISA</text></svg></li>

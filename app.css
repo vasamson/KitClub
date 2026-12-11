@@ -1811,3 +1811,56 @@ a.seg__btn { display: grid; place-items: center; text-decoration: none; }
 /* Rappel accord parental sous l'ajout d'un coureur */
 .addrow__note { grid-column: 1 / -1; margin: 0; font-size: 14px; line-height: 1.45; color: var(--grey); }
 .addrow__note a { color: var(--blue); font-weight: 600; }
+
+/* =========================================================
+   Blocs en tuiles (maquette B, 11 déc.) : sous l'en-tête coloré,
+   des tuiles blanches, un chiffre clé teinté de la couleur du module
+   (--m vient du data-m de la vue), une pastille d'icône pour les actions
+   ========================================================= */
+.view[data-m] .panel { box-shadow: 0 1px 0 var(--line), 0 14px 34px -28px rgba(14, 30, 70, .35); }
+.view[data-m] .panel h2 { font-size: 16px; letter-spacing: -.015em; }
+.tgrid { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 16px; align-items: stretch; margin-bottom: 16px; }
+.tgrid > .panel { margin: 0; }
+.view[data-m="card"] { --m: #6e7bff; }
+.tgrid__full { grid-column: 1 / -1; }
+.tstat { position: relative; overflow: hidden; background: linear-gradient(160deg, color-mix(in srgb, var(--m) 14%, #fff), #fff 72%); }
+.tstat__k { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: color-mix(in srgb, var(--m) 85%, #000); }
+.tstat__big { margin: 12px 0 6px; font-family: var(--display); font-size: 64px; font-weight: 700; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.tstat__big small { font-size: 24px; font-weight: 600; letter-spacing: -.02em; color: var(--grey); }
+.tstat__sub { font-size: 14px; color: var(--grey); }
+.tstat__bar { display: block; height: 8px; margin-top: 18px; overflow: hidden; border-radius: 99px; background: var(--light); }
+.tstat__bar i { display: block; height: 100%; width: 6%; border-radius: 99px; background: var(--m); transition: width .5s var(--ease); }
+.tic { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border-radius: 14px; color: var(--m); background: color-mix(in srgb, var(--m) 12%, #fff); }
+.tic svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Action en bande : pastille, texte, formulaire sur une ligne */
+.tact { display: grid; grid-template-columns: auto minmax(180px, 260px) minmax(0, 1fr); align-items: center; gap: 8px 20px; }
+.tact .panel__sub { margin-top: 2px; }
+.tact__form { margin: 0; }
+.tact .tgrid__note { grid-column: 1 / -1; margin: 0; }
+.tact .tgrid__note:empty { display: none; }
+
+/* Équipe : membres en cartes, place libre en pointillés */
+.members { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.members li { flex-wrap: wrap; padding: 14px; border: 1px solid var(--line); border-top: 1px solid var(--line); border-radius: 16px; }
+.members .avatar { width: 40px; height: 40px; }
+.members__add { padding: 0 !important; border-style: dashed !important; border-color: #c7c7cc !important; }
+.members__add button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border: 0; border-radius: 16px; font: inherit; font-size: 14px; color: var(--grey); background: none; cursor: pointer; }
+.members__add button:hover { color: var(--m); background: color-mix(in srgb, var(--m) 6%, #fff); }
+.members__add .avatar { color: var(--grey); background: var(--bg); }
+.members__add .avatar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+/* Effectif : le formulaire dans la colonne de droite */
+.tgrid > .addrow { align-content: center; margin: 0; }
+
+/* Mon compte, Abonnement, Palmarès : mêmes teintes de module */
+.view[data-m] .acc__tile:not(.acc__tile--danger) .acc__tic { color: var(--m); background: color-mix(in srgb, var(--m) 12%, #fff); }
+.view[data-m] .cur { background: linear-gradient(160deg, color-mix(in srgb, var(--m) 12%, #fff), #fff 60%); }
+.view[data-m] .pm-stat { box-shadow: 0 1px 0 var(--line), 0 14px 34px -28px rgba(14, 30, 70, .35); }
+
+@media (max-width: 900px) {
+  .tgrid { grid-template-columns: 1fr; }
+  .tact { grid-template-columns: auto minmax(0, 1fr); }
+  .tact__form { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) { .tstat__big { font-size: 52px; } .members { grid-template-columns: 1fr; } }

@@ -271,6 +271,9 @@ function paintRiders() {
   });
   const n = data.riders.length;
   $('#riders-n').textContent = n ? `${n} coureur${n > 1 ? 's' : ''}` : '';
+  $('#riders-big').textContent = n;
+  const cats = new Set(data.riders.map((r) => r.cat).filter(Boolean)).size;
+  $('#riders-cats').textContent = n ? `${n > 1 ? 'coureurs' : 'coureur'} dans ${cats} catégorie${cats > 1 ? 's' : ''}. KitClub les repère dans les classements.` : 'Ajoute tes coureurs pour qu’ils soient repérés dans les classements.';
   $('#riders-empty').hidden = n > 0;
   body.hidden = !n;
   $('#riders-head').hidden = !n;
@@ -606,7 +609,9 @@ async function paintTeam() {
   try { t = await KC.team(); } catch { return; }
   teamCount = t.members.length + t.invites.length;
   memberCount = t.members.length;
-  $('#team-n').textContent = `${teamCount}/${seats() >= 1000 ? '∞' : seats()}`;
+  $('#team-big').textContent = teamCount;
+  $('#team-n').textContent = `/ ${seats() >= 1000 ? '∞' : seats()}`;
+  $('#team-bar').style.width = `${Math.max(6, Math.min(100, seats() >= 1000 ? teamCount * 4 : teamCount / seats() * 100))}%`;
   $('#team-sub').textContent = data.plan === 'decouverte' ? 'Le forfait Découverte inclut 1 utilisateur. Le forfait Club en inclut 3.' : seats() >= 1000 ? 'Utilisateurs illimités.' : `Ton forfait inclut ${seats()} utilisateurs${data.plan === 'club' ? ' (10 avec Club Pro)' : ''}.`;
   const ul = $('#members');
   ul.innerHTML = '';
@@ -654,6 +659,14 @@ async function paintTeam() {
     row('@', i.email, 'Invitation en attente', () => KC.cancelInvite(i.id), `Annuler l’invitation de ${i.email}`);
     if (isAdmin) { const li = ul.lastElementChild; li.insertBefore(shareInvite(i.email, true), li.querySelector('.icon-btn')); }
   });
+  // Place libre : une tuile en pointillés qui mène au champ d'invitation
+  if (isAdmin && teamCount < seats()) {
+    const li = document.createElement('li'); li.className = 'members__add';
+    const btn = document.createElement('button'); btn.type = 'button';
+    btn.innerHTML = '<span class="avatar" aria-hidden="true"><svg><use href="#i-plus"/></svg></span><span>Ajouter un bénévole</span>';
+    btn.addEventListener('click', () => { const i = $('#inv-email'); i.scrollIntoView({ behavior: 'smooth', block: 'center' }); i.focus({ preventScroll: true }); });
+    li.append(btn); ul.append(li);
+  }
 }
 // Envoyer l'invitation : un e-mail préparé depuis la boîte de l'administrateur, ou le lien à copier
 function shareInvite(email, compact) {
