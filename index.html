@@ -5,7 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://wkjymrujrrhzxrfsrojm.supabase.co; font-src 'self'; connect-src 'self' https://wkjymrujrrhzxrfsrojm.supabase.co wss://wkjymrujrrhzxrfsrojm.supabase.co; worker-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>KitClub — Les visuels Instagram des clubs cyclistes · Ouverture le 1er janvier</title>
+  <title>KitClub : les visuels Instagram des clubs cyclistes, ouverture le 1er janvier</title>
   <meta name="description" content="Tout ton club cycliste dans une seule app : visuels Instagram et Facebook à ses couleurs, effectif, palmarès. KitClub ouvre le 1er janvier 2027 : inscris-toi pour être prévenu.">
   <link rel="canonical" href="https://kitclub.fr/">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -16,7 +16,7 @@
   <meta property="og:url" content="https://kitclub.fr/">
   <meta property="og:site_name" content="KitClub">
   <meta property="og:locale" content="fr_FR">
-  <meta property="og:title" content="KitClub — Tout ton club. En une seule app.">
+  <meta property="og:title" content="KitClub, tout ton club cycliste dans une seule app">
   <meta property="og:description" content="Les visuels Instagram et Facebook des clubs cyclistes, à leurs couleurs, en 2 minutes. Ouverture le 1er janvier 2027.">
   <meta property="og:image" content="https://kitclub.fr/og-image.jpg">
   <meta property="og:image:width" content="1200">
@@ -45,9 +45,9 @@
     .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 600; letter-spacing: -.02em; }
     .brand img { height: 56px; width: auto; display: block; }
     @media (max-width: 640px) { .brand img { height: 48px; } }
-    .status { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--grey); padding: 7px 14px; border-radius: 999px; background: rgba(245,245,247,.85); backdrop-filter: blur(10px); }
+    .status { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--grey); }
     .status #countdown { color: var(--ink); font-weight: 600; white-space: nowrap; }
-    .status i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: ping 2s infinite; }
+    .status i { display: none; }
     @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(26,157,75,.5); } 70%, 100% { box-shadow: 0 0 0 7px rgba(26,157,75,0); } }
 
     /* Accroche */
@@ -148,7 +148,7 @@
     }
     @media (max-width: 640px) {
       .top { padding-top: 18px; }
-      .status { font-size: 12px; padding: 6px 12px; }
+      .status { font-size: 13px; }
       .join__row { flex-direction: column; padding: 0; border-radius: 22px; background: transparent; box-shadow: none; }
       .join__row:focus-within { box-shadow: none; }
       .jf--club { border-left: 0; }
@@ -180,8 +180,7 @@
   </header>
 
   <main class="hero" id="hero">
-    <p class="eyebrow rise">Pour les clubs cyclistes</p>
-    <h1 class="rise d1">Tout ton club.<br><span class="shine">En une seule app.</span></h1>
+    <h1 class="rise d1">Tout ton club cycliste<br><span class="shine">dans une seule app</span></h1>
     <p class="lede rise d2">Victoires, podiums, résultats, affiches, effectif, palmarès et sponsors&nbsp;: tu colles le classement, les visuels Instagram et Facebook sortent <b>aux couleurs du club, en 2&nbsp;minutes.</b></p>
 
     <form class="join rise d3" id="join" novalidate>
@@ -227,7 +226,7 @@
   <section class="steps" aria-label="Comment ça marche">
     <div class="step"><span class="step__n">1</span><h2>Colle le classement</h2><p>Copie les résultats depuis le site de la course. KitClub repère tes coureurs.</p></div>
     <div class="step"><span class="step__n">2</span><h2>Ajoute une photo</h2><p>Le visuel se met tout seul aux couleurs du club, avec ton logo et tes partenaires.</p></div>
-    <div class="step"><span class="step__n">3</span><h2>Publie</h2><p>Télécharge ton post, prêt pour Instagram et Facebook. Deux minutes chrono.</p></div>
+    <div class="step"><span class="step__n">3</span><h2>Publie</h2><p>Télécharge ton post, prêt pour Instagram et Facebook.</p></div>
   </section>
 
   <footer class="foot">
