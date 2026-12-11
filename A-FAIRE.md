@@ -49,6 +49,7 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 - [x] Lancé le 10 décembre : `supabase/maj-2026-12-10-equipe.sql` dans Supabase › SQL Editor (rôle admin transmissible, un bénévole ne supprime que ses visuels).
 - [x] Lancé le 10 décembre : `supabase/maj-2026-12-10-jury2.sql` (auteur des visuels verrouillé, nom de coureur obligatoire, rejoindre un club quand on a déjà un compte Découverte).
 - [x] Lancé le 11 décembre : `supabase/maj-2026-12-11-infos-club.sql` (Réseaux et infos du club : discipline, ville, Instagram, Facebook, site web). 
+- [x] Lancé le 11 décembre : `supabase/maj-2026-12-12-organisateur.sql` (espace Organisateur : épreuves, engagés, résultats, page publique de la course). 
 - [ ] Tester : un compte Découverte invité par un autre club voit le bandeau « … t'invite » et peut le rejoindre.
 - [ ] Tester une invitation de bout en bout : Équipe › inviter une 2e adresse › « Envoyer l'invitation » › page Rejoindre › connexion › arrivée dans le club.
 - [ ] Club Pro : fonctions retirées de l'offre (vidéos, publication directe) à remettre quand elles existeront.

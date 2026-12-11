@@ -396,6 +396,49 @@ const KC = (() => {
   // Nouveau mot de passe : les autres appareils connectés sont déconnectés
   async function changePassword(password) { fail((await sb.auth.updateUser({ password })).error); try { await sb.auth.signOut({ scope: 'others' }); } catch { /* rien */ } }
 
+  /* ---------- Organisateur : épreuves et engagés ---------- */
+  // null si la base n'a pas encore les tables (SQL Organisateur pas lancé)
+  const missing = (e) => e && (e.code === '42P01' || /relation .* does not exist|Could not find the table/i.test(e.message || ''));
+  const RACE_COLS = 'id, name, race_date, place, federation, circuit, info, starts, todo, slug, published, updated_at';
+  const ENTRY_COLS = 'id, race_id, start_id, bib, first_name, last_name, team, licence, paid, rank, status';
+  async function races() {
+    const { data, error } = await sb.from('races').select(RACE_COLS).eq('club_id', clubId).order('race_date', { ascending: false, nullsFirst: true });
+    if (missing(error)) return null;
+    fail(error); return data;
+  }
+  async function saveRace(r) {
+    const row = { name: r.name, race_date: r.race_date || null, place: r.place || null, federation: r.federation || null,
+      circuit: r.circuit || null, info: r.info || null, starts: r.starts || [], todo: r.todo || [], slug: r.slug || null, published: !!r.published };
+    const q = r.id ? sb.from('races').update(row).eq('id', r.id) : sb.from('races').insert({ ...row, club_id: clubId });
+    const { data, error } = await q.select(RACE_COLS).single();
+    fail(error); return data;
+  }
+  async function deleteRace(id) { fail((await sb.from('races').delete().eq('id', id)).error); }
+  async function entries(raceId) {
+    const { data, error } = await sb.from('race_entries').select(ENTRY_COLS).eq('race_id', raceId).order('bib', { nullsFirst: false }).limit(2000);
+    fail(error); return data;
+  }
+  // Ajout ou mise à jour en lot (dossards, places, import)
+  async function saveEntries(raceId, rows) {
+    const out = [];
+    for (let i = 0; i < rows.length; i += 500) {
+      const part = rows.slice(i, i + 500).map((e) => ({ ...(e.id ? { id: e.id } : {}), race_id: raceId, club_id: clubId, start_id: e.start_id,
+        bib: e.bib || null, first_name: e.first_name || '', last_name: e.last_name, team: e.team || '', licence: e.licence || '',
+        paid: !!e.paid, rank: e.rank || null, status: e.status || '' }));
+      const news = part.filter((e) => !e.id); const olds = part.filter((e) => e.id);
+      if (olds.length) { const { data, error } = await sb.from('race_entries').upsert(olds).select(ENTRY_COLS); fail(error); out.push(...data); }
+      if (news.length) { const { data, error } = await sb.from('race_entries').insert(news).select(ENTRY_COLS); fail(error); out.push(...data); }
+    }
+    return out;
+  }
+  async function deleteEntries(ids) {
+    for (let i = 0; i < ids.length; i += 200) fail((await sb.from('race_entries').delete().in('id', ids.slice(i, i + 200))).error);
+  }
+  async function publicRace(slug) {
+    const { data, error } = await sb.rpc('public_race', { p_slug: slug });
+    fail(error); return data;
+  }
+
   /* ---------- Connexion / inscription ---------- */
   async function signOut() { await sb.auth.signOut(); }
 
@@ -403,6 +446,7 @@ const KC = (() => {
     sb, base, session, load, saveKit, saveStyle, setLogo, clearLogo, saveVisual, deleteVisual,
     team, invite, cancelInvite, removeMember, transferAdmin, inviteLink, redeem, photoThumb, setRiderPhoto,
     addPhoto, listPhotos, exportPhotos, photoUrl, thumbUrl, removePhoto, signOut, deleteAccount, pendingInvite, switchToInvite,
+    races, saveRace, deleteRace, entries, saveEntries, deleteEntries, publicRace,
     billingPortal, billingInvoices, setMyName, changeEmail, changePassword, checkPassword,
     get clubId() { return clubId; },
   };

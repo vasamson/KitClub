@@ -16,16 +16,16 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="fonts/titres.css?v=1">
   <link rel="stylesheet" href="styles.css?v=32">
-  <link rel="stylesheet" href="app.css?v=77">
+  <link rel="stylesheet" href="app.css?v=80">
   <!-- Scripts dans l’en-tête en « defer » : téléchargés pendant l’affichage, lancés dans l’ordre une fois la page prête -->
   <script src="vendor/supabase.js?v=2120" defer></script>
   <script src="config.js?v=19" defer></script>
-  <script src="cloud.js?v=21" defer></script>
+  <script src="cloud.js?v=22" defer></script>
   <script src="photos.js?v=11" defer></script>
   <script src="templates.js?v=27" defer></script>
   <script src="detourage.js?v=10" defer></script>
   <script src="ux.js?v=2" defer></script>
-  <script src="editeur.js?v=29" defer></script>
+  <script src="editeur.js?v=30" defer></script>
   <script src="protect.js?v=2" defer></script>
 </head>
 <body class="app-body editor-body">
@@ -42,7 +42,6 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
     <span>Changer de modèle</span>
   </button>
-  <ol class="wbar" id="wbar" aria-label="Étapes"></ol>
   <p class="ebar__saved" id="saved-state" role="status" aria-live="polite"></p>
   <button class="pill pill--line pill--sm" id="save-btn" type="button">Enregistrer</button>
   <button class="pill pill--sm" id="dl-btn" type="button">
@@ -55,7 +54,13 @@
 
   <!-- CRÉATION PAS À PAS -->
   <aside class="ctrl wiz" aria-label="Création du visuel">
-    <section class="wstep" data-step="classement" data-title="Colle le classement" hidden>
+    <div class="etabs" role="tablist" aria-label="Réglages du visuel">
+      <button type="button" role="tab" class="etab" data-etab="contenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V4.5h14V6M12 4.5v15M9 19.5h6"/></svg>Contenu</button>
+      <button type="button" role="tab" class="etab" data-etab="photo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Photo</button>
+      <button type="button" role="tab" class="etab" data-etab="look"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.4-1.1-.3-.3-.4-.6-.4-1.1 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3z"/></svg>Look</button>
+      <button type="button" role="tab" class="etab" data-etab="format"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/></svg>Format</button>
+    </div>
+    <section class="wstep" data-tab="contenu" data-step="classement" data-title="Colle le classement" hidden>
       <header class="wstep__head">
         <p class="wstep__kick"></p>
         <h2 class="wstep__title">Colle le classement</h2>
@@ -69,7 +74,7 @@
       <p class="ctrl__hint" id="found-note"></p>
     </section>
     </section>
-    <section class="wstep" data-step="engages" data-title="Qui court ce week-end ?" hidden>
+    <section class="wstep" data-tab="contenu" data-step="engages" data-title="Qui court ce week-end ?" hidden>
       <header class="wstep__head">
         <p class="wstep__kick"></p>
         <h2 class="wstep__title">Qui court ce week-end ?</h2>
@@ -81,7 +86,7 @@
       <ul class="picks" id="picks"></ul>
     </section>
     </section>
-    <section class="wstep" data-step="textes" data-title="Les textes" hidden>
+    <section class="wstep" data-tab="contenu" data-step="textes" data-title="Les textes" hidden>
       <header class="wstep__head">
         <p class="wstep__kick"></p>
         <h2 class="wstep__title">Les textes</h2>
@@ -92,7 +97,7 @@
       <div class="fields" id="fields"></div>
     </section>
     </section>
-    <section class="wstep" data-step="photo" data-title="Ajoute ta photo de course" hidden>
+    <section class="wstep" data-tab="photo" data-step="photo" data-title="Ajoute ta photo de course" hidden>
       <header class="wstep__head">
         <p class="wstep__kick"></p>
         <h2 class="wstep__title">Ajoute ta photo de course</h2>
@@ -114,16 +119,18 @@
       </div>
     </section>
     </section>
-    <section class="wstep" data-step="style" data-title="Choisis le style" hidden>
+    <section class="wstep" data-tab="look" data-step="style" data-title="Choisis le style" hidden>
       <header class="wstep__head">
         <p class="wstep__kick"></p>
         <h2 class="wstep__title">Choisis le style</h2>
         <p class="wstep__sub">Format, couleurs, police : chaque changement se voit en direct sur l’aperçu.</p>
       </header>
     <section class="ctrl__group">
-      <h2 class="ctrl__h ctrl__h--plain">Format</h2>
-      <div class="formats formats--wiz" role="radiogroup" aria-label="Format" id="formats"></div>
+      <div class="looks" id="looks" role="radiogroup" aria-label="Look du visuel"></div>
+      <p class="ctrl__hint">Tous les looks prennent les couleurs et le logo du club.</p>
     </section>
+    <details class="adv" id="adv">
+      <summary>Réglages avancés <small>couleurs, police, effet, logo, cadre</small></summary>
     <section class="ctrl__group">
       <h2 class="ctrl__h ctrl__h--plain">Couleurs</h2>
       <div class="pals" id="palettes" role="radiogroup" aria-label="Palette de couleurs"></div>
@@ -174,35 +181,24 @@
       <p class="ctrl__hint" id="style-note">Le style mémorisé s’applique aux prochains visuels de tout le club.</p>
       <p class="ctrl__hint">Logo, couleurs par défaut et partenaires se règlent dans <a href="tableau-de-bord.html#kit" class="more more--plain">Logo et couleurs</a>.</p>
     </section>
+    </details>
     </section>
-    <section class="wstep" data-step="publier" data-title="C’est prêt !" hidden>
+    <section class="wstep" data-tab="format" data-step="format" data-title="Format" hidden>
       <header class="wstep__head">
         <p class="wstep__kick"></p>
-        <h2 class="wstep__title">C’est prêt !</h2>
-        <p class="wstep__sub">Vérifie les derniers points, puis télécharge ton visuel pour le publier.</p>
+        <h2 class="wstep__title">Format</h2>
+        <p class="wstep__sub">Le visuel s’adapte tout seul à chaque format.</p>
       </header>
-    <section class="ctrl__group wpub">
-      <ul class="preflight preflight--list" id="preflight" aria-label="Vérifications avant publication"></ul>
-      <div class="wpub__act">
-        <button class="pill wpub__dl" type="button" id="dl-btn-2">
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 19h16"/></svg>
-          Télécharger le visuel
-        </button>
-        <button class="pill pill--line" type="button" id="share-btn" hidden>
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
-          Partager
-        </button>
-        <button class="pill pill--line" type="button" id="dl-all">
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="4" width="7" height="9" rx="1.5"/><rect x="12" y="4" width="5" height="16" rx="1.5"/><rect x="3" y="15" width="7" height="5" rx="1.5"/></svg>
-          Les 3 formats d’un coup
-        </button>
-        <button class="pill pill--line" type="button" id="save-btn-2">Enregistrer pour plus tard</button>
-      </div>
+    <section class="ctrl__group">
+      <div class="formats formats--wiz" role="radiogroup" aria-label="Format" id="formats"></div>
+      <button class="pill pill--line efmt-all" type="button" id="dl-all">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="4" width="7" height="9" rx="1.5"/><rect x="12" y="4" width="5" height="16" rx="1.5"/><rect x="3" y="15" width="7" height="5" rx="1.5"/></svg>
+        Télécharger les 3 formats d’un coup
+      </button>
       <p class="ctrl__hint">Tu peux aussi <button type="button" class="linkbtn" data-tpl-open>changer de modèle</button> en gardant tes textes et tes photos.</p>
     </section>
     </section>
     <nav class="wnav" aria-label="Étapes">
-      <button class="pill pill--line wnav__prev" type="button" id="w-prev">← Retour</button>
       <button class="pill wnav__next" type="button" id="w-next">Suivant</button>
     </nav>
   </aside>
@@ -217,7 +213,13 @@
         <span><b>Ajoute ta photo de course</b><small>ou glisse-la ici</small></span>
       </button>
     </div>
-    <p class="stage__meta"><span id="meta"></span><span class="stage__tip">Clique sur un texte, le logo ou la photo pour le modifier. Glisse la photo pour la recadrer.</span></p>
+    <ul class="preflight preflight--float" id="preflight" aria-label="Vérifications avant publication"></ul>
+    <div class="sbar">
+      <button class="pill pill--line pill--sm" type="button" id="share-btn" hidden>Partager</button>
+      <button class="pill pill--line pill--sm" type="button" id="save-btn-2">Enregistrer</button>
+      <button class="pill pill--sm" type="button" id="dl-btn-2"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 19h16"/></svg>Télécharger</button>
+    </div>
+    <p class="stage__meta"><span id="meta"></span><span class="stage__tip">Clique sur un texte, le logo ou la photo pour le modifier.</span></p>
     <div class="slides" id="slides" aria-label="Diapos du carrousel"></div>
   </main>
 </div>

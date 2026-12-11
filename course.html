@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://wkjymrujrrhzxrfsrojm.supabase.co; font-src 'self'; connect-src 'self' https://wkjymrujrrhzxrfsrojm.supabase.co wss://wkjymrujrrhzxrfsrojm.supabase.co; worker-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Course cycliste — KitClub</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="stylesheet" href="fonts/fonts.css?v=1">
+  <link rel="stylesheet" href="styles.css?v=32">
+  <link rel="stylesheet" href="course.css?v=1">
+  <script src="vendor/supabase.js?v=2120" defer></script>
+  <script src="cloud.js?v=22" defer></script>
+  <script src="course.js?v=1" defer></script>
+  <script src="protect.js?v=2" defer></script>
+</head>
+<body class="cr-body">
+
+<main class="cr" id="cr" aria-busy="true">
+  <p class="cr-load" id="cr-load">Chargement de la course…</p>
+
+  <div id="cr-page" hidden>
+    <header class="cr-cover">
+      <p class="cr-club" id="cr-club"></p>
+      <h1 class="cr-title" id="cr-title"></h1>
+      <ul class="cr-meta" id="cr-meta"></ul>
+      <p class="cr-live" id="cr-live" hidden>Résultats en direct</p>
+    </header>
+
+    <div class="cr-wrap">
+      <section class="cr-sec" id="cr-starts-sec">
+        <h2>Départs</h2>
+        <ul class="cr-starts" id="cr-starts"></ul>
+        <p class="cr-info" id="cr-info" hidden></p>
+      </section>
+
+      <section class="cr-sec cr-sec--main">
+        <div class="cr-tabs" role="tablist" aria-label="Affichage">
+          <button type="button" role="tab" class="cr-tab" data-crtab="res" aria-selected="false">Résultats</button>
+          <button type="button" role="tab" class="cr-tab" data-crtab="eng" aria-selected="false">Engagés</button>
+        </div>
+        <div class="cr-chips" id="cr-chips" role="group" aria-label="Départ"></div>
+        <ol class="cr-list" id="cr-list"></ol>
+        <p class="cr-empty" id="cr-empty" hidden></p>
+      </section>
+
+      <section class="cr-sec" id="cr-sp-sec" hidden>
+        <h2>Partenaires</h2>
+        <ul class="cr-sp" id="cr-sp"></ul>
+      </section>
+    </div>
+
+    <footer class="cr-foot"><span id="cr-updated"></span><a href="index.html">Page créée avec KitClub</a></footer>
+  </div>
+
+  <div class="cr-none" id="cr-none" hidden>
+    <h1>Course introuvable</h1>
+    <p>Cette page n’existe pas ou l’organisateur l’a mise hors ligne.</p>
+    <a class="pill" href="index.html">Découvrir KitClub</a>
+  </div>
+</main>
+
+</body>
+</html>

@@ -116,6 +116,8 @@ function go(name) {
   if (name === 'calendrier') paintCal();
   if (name === 'palmares') paintPalmares();
   if (name === 'kit') paintKitLive();
+  if (name === 'nouveau') paintSuggest();
+  if (name === 'orga' && window.Orga) Orga.open({ data, flash });
   if (name === 'compte') paintInvoices();
   document.title = `${document.getElementById('v-' + name).dataset.title} — KitClub`;
   if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
@@ -1229,6 +1231,7 @@ $('#logout').addEventListener('click', async (e) => {
 /* ---------- Démarrage ---------- */
 /* ---------- Créer un visuel : les modèles, avec leur aperçu ---------- */
 let kindCat = 'tous';
+let kindOnly = null; // modèles du sujet choisi (null = tous)
 let kindsKey = '';
 // Échelle de rendu : nette sur écran Retina, sans dessiner plus grand que nécessaire
 const thumbScale = (w) => Math.min(0.6, Math.max(0.22, ((w || 300) * (window.devicePixelRatio || 1)) / 1080));
@@ -1239,7 +1242,7 @@ function paintKinds() {
   if (key === kindsKey && box.children.length) { paintQuick(kit, key); return; }
   kindsKey = key;
   box.innerHTML = '';
-  const inCat = (id) => kindCat === 'tous' || (PCT.CATS.find((c) => c.id === kindCat) || { tpls: [] }).tpls.includes(id);
+  const inCat = (id) => (kindOnly ? kindOnly.includes(id) : kindCat === 'tous' || (PCT.CATS.find((c) => c.id === kindCat) || { tpls: [] }).tpls.includes(id));
   // Filtres : Tous, Résultats, Annonces, Vie du club, Remerciements
   const cats = $('#kinds-cats');
   if (cats) {
@@ -1277,6 +1280,108 @@ function paintKinds() {
   });
   paintQuick(kit, key);
 }
+/* ---------- Créer un visuel : « Qu'est-ce que tu veux annoncer ? » puis le modèle ---------- */
+const SUBJECTS = [
+  ['resultat', 'Un résultat', 'Victoire, podium, classement', ['victoire', 'podium', 'resultats', 'citation']],
+  ['course', 'Une course à venir', 'Qui court ce week-end, programme', ['engages', 'programme', 'affiche']],
+  ['partenaires', 'Les partenaires', 'Remerciement, présentation', ['partenaires', 'merci']],
+  ['club', 'La vie du club', 'Bienvenue, recrutement, info', ['bienvenue', 'recrute', 'info', 'chiffre']],
+  ['bilan', 'Un bilan', 'Saison, chiffres, leaders', ['bilan', 'trio', 'chiffre']],
+  ['tous', 'Tous les modèles', `${PCT.LIST.length} modèles`, null],
+];
+function pickSubject(id) {
+  const sub = SUBJECTS.find((x) => x[0] === id);
+  kindOnly = sub[3];
+  $('#kinds-title').textContent = sub[3] ? sub[1] : 'Tous les modèles';
+  $('#kinds-sub').textContent = 'Choisis le modèle : il sort aux couleurs du club, tu changeras le look ensuite.';
+  $('#kinds-box').hidden = false;
+  $('#subj-box').hidden = true; $('#crs-box').hidden = true;
+  kindCat = 'tous';
+  const cats = $('#kinds-cats'); cats.hidden = !!kindOnly;
+  cats.querySelectorAll('.chip').forEach((x, i) => x.setAttribute('aria-pressed', String(i === 0)));
+  $('#kinds-app').querySelectorAll('button').forEach((x) => { x.hidden = !(kindOnly ? kindOnly.includes(x.dataset.openNew) : true); });
+  $('#kinds-box').scrollIntoView({ block: 'start' });
+}
+$('#kinds-back').addEventListener('click', () => { kindOnly = null; $('#kinds-box').hidden = true; $('#subj-box').hidden = false; paintSuggest(); window.scrollTo({ top: 0 }); });
+{
+  const ul = $('#subj');
+  SUBJECTS.forEach(([id, nom, desc]) => {
+    const li = document.createElement('li');
+    const b = document.createElement('button'); b.type = 'button';
+    b.innerHTML = '<span class="subj__t"><b></b><span></span></span><svg aria-hidden="true"><use href="#i-chev"/></svg>';
+    b.querySelector('b').textContent = nom; b.querySelector('.subj__t span').textContent = desc;
+    b.addEventListener('click', () => pickSubject(id));
+    li.append(b); ul.append(li);
+  });
+}
+
+// « À faire maintenant » : des visuels déjà remplis, d'après le palmarès, les partenaires et le jour de la semaine
+const MOIS_N = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+function suggestions() {
+  const out = [];
+  const now = new Date();
+  const days = (d) => (now - d) / 864e5;
+  const vis = data.visuals || [];
+  const tplsOf = (x) => (Array.isArray(x.slides) && x.slides.length ? x.slides : [PCT.migrate(x)]).map((sl) => ({ tpl: sl.tpl, text: sl.text || {} }));
+  const made = (tpls, maxDays) => vis.some((x) => days(new Date(x.createdAt || x.updatedAt || 0)) <= maxDays && tplsOf(x).some((s) => tpls.includes(s.tpl)));
+  let list = [];
+  try { list = palmares(); } catch { list = []; }
+  // 1. Une victoire récente sans visuel « Victoire »
+  const win = list.filter((e) => e.rank === 1 && days(e.date) <= 21).sort((a, b) => b.date - a.date)
+    .find((e) => !vis.some((x) => tplsOf(x).some((s) => s.tpl === 'victoire' && pmNorm(s.text.course) === e.courseKey)));
+  if (win) {
+    out.push({ why: `Palmarès · ${new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).format(win.date)}`, c: '#c98a00',
+      t: `Victoire de ${win.name}`, d: `${win.course}. Le nom et la course sont déjà remplis, il ne manque que la photo.`,
+      tpl: 'victoire', text: { coureur: win.name, course: win.course } });
+  }
+  // 2. Le week-end approche : qui court ?
+  const wd = now.getDay();
+  if ([4, 5, 6].includes(wd) && data.riders.length && !made(['engages'], 3)) {
+    out.push({ why: wd === 6 ? 'Demain' : 'Ce week-end', c: '#1f8a4c', t: 'Qui court ce week-end ?',
+      d: `Coche tes coureurs engagés parmi les ${data.riders.length} de l’effectif.`, tpl: 'engages', text: {} });
+  }
+  // 3. Les partenaires n'ont pas été remerciés depuis un mois
+  if ((data.sponsors || []).length && !made(['partenaires', 'merci'], 30)) {
+    const n = data.sponsors.length;
+    out.push({ why: 'Partenaires · pas de post depuis 30 jours', c: '#d6336c', t: `Remercie tes ${n > 1 ? `${n} partenaires` : 'partenaire'}`,
+      d: 'Leurs noms et leurs logos sont déjà placés.', tpl: 'partenaires', text: {} });
+  }
+  // 4. Le bilan du mois (s'il y a des résultats ce mois-ci)
+  const month = list.filter((e) => e.date.getMonth() === now.getMonth() && e.date.getFullYear() === now.getFullYear());
+  if (month.length && !made(['bilan'], 20)) {
+    const v = month.filter((e) => e.rank === 1).length; const p = month.filter((e) => e.rank <= 3).length; const t = month.filter((e) => e.rank <= 10).length;
+    out.push({ why: `Bilan de ${MOIS_N[now.getMonth()]}`, c: '#5b5bd6', t: `${v} victoire${v > 1 ? 's' : ''}, ${p} podium${p > 1 ? 's' : ''} ce mois-ci`,
+      d: 'Les chiffres sont calculés depuis ton palmarès.', tpl: 'bilan',
+      text: { sur: `${MOIS_N[now.getMonth()].replace(/^./, (x) => x.toUpperCase())} ${now.getFullYear()}`, titre: 'Le bilan du mois', n1: String(v), l1: v > 1 ? 'Victoires' : 'Victoire', n2: String(p), l2: p > 1 ? 'Podiums' : 'Podium', n3: String(t), l3: 'Top 10' } });
+  }
+  // 5. Rentrée : recrutement
+  if (out.length < 3 && [7, 8].includes(now.getMonth()) && !made(['recrute'], 30)) {
+    out.push({ why: 'Rentrée', c: '#0e7490', t: 'Le club recrute', d: 'Le bon moment pour attirer de nouveaux licenciés.', tpl: 'recrute', text: {} });
+  }
+  return out.slice(0, 3);
+}
+function paintSuggest() {
+  const items = suggestions();
+  const box = $('#crs-box');
+  box.hidden = !items.length || !$('#kinds-box').hidden;
+  const ul = $('#crs'); ul.innerHTML = '';
+  const kit = kitFor();
+  items.forEach((it) => {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = `editeur.html?type=${it.tpl}${Object.keys(it.text).length ? `&${new URLSearchParams(Object.entries(it.text).map(([k, x]) => [`t_${k}`, x]))}` : ''}`;
+    a.innerHTML = '<span class="crs__fig"><canvas></canvas></span><span class="crs__t"><span class="crs__why"><i></i></span><b></b><span class="crs__d"></span></span><span class="pill pill--sm">Créer</span>';
+    a.querySelector('.crs__why i').style.background = it.c;
+    a.querySelector('.crs__why').append(it.why);
+    a.querySelector('b').textContent = it.t;
+    a.querySelector('.crs__d').textContent = it.d;
+    li.append(a); ul.append(li);
+    const ex = PCT.sample(it.tpl, kit, { text: it.text });
+    const cv = a.querySelector('canvas');
+    PCT.render(cv, ex.v, ex.club, thumbScale(120)).then(() => cv.classList.add('is-ready')).catch(() => {});
+  });
+}
+
 // Accueil : « Créer rapidement » avec une vraie miniature de chaque modèle
 let quickKey = '';
 function paintQuick(kit, key) {

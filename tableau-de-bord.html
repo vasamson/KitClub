@@ -16,16 +16,17 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="fonts/titres.css?v=1">
   <link rel="stylesheet" href="styles.css?v=32">
-  <link rel="stylesheet" href="app.css?v=77">
+  <link rel="stylesheet" href="app.css?v=80">
   <!-- Scripts dans l’en-tête en « defer » : téléchargés pendant l’affichage, lancés dans l’ordre une fois la page prête -->
   <script src="vendor/supabase.js?v=2120" defer></script>
   <script src="config.js?v=19" defer></script>
-  <script src="cloud.js?v=21" defer></script>
+  <script src="cloud.js?v=22" defer></script>
   <script src="photos.js?v=11" defer></script>
   <script src="templates.js?v=27" defer></script>
   <script src="campagnes.js?v=2" defer></script>
   <script src="ux.js?v=2" defer></script>
-  <script src="app.js?v=55" defer></script>
+  <script src="orga.js?v=1" defer></script>
+  <script src="app.js?v=57" defer></script>
   <script src="protect.js?v=2" defer></script>
 </head>
 <body class="app-body is-booting">
@@ -59,6 +60,8 @@
     <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m2.5 7 9.5 6.5L21.5 7"/></symbol>
     <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></symbol>
     <symbol id="i-at" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></symbol>
+    <symbol id="i-paste" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
     <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-7"/></symbol>
@@ -99,6 +102,7 @@
       <a href="#effectif" data-view="effectif" data-m="club"><svg aria-hidden="true"><use href="#i-users"/></svg><span>Effectif</span></a>
       <a href="#palmares" data-view="palmares" data-m="palm"><svg aria-hidden="true"><use href="#i-trophy"/></svg><span>Palmarès</span></a>
       <a href="#kit" data-view="kit" data-m="kitc"><svg aria-hidden="true"><use href="#i-palette"/></svg><span>Logo et couleurs</span></a>
+      <a href="#orga" data-view="orga" data-m="orga"><svg aria-hidden="true"><use href="#i-flag"/></svg><span>Mon épreuve</span></a>
     </nav>
     <nav class="side__nav rail__nav rail__nav--tools" aria-label="Outils">
       <a href="pilotage.html" data-pilot hidden data-m="vis" title="Les chiffres de KitClub"><svg aria-hidden="true"><use href="#i-chart"/></svg><span>Pilotage</span></a>
@@ -254,8 +258,20 @@
 
     <section class="view" id="v-nouveau" data-title="Créer un visuel" data-m="tpl" hidden>
       <header class="vhead vhead--hero" data-m="tpl"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="tpl" aria-hidden="true"><svg><use href="#i-new"/></svg></span>Créer un visuel</h1><p class="vhead__sub">Choisis un modèle : il sort tout seul aux couleurs du club, avec ton logo et tes partenaires.</p></div></header>
-      <div class="tfilter tfilter--big" id="kinds-cats" aria-label="Filtrer les modèles"></div>
-      <div class="kinds-app" id="kinds-app"></div>
+      <section class="crs" id="crs-box" hidden>
+        <h2 class="crs__h">À faire maintenant</h2>
+        <p class="crs__sub">Déjà rempli avec ton palmarès, tes coureurs et tes partenaires.</p>
+        <ul class="crs__list" id="crs"></ul>
+      </section>
+      <section class="panel subj-box" id="subj-box">
+        <h2>Qu’est-ce que tu veux annoncer ?</h2>
+        <ul class="subj" id="subj"></ul>
+      </section>
+      <section class="kinds-box" id="kinds-box" hidden>
+        <div class="kinds-box__head"><div><h2 id="kinds-title">Choisis le modèle</h2><p class="panel__sub" id="kinds-sub"></p></div><button class="link-btn" type="button" id="kinds-back">Tous les sujets</button></div>
+        <div class="tfilter tfilter--big" id="kinds-cats" aria-label="Filtrer les modèles" hidden></div>
+        <div class="kinds-app" id="kinds-app"></div>
+      </section>
     </section>
 
     <!-- MES VISUELS -->
@@ -471,6 +487,142 @@
         </div>
       </div>
       <p class="saved" id="saved" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- MON ÉPREUVE (forfait Organisateur) : voir orga.js -->
+    <section class="view" id="v-orga" data-title="Mon épreuve" data-m="orga" hidden>
+      <header class="vhead vhead--hero" data-m="orga"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="orga" aria-hidden="true"><svg><use href="#i-flag"/></svg></span><span id="o-title">Mon épreuve</span></h1><p class="vhead__sub" id="o-sub">Engagés, dossards, résultats et page de la course, au même endroit.</p></div>
+        <div class="o-pick" id="o-pick" hidden><label class="dd"><span class="sr">Épreuve</span><select id="o-race"></select></label><button class="pill pill--line pill--sm" type="button" id="o-new">Nouvelle épreuve</button></div></header>
+
+      <!-- Pas de forfait Organisateur (ou base pas prête) -->
+      <article class="panel o-off" id="o-off" hidden>
+        <h2>Organise ta course avec KitClub</h2>
+        <p class="panel__sub" id="o-off-txt">Avec le forfait Organisateur : engagés rangés par départ, dossards en un clic, feuilles d’émargement, résultats par catégorie, page publique de la course et visuels prêts à publier.</p>
+        <a class="pill pill--sm" href="#abonnement" data-view="abonnement" id="o-off-cta">Voir le forfait Organisateur</a>
+      </article>
+
+      <!-- Première épreuve -->
+      <form class="panel o-first" id="o-first" hidden novalidate>
+        <h2 id="o-first-title">Crée ta première épreuve</h2>
+        <p class="panel__sub">Le nom et la date suffisent pour commencer. Tu compléteras le reste après.</p>
+        <div class="o-first__row">
+          <div class="field"><input id="o-f-name" maxlength="120" placeholder=" " required data-empty="Écris le nom de l’épreuve."><label for="o-f-name">Nom de l’épreuve</label></div>
+          <div class="field"><input id="o-f-date" type="date" placeholder=" "><label for="o-f-date">Date</label></div>
+          <button class="pill" type="submit">Créer l’épreuve</button>
+          <button class="pill pill--line" type="button" id="o-first-cancel" hidden>Annuler</button>
+        </div>
+      </form>
+
+      <div id="o-on" hidden>
+        <div class="tabs" role="tablist" aria-label="Parties de l’épreuve">
+          <button class="tab is-on" type="button" role="tab" aria-selected="true" data-otab="home">Vue d’ensemble</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-otab="infos">Infos et départs</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-otab="engages">Engagés <small id="o-n"></small></button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-otab="res">Résultats</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-otab="page">Page publique</button>
+        </div>
+
+        <!-- Vue d'ensemble -->
+        <div class="o-pane" data-pane="home">
+          <div class="o-kpis">
+            <article class="panel o-kpi"><p class="o-k">Jour J</p><p class="o-big" id="o-days">–</p><p class="panel__sub" id="o-when"></p></article>
+            <article class="panel o-kpi o-kpi--wide"><p class="o-k">Engagés</p><p class="o-big" id="o-count">0</p><ul class="o-cats" id="o-cats"></ul></article>
+            <article class="panel o-kpi"><p class="o-k">Résultats</p><p class="o-big" id="o-resn">0</p><p class="panel__sub" id="o-res-sub">départs classés</p></article>
+            <article class="panel o-kpi"><p class="o-k">Page publique</p><p class="o-state" id="o-pubstate"></p><button class="link-btn" type="button" data-ogo="page">Gérer la page</button></article>
+          </div>
+          <div class="o-two">
+            <article class="panel">
+              <div class="panel__head panel__head--row"><div><h2>Publications</h2><p class="panel__sub">Les modèles prévus pour une course.</p></div></div>
+              <ul class="o-pubs" id="o-pubs"></ul>
+            </article>
+            <article class="panel">
+              <div class="panel__head panel__head--row"><div><h2>À faire</h2><p class="panel__sub" id="o-todo-n"></p></div></div>
+              <ul class="o-todo" id="o-todo"></ul>
+              <form class="o-todo-add" id="o-todo-form"><input id="o-todo-in" maxlength="80" placeholder="Ajouter une tâche" aria-label="Nouvelle tâche"><button class="pill pill--sm pill--line" type="submit">Ajouter</button></form>
+            </article>
+          </div>
+        </div>
+
+        <!-- Infos et départs -->
+        <form class="o-pane" data-pane="infos" id="o-infos" hidden novalidate>
+          <article class="panel o-form">
+            <h2>L’épreuve</h2>
+            <div class="o-grid">
+              <div class="field o-span2"><input id="o-name" maxlength="120" placeholder=" " required data-empty="Écris le nom de l’épreuve."><label for="o-name">Nom de l’épreuve</label></div>
+              <div class="field"><input id="o-date" type="date" placeholder=" "><label for="o-date">Date</label></div>
+              <div class="field"><input id="o-place" maxlength="120" placeholder=" "><label for="o-place">Lieu</label></div>
+              <div class="field field--select"><select id="o-fed"><option value="">Aucune</option><option value="ffc">FFC</option><option value="ufolep">UFOLEP</option><option value="ffvelo">FFVélo</option><option value="fsgt">FSGT</option><option value="autre">Autre</option></select><label for="o-fed">Fédération</label></div>
+              <div class="field"><input id="o-circuit" maxlength="200" placeholder=" "><label for="o-circuit">Parcours (ex. circuit de 8,2 km)</label></div>
+              <div class="field o-span2"><textarea id="o-info" maxlength="2000" rows="3" placeholder=" "></textarea><label for="o-info">Infos pratiques (permanence, retrait des dossards, parking…)</label></div>
+            </div>
+          </article>
+          <article class="panel o-form">
+            <div class="panel__head panel__head--row"><div><h2>Départs</h2><p class="panel__sub">Une ligne par départ : catégories, heure, distance.</p></div><button class="pill pill--sm pill--line" type="button" id="o-start-add">Ajouter un départ</button></div>
+            <ul class="o-starts" id="o-starts"></ul>
+          </article>
+          <div class="o-actions"><button class="pill" type="submit">Enregistrer</button><button class="link-btn o-del" type="button" id="o-delete">Supprimer l’épreuve</button></div>
+        </form>
+
+        <!-- Engagés -->
+        <div class="o-pane" data-pane="engages" hidden>
+          <article class="panel">
+            <div class="o-import">
+              <div><h2>Ajouter des engagés</h2><p class="panel__sub">Colle la liste de la fédération (une ligne par coureur, avec son dossard si tu l’as), ou importe un fichier CSV.</p></div>
+              <div class="o-import__btns"><button class="pill pill--sm pill--line" type="button" id="o-paste-open"><svg aria-hidden="true"><use href="#i-paste"/></svg>Coller une liste</button><label class="pill pill--sm pill--line"><input type="file" id="o-csv" accept=".csv,text/csv,text/plain" hidden><svg aria-hidden="true"><use href="#i-upload"/></svg>Fichier CSV</label><button class="pill pill--sm pill--line" type="button" id="o-add-one">Ajouter un coureur</button></div>
+            </div>
+            <div class="o-paste" id="o-paste" hidden>
+              <div class="field field--select o-paste__start"><select id="o-paste-start"></select><label for="o-paste-start">Départ</label></div>
+              <textarea id="o-paste-txt" rows="7" placeholder="201 BERNARD Lucas VC Lyon-Vaulx&#10;202 MARTIN Hugo AC Bourg&#10;…" aria-label="Liste des engagés à coller"></textarea>
+              <div class="o-paste__btns"><button class="pill pill--sm" type="button" id="o-paste-go">Ajouter ces coureurs</button><button class="link-btn" type="button" id="o-paste-cancel">Annuler</button></div>
+            </div>
+          </article>
+          <article class="panel o-list">
+            <div class="o-filter" id="o-filter" role="group" aria-label="Départ"></div>
+            <div class="o-tablewrap"><table class="o-table">
+              <thead><tr><th>Dossard</th><th>Coureur</th><th>Équipe</th><th>Licence</th><th>Payé</th><th><span class="sr">Actions</span></th></tr></thead>
+              <tbody id="o-entries"></tbody>
+            </table></div>
+            <p class="o-none" id="o-entries-none" hidden>Aucun engagé pour l’instant.</p>
+            <div class="o-bar">
+              <button class="pill pill--sm" type="button" id="o-bibs">Attribuer les dossards</button>
+              <button class="pill pill--sm pill--line" type="button" id="o-sign"><svg aria-hidden="true"><use href="#i-print"/></svg>Feuille d’émargement</button>
+              <a class="pill pill--sm pill--line" href="editeur.html?type=engages">Visuel « Les engagés »</a>
+            </div>
+          </article>
+        </div>
+
+        <!-- Résultats -->
+        <div class="o-pane" data-pane="res" hidden>
+          <div class="o-filter" id="o-rfilter" role="group" aria-label="Départ"></div>
+          <div class="o-two o-two--res">
+            <article class="panel">
+              <h2>Saisir l’arrivée</h2>
+              <p class="panel__sub">Tape les dossards dans l’ordre d’arrivée, séparés par un espace. Ou colle le classement officiel.</p>
+              <textarea id="o-order" rows="4" class="o-order" placeholder="204 201 202 217 …" aria-label="Dossards dans l’ordre d’arrivée"></textarea>
+              <div class="o-bar"><button class="pill pill--sm" type="button" id="o-order-go">Classer</button><button class="link-btn o-del" type="button" id="o-res-clear">Effacer le classement</button></div>
+              <p class="form-note" id="o-res-msg" role="status" aria-live="polite"></p>
+            </article>
+            <article class="panel">
+              <div class="panel__head panel__head--row"><div><h2 id="o-res-title">Classement</h2><p class="panel__sub" id="o-res-n"></p></div><a class="pill pill--sm pill--line" id="o-res-vis" href="editeur.html?type=resultats">Visuel des résultats</a></div>
+              <ol class="o-rank" id="o-rank"></ol>
+            </article>
+          </div>
+        </div>
+
+        <!-- Page publique -->
+        <div class="o-pane" data-pane="page" hidden>
+          <article class="panel o-form">
+            <h2>Page publique de la course</h2>
+            <p class="panel__sub">Horaires, engagés et résultats par catégorie, sur un lien à partager. Les numéros de licence n’y apparaissent jamais.</p>
+            <label class="o-switch"><input type="checkbox" id="o-pub"><span></span>Page en ligne</label>
+            <div class="o-link">
+              <div class="field"><input id="o-slug" maxlength="60" placeholder=" " autocapitalize="off" spellcheck="false"><label for="o-slug">Adresse de la page</label></div>
+              <p class="o-url" id="o-url"></p>
+              <div class="o-bar"><button class="pill pill--sm" type="button" id="o-slug-save">Enregistrer</button><button class="pill pill--sm pill--line" type="button" id="o-copy"><svg aria-hidden="true"><use href="#i-copy"/></svg>Copier le lien</button><a class="pill pill--sm pill--line" id="o-open" href="#" target="_blank" rel="noopener">Ouvrir la page</a></div>
+            </div>
+          </article>
+        </div>
+      </div>
     </section>
 
     <!-- ÉQUIPE -->

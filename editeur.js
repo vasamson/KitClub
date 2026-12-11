@@ -92,6 +92,7 @@ async function draw() {
   const f = PCT.FORMATS[v.format];
   $('#meta').textContent = `${f.label} · ${f.w} × ${f.h} px`;
   paintPreflight();
+  if (tab === 'look') paintLooks();
 }
 
 /* ---------- Vérifications avant publication ---------- */
@@ -198,52 +199,80 @@ tplModal.addEventListener('click', (e) => { if (e.target.closest('[data-close]')
 // Même modèle recliqué : on ferme simplement
 tplsEl.addEventListener('click', (e) => { const b = e.target.closest('.tpl'); if (b && b.dataset.tpl === sl.tpl) closeTpl(); });
 
-/* ---------- Création pas à pas ---------- */
-// Une étape à la fois. Les étapes sans réglage pour ce modèle (classement, engagés) sont sautées.
-const STEP_NAME = { classement: 'Classement', engages: 'Engagés', textes: 'Textes', photo: 'Photo', style: 'Style', publier: 'Publier' };
+/* ---------- Réglages en 4 onglets : Contenu, Photo, Look, Format ---------- */
+// Chaque onglet montre ses parties (celles sans réglage pour ce modèle sont cachées).
+// « Suivant » guide la première fois ; on peut aussi cliquer sur n'importe quel onglet.
+const TAB_NAME = { contenu: 'Contenu', photo: 'Photo', look: 'Look', format: 'Format' };
 const wsteps = [...$$('.wstep')];
-const wbar = $('#wbar');
-let wcur = null;
-const wActive = () => wsteps.filter((x) => x.querySelector('.ctrl__group:not([hidden])'));
+const etabs = [...$$('.etab')];
+let tab = null;
+const hasTab = (t) => wsteps.some((x) => x.dataset.tab === t && x.querySelector('.ctrl__group:not([hidden])'));
+const tabsOn = () => Object.keys(TAB_NAME).filter(hasTab);
 function paintWiz() {
-  const act = wActive();
-  if (!act.includes(wcur)) wcur = act[0];
-  const i = act.indexOf(wcur);
-  wsteps.forEach((x) => { x.hidden = x !== wcur; });
-  wcur.querySelector('.wstep__kick').textContent = `Étape ${i + 1} sur ${act.length}`;
-  wbar.innerHTML = '';
-  act.forEach((x, k) => {
-    const li = el('li', `wbar__it${k < i ? ' is-done' : ''}${k === i ? ' is-on' : ''}`);
-    const b = el('button'); b.type = 'button';
-    b.innerHTML = `<i aria-hidden="true">${k < i ? '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>' : k + 1}</i>`;
-    b.append(el('span', 'wbar__lab', STEP_NAME[x.dataset.step]));
-    b.setAttribute('aria-label', `Étape ${k + 1} : ${STEP_NAME[x.dataset.step]}`);
-    if (k === i) b.setAttribute('aria-current', 'step');
-    b.addEventListener('click', () => goStep(x));
-    li.append(b);
-    wbar.append(li);
+  const act = tabsOn();
+  if (!act.includes(tab)) tab = act[0];
+  wsteps.forEach((x) => { x.hidden = x.dataset.tab !== tab || !x.querySelector('.ctrl__group:not([hidden])'); });
+  // Plusieurs parties dans un onglet (Contenu) : on garde leurs titres, sinon le titre de l'onglet suffit
+  const shown = wsteps.filter((x) => !x.hidden);
+  shown.forEach((x) => x.classList.toggle('wstep--solo', shown.length === 1));
+  etabs.forEach((b) => {
+    const on = b.dataset.etab === tab;
+    b.hidden = !act.includes(b.dataset.etab);
+    b.classList.toggle('is-on', on); b.setAttribute('aria-selected', String(on));
   });
-  const next = act[i + 1];
-  $('#w-prev').hidden = i === 0;
+  const next = act[act.indexOf(tab) + 1];
   $('#w-next').hidden = !next;
-  if (next) $('#w-next').textContent = `Suivant : ${STEP_NAME[next.dataset.step].toLowerCase()} →`;
+  if (next) $('#w-next').textContent = `Suivant : ${TAB_NAME[next].toLowerCase()} →`;
   $('.wnav').classList.toggle('wnav--end', !next);
+  if (tab === 'look') paintLooks();
 }
-function goStep(x, focus = true) {
-  wcur = x;
+function setTab(t, focus = true) {
+  tab = t;
   paintWiz();
   const panel = $('.ctrl');
   panel.scrollTop = 0;
-  if (focus) {
-    const t = wcur.querySelector('.wstep__title');
-    t.focus({ preventScroll: true });
-    if (matchMedia('(max-width: 1000px)').matches) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-  if (wcur.dataset.step === 'publier') paintPreflight();
+  if (focus && matchMedia('(max-width: 1000px)').matches) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
-const stepBy = (d) => { const act = wActive(); const n = act[act.indexOf(wcur) + d]; if (n) goStep(n); };
-$('#w-next').addEventListener('click', () => stepBy(1));
-$('#w-prev').addEventListener('click', () => stepBy(-1));
+// Compatibilité : les vérifications et « Voir dans les réglages » ouvrent l'onglet de la partie
+function goStep(x, focus = true) { if (x) setTab(x.dataset.tab, focus); }
+etabs.forEach((b) => b.addEventListener('click', () => setTab(b.dataset.etab)));
+$('#w-next').addEventListener('click', () => { const act = tabsOn(); const n = act[act.indexOf(tab) + 1]; if (n) setTab(n); });
+
+/* ---------- Looks : 6 styles finis, aux couleurs du club ---------- */
+// Chaque look règle d'un coup police, effet, filtre, couleur du titre et cadre. Les réglages avancés restent possibles.
+const LOOKS = [
+  ['classique', 'Classique', { font: null, overlay: 'auto', color: 'c2', force: 0.75, filtre: 'naturel', titreCouleur: 'blanc', cadre: 'aucun', italic: null }],
+  ['impact', 'Impact', { font: 'anton', overlay: 'bas', color: 'c1', force: 0.85, filtre: 'intense', titreCouleur: 'blanc', cadre: 'aucun', italic: null }],
+  ['affiche', 'Affiche', { font: 'bebas', overlay: 'teinte', color: 'c1', force: 0.7, filtre: 'nb', titreCouleur: 'blanc', cadre: 'bande', italic: false }],
+  ['epure', 'Épuré', { font: 'archivo', overlay: 'haut', color: 'c2', force: 0.55, filtre: 'naturel', titreCouleur: 'blanc', cadre: 'lisere', italic: false }],
+  ['nuit', 'Nuit', { font: 'oswald', overlay: 'bas', color: 'noir', force: 0.9, filtre: 'froid', titreCouleur: 'principale', cadre: 'aucun', italic: false }],
+  ['vitesse', 'Vitesse', { font: 'teko', overlay: 'flou', color: 'c1', force: 0.7, filtre: 'intense', titreCouleur: 'blanc', cadre: 'coins', italic: null }],
+];
+const withLook = (st, o) => { const x = { ...st }; Object.entries(o).forEach(([k, val]) => { if (val === null) delete x[k]; else x[k] = val; }); return x; };
+const lookOn = (o) => Object.entries(o).every(([k, val]) => (val === null ? v.style[k] === undefined || (k === 'font' && v.style[k] === 'barlow') || (k === 'italic' && v.style[k] !== false) : v.style[k] === val));
+let looksT;
+function paintLooks() {
+  const box = $('#looks');
+  if (!box) return;
+  if (!box.children.length) {
+    LOOKS.forEach(([id, nom, o]) => {
+      const b = el('button', 'look'); b.type = 'button'; b.dataset.look = id; b.setAttribute('role', 'radio');
+      const cv = el('canvas'); cv.setAttribute('aria-hidden', 'true');
+      b.append(cv, el('span', 'look__n', nom));
+      b.addEventListener('click', () => { v.style = withLook(v.style, o); paintStyle(); paintLooks(); changed(true); });
+      box.append(b);
+    });
+  }
+  box.querySelectorAll('.look').forEach((b) => { const on = lookOn(LOOKS.find((l) => l[0] === b.dataset.look)[2]); b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); });
+  // Les vignettes montrent le vrai visuel (textes, photo) dans chaque look
+  clearTimeout(looksT);
+  looksT = setTimeout(() => {
+    box.querySelectorAll('.look').forEach((b) => {
+      const o = LOOKS.find((l) => l[0] === b.dataset.look)[2];
+      PCT.render(b.querySelector('canvas'), { ...view(), style: withLook(v.style, o) }, club(), 0.18).catch(() => {});
+    });
+  }, 150);
+}
 $$('.wstep__title').forEach((t) => { t.tabIndex = -1; });
 $$('[data-tpl-open]').forEach((b) => b.addEventListener('click', openTpl));
 
