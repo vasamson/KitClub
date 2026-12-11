@@ -1026,7 +1026,7 @@ function paintPlan() {
       : data.plan !== 'organisateur' && data.paidByStripe && data.planEnd && Date.parse(data.planEnd) > Date.now()
       ? `<p class="cur__term"><b>Prochain paiement le ${day(data.planEnd)}</b>Renouvellement automatique, résiliable à tout moment.</p>`
       : data.plan === 'organisateur' && data.planEnd
-        ? `<p class="cur__term"><b>Actif jusqu’au ${day(data.planEnd)}</b>Forfait de 90 jours, sans renouvellement automatique.</p>`
+        ? `<p class="cur__term"><b>Actif jusqu’au ${day(data.planEnd)}</b>Prolongé jusqu’à 30 jours après la date de ta course si elle a lieu plus tard. Sans renouvellement automatique.</p>`
         : '';
     side.innerHTML = `${term || '<p class="cur__usage"><b>Visuels illimités</b></p>'}<div class="cur__manage"></div>`;
     side.querySelector('.cur__manage').append(...billingBlock(engaged));

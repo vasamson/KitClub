@@ -14,14 +14,23 @@
   const hex = (c) => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : null);
   const name = (e) => [e.first, (e.last || '').toUpperCase()].filter(Boolean).join(' ');
   const startsOf = () => (race.starts && race.starts.length ? race.starts : [{ id: 'tous', label: 'Toutes catégories' }]);
-  const isToday = () => race.date === new Date().toISOString().slice(0, 10);
+  const STATUS = { dnf: 'Abandon', dns: 'Non partant', dsq: 'Disqualifié' };
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const isToday = () => race.date === today();
+  const showEng = () => race.show_entries !== false;
 
   async function load(first) {
     let r = null;
-    try { r = slug.length >= 3 ? await KC.publicRace(slug) : null; } catch (err) { console.error(err); if (!first) return; }
+    let failed = false;
+    try { r = slug.length >= 3 ? await KC.publicRace(slug) : null; } catch (err) { console.error(err); failed = true; }
+    // Pendant le rafraîchissement du jour J, une coupure réseau garde la page affichée
+    if (failed && !first) { clearTimeout(timer); timer = setTimeout(() => load(false), 60000); return; }
     $('#cr').setAttribute('aria-busy', 'false');
     $('#cr-load').hidden = true;
-    if (!r) { $('#cr-none').hidden = false; $('#cr-page').hidden = true; return; }
+    if (!r) {
+      if (failed) { $('#cr-none h1').textContent = 'Connexion impossible'; $('#cr-none p').textContent = 'La page n’a pas pu être chargée. Vérifie ta connexion et recharge la page.'; }
+      $('#cr-none').hidden = false; $('#cr-page').hidden = true; return;
+    }
     race = r;
     paint(first);
     // Le jour de la course : la page se met à jour toute seule
@@ -53,8 +62,9 @@
     $('#cr-sp').replaceChildren(...sp.map((n) => el('li', '', n)));
 
     const hasRes = race.entries.some((e) => e.rank);
+    document.querySelector('.cr-tab[data-crtab="eng"]').hidden = !showEng();
     if (first) {
-      tab = hasRes ? 'res' : 'eng';
+      tab = hasRes || !showEng() ? 'res' : 'eng';
       const firstRanked = startsOf().find((s) => race.entries.some((e) => e.s === s.id && e.rank));
       start = (firstRanked || startsOf()[0]).id;
     }
@@ -67,7 +77,7 @@
     document.querySelectorAll('.cr-tab').forEach((b) => { const on = b.dataset.crtab === tab; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', String(on)); });
     const chips = $('#cr-chips'); chips.innerHTML = '';
     startsOf().forEach((s) => {
-      const n = race.entries.filter((e) => e.s === s.id && (tab === 'eng' || e.rank)).length;
+      const n = race.entries.filter((e) => e.s === s.id && (tab === 'eng' || e.rank || e.status === 'dnf' || e.status === 'dsq')).length;
       const b = el('button', `cr-chip${s.id === start ? ' is-on' : ''}`); b.type = 'button';
       b.append(el('span', '', s.label), el('small', '', n)); b.setAttribute('aria-pressed', String(s.id === start));
       b.addEventListener('click', () => { start = s.id; paintList(); });
@@ -77,11 +87,13 @@
     const rows = race.entries.filter((e) => e.s === start && (tab === 'eng' || e.rank))
       .sort(tab === 'res' ? (a, b) => a.rank - b.rank : (a, b) => (a.bib || 1e6) - (b.bib || 1e6) || (a.last || '').localeCompare(b.last || '', 'fr'));
     const ol = $('#cr-list'); ol.innerHTML = ''; ol.classList.toggle('is-eng', tab === 'eng');
+    // Abandons et disqualifiés à la suite du classement
+    if (tab === 'res' && rows.length) rows.push(...race.entries.filter((e) => e.s === start && !e.rank && (e.status === 'dnf' || e.status === 'dsq')));
     rows.forEach((e) => {
       const li = el('li');
-      const pos = tab === 'res' ? e.rank : (e.bib || '');
+      const pos = tab === 'res' ? (e.rank || '–') : (e.bib || '');
       li.append(el('span', `cr-pos${tab === 'res' && e.rank <= 3 ? ` cr-pos--${e.rank}` : ''}`, pos));
-      const box = el('div'); box.append(el('b', '', name(e)), el('span', '', e.team || ''));
+      const box = el('div'); box.append(el('b', '', name(e)), el('span', '', [e.team, STATUS[e.status]].filter(Boolean).join(' · ')));
       li.append(box); ol.append(li);
     });
     const empty = $('#cr-empty');

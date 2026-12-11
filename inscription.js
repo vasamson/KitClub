@@ -33,7 +33,7 @@ function price(key = st.plan, f = st.f) {
           : `Puis ${eur(n)} chaque année, payés d’avance.`,
     };
   }
-  if (key === 'organisateur') return { n: 179, per: '/course', terms: 'Paiement unique, sans abonnement', then: 'Paiement unique, sans abonnement. Forfait actif 90 jours.' };
+  if (key === 'organisateur') return { n: 179, per: '/course', terms: 'Paiement unique, sans abonnement', then: 'Paiement unique, sans abonnement. Actif jusqu’à 30 jours après ta course.' };
   return { n: 0, per: '', terms: '3 visuels offerts, une seule fois', then: '3 visuels offerts, sans carte bancaire. Tu passes au forfait Club quand tu veux.' };
 }
 

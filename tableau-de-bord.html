@@ -16,17 +16,17 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="fonts/titres.css?v=1">
   <link rel="stylesheet" href="styles.css?v=32">
-  <link rel="stylesheet" href="app.css?v=80">
+  <link rel="stylesheet" href="app.css?v=81">
   <!-- Scripts dans l’en-tête en « defer » : téléchargés pendant l’affichage, lancés dans l’ordre une fois la page prête -->
   <script src="vendor/supabase.js?v=2120" defer></script>
-  <script src="config.js?v=19" defer></script>
-  <script src="cloud.js?v=22" defer></script>
+  <script src="config.js?v=20" defer></script>
+  <script src="cloud.js?v=23" defer></script>
   <script src="photos.js?v=11" defer></script>
   <script src="templates.js?v=27" defer></script>
   <script src="campagnes.js?v=2" defer></script>
   <script src="ux.js?v=2" defer></script>
-  <script src="orga.js?v=1" defer></script>
-  <script src="app.js?v=57" defer></script>
+  <script src="orga.js?v=2" defer></script>
+  <script src="app.js?v=58" defer></script>
   <script src="protect.js?v=2" defer></script>
 </head>
 <body class="app-body is-booting">
@@ -497,8 +497,8 @@
       <!-- Pas de forfait Organisateur (ou base pas prête) -->
       <article class="panel o-off" id="o-off" hidden>
         <h2>Organise ta course avec KitClub</h2>
-        <p class="panel__sub" id="o-off-txt">Avec le forfait Organisateur : engagés rangés par départ, dossards en un clic, feuilles d’émargement, résultats par catégorie, page publique de la course et visuels prêts à publier.</p>
-        <a class="pill pill--sm" href="#abonnement" data-view="abonnement" id="o-off-cta">Voir le forfait Organisateur</a>
+        <p class="panel__sub" id="o-off-txt">Inclus dans les forfaits Club et Club Pro, ou avec le forfait Organisateur pour une seule course : engagés rangés par départ, dossards en un clic, feuilles d’émargement, résultats par catégorie, page publique de la course et visuels prêts à publier.</p>
+        <a class="pill pill--sm" href="#abonnement" data-view="abonnement" id="o-off-cta">Voir les forfaits</a>
       </article>
 
       <!-- Première épreuve -->
@@ -513,6 +513,7 @@
         </div>
       </form>
 
+      <p class="o-ro" id="o-ro" hidden>Ton forfait est terminé : tu peux consulter tes épreuves, exporter les listes, retirer un coureur et mettre la page hors ligne. Pour modifier, <a href="#abonnement" data-view="abonnement">choisis un forfait</a>.</p>
       <div id="o-on" hidden>
         <div class="tabs" role="tablist" aria-label="Parties de l’épreuve">
           <button class="tab is-on" type="button" role="tab" aria-selected="true" data-otab="home">Vue d’ensemble</button>
@@ -578,6 +579,7 @@
           </article>
           <article class="panel o-list">
             <div class="o-filter" id="o-filter" role="group" aria-label="Départ"></div>
+            <div class="o-move" id="o-move" hidden><span id="o-move-txt"></span><label class="dd"><span class="sr">Ranger dans</span><select id="o-move-to"></select></label><button class="pill pill--sm" type="button" id="o-move-go">Ranger</button></div>
             <div class="o-tablewrap"><table class="o-table">
               <thead><tr><th>Dossard</th><th>Coureur</th><th>Équipe</th><th>Licence</th><th>Payé</th><th><span class="sr">Actions</span></th></tr></thead>
               <tbody id="o-entries"></tbody>
@@ -586,7 +588,8 @@
             <div class="o-bar">
               <button class="pill pill--sm" type="button" id="o-bibs">Attribuer les dossards</button>
               <button class="pill pill--sm pill--line" type="button" id="o-sign"><svg aria-hidden="true"><use href="#i-print"/></svg>Feuille d’émargement</button>
-              <a class="pill pill--sm pill--line" href="editeur.html?type=engages">Visuel « Les engagés »</a>
+              <button class="pill pill--sm pill--line" type="button" id="o-export"><svg aria-hidden="true"><use href="#i-down"/></svg>Exporter (CSV)</button>
+              <a class="pill pill--sm pill--line" id="o-eng-vis" href="editeur.html?type=engages">Visuel « Les engagés »</a>
             </div>
           </article>
         </div>
@@ -603,8 +606,9 @@
               <p class="form-note" id="o-res-msg" role="status" aria-live="polite"></p>
             </article>
             <article class="panel">
-              <div class="panel__head panel__head--row"><div><h2 id="o-res-title">Classement</h2><p class="panel__sub" id="o-res-n"></p></div><a class="pill pill--sm pill--line" id="o-res-vis" href="editeur.html?type=resultats">Visuel des résultats</a></div>
+              <div class="panel__head panel__head--row"><div><h2 id="o-res-title">Classement</h2><p class="panel__sub" id="o-res-n"></p></div><div class="o-bar o-bar--tight"><button class="pill pill--sm pill--line" type="button" id="o-res-export"><svg aria-hidden="true"><use href="#i-down"/></svg>CSV</button><a class="pill pill--sm pill--line" id="o-res-vis" href="editeur.html?type=resultats">Visuel</a></div></div>
               <ol class="o-rank" id="o-rank"></ol>
+              <div class="o-out" id="o-out" hidden><h3>Non classés</h3><ul id="o-out-list"></ul></div>
             </article>
           </div>
         </div>
@@ -615,6 +619,8 @@
             <h2>Page publique de la course</h2>
             <p class="panel__sub">Horaires, engagés et résultats par catégorie, sur un lien à partager. Les numéros de licence n’y apparaissent jamais.</p>
             <label class="o-switch"><input type="checkbox" id="o-pub"><span></span>Page en ligne</label>
+            <label class="o-switch" id="o-show-box"><input type="checkbox" id="o-show"><span></span>Montrer la liste des engagés (sinon, seulement les résultats)</label>
+            <p class="o-rgpd">Sur la page : prénom, nom et club des coureurs, jamais la licence. Si un coureur demande à être retiré, supprime-le de la liste des engagés. Les numéros de licence sont effacés 6 mois après la course.</p>
             <div class="o-link">
               <div class="field"><input id="o-slug" maxlength="60" placeholder=" " autocapitalize="off" spellcheck="false"><label for="o-slug">Adresse de la page</label></div>
               <p class="o-url" id="o-url"></p>
