@@ -57,7 +57,16 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 - [ ] Tester : un compte Découverte invité par un autre club voit le bandeau « … t'invite » et peut le rejoindre.
 - [ ] Tester une invitation de bout en bout : Équipe › inviter une 2e adresse › « Envoyer l'invitation » › page Rejoindre › connexion › arrivée dans le club.
 - [ ] Club Pro : fonctions retirées de l'offre (vidéos, publication directe) à remettre quand elles existeront.
-- [ ] Relancer le tribunal (consignes dans `communication/tribunal/brief.md`) une fois tout corrigé. Notes du 10/12 : 68/100 le matin, 72/100 au 2e passage (reste : visuels d'exemple, mode Organisateur, visage sur l'accueil).
+- [x] Tribunal 3e passage (11/12 au soir) : **77/100** (Léa 75, Gérard 79, Nathalie 78, Julien 75, Sofia 81, Mathis 74). Tous achèteraient.
+- [ ] **À corriger le 12/12 (les 8 points du tribunal)** :
+  1. Exemples (`assets/exemples/`, `assets/demo/`) : photos floues (1100×734 agrandies) et maillots pros BORA/UAE (droits ?) ; « Open 2 » dans le titre mais Élite/Junior dans les lignes. Refaire avec des photos libres de droits en HD (≥ 1350 px de haut) et des données cohérentes.
+  2. Sécurité : policy suppression des engagés (`race_entries`) réservée à `is_admin` (aujourd'hui `is_member`, même forfait expiré) ; places vérifiées côté serveur à l'invitation (`seat_limit`) ; vrai message « club complet » au lieu de « vérifie ta connexion » (cloud.js `ensureClub`, app.js). Bonus : `saveRace` n'envoie que les champs modifiés.
+  3. « Satisfait ou remboursé 14 jours » visible près des prix (apercu.html) et à l'étape Paiement (inscription), pas seulement dans la fenêtre du tableau de bord.
+  4. Durée Organisateur identique partout (conditions.html dit 90 jours après paiement et au moins 30 jours après la course ; accueil/config/inscription disent seulement 30 jours après la course).
+  5. Mon épreuve vers visuels : envoyer engagés et classement de chaque départ à l'éditeur, un visuel par catégorie, plusieurs pages si long ; partenaires de l'épreuve ; format carré.
+  6. Aperçu de partage de course.html (nom de la course et du club dans og:title/image) ; course.css `:focus-visible`, onglets ARIA complets, `aria-live` ; bug compteur d'un départ avec seulement des abandons.
+  7. Factures : vraie facture numérotée pour l'Organisateur (pas seulement un reçu), devis téléchargeable.
+  8. Petits textes 11-13 px à agrandir, boutons `pill--sm` 32 px, jargon (« Séries », post/story, Stripe), outline focus trop faible (app.css ~1934/1957/1975).
 - [ ] Recoller les 4 modèles de mails (nouveau logo) dans Supabase › Authentication › Emails.
 - [ ] Pilotage : vérifier que `is_site_owner` est lancé, et ouvrir Pilotage une fois sur l'ordi et une fois sur le téléphone.
 - [ ] Décider si le bleu du site passe au bleu du nouveau logo (#2443CB).
