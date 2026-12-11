@@ -509,3 +509,4 @@ section.guide-hero:not(#faq) > .wrap > .eyebrow { text-align: left; margin-inlin
 .club-up .grid3 .tile:nth-child(2) { --c: var(--c-pink); }
 .club-up .grid3 .tile:nth-child(3) { --c: var(--c-teal); }
 .ldoc__quote { margin: 12px 0; padding: 14px 18px; border-left: 3px solid var(--blue, #0071e3); border-radius: 0 12px 12px 0; background: #f5f5f7; font-style: italic; }
+.guide-more__h { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.02em; text-align: center; }
