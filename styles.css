@@ -61,6 +61,10 @@ button { font: inherit; color: inherit; letter-spacing: inherit; }
 img { max-width: 100%; display: block; }
 svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 :focus-visible { outline: 2px solid transparent; box-shadow: var(--focus); border-radius: var(--r-s); }
+/* Boutons qui ont leur propre ombre (contour, onglet actif, tuile) : l'anneau de focus passe par le contour,
+   pour rester visible au clavier sans changer leur forme */
+.pill--line:focus-visible, .tile:focus-visible, [aria-pressed="true"]:focus-visible, [aria-selected="true"]:focus-visible, .is-on:focus-visible {
+  outline: 3px solid rgba(0, 113, 227, .45); outline-offset: 2px; }
 [hidden] { display: none !important; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 table, .plan__price, .sub__price, .usage__big, .stat-line b { font-variant-numeric: tabular-nums; }
@@ -88,6 +92,8 @@ table, .plan__price, .sub__price, .usage__big, .stat-line b { font-variant-numer
 .pill:hover { background: var(--blue-hover); }
 .pill:active { transform: scale(.98); }
 .pill:disabled { opacity: .4; cursor: default; }
+.pill:disabled:hover { background: var(--blue); } .pill:disabled:active { transform: none; }
+.pill--line:disabled:hover { background: transparent; }
 .pill svg { width: 17px; height: 17px; stroke-width: 2; }
 .pill--sm { height: 32px; padding: 0 14px; font-size: 14px; letter-spacing: -.016em; }
 .pill--big { height: 50px; padding: 0 28px; font-size: 17px; }
@@ -183,6 +189,10 @@ table, .plan__price, .sub__price, .usage__big, .stat-line b { font-variant-numer
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* Titres coupés en lignes équilibrées, paragraphes sans mot orphelin */
+h1, h2, h3, .display, .headline { text-wrap: balance; }
+p, li, .lede, .panel__sub { text-wrap: pretty; }
 
 /* Détails iOS */
 ::selection { background: rgba(0, 113, 227, .18); }

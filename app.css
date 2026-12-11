@@ -2115,3 +2115,16 @@ a.seg__btn { display: grid; place-items: center; text-decoration: none; }
 .o-bar--tight { margin-top: 0; }
 .o-rgpd { margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: var(--grey); }
 #o-show-box { display: flex; margin-top: 4px; font-weight: 500; } #o-show-box[hidden] { display: none; }
+
+/* =========================================================
+   Finitions (12 déc.) : retour au clic sur les petits boutons,
+   boutons désactivés sans effet de survol, dossards sans flèches
+   ========================================================= */
+.icon-btn, .chip, .o-chip, .kchip, .tab { transition: background var(--t), color var(--t), box-shadow var(--t), transform .12s var(--ease); }
+.icon-btn:active:not(:disabled), .chip:active, .o-chip:active, .kchip:active { transform: scale(.96); }
+.icon-btn:disabled { opacity: .35; cursor: default; }
+.icon-btn:disabled:hover { background: none; color: var(--grey-2); }
+.tab:hover:not(.is-on) { color: var(--ink); }
+.o-bib { -moz-appearance: textfield; appearance: textfield; }
+.o-bib::-webkit-inner-spin-button, .o-bib::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.o-chip { transition: border-color var(--t), background var(--t), color var(--t), transform .12s var(--ease); }

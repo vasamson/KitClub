@@ -50,3 +50,6 @@
 @media (max-width: 600px) { .cr-cover { padding: 52px 20px 26px; } .cr-sec { padding: 20px; } .cr-foot { padding: 16px 20px; } .cr-live { right: 16px; top: 14px; } }
 .cr-rgpd { margin: 0; padding: 0 32px 22px; font-size: 12px; color: var(--grey); }
 @media (max-width: 600px) { .cr-rgpd { padding: 0 20px 18px; } }
+.cr-tab { transition: color .2s, background .2s; } .cr-tab:hover:not(.is-on) { color: var(--ink); }
+.cr-chip { transition: border-color .2s, background .2s, transform .12s; } .cr-chip:hover:not(.is-on) { border-color: #c7c7cc; } .cr-chip:active { transform: scale(.96); }
+.cr-list li { transition: background .2s; }
