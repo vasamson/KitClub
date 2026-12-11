@@ -154,11 +154,15 @@ function paintClub() {
 
 /* ---------- Réglages du club : où en est chaque partie (pastilles du menu) ---------- */
 function paintKitLive() {
+  const inf = data.info || {};
   const done = { id: !!data.logo, col: !!data.colorsSet, sp: (data.sponsors || []).length > 0 };
+  if (data.hasInfo) done.net = !!(inf.instagram || inf.facebook || inf.website || inf.city);
   $('#kx-ok-id').classList.toggle('is-done', done.id); $('#kx-ok-col').classList.toggle('is-done', done.col); $('#kx-ok-sp').classList.toggle('is-done', done.sp);
+  $('#kx-ok-net').classList.toggle('is-done', !!done.net);
+  const total = Object.keys(done).length;
   const n = Object.values(done).filter(Boolean).length;
-  const pct = Math.round((n / 3) * 100);
-  $('#kx-score-txt').textContent = n === 3 ? 'Club prêt : tes visuels sont complets.' : `Club prêt à ${pct} %`;
+  const pct = Math.round((n / total) * 100);
+  $('#kx-score-txt').textContent = n === total ? 'Club prêt : tes visuels sont complets.' : `Club prêt à ${pct} %`;
   $('#kx-score').style.width = `${Math.max(4, pct)}%`;
 }
 // Menu : va à la partie choisie
@@ -350,6 +354,36 @@ $('#rider-form').addEventListener('submit', (e) => {
 });
 
 /* ---------- Kit du club ---------- */
+// Réseaux et infos (visible une fois le SQL du 11 décembre lancé)
+if (data.hasInfo) {
+  data.info = data.info || {};
+  $('#cs-net').hidden = false; $('#cs-net-link').hidden = false;
+  const disc = $('#k-disc');
+  const paintDisc = () => disc.querySelectorAll('button').forEach((b) => { const on = b.dataset.v === data.info.discipline; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); });
+  disc.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    data.info.discipline = data.info.discipline === b.dataset.v ? '' : b.dataset.v;
+    paintDisc(); save('Discipline enregistrée.'); paintKitLive();
+  });
+  paintDisc();
+  // Nettoyage : @ retiré, liens complétés en https://, rien d'autre que des liens web
+  const clean = {
+    city: (v) => v.replace(/\s+/g, ' ').trim(),
+    instagram: (v) => v.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/[/?#].*$/, '').replace(/^@+/, '').replace(/\s+/g, ''),
+    facebook: (v) => { v = v.trim(); if (/^(www\.)?(facebook|fb)\.com\//i.test(v)) v = `https://${v}`; return /^[a-z]+:/i.test(v) && !/^https?:\/\//i.test(v) ? '' : v; },
+    website: (v) => { v = v.trim(); if (!v) return ''; if (!/^[a-z]+:/i.test(v)) v = `https://${v}`; return /^https?:\/\/[^\s]+\.[^\s]+$/i.test(v) ? v : ''; },
+  };
+  [['k-city', 'city', true], ['k-insta', 'instagram', true], ['k-fb', 'facebook', false], ['k-web', 'website', false]].forEach(([id, k, live]) => {
+    const input = $('#' + id);
+    input.value = data.info[k] || '';
+    if (live) input.addEventListener('input', () => { data.info[k] = clean[k](input.value); save(); paintKitLive(); });
+    input.addEventListener('change', () => {
+      const v = clean[k](input.value);
+      if (input.value.trim() && !v) { flash(k === 'website' ? 'Adresse du site non valide. Exemple : monclub.fr' : 'Lien non valide.', true); return; }
+      input.value = v; data.info[k] = v; save('Enregistré.'); paintKitLive();
+    });
+  });
+}
 const kClub = $('#k-club');
 kClub.value = data.club;
 kClub.addEventListener('input', () => { data.club = kClub.value.trim(); save(); paintClub(); });

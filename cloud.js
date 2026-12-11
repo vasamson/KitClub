@@ -11,6 +11,7 @@ const KC = (() => {
   let user = null;
   let clubId = null;
   let riderIds = new Set(); // coureurs connus en base, pour repérer les suppressions
+  let hasInfo = false;
   let savedClub = {}; // dernier état du club connu en base (pour n'envoyer que les changements)
   const savedRiders = new Map(); // dernier état de chaque coureur en base (pour les modifications)
 
@@ -98,7 +99,10 @@ const KC = (() => {
     const c = club.data;
     logoPath = c.logo_path;
     riderIds = new Set(riders.data.map((r) => r.id));
-    savedClub = JSON.parse(JSON.stringify({ name: c.name, color1: c.color1, color2: c.color2, colors_set: c.colors_set, sponsors: c.sponsors || [], partner_logos: c.partner_logos || [] }));
+    // Réseaux et infos : seulement si la base a ces colonnes (SQL du 11 décembre lancé)
+    hasInfo = 'instagram' in c;
+    savedClub = JSON.parse(JSON.stringify({ name: c.name, color1: c.color1, color2: c.color2, colors_set: c.colors_set, sponsors: c.sponsors || [], partner_logos: c.partner_logos || [],
+      ...(hasInfo ? { discipline: c.discipline || null, city: c.city || null, instagram: c.instagram || null, facebook: c.facebook || null, website: c.website || null } : {}) }));
     savedRiders.clear();
     riders.data.forEach((r) => savedRiders.set(r.id, `${r.first_name}|${r.last_name}|${r.category}`));
     return {
@@ -113,6 +117,8 @@ const KC = (() => {
       logo: await download(c.logo_path),
       sponsors: c.sponsors || [],
       partnerLogos: c.partner_logos || [],
+      hasInfo,
+      info: { discipline: c.discipline || '', city: c.city || '', instagram: c.instagram || '', facebook: c.facebook || '', website: c.website || '' },
       riders: riders.data.map((r) => ({ id: r.id, first: r.first_name, last: r.last_name, cat: r.category, photo: r.photo_id || null })),
       visuals: visuals.data.map((r) => ({ ...r.content, id: r.id, createdAt: r.created_at, updatedAt: r.updated_at, by: r.created_by || null })),
       userId: user.id,
@@ -143,6 +149,7 @@ const KC = (() => {
         color1: d.c1, color2: d.c2, colors_set: !!d.colorsSet,
         sponsors: d.sponsors, partner_logos: d.partnerLogos || [],
       };
+      if (hasInfo && d.info) ['discipline', 'city', 'instagram', 'facebook', 'website'].forEach((k) => { next[k] = (d.info[k] || '').trim() || null; });
       const diff = {};
       Object.keys(next).forEach((k) => { if (JSON.stringify(next[k]) !== JSON.stringify(savedClub[k])) diff[k] = next[k]; });
       if (Object.keys(diff).length) {

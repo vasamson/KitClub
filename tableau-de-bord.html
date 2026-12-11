@@ -16,16 +16,16 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="fonts/titres.css?v=1">
   <link rel="stylesheet" href="styles.css?v=32">
-  <link rel="stylesheet" href="app.css?v=75">
+  <link rel="stylesheet" href="app.css?v=76">
   <!-- Scripts dans l’en-tête en « defer » : téléchargés pendant l’affichage, lancés dans l’ordre une fois la page prête -->
   <script src="vendor/supabase.js?v=2120" defer></script>
   <script src="config.js?v=19" defer></script>
-  <script src="cloud.js?v=20" defer></script>
+  <script src="cloud.js?v=21" defer></script>
   <script src="photos.js?v=11" defer></script>
   <script src="templates.js?v=27" defer></script>
   <script src="campagnes.js?v=2" defer></script>
   <script src="ux.js?v=2" defer></script>
-  <script src="app.js?v=53" defer></script>
+  <script src="app.js?v=54" defer></script>
   <script src="protect.js?v=2" defer></script>
 </head>
 <body class="app-body is-booting">
@@ -58,6 +58,7 @@
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
     <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m2.5 7 9.5 6.5L21.5 7"/></symbol>
     <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></symbol>
+    <symbol id="i-at" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
     <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-7"/></symbol>
@@ -386,6 +387,7 @@
           <button type="button" class="cset__link is-on" data-cs="cs-id"><svg aria-hidden="true"><use href="#i-team"/></svg>Identité<i class="cset__dot" id="kx-ok-id" aria-hidden="true"></i></button>
           <button type="button" class="cset__link" data-cs="cs-col"><svg aria-hidden="true"><use href="#i-palette"/></svg>Couleurs<i class="cset__dot" id="kx-ok-col" aria-hidden="true"></i></button>
           <button type="button" class="cset__link" data-cs="cs-sp"><svg aria-hidden="true"><use href="#i-heart"/></svg>Partenaires<i class="cset__dot" id="kx-ok-sp" aria-hidden="true"></i></button>
+          <button type="button" class="cset__link" data-cs="cs-net" id="cs-net-link" hidden><svg aria-hidden="true"><use href="#i-at"/></svg>Réseaux et infos<i class="cset__dot" id="kx-ok-net" aria-hidden="true"></i></button>
           <p class="cset__prog" id="kx-score-txt"></p>
           <span class="cset__bar" aria-hidden="true"><i id="kx-score"></i></span>
         </nav>
@@ -438,6 +440,27 @@
               <div>
                 <div class="logos" id="logos"></div>
                 <label class="pill pill--line logos__add cset__logos"><input type="file" id="logo-files" accept="image/*" multiple hidden><svg aria-hidden="true"><use href="#i-upload"/></svg>Ajouter des logos</label>
+              </div>
+            </div>
+          </article>
+          <article class="panel cset__card" id="cs-net" hidden>
+            <h2 class="cset__h">Réseaux et infos</h2>
+            <div class="cset__row">
+              <div class="cset__lab"><h3>Discipline</h3><p>Ce que pratique ton club.</p></div>
+              <div class="cset__disc" id="k-disc" role="radiogroup" aria-label="Discipline">
+                <button type="button" role="radio" data-v="route">Route</button><button type="button" role="radio" data-v="vtt">VTT</button><button type="button" role="radio" data-v="cyclocross">Cyclo-cross</button><button type="button" role="radio" data-v="piste">Piste</button><button type="button" role="radio" data-v="bmx">BMX</button><button type="button" role="radio" data-v="gravel">Gravel</button><button type="button" role="radio" data-v="plusieurs">Plusieurs</button>
+              </div>
+            </div>
+            <div class="cset__row">
+              <div class="cset__lab"><h3>Ville</h3><p>Là où le club est basé.</p></div>
+              <div class="field"><input id="k-city" maxlength="80" placeholder=" " autocomplete="address-level2"><label for="k-city">Ville</label></div>
+            </div>
+            <div class="cset__row">
+              <div class="cset__lab"><h3>Réseaux du club</h3><p>Pour retrouver le club facilement.</p></div>
+              <div class="cset__net">
+                <div class="field cset__at"><input id="k-insta" maxlength="60" placeholder=" " autocapitalize="off" spellcheck="false"><label for="k-insta">Compte Instagram</label></div>
+                <div class="field"><input id="k-fb" maxlength="200" placeholder=" " autocapitalize="off" spellcheck="false"><label for="k-fb">Page Facebook (lien ou nom)</label></div>
+                <div class="field"><input id="k-web" type="url" maxlength="200" placeholder=" " autocapitalize="off" spellcheck="false"><label for="k-web">Site web du club</label></div>
               </div>
             </div>
           </article>

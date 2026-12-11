@@ -1649,9 +1649,14 @@ html.has-layer { overflow: hidden; }
 .cset .chips { margin-top: 12px; }
 .cset .logos { margin: 0 0 12px; }
 .cset__logos { gap: 8px; } .cset__logos svg { width: 16px; height: 16px; }
+.cset__disc { display: flex; flex-wrap: wrap; gap: 8px; }
+.cset__disc button { height: 36px; padding: 0 16px; border: 1px solid var(--line-strong); border-radius: 99px; font: inherit; font-size: 14px; color: var(--ink); background: #fff; cursor: pointer; }
+.cset__disc button:hover { border-color: var(--m); }
+.cset__disc button.is-on { font-weight: 600; color: var(--m); border-color: var(--m); background: color-mix(in srgb, var(--m) 10%, #fff); }
+.cset__net { display: grid; gap: 12px; }
 @media (max-width: 1000px) {
   .cset { grid-template-columns: 1fr; }
-  .cset__nav { position: static; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cset__nav { position: static; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
   .cset__club, .cset__prog, .cset__bar { grid-column: 1 / -1; }
   .cset__link { justify-content: center; }
   .cset__dot { margin-left: 0; }
