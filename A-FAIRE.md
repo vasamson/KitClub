@@ -64,7 +64,7 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 - [ ] **Photos d'exemple** : `action.jpg`, `peloton.jpg` et `race.jpg` (assets/demo, licence Pexels) montrent des équipes pros (Tudor, UAE, BORA…) et ne font que 1100×734. Les remplacer par des photos de course amateur, verticales, au moins 1080×1350, dont on a les droits (photos à soi ou d'un photographe qui donne son accord écrit), puis régénérer les 11 exemples (cohérence « Open 2 », vide de bilan-saison-club.jpg).
 - [x] Format carré (1:1) ajouté aux 15 modèles, et légende avec hashtags proposée à l'étape Format de l'éditeur (14/12).
 - [ ] **Facture Organisateur** : aucune case « facture PDF » trouvée sur le lien, ni en création. Faire un faux paiement en **mode test** sur le lien Organisateur (carte 4242…) puis regarder Factures (mode test) : facture créée ou seulement un reçu ?
-- [ ] Redéployer `stripe-webhook` et `stripe-portal` (Edge Functions › coller le fichier › Deploy) : un paiement unique avec facture n'est plus compté deux fois, et sa facture s'appelle « Forfait Organisateur ».
+- [x] (14/12) Redéployé `stripe-webhook` et `stripe-portal` (Edge Functions › coller le fichier › Deploy) : un paiement unique avec facture n'est plus compté deux fois, et sa facture s'appelle « Forfait Organisateur ».
 - [ ] Logo V2 : le remplacer aussi dans **Stripe › Paramètres › Image de marque** (la page de paiement affiche l'ancien logo).
 - [ ] Plus tard (Julien) : partenaires propres à l'épreuve, aperçu de partage avec le nom de la course (demanderait une petite fonction serveur).
 - [ ] Recoller les 4 modèles de mails (nouveau logo) dans Supabase › Authentication › Emails.
