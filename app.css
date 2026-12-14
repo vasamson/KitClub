@@ -501,7 +501,7 @@
 .toast span { flex: 1; }
 .toast button { flex: none; height: 32px; padding: 0 14px; border: 0; border-radius: 980px; font: inherit; font-weight: 600; color: #fff; background: rgba(255,255,255,.14); cursor: pointer; transition: background .2s; }
 .toast button:hover { background: rgba(255,255,255,.24); }
-.toast i { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: #2997ff; transform-origin: left; animation: toastBar linear both; }
+.toast i { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: #2997ff; transform-origin: left; animation: toastBar linear both; }
 .toast.is-out { animation: toastOut .25s var(--ease) both; }
 @keyframes toastIn { from { opacity: 0; transform: translateY(12px) scale(.98); } }
 @keyframes toastOut { to { opacity: 0; transform: translateY(8px); } }
@@ -2444,3 +2444,14 @@ a.seg__btn { display: grid; place-items: center; text-decoration: none; }
 .topbar { height: 0; margin: 0; }
 .topbar .topbell { margin: 16px 16px 0 0; }
 @media (max-width: 760px) { .topbar { height: 0; margin: 0; } .topbar .topbell { margin: 10px 10px 0 0; } }
+/* Confirmation de suppression d'une épreuve */
+.delcf { text-align: center; }
+.delcf__ic { display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto 16px; border-radius: 18px; color: #d70015; background: #ffecee; }
+.delcf__ic svg { width: 26px; height: 26px; stroke-width: 1.8; }
+.delcf .modal__title { padding: 0; }
+.delcf__txt { margin: 8px 0 0; font-size: 15px; line-height: 1.5; color: var(--grey); }
+.delcf__act { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 24px; }
+.delcf__act .pill { justify-content: center; }
+.delcf__go { color: #fff; background: #d70015; }
+.delcf__go:hover { background: #b80012; }
+@media (max-width: 480px) { .delcf__act { grid-template-columns: 1fr; } .delcf__go { order: -1; } }

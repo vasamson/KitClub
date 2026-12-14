@@ -734,14 +734,50 @@ window.Orga = (() => {
       fixOrphans(); paintPick(); paintAll(); paintInfos();
     });
     $('#o-delete-top').addEventListener('click', () => $('#o-delete').click());
-    $('#o-delete').addEventListener('click', async () => {
-      if (!confirm(`Supprimer « ${race.name} » avec ses ${list.length} engagés et ses résultats ? C’est définitif.`)) return;
-      try {
-        await KC.deleteRace(race.id);
-        races = races.filter((r) => r.id !== race.id); race = null; list = [];
-        flash('Épreuve supprimée.');
-        if (races.length) await loadRace((upcoming() || races[0]).id); else firstForm(false);
-      } catch (err) { flash(err.code === '42501' && app.data.role !== 'admin' ? 'Seul le responsable du club peut supprimer une épreuve.' : errMsg(err), true); }
+    // Suppression : fenêtre de confirmation, puis 6 secondes pour annuler avant l'effacement réel
+    const delcf = $('#o-delcf');
+    let delBack = null;
+    const delOpen = (on) => {
+      delcf.hidden = !on;
+      document.documentElement.classList.toggle('has-layer', on);
+      if (on) { delBack = document.activeElement; delcf.querySelector('.pill--line').focus(); }
+      else if (delBack && document.contains(delBack)) delBack.focus();
+    };
+    delcf.querySelectorAll('[data-delcf-close]').forEach((b) => b.addEventListener('click', () => delOpen(false)));
+    delcf.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.stopPropagation(); delOpen(false); }
+      if (e.key === 'Tab') { // le focus reste dans la fenêtre
+        const f = [...delcf.querySelectorAll('button')]; const i = f.indexOf(document.activeElement);
+        e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+      }
+    });
+    $('#o-delete').addEventListener('click', () => {
+      const n = list.length; const res = list.filter((e) => e.rank).length;
+      $('#o-delcf-title').textContent = `Supprimer « ${race.name} » ?`;
+      $('#o-delcf-txt').textContent = n
+        ? `${n > 1 ? `Ses ${n} engagés` : 'Son engagé'}${res ? ' et ses résultats' : ''} ${n > 1 || res ? 'seront effacés' : 'sera effacé'} avec elle. Tu auras quelques secondes pour annuler.`
+        : 'Elle sera effacée avec ses départs et sa page publique. Tu auras quelques secondes pour annuler.';
+      delOpen(true);
+    });
+    $('#o-delcf-go').addEventListener('click', async () => {
+      delOpen(false);
+      const gone = race; const at = races.indexOf(gone);
+      races = races.filter((r) => r.id !== gone.id); race = null; list = [];
+      if (races.length) await loadRace((upcoming() || races[0]).id); else firstForm(false);
+      const back = async (msg) => {
+        if (races.some((r) => r.id === gone.id)) return;
+        races.splice(Math.max(0, at), 0, gone);
+        await loadRace(gone.id);
+        if (msg) flash(msg, true);
+      };
+      UX.undo(`« ${gone.name} » supprimée.`, {
+        delay: 6000,
+        restore: () => back(),
+        commit: async () => {
+          try { await KC.deleteRace(gone.id); }
+          catch (err) { await back(err.code === '42501' && app.data.role !== 'admin' ? 'Seul le responsable du club peut supprimer une épreuve.' : errMsg(err)); }
+        },
+      });
     });
 
     $('#o-todo-form').addEventListener('submit', (e) => {
