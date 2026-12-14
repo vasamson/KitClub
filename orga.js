@@ -163,8 +163,9 @@ window.Orga = (() => {
   function pubPayload(tpl) {
     const slides = [];
     const day = race.race_date ? dateFr(race.race_date, { weekday: 'long', day: 'numeric', month: 'long' }) : '';
-    const starts = [...race.starts, { id: SANS, label: '' }];
-    starts.forEach((st) => {
+    // Sans départ créé, tous les engagés sont dans « tous » : un seul titre générique
+    const all = [...baseStarts().map((s) => (s.id === 'tous' ? { id: 'tous', label: '' } : s)), { id: SANS, label: '' }];
+    all.forEach((st) => {
       let rows = list.filter((e) => e.start_id === st.id && (tpl === 'engages' ? e.status !== 'dns' : e.rank));
       if (!rows.length) return;
       rows = tpl === 'engages'
