@@ -2059,7 +2059,6 @@ a.seg__btn { display: grid; place-items: center; text-decoration: none; }
 .efmt-all { width: 100%; margin-top: 14px; gap: 8px; }
 
 /* Aperçu : vérifications au-dessus, actions sur téléphone */
-.preflight--float { margin: 12px 0 0; }
 .sbar { display: none; }
 @media (max-width: 1000px) {
   .sbar { position: sticky; bottom: 12px; z-index: 3; display: flex; gap: 8px; margin-top: 12px; padding: 8px; border-radius: 99px; background: #fff; box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .3); }
@@ -2160,7 +2159,6 @@ a.seg__btn { display: grid; place-items: center; text-decoration: none; }
    ========================================================= */
 .etabs { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
 .etab--help { display: none; text-decoration: none; }
-.epub[hidden], .ppane[hidden] { display: none !important; }
 .ebar__brand, .ebar__hist, .ebar__sp, .ebar__btn, .ebar__me, .zbar { display: none; }
 #tpl-dock .tpls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 #tpl-dock .tfilter { margin-bottom: 14px; }
@@ -2255,44 +2253,22 @@ a.seg__btn { display: grid; place-items: center; text-decoration: none; }
     -webkit-mask: linear-gradient(#000, #000) 0 0 / 9px 9px no-repeat, linear-gradient(#000, #000) 100% 0 / 9px 9px no-repeat, linear-gradient(#000, #000) 0 100% / 9px 9px no-repeat, linear-gradient(#000, #000) 100% 100% / 9px 9px no-repeat; transform: scale(1.04); }
   .editor-body .hit-box.is-on.is-photo { box-shadow: inset 0 0 0 2px var(--blue); }
 }
-@media (min-width: 1280px) {
-  .editor-body .editor { grid-template-columns: 92px 340px minmax(0, 1fr) 340px; }
-  .editor-body .etab[data-etab="format"] { display: none; }
-  .epub { display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: #fff; border-left: 1px solid var(--line); }
-  .ptabs { flex: none; display: flex; gap: 26px; padding: 0 22px; border-bottom: 1px solid var(--line); }
-  .ptab { position: relative; height: 58px; padding: 0; border: 0; font: inherit; font-size: 15px; font-weight: 500; color: var(--grey); background: none; cursor: pointer; }
-  .ptab:hover { color: var(--ink); }
-  .ptab.is-on { font-weight: 700; color: var(--ink); }
-  .ptab.is-on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--blue); }
-  .ptab:focus-visible { outline: 2px solid transparent; box-shadow: var(--focus); border-radius: 6px; }
-  .ppane { flex: 1; min-height: 0; overflow-y: auto; }
-  .ppane .wstep { flex: none; overflow: visible; padding: 20px 22px 24px; }
-  .ppane .preflight--list { margin: 20px 22px 0; }
-  .props__empty { display: grid; justify-items: center; gap: 14px; padding: 60px 30px; text-align: center; }
-  .props__empty svg { width: 34px; height: 34px; padding: 14px; box-sizing: content-box; border-radius: 50%; fill: none; stroke: var(--grey-2); stroke-width: 1.7; stroke-linejoin: round; background: var(--bg); }
-  .props__empty p { display: grid; gap: 4px; font-size: 13.5px; line-height: 1.5; color: var(--grey); }
-  .props__empty b { font-size: 15px; color: var(--ink); }
-  [data-pane="props"]:has(.qe:not([hidden])) .props__empty { display: none; }
-  /* Le panneau d'édition, rangé dans Propriétés */
-  .ppane .qe { position: static; width: auto; gap: 16px; padding: 20px 22px 24px; border-radius: 0; background: none; box-shadow: none; animation: none; }
-  .ppane .qe__head b { font-size: 16px; font-weight: 700; }
-  .ppane .qe__body { gap: 16px; }
-  .ppane .qe__more { justify-self: start; }
-  .epub .formats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
-  .epub .fmt { display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 10px; row-gap: 0; align-items: center; justify-items: start; padding: 10px 12px; text-align: left; }
-  .epub .fmt__shape { grid-row: span 2; justify-self: center; margin: 0; }
-  .epub .fmt small { text-align: left; }
-  .epub .fmt b { white-space: nowrap; }
-  .epub .efmt-all { height: auto; min-height: 44px; padding: 8px 14px; font-size: 14px; white-space: normal; justify-content: center; }
-}
 @media (min-width: 1600px) {
-  .editor-body .editor { grid-template-columns: 96px 380px minmax(0, 1fr) 380px; }
+  .editor-body .editor { grid-template-columns: 96px 380px minmax(0, 1fr); }
 }
-@media (min-width: 1000px) and (max-width: 1279px) {
-  .editor-body .preflight--float { position: absolute; top: 14px; left: 50%; z-index: 3; width: max-content; max-width: 92%; margin: 0; transform: translateX(-50%); }
-  .editor-body .stage__frame { padding-top: 64px; }
-}
-@media (min-width: 1280px) { .ppane .wstep__head { display: none; } }
+
+/* Éditeur allégé (14/12) : plus de colonne de droite, réglages fins repliés dans Styles */
+.fine { padding: 0; border-top: 1px solid var(--line); }
+.wstep--fine .fine:first-of-type { border-top: 0; }
+.fine > summary { display: flex; align-items: center; margin: 0; padding: 14px 0; cursor: pointer; list-style: none; }
+.fine > summary::-webkit-details-marker { display: none; }
+.fine > summary::after { content: ""; width: 8px; height: 8px; margin: 0 4px 0 auto; border-right: 2px solid var(--grey-2); border-bottom: 2px solid var(--grey-2); transform: rotate(45deg); transition: transform .2s; }
+.fine[open] > summary::after { transform: rotate(-135deg); }
+.fine[open] { padding-bottom: 16px; }
+.fine > summary:focus-visible { outline: 2px solid transparent; box-shadow: var(--focus); border-radius: 8px; }
+.wstep--fine .wstep__head { margin-bottom: 4px; }
+#preflight:empty { display: none; }
+.ctrl__group #preflight { margin: 0 0 16px; }
 
 /* Téléphone : petits textes gris plus grands et plus foncés (retour du jury, Gérard) */
 @media (max-width: 640px) {

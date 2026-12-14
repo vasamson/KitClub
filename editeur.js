@@ -143,7 +143,8 @@ function paintPreflight() {
   }
   if (isFree()) checks.push({ ok: false, info: true, t: 'Filigrane KitClub (forfait Découverte)', go: 'tableau-de-bord.html#abonnement', a: 'Le retirer' });
   ul.innerHTML = '';
-  checks.forEach((c) => {
+  // Seulement ce qui manque : rien ne s'affiche quand tout est prêt
+  checks.filter((c) => !c.ok).forEach((c) => {
     const li = el('li', c.ok ? 'is-ok' : c.info ? 'is-info' : 'is-miss');
     li.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${c.ok ? '<path d="m5 12.5 4.5 4.5L19 7.5"/>' : '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/>'}</svg>`;
     li.append(el('span', '', c.t));
@@ -250,43 +251,18 @@ tplsEl.addEventListener('click', (e) => { const b = e.target.closest('.tpl'); if
 // Chaque onglet montre ses parties (celles sans réglage pour ce modèle sont cachées).
 // « Suivant » guide la première fois ; on peut aussi cliquer sur n'importe quel onglet.
 // Deux gestes : Remplir puis Publier. Le style est facultatif (on peut l'ouvrir quand on veut).
-const TAB_NAME = { modeles: 'Modèles', photos: 'Photos', textes: 'Textes', look: 'Styles', marque: 'Marque', calques: 'Calques', format: 'Publier' };
+const TAB_NAME = { modeles: 'Modèles', photos: 'Photos', textes: 'Textes', look: 'Styles', calques: 'Calques', format: 'Publier' };
 const NEXT = { modeles: 'textes', textes: 'photos', photos: 'format' };
 const wsteps = [...$$('.wstep')];
 const etabs = [...$$('.etab')];
 let tab = null;
 const hasTab = (t) => wsteps.some((x) => x.dataset.tab === t && x.querySelector('.ctrl__group:not([hidden])'));
-// Grand écran : Publier reste ouvert à droite de l'aperçu
-const wide = matchMedia('(min-width: 1280px)');
 const fmtStep = $('.wstep[data-step="format"]');
-const docked = () => !!fmtStep.closest('#epub');
-const tabsOn = () => Object.keys(TAB_NAME).filter((t) => hasTab(t) && !(t === 'format' && docked()));
-const qeEl = $('#qe'); const pfEl = $('#preflight');
-function dockPub() {
-  if (wide.matches) {
-    $('[data-pane="pub"]').append(pfEl, fmtStep);
-    $('[data-pane="props"]').append(qeEl);
-  } else {
-    $('.wnav').before(fmtStep);
-    $('#frame').after(pfEl);
-    document.body.append(qeEl);
-  }
-  pfEl.classList.toggle('preflight--list', wide.matches);
-  pfEl.classList.toggle('preflight--float', !wide.matches);
-  $('#epub').hidden = !wide.matches;
-  if (tab) paintWiz();
-}
-function setPtab(k) {
-  $$('.ptab').forEach((b) => { const on = b.dataset.ptab === k; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', String(on)); });
-  $$('.ppane').forEach((x) => { x.hidden = x.dataset.pane !== k; });
-}
-$$('.ptab').forEach((b) => b.addEventListener('click', () => setPtab(b.dataset.ptab)));
-wide.addEventListener('change', dockPub);
-dockPub();
+const tabsOn = () => Object.keys(TAB_NAME).filter((t) => hasTab(t));
 function paintWiz() {
   const act = tabsOn();
   if (!act.includes(tab)) tab = act.includes('textes') ? 'textes' : act[0];
-  wsteps.forEach((x) => { x.hidden = !x.querySelector('.ctrl__group:not([hidden])') || (x.dataset.tab !== tab && !(x === fmtStep && docked())); });
+  wsteps.forEach((x) => { x.hidden = !x.querySelector('.ctrl__group:not([hidden])') || x.dataset.tab !== tab; });
   if (tab === 'modeles' && tplDirty) paintTemplates();
   // Plusieurs parties dans un onglet (Contenu) : on garde leurs titres, sinon le titre de l'onglet suffit
   const shown = wsteps.filter((x) => !x.hidden && x.dataset.tab === tab);
@@ -312,7 +288,7 @@ function setTab(t, focus = true) {
   if (focus && matchMedia('(max-width: 1000px)').matches) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 // Compatibilité : les vérifications et « Voir dans les réglages » ouvrent l'onglet de la partie
-function goStep(x, focus = true) { if (!x) return; if (x === fmtStep && docked()) { x.scrollIntoView({ block: 'start' }); return; } setTab(x.dataset.tab, focus); if (x.previousElementSibling && x.dataset.tab === 'textes') x.scrollIntoView({ block: 'start' }); }
+function goStep(x, focus = true) { if (!x) return; setTab(x.dataset.tab, focus); if (x.previousElementSibling && x.dataset.tab === 'textes') x.scrollIntoView({ block: 'start' }); }
 etabs.forEach((b) => b.addEventListener('click', () => setTab(b.dataset.etab)));
 $('#w-next').addEventListener('click', () => { const n = NEXT[tab]; if (n && tabsOn().includes(n)) setTab(n); });
 $('#dl-main').addEventListener('click', () => $('#dl-btn').click());
@@ -1094,6 +1070,7 @@ function reveal(target) {
   if (!target) return;
   const st = target.closest('.wstep');
   if (st && st.hidden) goStep(st, false);
+  const fold = target.closest('details'); if (fold) fold.open = true;
   target.scrollIntoView({ behavior: 'smooth', block: 'center' });
   target.classList.remove('is-flash'); void target.offsetWidth; target.classList.add('is-flash');
   const f = target.matches('input, textarea, select') ? target : target.querySelector('input, textarea, select, button');
@@ -1195,16 +1172,14 @@ function openQe(h) {
   more.hidden = !side;
   more.onclick = () => reveal(side);
   qe.hidden = false;
-  if (qeDocked()) setPtab('props');
   showBox(h, true);
   if (tab === 'calques') paintLayers();
   placeQe(h);
   if (focus) focus.focus({ preventScroll: true });
   if (focus && focus.select && focus.tagName === 'INPUT') focus.select();
 }
-const qeDocked = () => qe.parentElement.classList.contains('ppane');
 function placeQe(h) {
-  if (qe.hidden || qeDocked()) return;
+  if (qe.hidden) return;
   const b = screenRect(h, true);
   const w = qe.offsetWidth; const ht = qe.offsetHeight; const g = 10;
   let x = b.x + b.w / 2 - w / 2;
@@ -1223,7 +1198,7 @@ function closeQe() {
 $('#qe-x').addEventListener('click', closeQe);
 document.addEventListener('pointerdown', (e) => {
   if (qe.hidden || qe.contains(e.target) || e.target === canvas) return;
-  if (e.target.closest('.modal, .layers, .ptabs, .zbar')) return;
+  if (e.target.closest('.modal, .layers, .zbar')) return;
   closeQe();
 });
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !qe.hidden) { const t = qeT; closeQe(); if (t) canvas.focus({ preventScroll: true }); } });
@@ -1311,7 +1286,6 @@ $('#z-out').addEventListener('click', () => setZoom(Math.max(0.1, Math.round((cu
 $('#z-fit').addEventListener('click', () => setZoom(null));
 const fullView = () => { if (canvas.requestFullscreen) canvas.requestFullscreen().catch(() => {}); };
 $('#z-full').addEventListener('click', fullView);
-$('#preview-btn').addEventListener('click', fullView);
 addEventListener('resize', paintZoom);
 // L'aperçu change de taille (fenêtre, panneaux, zoom) : le cadre de sélection suit
 if (window.ResizeObserver) new ResizeObserver(() => { paintZoom(); paintHover(); }).observe(canvas);

@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="fonts/titres.css?v=1">
   <link rel="stylesheet" href="styles.css?v=34">
-  <link rel="stylesheet" href="app.css?v=92">
+  <link rel="stylesheet" href="app.css?v=93">
   <!-- Scripts dans l’en-tête en « defer » : téléchargés pendant l’affichage, lancés dans l’ordre une fois la page prête -->
   <script src="vendor/supabase.js?v=2120" defer></script>
   <script src="config.js?v=22" defer></script>
@@ -25,7 +25,7 @@
   <script src="templates.js?v=33" defer></script>
   <script src="detourage.js?v=10" defer></script>
   <script src="ux.js?v=2" defer></script>
-  <script src="editeur.js?v=41" defer></script>
+  <script src="editeur.js?v=42" defer></script>
   <script src="protect.js?v=2" defer></script>
 </head>
 <body class="app-body editor-body">
@@ -49,7 +49,6 @@
     <button class="ebar__ic" id="redo" type="button" aria-label="Rétablir" title="Rétablir (Cmd+Maj+Z)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
   </div>
   <span class="ebar__sp"></span>
-  <button class="ebar__btn" id="preview-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Aperçu</span></button>
   <button class="ebar__btn" id="share-top" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span>Partager</span></button>
   <button class="ebar__btn" id="save-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/></svg><span>Enregistrer</span></button>
   <button class="pill pill--sm ebar__dl" id="dl-btn" type="button">
@@ -67,7 +66,6 @@
     <button type="button" role="tab" class="etab" data-etab="photos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m20.5 16-5-5-9 8.5"/></svg><span>Photos</span></button>
     <button type="button" role="tab" class="etab" data-etab="textes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V4.5h14V6M12 4.5v15M9 19.5h6"/></svg><span>Textes</span></button>
     <button type="button" role="tab" class="etab" data-etab="look"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="7.5" r="3"/><circle cx="16.5" cy="7.5" r="3"/><circle cx="7.5" cy="16.5" r="3"/><circle cx="16.5" cy="16.5" r="3"/></svg><span>Styles</span></button>
-    <button type="button" role="tab" class="etab" data-etab="marque"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.4-1.1-.3-.3-.4-.6-.4-1.1 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15.5" cy="7.5" r="1"/></svg><span>Marque</span></button>
     <button type="button" role="tab" class="etab" data-etab="calques"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg><span>Calques</span></button>
     <button type="button" role="tab" class="etab" data-etab="format"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 19h16"/></svg><span>Publier</span></button>
     <a class="etab etab--help" href="apercu.html#faq" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7"/><circle cx="12" cy="17" r=".6"/></svg><span>Aide</span></a>
@@ -126,7 +124,7 @@
       <header class="wstep__head">
         <p class="wstep__kick"></p>
         <h2 class="wstep__title">Ajoute ta photo de course</h2>
-        <p class="wstep__sub">Elle prend toute la place sur le visuel. Tu pourras la recadrer en la glissant sur l’aperçu.</p>
+        <p class="wstep__sub">Tu pourras la recadrer en la glissant sur l’aperçu.</p>
       </header>
     <section class="ctrl__group">
       <h2 class="ctrl__h"><span class="ctrl__ic" data-m="pho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.7l1.3-2h7l1.3 2h1.7A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg></span>Les photos</h2>
@@ -152,35 +150,33 @@
       </header>
     <section class="ctrl__group">
       <div class="looks" id="looks" role="radiogroup" aria-label="Look du visuel"></div>
-      <p class="ctrl__hint">Tous les looks prennent les couleurs et le logo du club.</p>
     </section>
     </section>
-    <section class="wstep" data-tab="marque" data-step="marque" data-title="Marque" hidden>
+    <section class="wstep wstep--fine" data-tab="look" data-step="marque" data-title="Personnaliser" hidden>
       <header class="wstep__head">
         <p class="wstep__kick"></p>
-        <h2 class="wstep__title">Marque</h2>
-        <p class="wstep__sub">Couleurs, police, logo et finitions. Chaque changement se voit en direct.</p>
+        <h2 class="wstep__title">Personnaliser</h2>
       </header>
-    <section class="ctrl__group">
-      <h2 class="ctrl__h ctrl__h--plain">Couleurs</h2>
+    <details class="ctrl__group fine">
+      <summary class="ctrl__h ctrl__h--plain">Couleurs</summary>
       <div class="pals" id="palettes" role="radiogroup" aria-label="Palette de couleurs"></div>
       <div class="pick-row">
         <label class="pick"><input type="color" id="pick-c1"><span>Couleur principale</span></label>
         <label class="pick"><input type="color" id="pick-c2"><span>Couleur de fond</span></label>
       </div>
 
-    </section>
-    <section class="ctrl__group">
-      <h2 class="ctrl__h ctrl__h--plain">Titre</h2>
+    </details>
+    <details class="ctrl__group fine">
+      <summary class="ctrl__h ctrl__h--plain">Titre</summary>
       <div class="chips-row" id="fonts" role="radiogroup" aria-label="Police du titre"></div>
       <p class="ctrl__label">Couleur du titre</p>
       <div class="chips-row" id="tcols" role="radiogroup" aria-label="Couleur du titre"></div>
       <label class="range"><span>Taille du titre</span><input type="range" id="tsize" min="0.55" max="1" step="0.05"></label>
       <label class="switch"><input type="checkbox" id="italic" checked><span class="switch__ui" aria-hidden="true"></span><span>Titre en italique</span></label>
 
-    </section>
-    <section class="ctrl__group">
-      <h2 class="ctrl__h ctrl__h--plain">Photo</h2>
+    </details>
+    <details class="ctrl__group fine">
+      <summary class="ctrl__h ctrl__h--plain">Photo</summary>
       <p class="ctrl__label">Effet</p>
       <div class="chips-row" id="overlays" role="radiogroup" aria-label="Effet sur la photo"></div>
       <p class="ctrl__label">Couleur de l'effet</p>
@@ -189,16 +185,16 @@
       <p class="ctrl__label">Filtre</p>
       <div class="chips-row" id="filtres" role="radiogroup" aria-label="Filtre photo"></div>
 
-    </section>
-    <section class="ctrl__group">
-      <h2 class="ctrl__h ctrl__h--plain">Logo</h2>
+    </details>
+    <details class="ctrl__group fine">
+      <summary class="ctrl__h ctrl__h--plain">Logo</summary>
       <div class="chips-row" id="logopos" role="radiogroup" aria-label="Position du logo"></div>
       <label class="range"><span>Taille du logo</span><input type="range" id="lsize" min="0.5" max="1.6" step="0.05"></label>
       <label class="switch"><input type="checkbox" id="logo-white" checked><span class="switch__ui" aria-hidden="true"></span><span>Logo en blanc</span></label>
 
-    </section>
-    <section class="ctrl__group">
-      <h2 class="ctrl__h ctrl__h--plain">Finitions</h2>
+    </details>
+    <details class="ctrl__group fine">
+      <summary class="ctrl__h ctrl__h--plain">Finitions</summary>
       <p class="ctrl__label">Cadre</p>
       <div class="chips-row" id="cadres" role="radiogroup" aria-label="Cadre"></div>
       <label class="switch"><input type="checkbox" id="grain"><span class="switch__ui" aria-hidden="true"></span><span>Grain argentique</span></label>
@@ -208,9 +204,9 @@
         <button type="button" class="pill pill--line pill--sm" id="style-save">Mémoriser ce style</button>
         <button type="button" class="pill pill--line pill--sm" id="style-reset">Réinitialiser</button>
       </div>
-      <p class="ctrl__hint" id="style-note">Le style mémorisé s’applique aux prochains visuels de tout le club.</p>
-      <p class="ctrl__hint">Logo, couleurs par défaut et partenaires se règlent dans <a href="tableau-de-bord.html#kit" class="more more--plain">Logo et couleurs</a>.</p>
-    </section>
+      <p class="ctrl__hint" id="style-note">Le style mémorisé s’applique aux prochains visuels du club.</p>
+      <p class="ctrl__hint">Logo et partenaires : <a href="tableau-de-bord.html#kit" class="more more--plain">Logo et couleurs</a>.</p>
+    </details>
     </section>
     <section class="wstep" data-tab="calques" data-step="calques" data-title="Calques" hidden>
       <header class="wstep__head">
@@ -224,9 +220,10 @@
       <header class="wstep__head">
         <p class="wstep__kick"></p>
         <h2 class="wstep__title">Publier</h2>
-        <p class="wstep__sub">Choisis où tu publies, télécharge l’image, puis poste-la depuis Instagram ou Facebook.</p>
+        <p class="wstep__sub">Télécharge l’image, puis publie-la depuis Instagram ou Facebook avec la légende.</p>
       </header>
     <section class="ctrl__group">
+      <ul class="preflight preflight--list" id="preflight" aria-label="Vérifications avant publication"></ul>
       <div class="formats formats--wiz" role="radiogroup" aria-label="Format" id="formats"></div>
       <button class="pill efmt-dl" type="button" id="dl-main">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 19h16"/></svg>
@@ -236,7 +233,6 @@
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="4" width="7" height="9" rx="1.5"/><rect x="12" y="4" width="5" height="16" rx="1.5"/><rect x="3" y="15" width="7" height="5" rx="1.5"/></svg>
         Télécharger tous les formats d’un coup
       </button>
-      <p class="ctrl__hint">Tu peux aussi <button type="button" class="linkbtn" data-tpl-open>changer de modèle</button> en gardant tes textes et tes photos.</p>
     </section>
     <section class="ctrl__group">
       <label class="ctrl__label" for="caption">Légende proposée</label>
@@ -245,11 +241,9 @@
         <button class="pill pill--line pill--sm" type="button" id="caption-copy">Copier la légende</button>
         <button class="linkbtn" type="button" id="caption-reset">Nouvelle proposition</button>
       </div>
-      <p class="ctrl__hint">À coller sous ta publication Instagram ou Facebook. Tu peux la modifier ici avant de la copier.</p>
     </section>
     <section class="ctrl__group">
       <p class="ctrl__label">Publication</p>
-      <p class="ctrl__hint">KitClub ne publie pas à ta place : télécharge l’image, puis publie-la depuis Instagram ou Facebook en collant la légende. Sur téléphone, « Partager » ouvre directement l’application.</p>
       <div class="pub__row">
         <div class="field"><input type="date" id="pub-date" placeholder=" "><label for="pub-date">À publier le</label></div>
         <label class="switch"><input type="checkbox" id="pub-done"><span class="switch__ui" aria-hidden="true"></span><span>Déjà publié</span></label>
@@ -272,13 +266,12 @@
         <span><b>Ajoute ta photo de course</b><small>ou glisse-la ici</small></span>
       </button>
     </div>
-    <ul class="preflight preflight--float" id="preflight" aria-label="Vérifications avant publication"></ul>
     <div class="sbar">
       <button class="pill pill--line pill--sm" type="button" id="share-btn" hidden>Partager</button>
       <button class="pill pill--line pill--sm" type="button" id="save-btn-2">Enregistrer</button>
       <button class="pill pill--sm" type="button" id="dl-btn-2"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 19h16"/></svg>Télécharger</button>
     </div>
-    <p class="stage__meta"><span id="meta"></span><span class="stage__tip">Clique sur un texte, le logo ou la photo pour le modifier.</span></p>
+    <p class="stage__meta"><span id="meta"></span></p>
     <div class="slides" id="slides" aria-label="Diapos du carrousel"></div>
     <div class="zbar" id="zbar" role="group" aria-label="Zoom">
       <button type="button" id="z-out" aria-label="Dézoomer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
@@ -290,20 +283,6 @@
     </div>
   </main>
 
-  <!-- Publier : à droite sur grand écran -->
-  <aside class="epub" id="epub" aria-label="Propriétés et publication" hidden>
-    <div class="ptabs" role="tablist" aria-label="Panneau">
-      <button type="button" role="tab" class="ptab is-on" data-ptab="props" aria-selected="true">Propriétés</button>
-      <button type="button" role="tab" class="ptab" data-ptab="pub" aria-selected="false">Publier</button>
-    </div>
-    <div class="ppane" data-pane="props">
-      <div class="props__empty">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l6 16 2.5-6.5L20 10z"/></svg>
-        <p><b>Aucun élément sélectionné</b>Clique sur un texte, le logo ou la photo du visuel pour le modifier ici.</p>
-      </div>
-    </div>
-    <div class="ppane" data-pane="pub" hidden></div>
-  </aside>
 </div>
 
 <!-- Choisir un autre modèle -->
