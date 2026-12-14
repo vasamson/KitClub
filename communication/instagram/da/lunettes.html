@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Compte à rebours KitClub (lunettes)</title>
+<!-- Le chiffre se change dans l'adresse : lunettes.html#15, #7, #1 -->
+<link rel="stylesheet" href="../../../fonts/fonts.css">
+<link rel="stylesheet" href="../../../fonts/titres.css">
+<style>
+:root { --nuit: #0B1640; --bleu: #2E6CF0; --ciel: #3B9BFF; --jaune: #FFD84A; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1350px; overflow: hidden; background: #050A1F; }
+body { font-family: 'Inter', sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
+.post { position: relative; width: 1080px; height: 1350px; overflow: hidden;
+  background: radial-gradient(800px 620px at 50% 54%, #1B3A9E 0%, #0B1640 55%, #050A1F 100%); }
+svg.scene { position: absolute; inset: 0; }
+.logo { position: absolute; left: 50%; top: 92px; height: 74px; transform: translateX(-50%); }
+.titre { position: absolute; left: 0; right: 0; bottom: 210px; text-align: center; transform: rotate(-4deg) skewX(-8deg);
+  font-family: 'Anton'; text-transform: uppercase; line-height: .9; }
+.bande { display: inline-block; background: var(--bleu); padding: 6px 30px 12px; font-size: 96px; box-shadow: 0 22px 50px -18px rgba(0,0,0,.6); }
+.pied { position: absolute; left: 72px; right: 72px; bottom: 70px; display: flex; justify-content: space-between; align-items: baseline;
+  font-family: 'Barlow Condensed'; font-style: italic; font-weight: 700; font-size: 34px; }
+.pied mark { background: var(--jaune); color: var(--nuit); padding: 2px 12px 4px; font-weight: 800; }
+.grain { position: absolute; inset: 0; opacity: .16; mix-blend-mode: overlay; pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="post">
+  <svg class="scene" viewBox="0 0 1080 1350">
+    <defs>
+      <!-- Écran unique façon masque de vélo, échancrure du nez au centre -->
+      <path id="ecran" d="M60 500 C300 428 780 428 1020 500 C1048 650 1012 845 880 898 C790 932 662 918 624 846 C602 772 478 772 456 846 C418 918 290 932 200 898 C68 845 32 650 60 500 Z"/>
+      <clipPath id="clip"><use href="#ecran"/></clipPath>
+      <linearGradient id="iris" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#3B9BFF" stop-opacity=".75"/>
+        <stop offset=".45" stop-color="#6A4DFF" stop-opacity=".55"/>
+        <stop offset=".75" stop-color="#2E6CF0" stop-opacity=".5"/>
+        <stop offset="1" stop-color="#FFD84A" stop-opacity=".45"/>
+      </linearGradient>
+      <linearGradient id="ombre" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#050A1F" stop-opacity=".55"/>
+        <stop offset=".35" stop-color="#050A1F" stop-opacity="0"/>
+        <stop offset="1" stop-color="#050A1F" stop-opacity=".45"/>
+      </linearGradient>
+      <linearGradient id="eclat" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+        <stop offset=".5" stop-color="#fff" stop-opacity=".55"/>
+        <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="monture" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#F4F7FF"/><stop offset="1" stop-color="#AFC0E8"/>
+      </linearGradient>
+      <filter id="flou" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.6"/></filter>
+      <filter id="txt"><feGaussianBlur stdDeviation=".8"/></filter>
+      <filter id="ombreP" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="40" stdDeviation="40" flood-color="#000" flood-opacity=".6"/></filter>
+      <filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+    </defs>
+
+    <g transform="rotate(-5 540 690)"><g filter="url(#ombreP)">
+      <!-- branches -->
+      <path d="M58 540 C20 548 -10 560 -40 578 L-40 606 C-5 590 30 580 66 574 Z" fill="url(#monture)"/>
+      <path d="M1022 540 C1060 548 1090 560 1120 578 L1120 606 C1085 590 1050 580 1014 574 Z" fill="url(#monture)"/>
+
+      <!-- écran : reflet de la route, inversé, puis teinte irisée, puis le chiffre -->
+      <g clip-path="url(#clip)">
+        <rect x="40" y="440" width="1000" height="480" fill="#0B1640"/>
+        <image href="../../../assets/demo/sprint.jpg" x="20" y="400" width="1040" height="694" preserveAspectRatio="xMidYMid slice"
+               transform="translate(1080 0) scale(-1 1)" filter="url(#flou)"/>
+        <use href="#ecran" fill="url(#iris)" style="mix-blend-mode: color"/>
+        <use href="#ecran" fill="url(#iris)" opacity=".55"/>
+        <text id="num" x="540" y="878" text-anchor="middle" font-family="Anton" font-size="440" fill="#fff" opacity=".82" style="mix-blend-mode: screen"
+              transform="skewX(-8) translate(118 0)" filter="url(#txt)" letter-spacing="6">J-15</text>
+        <use href="#ecran" fill="url(#ombre)"/>
+        <!-- éclats de lumière -->
+        <path d="M180 470 L330 470 L120 900 L-30 900 Z" fill="url(#eclat)" opacity=".55"/>
+        <path d="M720 470 L780 470 L570 900 L510 900 Z" fill="url(#eclat)" opacity=".35"/>
+        <rect x="0" y="420" width="1080" height="520" filter="url(#g)" opacity=".18" style="mix-blend-mode: overlay"/>
+      </g>
+
+      <!-- monture : barre du haut et contour fin -->
+      <use href="#ecran" fill="none" stroke="#0B1640" stroke-width="10" opacity=".6"/>
+      <path d="M50 512 C300 424 780 424 1030 512 L1024 478 C780 392 300 392 56 478 Z" fill="url(#monture)"/>
+      <path d="M80 476 C300 410 780 410 1000 476" fill="none" stroke="#fff" stroke-width="4" opacity=".9"/>
+      <!-- plaquette du nez -->
+    </g></g>
+  </svg>
+
+  <img class="logo" src="../../../logos/01-logo/horizontal/svg/kitclub-horizontal-blanc.svg" alt="KitClub">
+  <h1 class="titre"><span class="bande">avant l’ouverture</span></h1>
+  <p class="pied"><span>Le 1er janvier, tout ton club au même endroit</span><mark>kitclub.fr</mark></p>
+  <svg class="grain" width="100%" height="100%"><rect width="100%" height="100%" filter="url(#g)"/></svg>
+</div>
+<script>
+  const n = location.hash.slice(1); if (n) document.getElementById('num').textContent = 'J-' + n;
+</script>
+</body>
+</html>
