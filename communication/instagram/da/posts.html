@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Posts KitClub (DA photo)</title>
+<!-- Un post par adresse : posts.html#ouverture, #tout, #compte?n=15 -->
+<link rel="stylesheet" href="../../../fonts/fonts.css">
+<link rel="stylesheet" href="../../../fonts/titres.css">
+<style>
+:root { --nuit: #0B1640; --bleu: #2E6CF0; --ciel: #3B9BFF; --jaune: #FFD84A; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1350px; overflow: hidden; background: var(--nuit); }
+body { font-family: 'Inter', sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
+.post { position: relative; width: 1080px; height: 1350px; overflow: hidden; display: none; }
+.post.on { display: block; }
+
+/* Photo : plein cadre, voile bleu nuit par le bas, légère teinte bleue, grain */
+.ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(1.08) contrast(1.06); }
+.voile { position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(11,22,64,.55) 0%, rgba(11,22,64,0) 22%, rgba(11,22,64,0) 42%, rgba(11,22,64,.82) 66%, var(--nuit) 100%); }
+.teinte { position: absolute; inset: 0; background: rgba(46,108,240,.22); mix-blend-mode: color; }
+.grain { position: absolute; inset: 0; opacity: .1; mix-blend-mode: overlay; }
+
+/* Repères fixes : logo en haut, adresse en bas */
+.logo { position: absolute; left: 72px; top: 64px; height: 56px; }
+.tag { position: absolute; right: 72px; top: 76px; font-family: 'Barlow Condensed'; font-style: italic; font-weight: 800;
+  font-size: 30px; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.9); }
+.pied { position: absolute; left: 72px; right: 72px; bottom: 70px; display: flex; justify-content: space-between; align-items: baseline;
+  font-family: 'Barlow Condensed'; font-style: italic; font-weight: 700; font-size: 34px; letter-spacing: .02em; }
+.pied mark { background: var(--jaune); color: var(--nuit); padding: 2px 12px 4px; font-weight: 800; }
+
+/* Titre : Anton penché, mot fort dans la bande bleue */
+.titre { position: absolute; left: 64px; right: 40px; transform: rotate(-4deg) skewX(-8deg); transform-origin: left bottom;
+  font-family: 'Anton'; text-transform: uppercase; line-height: .9; letter-spacing: .005em; }
+.titre .l { display: block; }
+.bande { display: inline-block; background: var(--bleu); padding: 4px 26px 10px; margin-top: 14px; box-shadow: 0 22px 50px -18px rgba(0,0,0,.55); }
+.sur { font-family: 'Barlow Condensed'; font-style: italic; font-weight: 800; font-size: 40px; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--jaune); margin-bottom: 18px; }
+
+/* 1. Ouverture */
+#ouverture .ph { object-position: 50% 30%; }
+#ouverture .titre { bottom: 250px; font-size: 168px; }
+#ouverture .bande { font-size: 132px; }
+
+/* 2. Tout ton club */
+#tout .ph { object-position: 18% 50%; }
+#tout .titre { bottom: 330px; font-size: 150px; }
+#tout .bande { font-size: 116px; }
+.mods { position: absolute; left: 72px; right: 72px; bottom: 150px; font-family: 'Barlow Condensed'; font-style: italic; font-weight: 800;
+  font-size: 42px; letter-spacing: .06em; text-transform: uppercase; line-height: 1.25; color: #fff; }
+.mods i { color: var(--ciel); font-style: normal; padding: 0 10px; }
+
+/* 3. Compte à rebours */
+#compte .ph { object-position: 58% 50%; }
+.nombre { position: absolute; left: 40px; bottom: 300px; transform: rotate(-4deg) skewX(-8deg); transform-origin: left bottom;
+  font-family: 'Anton'; line-height: .8; font-size: 620px; color: #fff; text-shadow: 0 30px 80px rgba(0,0,0,.45); }
+.nombre small { font-size: 190px; color: var(--jaune); margin-right: 10px; }
+#compte .titre { bottom: 200px; font-size: 92px; }
+#compte .bande { font-size: 92px; margin-top: 0; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter></svg>
+
+<section class="post" id="ouverture">
+  <img class="ph" src="../../../assets/demo/action.jpg" alt="">
+  <div class="teinte"></div><div class="voile"></div><svg class="grain" width="100%" height="100%"><rect width="100%" height="100%" filter="url(#g)"/></svg>
+  <img class="logo" src="../../../logos/01-logo/horizontal/svg/kitclub-horizontal-blanc.svg" alt="KitClub">
+  <p class="tag">Saison 2027</p>
+  <h1 class="titre"><span class="sur">Clubs cyclistes, c’est bientôt</span><span class="l">Ouverture</span><span class="bande">le 1er janvier</span></h1>
+  <p class="pied"><span>Inscris-toi pour être prévenu</span><mark>kitclub.fr</mark></p>
+</section>
+
+<section class="post" id="tout">
+  <img class="ph" src="../../../assets/demo/groupe.jpg" alt="">
+  <div class="teinte"></div><div class="voile"></div><svg class="grain" width="100%" height="100%"><rect width="100%" height="100%" filter="url(#g)"/></svg>
+  <img class="logo" src="../../../logos/01-logo/horizontal/svg/kitclub-horizontal-blanc.svg" alt="KitClub">
+  <p class="tag">Tout-en-un</p>
+  <h1 class="titre"><span class="l">Tout ton club</span><span class="bande">dans une seule app</span></h1>
+  <p class="mods">Effectif<i>/</i>Palmarès<i>/</i>Partenaires<br>Calendrier<i>/</i>Courses<i>/</i>Réseaux</p>
+  <p class="pied"><span>Ouverture le 1er janvier</span><mark>kitclub.fr</mark></p>
+</section>
+
+<section class="post" id="compte">
+  <img class="ph" src="../../../assets/demo/sprint.jpg" alt="">
+  <div class="teinte"></div><div class="voile"></div><svg class="grain" width="100%" height="100%"><rect width="100%" height="100%" filter="url(#g)"/></svg>
+  <img class="logo" src="../../../logos/01-logo/horizontal/svg/kitclub-horizontal-blanc.svg" alt="KitClub">
+  <p class="tag">Compte à rebours</p>
+  <p class="nombre"><small>J-</small><span id="n">15</span></p>
+  <h1 class="titre"><span class="bande">avant l’ouverture</span></h1>
+  <p class="pied"><span>Le 1er janvier, tout ton club au même endroit</span><mark>kitclub.fr</mark></p>
+</section>
+
+<script>
+  const [id, q] = (location.hash.slice(1) || 'ouverture').split('?');
+  document.getElementById(id).classList.add('on');
+  const n = new URLSearchParams(q || '').get('n'); if (n) document.getElementById('n').textContent = n;
+</script>
+</body>
+</html>

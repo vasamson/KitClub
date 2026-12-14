@@ -145,3 +145,24 @@ Image : `post-1.jpg` (source `post-1-source.html`), pilier Produit.
 > Ouverture le 1er janvier. Inscris-toi pour être prévenu 👉 lien en bio
 >
 > #KitClub #clubcycliste #cyclisme
+
+---
+
+## 10. Direction artistique (à partir du 14/12)
+
+Modèle : `da/posts.html` (un post par adresse : `#ouverture`, `#tout`, `#compte?n=15`). Rendu en 2160×2700 (Chrome x2, voir mémoire rendu).
+
+- **Photo d'abord** : une vraie photo de course en plein cadre, recadrée en hauteur. Jamais de coureurs pros reconnaissables ni de maillots d'équipes pros. Le mieux : les photos des clubs testeurs, avec leur accord.
+- **Traitement** : teinte bleue légère, voile bleu nuit (#0B1640) qui monte du bas, grain fin. Toutes les photos ont ainsi le même air.
+- **Titre** : Anton en majuscules, penché (rotation -4°, inclinaison -8°), blanc. Le mot fort va dans la **bande bleue** (#2E6CF0) : c'est la signature.
+- **Accent jaune** (#FFD84A) : seulement pour l'adresse kitclub.fr, le « J- » et une petite accroche. Jamais en aplat.
+- **Textes secondaires** : Barlow Condensed italique gras, en majuscules.
+- **Repères fixes** : logo blanc en haut à gauche, sujet du post en haut à droite, phrase et kitclub.fr en bas. Même place sur chaque post.
+- **Un post = un message**, 10 mots au plus dans le titre.
+
+Ordre de publication proposé : Ouverture → Tout ton club → J-15 → J-7 → J-1 → « C'est ouvert ».
+
+Légendes :
+- **Ouverture** : « Clubs cyclistes, KitClub ouvre le 1er janvier 🚴 Effectif, palmarès, partenaires, calendrier, courses et réseaux : tout ton club au même endroit. Inscris-toi pour être prévenu 👉 lien en bio #KitClub #clubcycliste #cyclisme »
+- **Tout ton club** : la légende du post 1 (section 9).
+- **J-15** : « Plus que 15 jours ⏳ Le 1er janvier, ton club gère sa saison au même endroit : coureurs, résultats, partenaires et courses. Lien en bio pour être prévenu 👉 #KitClub #clubcycliste #cyclisme »
