@@ -98,12 +98,20 @@ let slot = 0; // case photo sélectionnée
 const canvas = $('#canvas');
 const hits = []; // zones cliquables de l'aperçu (voir « Modifier directement sur l'aperçu »)
 let timer;
+var histOn = false; // l'historique (Annuler) démarre une fois l'éditeur prêt
+let autoT;
 function changed(soft) {
   dirty = true; touched = true;
   if (capReady) paintCaption();
-  if (v.id) $('#saved-state').textContent = 'Modifications non enregistrées';
+  if (v.id) {
+    $('#saved-state').textContent = 'Enregistrement…';
+    // Visuel déjà enregistré : on enregistre tout seul, 2 secondes après la dernière modification
+    clearTimeout(autoT);
+    autoT = setTimeout(() => { if (dirty) persist(); }, 2000);
+  } else $('#saved-state').textContent = 'Pas encore enregistré';
   clearTimeout(timer);
   timer = setTimeout(draw, soft ? 60 : 120);
+  if (histOn) snap();
 }
 async function draw() {
   await PCT.render(canvas, view(), club(), 1, hits);
@@ -115,6 +123,8 @@ async function draw() {
   $('#meta').textContent = `${f.label} · ${f.w} × ${f.h} px`;
   paintPreflight();
   if (tab === 'look') paintLooks();
+  if (tab === 'calques') paintLayers();
+  paintZoom();
 }
 
 /* ---------- Vérifications avant publication ---------- */
@@ -149,7 +159,11 @@ const tplModal = $('#tpl-modal');
 let tplDirty = true, tplLast = null;
 // Filtres : Tous, Résultats, Annonces, Vie du club, Remerciements
 let cat = 'tous';
-const inCat = (id) => cat === 'tous' || (PCT.CATS.find((c) => c.id === cat) || { tpls: [] }).tpls.includes(id);
+let tq = '';
+const norm = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const inCat = (id) => (cat === 'tous' || (PCT.CATS.find((c) => c.id === cat) || { tpls: [] }).tpls.includes(id))
+  && (!tq || norm(`${PCT.TPL[id].nom} ${PCT.TPL[id].desc}`).includes(tq));
+$('#tpl-q').addEventListener('input', (e) => { tq = norm(e.target.value.trim()); $$('.tpl').forEach((x) => { x.hidden = !inCat(x.dataset.tpl); }); });
 function paintCats() {
   const box = $('#tpl-cats');
   box.innerHTML = '';
@@ -236,8 +250,8 @@ tplsEl.addEventListener('click', (e) => { const b = e.target.closest('.tpl'); if
 // Chaque onglet montre ses parties (celles sans réglage pour ce modèle sont cachées).
 // « Suivant » guide la première fois ; on peut aussi cliquer sur n'importe quel onglet.
 // Deux gestes : Remplir puis Publier. Le style est facultatif (on peut l'ouvrir quand on veut).
-const TAB_NAME = { modeles: 'Modèles', contenu: 'Remplir', look: 'Style', format: 'Publier' };
-const NEXT = { modeles: 'contenu', contenu: 'format', look: 'format' };
+const TAB_NAME = { modeles: 'Modèles', photos: 'Photos', textes: 'Textes', look: 'Styles', marque: 'Marque', calques: 'Calques', format: 'Publier' };
+const NEXT = { modeles: 'textes', textes: 'photos', photos: 'format' };
 const wsteps = [...$$('.wstep')];
 const etabs = [...$$('.etab')];
 let tab = null;
@@ -245,18 +259,33 @@ const hasTab = (t) => wsteps.some((x) => x.dataset.tab === t && x.querySelector(
 // Grand écran : Publier reste ouvert à droite de l'aperçu
 const wide = matchMedia('(min-width: 1280px)');
 const fmtStep = $('.wstep[data-step="format"]');
-const docked = () => fmtStep.parentElement.id === 'epub';
+const docked = () => !!fmtStep.closest('#epub');
 const tabsOn = () => Object.keys(TAB_NAME).filter((t) => hasTab(t) && !(t === 'format' && docked()));
+const qeEl = $('#qe'); const pfEl = $('#preflight');
 function dockPub() {
-  if (wide.matches) $('#epub').append(fmtStep); else $('.wnav').before(fmtStep);
+  if (wide.matches) {
+    $('[data-pane="pub"]').append(pfEl, fmtStep);
+    $('[data-pane="props"]').append(qeEl);
+  } else {
+    $('.wnav').before(fmtStep);
+    $('#frame').after(pfEl);
+    document.body.append(qeEl);
+  }
+  pfEl.classList.toggle('preflight--list', wide.matches);
+  pfEl.classList.toggle('preflight--float', !wide.matches);
   $('#epub').hidden = !wide.matches;
   if (tab) paintWiz();
 }
+function setPtab(k) {
+  $$('.ptab').forEach((b) => { const on = b.dataset.ptab === k; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', String(on)); });
+  $$('.ppane').forEach((x) => { x.hidden = x.dataset.pane !== k; });
+}
+$$('.ptab').forEach((b) => b.addEventListener('click', () => setPtab(b.dataset.ptab)));
 wide.addEventListener('change', dockPub);
 dockPub();
 function paintWiz() {
   const act = tabsOn();
-  if (!act.includes(tab)) tab = act.includes('contenu') ? 'contenu' : act[0];
+  if (!act.includes(tab)) tab = act.includes('textes') ? 'textes' : act[0];
   wsteps.forEach((x) => { x.hidden = !x.querySelector('.ctrl__group:not([hidden])') || (x.dataset.tab !== tab && !(x === fmtStep && docked())); });
   if (tab === 'modeles' && tplDirty) paintTemplates();
   // Plusieurs parties dans un onglet (Contenu) : on garde leurs titres, sinon le titre de l'onglet suffit
@@ -273,6 +302,7 @@ function paintWiz() {
   $('.wnav').classList.toggle('wnav--end', !next);
   $('.wnav').hidden = !next;
   if (tab === 'look') paintLooks();
+  if (tab === 'calques') paintLayers();
 }
 function setTab(t, focus = true) {
   tab = t;
@@ -282,7 +312,7 @@ function setTab(t, focus = true) {
   if (focus && matchMedia('(max-width: 1000px)').matches) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 // Compatibilité : les vérifications et « Voir dans les réglages » ouvrent l'onglet de la partie
-function goStep(x, focus = true) { if (!x) return; if (x === fmtStep && docked()) { x.scrollIntoView({ block: 'start' }); return; } setTab(x.dataset.tab, focus); if (x.previousElementSibling && x.dataset.tab === 'contenu') x.scrollIntoView({ block: 'start' }); }
+function goStep(x, focus = true) { if (!x) return; if (x === fmtStep && docked()) { x.scrollIntoView({ block: 'start' }); return; } setTab(x.dataset.tab, focus); if (x.previousElementSibling && x.dataset.tab === 'textes') x.scrollIntoView({ block: 'start' }); }
 etabs.forEach((b) => b.addEventListener('click', () => setTab(b.dataset.etab)));
 $('#w-next').addEventListener('click', () => { const n = NEXT[tab]; if (n && tabsOn().includes(n)) setTab(n); });
 $('#dl-main').addEventListener('click', () => $('#dl-btn').click());
@@ -802,7 +832,7 @@ async function persist() {
   if (!(await saving)) return false;
   history.replaceState(null, '', `?id=${v.id}`);
   dirty = false;
-  $('#saved-state').textContent = 'Enregistré';
+  $('#saved-state').textContent = 'Modifications enregistrées automatiquement';
   $('.ebar__kicker').textContent = 'Modifier le visuel';
   return true;
 }
@@ -979,7 +1009,7 @@ function screenRect(h, fixed) {
   // le contour reste dans l'image
   const x0 = Math.max(r.left, x); const y0 = Math.max(r.top, y);
   const x1 = Math.min(r.right, x + w); const y1 = Math.min(r.bottom, y + hh);
-  return fixed ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : { x: x0 - f.left, y: y0 - f.top, w: x1 - x0, h: y1 - y0 };
+  return fixed ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : { x: x0 - f.left + frame.scrollLeft, y: y0 - f.top + frame.scrollTop, w: x1 - x0, h: y1 - y0 };
 }
 function showBox(h, on) {
   if (!h) { hitBox.hidden = true; return; }
@@ -1153,19 +1183,28 @@ function openQe(h) {
         });
       };
       paintCol();
+      const fs = el('select', 'qe__input'); fs.setAttribute('aria-label', 'Police du titre');
+      Object.entries(PCT.FONTS).forEach(([k, ft]) => { const o = el('option', null, ft.label); o.value = k; fs.append(o); });
+      fs.value = PCT.FONTS[v.style.font] ? v.style.font : 'barlow';
+      fs.addEventListener('change', () => { if (fs.value === 'barlow') delete v.style.font; else v.style.font = fs.value; paintFonts(); changed(true); });
+      const lab = el('p', 'qe__lab', 'Police'); qeBody.append(lab, fs);
+      qeSwitch('Italique', v.style.italic !== false, (on) => { if (on) delete v.style.italic; else v.style.italic = false; $('#italic').checked = on; changed(true); });
     }
   }
   const more = $('#qe-more');
   more.hidden = !side;
   more.onclick = () => reveal(side);
   qe.hidden = false;
+  if (qeDocked()) setPtab('props');
   showBox(h, true);
+  if (tab === 'calques') paintLayers();
   placeQe(h);
   if (focus) focus.focus({ preventScroll: true });
   if (focus && focus.select && focus.tagName === 'INPUT') focus.select();
 }
+const qeDocked = () => qe.parentElement.classList.contains('ppane');
 function placeQe(h) {
-  if (qe.hidden) return;
+  if (qe.hidden || qeDocked()) return;
   const b = screenRect(h, true);
   const w = qe.offsetWidth; const ht = qe.offsetHeight; const g = 10;
   let x = b.x + b.w / 2 - w / 2;
@@ -1179,16 +1218,116 @@ function placeQe(h) {
 function closeQe() {
   if (!qeT && qe.hidden) return;
   qeT = null; qe.hidden = true; hitBox.hidden = true;
+  if (tab === 'calques') paintLayers();
 }
 $('#qe-x').addEventListener('click', closeQe);
 document.addEventListener('pointerdown', (e) => {
   if (qe.hidden || qe.contains(e.target) || e.target === canvas) return;
-  if (e.target.closest('.modal')) return;
+  if (e.target.closest('.modal, .layers, .ptabs, .zbar')) return;
   closeQe();
 });
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !qe.hidden) { const t = qeT; closeQe(); if (t) canvas.focus({ preventScroll: true }); } });
 addEventListener('resize', () => paintHover());
 document.addEventListener('scroll', () => paintHover(), true);
+
+/* ---------- Calques : la liste des éléments du visuel ---------- */
+function paintLayers() {
+  const ul = $('#layers'); if (!ul) return;
+  ul.innerHTML = '';
+  const seen = new Set();
+  [...hits].reverse().forEach((h) => {
+    const key = `${h.kind}|${h.i ?? 0}`;
+    if (seen.has(key)) return; seen.add(key);
+    const li = el('li');
+    const b = el('button', `layer${sameHit(h, qeT) ? ' is-on' : ''}`); b.type = 'button';
+    const ic = h.kind === '@photo' ? 'pho' : h.kind === '@logo' ? 'logo' : h.kind === '@partners' ? 'part' : (h.kind === '@ranking' || h.kind === '@engages') ? 'list' : 'txt';
+    b.dataset.ic = ic;
+    b.append(el('i'), el('span', null, nameOf(h)));
+    const val = fieldOf(h.kind) && sl.text[h.kind];
+    if (val) b.append(el('small', null, String(val).split('\n')[0].slice(0, 28)));
+    b.addEventListener('mouseenter', () => { if (!qeT) showBox(h); });
+    b.addEventListener('mouseleave', () => { if (!qeT) hitBox.hidden = true; });
+    b.addEventListener('click', () => openQe(h));
+    li.append(b); ul.append(li);
+  });
+  if (!ul.children.length) ul.append(el('li', 'ctrl__hint', 'Les éléments apparaissent ici une fois le visuel dessiné.'));
+}
+
+/* ---------- Annuler / Rétablir ---------- */
+// On garde jusqu'à 60 états du visuel (le détourage, lourd, est remis à partir de la photo)
+const hist = []; let hi = -1; let snapT; let restoring = false;
+const cutOf = new Map();
+const freeze = () => JSON.stringify({ slides: v.slides, format: v.format, style: v.style, sponsors: v.sponsors }, (k, val) => {
+  if (k === 'cut' && val && typeof val === 'object') return true;
+  return val;
+});
+function snapNow() {
+  v.slides.forEach((x) => (x.photos || []).forEach((p) => { if (p && p.cut) cutOf.set(p.id, p.cut); }));
+  const st = freeze();
+  if (hist[hi] === st) return;
+  hist.splice(hi + 1); hist.push(st); if (hist.length > 60) hist.shift();
+  hi = hist.length - 1; paintHist();
+}
+function snap() { if (restoring) return; clearTimeout(snapT); snapT = setTimeout(snapNow, 400); }
+function paintHist() { $('#undo').disabled = hi <= 0; $('#redo').disabled = hi >= hist.length - 1; }
+function restore(i) {
+  clearTimeout(snapT);
+  if (i < 0 || i >= hist.length) return;
+  hi = i; restoring = true;
+  const o = JSON.parse(hist[hi]);
+  o.slides.forEach((x) => (x.photos || []).forEach((p) => { if (p && p.cut === true) p.cut = cutOf.get(p.id) || undefined; }));
+  Object.assign(v, o);
+  ci = Math.min(ci, v.slides.length - 1); sl = v.slides[ci];
+  closeQe(); syncPanels(); paintSlides(); changed(true);
+  restoring = false; paintHist();
+}
+$('#undo').addEventListener('click', () => restore(hi - 1));
+$('#redo').addEventListener('click', () => restore(hi + 1));
+addEventListener('keydown', (e) => {
+  if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z') return;
+  if (e.target.closest('input, textarea, select, [contenteditable]')) return;
+  e.preventDefault();
+  restore(e.shiftKey ? hi + 1 : hi - 1);
+});
+
+/* ---------- Zoom et plein écran ---------- */
+let zoom = null; // null = ajusté à l'écran
+function paintZoom() {
+  const w = canvas.getBoundingClientRect().width;
+  if (canvas.width && w) $('#z-val').textContent = `${Math.round((w / (hits.W || canvas.width)) * 100)} %`;
+}
+function setZoom(z) {
+  zoom = z;
+  if (z == null) { canvas.style.width = ''; canvas.style.maxWidth = ''; canvas.style.maxHeight = ''; } else {
+    const W = hits.W || 1080;
+    canvas.style.maxWidth = 'none'; canvas.style.maxHeight = 'none'; canvas.style.width = `${Math.round(W * z)}px`;
+  }
+  $('#frame').classList.toggle('is-zoomed', z != null);
+  paintZoom(); paintHover();
+}
+const curZoom = () => canvas.getBoundingClientRect().width / (hits.W || 1080);
+$('#z-in').addEventListener('click', () => setZoom(Math.min(2, Math.round((curZoom() + 0.1) * 10) / 10)));
+$('#z-out').addEventListener('click', () => setZoom(Math.max(0.1, Math.round((curZoom() - 0.1) * 10) / 10)));
+$('#z-fit').addEventListener('click', () => setZoom(null));
+const fullView = () => { if (canvas.requestFullscreen) canvas.requestFullscreen().catch(() => {}); };
+$('#z-full').addEventListener('click', fullView);
+$('#preview-btn').addEventListener('click', fullView);
+addEventListener('resize', paintZoom);
+// L'aperçu change de taille (fenêtre, panneaux, zoom) : le cadre de sélection suit
+if (window.ResizeObserver) new ResizeObserver(() => { paintZoom(); paintHover(); }).observe(canvas);
+// « Enregistré » : coche verte ; sinon un simple rond gris
+{ const st = $('#saved-state'); const ok = () => st.classList.toggle('is-ok', /enregistrées|^Enregistré|téléchargées/.test(st.textContent)); new MutationObserver(ok).observe(st, { childList: true, characterData: true, subtree: true }); ok(); }
+
+/* ---------- Partager (en haut) et compte ---------- */
+{
+  const top = $('#share-top'); const sh = $('#share-btn');
+  top.hidden = sh.hidden;
+  top.addEventListener('click', () => sh.click());
+  const who = (data.name || data.club || 'KitClub').trim();
+  const ini = who.split(/\s+/).map((x) => x[0]).join('').slice(0, 2).toUpperCase();
+  $('#me').textContent = ini || 'K';
+  $('#me').title = who;
+}
 
 /* ---------- Démarrage ---------- */
 syncPanels();
@@ -1214,7 +1353,8 @@ syncPanels();
 }
 
 paintSlides();
-draw();
+draw().then(() => { snapNow(); histOn = true; });
+$('#saved-state').textContent = v.id ? 'Modifications enregistrées automatiquement' : 'Pas encore enregistré';
 if (blocked()) showLimit();
 else if (!existing && !params.get('type')) openTpl();
 })();
