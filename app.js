@@ -1999,10 +1999,7 @@ function paintMoment() {
   const week = (data.visuals || []).filter((x) => x.planned && !x.published && x.planned <= addDays(t, 7))
     .sort((a, b) => a.planned.localeCompare(b.planned)).slice(0, 4);
   box.innerHTML = '';
-  const head = mk('div', 'panel__head panel__head--row');
-  const more = mk('a', 'more', 'Calendrier'); more.href = '#calendrier'; more.dataset.view = 'calendrier';
-  head.append(mk('h2', '', 'À publier cette semaine'), more);
-  box.append(head);
+  box.append(mk('h2', 'week__h', 'À publier cette semaine'));
   const ul = mk('ul', 'week');
   if (!week.length) {
     const li = mk('li', 'week__none', 'Rien de prévu. Donne une date à un visuel pour qu’il apparaisse ici.');
@@ -2012,12 +2009,20 @@ function paintMoment() {
     const st = statusOf(vis);
     const li = mk('li');
     const b = mk('button'); b.type = 'button';
-    const label = vis.planned === t ? 'Aujourd’hui' : vis.planned < t ? 'En retard' : capFirst(fmtDay(vis.planned, { weekday: 'short', day: 'numeric' }));
-    b.append(mk('span', `week__d st-txt--${st.id}`, label), mk('span', 'week__t', visTitle(vis)));
+    // Pastille de date : jour de la semaine et numéro, aux couleurs du statut
+    const d = new Date(`${vis.planned}T12:00:00`);
+    const cal = mk('span', `week__cal week__cal--${st.id}`);
+    cal.append(mk('small', '', d.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '')), mk('b', '', String(d.getDate())));
+    const title = visTitle(vis); const kind = visKind(vis);
+    const when = vis.planned === t ? 'Aujourd’hui' : vis.planned < t ? 'En retard' : '';
+    const txt = mk('span', 'week__txt');
+    txt.append(mk('b', '', title), mk('small', when ? `st-txt--${st.id}` : '', [when, kind !== title ? kind : ''].filter(Boolean).join(' · ') || 'Visuel à publier'));
+    b.append(cal, txt);
     b.addEventListener('click', () => openPlan(vis));
     li.append(b); ul.append(li);
   });
-  box.append(ul);
+  const more = mk('a', 'week__more', 'Ouvrir le calendrier'); more.href = '#calendrier'; more.dataset.view = 'calendrier';
+  box.append(ul, more);
   box.hidden = false;
 }
 

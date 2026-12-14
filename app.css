@@ -932,11 +932,22 @@ html.has-layer { overflow: hidden; }
 .opcard__warn { font-size: 13px; font-weight: 600; color: var(--st-plan); }
 
 /* Accueil : semaine */
-.panel--week ul.week { display: grid; gap: 2px; }
-.week button { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 6px 8px; border: 0; border-radius: 10px; background: none; font: inherit; font-size: 14px; text-align: left; color: var(--ink); cursor: pointer; }
+.panel--week { display: flex; flex-direction: column; }
+.week__h { margin-bottom: 14px; }
+.panel--week ul.week { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.week button { display: flex; align-items: center; gap: 14px; margin: 0 -8px; width: calc(100% + 16px); padding: 8px; border: 0; border-radius: 14px; background: none; font: inherit; text-align: left; color: var(--ink); cursor: pointer; transition: background .2s; }
 .week button:hover { background: var(--bg); }
-.week__d { flex: none; min-width: 86px; font-size: 12.5px; font-weight: 700; color: var(--m-cal); }
-.week__t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.week button:focus-visible { outline: 2px solid transparent; box-shadow: var(--focus); }
+.week__cal { flex: none; width: 46px; height: 50px; display: grid; place-content: center; justify-items: center; border-radius: 12px; line-height: 1; color: var(--st-plan); background: var(--st-plan-bg); }
+.week__cal--late { color: var(--st-late); background: var(--st-late-bg); }
+.week__cal small { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.week__cal b { margin-top: 3px; font-size: 19px; font-weight: 700; letter-spacing: -.02em; }
+.week__txt { min-width: 0; display: grid; gap: 3px; }
+.week__txt b { overflow: hidden; font-size: 15px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.week__txt small { font-size: 13px; color: var(--grey); }
+.week__more { align-self: flex-start; margin-top: auto; padding-top: 16px; font-size: 14px; font-weight: 600; color: var(--link); text-decoration: none; }
+.week__more::after { content: " ›"; }
+.week__more:hover { text-decoration: underline; }
 .week__none { padding: 6px 2px; font-size: 13px; color: var(--grey); }
 
 /* Aperçu d'un kit : colonne d'infos + aperçu façon publication */
