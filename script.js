@@ -150,3 +150,40 @@ if (formula) {
     });
   });
 }
+
+// Découvrir : quatre onglets. Un lien vers #comment, #fonctions, #ressources ou #comparer ouvre le bon onglet.
+(() => {
+  const tabs = [...document.querySelectorAll('.seg [role="tab"]')];
+  if (!tabs.length) return;
+  const show = (tab, focus) => {
+    tabs.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', on);
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (focus) tab.focus();
+    tab.scrollIntoView({ block: 'nearest', inline: 'center' });
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => show(t));
+    t.addEventListener('keydown', (e) => {
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      show(tabs[(i + d + tabs.length) % tabs.length], true);
+    });
+  });
+  const open = (id) => {
+    const tab = tabs.find((t) => t.getAttribute('aria-controls') === id);
+    if (!tab) return false;
+    show(tab);
+    document.getElementById('decouvrir').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return true;
+  };
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (a && open(a.getAttribute('href').slice(1))) e.preventDefault();
+  });
+  if (location.hash) open(location.hash.slice(1));
+})();

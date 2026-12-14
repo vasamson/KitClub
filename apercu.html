@@ -155,7 +155,7 @@
 ]
   </script>
   <link rel="stylesheet" href="styles.css?v=35">
-  <link rel="stylesheet" href="site.css?v=91">
+  <link rel="stylesheet" href="site.css?v=93">
 </head>
 <body class="site-body home">
 <a class="skip" href="#contenu">Aller au contenu</a>
@@ -247,10 +247,17 @@
     </div>
   </section>
 
-  <!-- COMMENT ÇA MARCHE -->
-  <section class="light" id="comment" data-m="tpl">
+  <!-- DÉCOUVRIR : un seul bloc, quatre onglets (comment ça marche, fonctionnalités, sources, comparatif) -->
+  <section class="white discover" id="decouvrir" data-m="tpl">
     <div class="wrap">
-      <h2 class="headline">Comment ça marche</h2>
+      <h2 class="headline">Découvre KitClub</h2>
+      <div class="seg" role="tablist" aria-label="Découvre KitClub">
+        <button type="button" role="tab" id="tab-comment" aria-controls="comment" aria-selected="true">Comment ça marche</button>
+        <button type="button" role="tab" id="tab-fonctions" aria-controls="fonctions" aria-selected="false" tabindex="-1">Fonctionnalités</button>
+        <button type="button" role="tab" id="tab-ressources" aria-controls="ressources" aria-selected="false" tabindex="-1">Où trouver tes résultats</button>
+        <button type="button" role="tab" id="tab-comparer" aria-controls="comparer" aria-selected="false" tabindex="-1">Comparatif</button>
+      </div>
+      <div class="tpanel" id="comment" role="tabpanel" aria-labelledby="tab-comment" tabindex="0">
       <div class="grid3">
         <article class="tile">
           <span class="tile__icon"><svg><use href="#i-palette"/></svg></span>
@@ -271,13 +278,8 @@
           <p>Pour le fil Instagram, en story (plein écran), en carré ou pour Facebook. Déjà aux couleurs du club.</p>
         </article>
       </div>
-    </div>
-  </section>
-
-  <!-- TOUT CE QU'IL FAUT AU CLUB -->
-  <section class="white six-up" id="fonctions" data-m="tpl">
-    <div class="wrap">
-      <h2 class="headline">Tout ce qu’il faut à ton club</h2>
+      </div>
+      <div class="tpanel six-up" id="fonctions" role="tabpanel" aria-labelledby="tab-fonctions" tabindex="0" hidden>
       <div class="grid3">
         <article class="tile">
           <span class="tile__icon"><svg><use href="#i-layers"/></svg></span>
@@ -310,13 +312,8 @@
           <p>Tu organises une course ? Engagés, dossards, émargement, résultats de chaque départ et page de la course.</p>
         </article>
       </div>
-    </div>
-  </section>
-
-  <!-- RESSOURCES -->
-  <section class="white sources" id="ressources" data-m="kits">
-    <div class="wrap">
-      <h2 class="headline">Où trouver tes résultats</h2>
+      </div>
+      <div class="tpanel sources" id="ressources" role="tabpanel" aria-labelledby="tab-ressources" tabindex="0" hidden>
       <ul class="sources__list">
         <li><a href="https://www.directvelo.com" target="_blank" rel="noopener"><span class="sources__logo"><img src="assets/sources/directvelo.png" alt="DirectVelo" loading="lazy" class="src--directvelo"></span><span class="sources__what">Classements amateurs</span></a></li>
         <li><a href="https://www.ffc.fr" target="_blank" rel="noopener"><span class="sources__logo"><img src="assets/sources/ffc.svg" alt="Fédération Française de Cyclisme" loading="lazy" class="src--ffc"></span><span class="sources__what">Résultats officiels FFC</span></a></li>
@@ -328,13 +325,8 @@
         <li><a href="https://www.fsgt.org" target="_blank" rel="noopener"><span class="sources__logo"><img src="assets/sources/fsgt.svg" alt="FSGT" loading="lazy" class="src--fsgt"></span><span class="sources__what">Courses FSGT</span></a></li>
       </ul>
       <p class="sources__note">Logos cités à titre indicatif, propriété de leurs titulaires. KitClub n'est affilié à aucune de ces organisations.</p>
-    </div>
-  </section>
-
-  <!-- COMPARATIF -->
-  <section class="white" id="comparer" data-m="vis">
-    <div class="wrap">
-      <h2 class="headline">À la main ou avec KitClub</h2>
+      </div>
+      <div class="tpanel" id="comparer" role="tabpanel" aria-labelledby="tab-comparer" tabindex="0" hidden>
       <div class="compare" role="table" aria-label="Comparatif">
         <div class="compare__row compare__head" role="row">
           <span role="columnheader"></span>
@@ -376,6 +368,7 @@
           <span role="cell"><svg role="img" class="ic ic--no" aria-label="Non"><use href="#i-minus"/></svg></span>
           <span role="cell" class="compare__us"><svg role="img" class="ic ic--yes" aria-label="Oui"><use href="#i-check"/></svg></span>
         </div>
+      </div>
       </div>
     </div>
   </section>
@@ -577,7 +570,7 @@
 </footer>
 
 <script src="templates.js?v=33" defer></script>
-<script src="script.js?v=28" defer></script>
+<script src="script.js?v=29" defer></script>
 <script src="protect.js?v=2" defer></script>
 <script src="mesure.js?v=1" defer></script>
 </body>

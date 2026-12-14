@@ -502,3 +502,21 @@ section.guide-hero:not(#faq) > .wrap > .eyebrow { text-align: left; margin-inlin
   :focus-visible { outline: 2px solid CanvasText !important; outline-offset: 2px; }
 }
 .six-up .grid3 .tile:nth-child(1) { --c: var(--c-blue); } .six-up .grid3 .tile:nth-child(2) { --c: var(--c-orange); } .six-up .grid3 .tile:nth-child(3) { --c: var(--c-teal); } .six-up .grid3 .tile:nth-child(4) { --c: var(--c-pink); } .six-up .grid3 .tile:nth-child(5) { --c: var(--c-green); } .six-up .grid3 .tile:nth-child(6) { --c: var(--c-indigo); }
+
+/* Découvrir : quatre onglets dans un seul bloc */
+.discover .headline { margin-bottom: 32px; }
+.seg { display: flex; width: max-content; max-width: 100%; margin: 0 auto 48px; padding: 4px; gap: 2px; border-radius: 999px; background: var(--bg); overflow-x: auto; scrollbar-width: none; }
+.seg::-webkit-scrollbar { display: none; }
+.seg button { flex: none; height: 44px; padding: 0 22px; border: 0; border-radius: 999px; font: inherit; font-size: 15px; font-weight: 600; letter-spacing: -.01em; color: var(--grey); background: none; cursor: pointer; transition: color .25s, background .25s, box-shadow .25s; }
+.seg button:hover { color: var(--ink); }
+.seg button[aria-selected="true"] { color: var(--ink); background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 4px 14px -6px rgba(0, 0, 0, .14); }
+.seg button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.tpanel { animation: tpIn .4s var(--ease) both; }
+.tpanel:focus { outline: none; }
+.tpanel[hidden] { display: none; }
+@keyframes tpIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (max-width: 760px) {
+  .seg { display: grid; grid-template-columns: 1fr 1fr; width: auto; margin: 0 0 32px; border-radius: 20px; }
+  .seg button { height: 44px; padding: 0 10px; border-radius: 16px; font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .tpanel { animation: none; } }
