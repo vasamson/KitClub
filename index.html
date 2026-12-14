@@ -63,12 +63,12 @@
     .lede b { color: var(--ink); font-weight: 600; }
 
     /* Formulaire liste d'attente */
-    .join { margin: 34px auto 0; width: 100%; max-width: 660px; }
+    .join { margin: 34px auto 0; width: 100%; max-width: 720px; }
     .join__row { display: flex; gap: 8px; padding: 6px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 18px 40px -22px rgba(0,40,100,.35); transition: box-shadow .3s var(--ease); }
     .join__row:focus-within { box-shadow: 0 0 0 2px var(--blue), 0 18px 40px -22px rgba(0,40,100,.35); }
     /* Label toujours visible : il remonte au-dessus de la saisie au lieu de disparaître */
-    .jf { position: relative; flex: 1.25; display: flex; min-width: 0; }
-    .jf--club { flex: 1; border-left: 1px solid var(--line); }
+    .jf { position: relative; flex: 1.7; display: flex; min-width: 0; }
+    .jf--club { flex: .9; border-left: 1px solid var(--line); }
     .join input { flex: 1; width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; padding: 17px 8px 2px 18px; font: inherit; font-size: 17px; color: var(--ink); letter-spacing: -.01em; }
     .jf--club input { padding-left: 16px; }
     .jf label { position: absolute; left: 18px; top: 50%; font-size: 17px; color: #8e8e93; letter-spacing: -.01em; white-space: nowrap; pointer-events: none; transform: translateY(-50%); transform-origin: left center; transition: transform .25s var(--ease), color .25s; }
@@ -77,7 +77,7 @@
     .jf input:focus + label { color: var(--blue); }
     .jf.is-error label { color: #b42318; }
     /* Saisie automatique du navigateur : pas de fond jaune, le champ reste blanc et arrondi */
-    .jf:first-child input { padding-right: 38px; border-radius: 999px 0 0 999px; }
+    .jf:first-child input { padding-right: 34px; border-radius: 999px 0 0 999px; text-overflow: ellipsis; }
     .join input:-webkit-autofill, .join input:-webkit-autofill:hover, .join input:-webkit-autofill:focus { -webkit-box-shadow: inset 0 0 0 100px #fff; box-shadow: inset 0 0 0 100px #fff; -webkit-text-fill-color: var(--ink); caret-color: var(--ink); transition: background-color 9999s; }
     .jf.is-valid::after { content: ""; position: absolute; right: 14px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334c759' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat; }
     .spin { flex: none; width: 15px; height: 15px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
