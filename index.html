@@ -141,6 +141,20 @@
     .step__n { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-size: 14px; font-weight: 600; color: #fff; background: var(--blue); }
     .step h2 { margin: 16px 0 6px; font-size: 20px; letter-spacing: -.025em; }
     .step p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--grey); }
+    /* Fonctionnalités : mêmes cartes que l'aperçu */
+    .feat { position: relative; z-index: 2; width: 100%; max-width: 1028px; margin: clamp(64px, 9vh, 104px) auto 0; padding: 0 24px; }
+    .feat__h { margin: 0 auto 48px; max-width: 820px; text-align: center; font-size: clamp(34px, 4.6vw, 56px); line-height: 1.07; font-weight: 700; letter-spacing: -.028em; text-wrap: balance; }
+    .feat .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .feat .tile { --c: #0071e3; position: relative; overflow: hidden; padding: 40px 36px 44px; border-radius: 28px; background: linear-gradient(165deg, color-mix(in srgb, var(--c) 9%, #fff) 0, #fff 58%); box-shadow: inset 0 0 0 1px rgba(14, 16, 21, .04); transition: box-shadow .4s var(--ease), transform .4s var(--ease); }
+    .feat .tile:hover { transform: scale(1.015); box-shadow: inset 0 0 0 1px rgba(14, 16, 21, .04), 0 4px 24px rgba(0, 0, 0, .08); }
+    .feat .tile:nth-child(1) { --c: #e0306a; } .feat .tile:nth-child(2) { --c: #4b4acf; } .feat .tile:nth-child(3) { --c: #e8740c; }
+    .feat .tile:nth-child(4) { --c: #0071e3; } .feat .tile:nth-child(5) { --c: #1a9d4b; } .feat .tile:nth-child(6) { --c: #0f8fa8; }
+    .tile__icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 13px; color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); }
+    .tile__icon svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .feat .tile h3 { margin: 56px 0 8px; font-size: 24px; font-weight: 600; line-height: 1.17; letter-spacing: -.02em; }
+    .feat .tile p { margin: 0; font-size: 17px; line-height: 1.47; color: var(--grey); }
+    @media (max-width: 860px) { .feat .grid3 { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 600px) { .feat .grid3 { grid-template-columns: 1fr; gap: 12px; } .feat .tile { padding: 28px 24px 30px; border-radius: 22px; } .feat .tile h3 { margin-top: 28px; font-size: 21px; } .feat__h { margin-bottom: 28px; } }
 
     .foot { position: relative; z-index: 2; margin-top: auto; width: 100%; max-width: 1080px; padding: 56px 24px 32px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--grey); }
     .foot a:hover { color: var(--ink); text-decoration: underline; }
@@ -245,6 +259,44 @@
     <div class="step"><span class="step__n">3</span><h2>Publie</h2><p>Télécharge ton post, prêt pour Instagram et Facebook.</p></div>
   </section>
 
+
+  <section class="feat" aria-labelledby="feat-h">
+    <div class="feat__in">
+      <h2 class="feat__h" id="feat-h">Un éditeur pensé pour le vélo</h2>
+      <div class="grid3">
+        <article class="tile">
+          <span class="tile__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg></span>
+          <h3>Le coureur devant le titre</h3>
+          <p>Un clic sur « Détourer » : le coureur passe devant le texte, comme sur les couvertures de magazine.</p>
+        </article>
+        <article class="tile">
+          <span class="tile__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="16" rx="2"/><path d="M2 7v10M22 7v10"/></svg></span>
+          <h3>Des carrousels</h3>
+          <p>Plusieurs diapos dans un même post, chacune avec sa photo et ses textes. Le style reste le même d’une diapo à l’autre.</p>
+        </article>
+        <article class="tile">
+          <span class="tile__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5h16v2M12 5v14M9 19h6"/></svg></span>
+          <h3>Ton style, pas un modèle figé</h3>
+          <p>Huit polices de titre, des filtres photo, des cadres, la place du logo. Ton style est gardé pour les prochains visuels.</p>
+        </article>
+        <article class="tile">
+          <span class="tile__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 19h16"/></svg></span>
+          <h3>Les 3 formats d’un coup</h3>
+          <p>Post, story et Facebook dans un seul téléchargement. Sur téléphone, le bouton Partager l’envoie vers Instagram ou WhatsApp.</p>
+        </article>
+        <article class="tile">
+          <span class="tile__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></span>
+          <h3>La légende déjà écrite</h3>
+          <p>Une légende et des hashtags proposés pour chaque visuel. Tu relis, tu copies, tu publies.</p>
+        </article>
+        <article class="tile">
+          <span class="tile__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></span>
+          <h3>La photothèque du club</h3>
+          <p>Toutes les photos du club rangées au même endroit, prêtes à resservir dans n’importe quel visuel.</p>
+        </article>
+      </div>
+    </div>
+  </section>
 
   <footer class="foot">
     <span>© 2027 KitClub · <a href="mailto:contact@kitclub.fr">contact@kitclub.fr</a> · <a href="https://www.instagram.com/kitclub.fr/" class="ig-link" target="_blank" rel="noopener"><span class="ig" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5.2"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.3" cy="6.7" r="1.15" class="ig__dot"/></svg></span>@kitclub.fr</a></span>
