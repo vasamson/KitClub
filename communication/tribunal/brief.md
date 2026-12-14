@@ -10,7 +10,7 @@ Forfaits :
 - Découverte : gratuit, 3 visuels, filigrane.
 - Club : 59 € par mois sans engagement, 49 € par mois avec 12 mois d'engagement, ou 490 € par an. Illimité, 3 utilisateurs.
 - Club Pro : 99 / 79 / 790 €. Tout le forfait Club, 10 utilisateurs, aide prioritaire.
-- Organisateur : 179 € par course, paiement unique, actif jusqu'à 30 jours après la course. L'espace « Mon épreuve » (engagés, dossards, émargement, résultats par catégorie, page publique de la course) est aussi inclus dans Club et Club Pro.
+- Organisateur : 179 € par course, paiement unique, actif jusqu'à 30 jours après la course. L'espace « Mon épreuve » (engagés, dossards, émargement, résultats par départ (un départ regroupe une ou plusieurs catégories), page publique de la course) est aussi inclus dans Club et Club Pro.
 
 ## Où regarder
 Code source local (lecture seule, NE MODIFIE RIEN) : `/Users/valentinsamson/Downloads/KitClub`

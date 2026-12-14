@@ -2133,3 +2133,17 @@ a.seg__btn { display: grid; place-items: center; text-decoration: none; }
 /* Légende proposée dans l'éditeur */
 .caption { min-height: 130px; font-size: 14px; line-height: 1.45; }
 .caption__bar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+
+/* ---------- Téléphone et tablette : cibles plus grandes, textes plus lisibles (tribunal 4, Gérard) ---------- */
+@media (pointer: coarse) {
+  .icon-btn { width: 40px; height: 40px; }
+  .seg__btn { height: 42px; font-size: 14px; }
+  .todo__go { height: 40px; font-size: 14px; }
+  .pill--sm { height: 42px; padding: 0 16px; font-size: 15px; }
+  .panel__sub, .form-note, .vhead__sub { font-size: 14px; }
+  .fmt { min-height: 64px; }
+}
+/* Mode contraste élevé (Windows) : le contour de sélection au clavier reste visible (tribunal 4, Sofia) */
+@media (forced-colors: active) {
+  :focus-visible { outline: 2px solid CanvasText !important; outline-offset: 2px; }
+}

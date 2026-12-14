@@ -13,7 +13,7 @@
   <meta name="theme-color" content="#ffffff">
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="styles.css?v=34">
-  <link rel="stylesheet" href="app.css?v=86">
+  <link rel="stylesheet" href="app.css?v=87">
 </head>
 <body class="auth-body">
 
@@ -35,9 +35,10 @@
           <label for="j-name">Prénom</label>
         </div>
         <div class="field">
-          <input id="j-email" data-empty="Écris l’adresse e-mail où tu as reçu l’invitation." name="email" type="email" autocomplete="email" placeholder=" " required>
+          <input id="j-email" aria-describedby="j-email-tip" data-empty="Écris l’adresse e-mail où tu as reçu l’invitation." name="email" type="email" autocomplete="email" placeholder=" " required>
           <label for="j-email">E-mail (celle de l’invitation)</label>
         </div>
+        <p class="meter__txt" id="j-email-tip">Utilise l’adresse qui a reçu l’invitation : c’est elle qui te relie à ton club.</p>
         <div class="field">
           <input id="j-pass" data-empty="Choisis un mot de passe." data-pass name="password" type="password" autocomplete="new-password" placeholder=" " minlength="8" maxlength="72" required>
           <label for="j-pass">Mot de passe</label>
@@ -59,7 +60,7 @@
 <script src="vendor/supabase.js?v=2120"></script>
 <script src="config.js?v=22"></script>
 <script src="captcha.js?v=2"></script>
-<script src="cloud.js?v=25"></script>
+<script src="cloud.js?v=26"></script>
 <script src="ux.js?v=2"></script>
 <script src="rejoindre.js?v=2"></script>
 <script src="protect.js?v=2" defer></script>

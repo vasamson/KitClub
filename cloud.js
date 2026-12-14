@@ -41,7 +41,7 @@ const KC = (() => {
     fail(error);
     if (rows.length) return rows[0];
     const meta = user.user_metadata || {};
-    const { data: invites } = await sb.from('club_invites').select('id').eq('email', (user.email || '').toLowerCase()).limit(1);
+    const { data: invites } = await sb.from('club_invites').select('id').eq('email', (user.email || '').toLowerCase()).order('created_at', { ascending: false }).limit(1);
     if (invites && invites.length) {
       const { error: e2 } = await sb.rpc('accept_invite', { p_invite: invites[0].id, p_first_name: meta.name || null });
       fail(e2);

@@ -165,14 +165,22 @@ window.Orga = (() => {
     const day = race.race_date ? dateFr(race.race_date, { weekday: 'long', day: 'numeric', month: 'long' }) : '';
     // Sans départ créé, tous les engagés sont dans « tous » : un seul titre générique
     const all = [...baseStarts().map((s) => (s.id === 'tous' ? { id: 'tous', label: '' } : s)), { id: SANS, label: '' }];
-    all.forEach((st) => {
-      let rows = list.filter((e) => e.start_id === st.id && (tpl === 'engages' ? e.status !== 'dns' : e.rank));
-      if (!rows.length) return;
-      rows = tpl === 'engages'
-        ? rows.sort((a, b) => (a.bib || 1e6) - (b.bib || 1e6) || (a.last_name || '').localeCompare(b.last_name || '', 'fr'))
-        : rows.sort((a, b) => a.rank - b.rank);
-      const pages = Math.ceil(rows.length / PER[tpl]);
-      for (let pg = 0; pg < pages && slides.length < 20; pg++) {
+    const groups = all.map((st) => {
+      const rows = list.filter((e) => e.start_id === st.id && (tpl === 'engages' ? e.status !== 'dns' : e.rank));
+      rows.sort(tpl === 'engages'
+        ? (a, b) => (a.bib || 1e6) - (b.bib || 1e6) || (a.last_name || '').localeCompare(b.last_name || '', 'fr')
+        : (a, b) => a.rank - b.rank);
+      return { st, rows, pages: Math.ceil(rows.length / PER[tpl]), take: 0 };
+    }).filter((g) => g.rows.length);
+    // 20 images au plus par visuel : chaque départ a d'abord sa 1re image, puis on complète tour à tour
+    let room = 20;
+    for (let more = true; more && room > 0;) {
+      more = false;
+      groups.forEach((g) => { if (room > 0 && g.take < g.pages) { g.take += 1; room -= 1; more = true; } });
+    }
+    pubPayload.cut = groups.reduce((n, g) => n + g.pages - g.take, 0);
+    groups.forEach(({ st, rows, pages, take }) => {
+      for (let pg = 0; pg < take; pg++) {
         const part = rows.slice(pg * PER[tpl], (pg + 1) * PER[tpl]);
         const more = pages > 1 ? ` (${pg + 1}/${pages})` : '';
         if (tpl === 'engages') {
@@ -191,7 +199,7 @@ window.Orga = (() => {
     const a = ev.target.closest && ev.target.closest('a[href*="orga=1"]');
     if (!a || !race) return;
     const tpl = new URL(a.href, location.href).searchParams.get('type');
-    try { sessionStorage.setItem('kc-orga-pub', JSON.stringify({ tpl, slides: pubPayload(tpl) })); } catch { /* l'éditeur s'ouvrira vide */ }
+    try { const slides = pubPayload(tpl); sessionStorage.setItem('kc-orga-pub', JSON.stringify({ tpl, slides, cut: pubPayload.cut || 0 })); } catch { /* l'éditeur s'ouvrira vide */ }
   });
 
   function paintHome() {

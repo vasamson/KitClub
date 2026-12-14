@@ -30,7 +30,7 @@ function price(key = st.plan, f = st.f) {
           : `Payé d’avance, soit ${eur(Math.round((t.an / 12) * 10) / 10)} par mois`,
       then: f === 'mois' ? `Puis ${eur(n)} les mois suivants. Sans engagement, résiliable à tout moment.`
         : f === 'engage' ? `Puis ${eur(n)} les mois suivants, 12 mois au minimum. Ensuite, résiliable à tout moment.`
-          : `Puis ${eur(n)} chaque année, payés d’avance.`,
+          : `Puis ${eur(n)} chaque année, payés d’avance. Tu peux arrêter quand tu veux avant le renouvellement.`,
     };
   }
   if (key === 'organisateur') return { n: 179, per: '/course', terms: 'Paiement unique, sans abonnement', then: 'Paiement unique, sans abonnement. Actif jusqu’à 30 jours après ta course, et au moins 90 jours après le paiement.' };

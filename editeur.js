@@ -73,6 +73,9 @@ if (!existing && params.get('orga') === '1') {
         paste: String(x.paste || '').slice(0, 4000),
         ...(Array.isArray(x.list) ? { list: x.list.slice(0, 20).map((r) => ({ first: String(r.first || '').slice(0, 40), last: String(r.last || '').slice(0, 40), cat: String(r.cat || '').slice(0, 30) })) } : {}),
       }));
+      // Trop d'images pour un seul visuel : on le dit au lieu de couper en silence
+      const cut = Math.min(999, Math.max(0, Number(got.cut) || 0));
+      if (cut) setTimeout(() => UX.toast(`20 images au maximum par visuel : les premières places de chaque départ sont là, mais ${cut} image${cut > 1 ? 's' : ''} de fin de liste n’${cut > 1 ? 'ont' : 'a'} pas pu entrer. La liste complète reste sur la page publique de la course.`), 800);
     }
   } catch { /* on garde le visuel vide */ }
 }
@@ -804,6 +807,21 @@ async function downloadSlide(i, total, format = v.format) {
   link.parentNode.removeChild(link);
   setTimeout(() => URL.revokeObjectURL(link.href), 3000);
 }
+// Plusieurs images d'un coup : un seul fichier .zip au lieu de dizaines de téléchargements
+async function saveZip(files, name) {
+  if (typeof KCZip === 'undefined') {
+    await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'zip.js?v=1'; sc.onload = res; sc.onerror = rej; document.head.append(sc); });
+  }
+  const zip = await KCZip.build(files); // eslint-disable-line no-undef
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(zip); a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+const zipName = (extra) => ['kitclub', v.slides[0].tpl, slug((v.slides[0].text || {}).course || (v.slides[0].text || {}).titre || ''), extra].filter(Boolean).join('-') + '.zip';
+// Sur ordinateur, au-delà de 4 images on passe par un zip ; sur téléphone, les images arrivent une à une (galerie)
+const useZip = (n) => n > 4 && !matchMedia('(pointer: coarse)').matches;
+
 $('#dl-btn').addEventListener('click', async () => {
   const btn = $('#dl-btn');
   let offline = false;
@@ -819,15 +837,25 @@ $('#dl-btn').addEventListener('click', async () => {
     if (!saved && !(netFail && !isFree())) return;
     if (!saved) offline = true;
     const n = v.slides.length;
-    for (let i = 0; i < n; i++) {
-      if (n > 1) btn.lastChild.textContent = `Image ${i + 1} sur ${n}…`;
-      await downloadSlide(i, n);
-      if (n > 1) await new Promise((r) => setTimeout(r, 400)); // laisse le navigateur enchaîner les fichiers
+    if (useZip(n)) {
+      const files = [];
+      for (let i = 0; i < n; i++) {
+        btn.lastChild.textContent = `Image ${i + 1} sur ${n}…`;
+        const file = await slideFile(i, n);
+        if (file) files.push({ name: file.name, data: file });
+      }
+      await saveZip(files, zipName(v.format));
+    } else {
+      for (let i = 0; i < n; i++) {
+        if (n > 1) btn.lastChild.textContent = `Image ${i + 1} sur ${n}…`;
+        await downloadSlide(i, n);
+        if (n > 1) await new Promise((r) => setTimeout(r, 400)); // laisse le navigateur enchaîner les fichiers
+      }
     }
   } finally { UX.busy(btn, false); }
   const n = v.slides.length;
   $('#saved-state').textContent = offline ? 'Téléchargé, mais pas encore enregistré : réessaie « Enregistrer » quand le réseau revient.'
-    : n > 1 ? `${n} images téléchargées` : 'Téléchargé et enregistré';
+    : n > 1 ? `${n} images téléchargées${useZip(n) ? ' dans un fichier .zip' : ''}` : 'Téléchargé et enregistré';
 });
 
 // Tous les formats d'un coup (post, carré, story, Facebook), pour chaque diapo
@@ -841,14 +869,28 @@ $('#dl-all').addEventListener('click', async () => {
     const n = v.slides.length;
     const fmts = Object.keys(PCT.FORMATS);
     let k = 0;
-    for (const f of fmts) {
-      for (let i = 0; i < n; i++) {
-        k += 1; btn.lastChild.textContent = `Image ${k} sur ${fmts.length * n}…`;
-        await downloadSlide(i, n, f);
-        await new Promise((r) => setTimeout(r, 400));
+    const total = fmts.length * n;
+    if (useZip(total)) {
+      // Un dossier par format dans le zip : post, carre, story, facebook
+      const files = [];
+      for (const f of fmts) {
+        for (let i = 0; i < n; i++) {
+          k += 1; btn.lastChild.textContent = `Image ${k} sur ${total}…`;
+          const file = await slideFile(i, n, f);
+          if (file) files.push({ name: `${f}/${file.name}`, data: file });
+        }
+      }
+      await saveZip(files, zipName('tous-formats'));
+    } else {
+      for (const f of fmts) {
+        for (let i = 0; i < n; i++) {
+          k += 1; btn.lastChild.textContent = `Image ${k} sur ${total}…`;
+          await downloadSlide(i, n, f);
+          await new Promise((r) => setTimeout(r, 400));
+        }
       }
     }
-    $('#saved-state').textContent = `${fmts.length * n} images téléchargées (post, carré, story et Facebook)`;
+    $('#saved-state').textContent = `${total} images téléchargées${useZip(total) ? ' dans un fichier .zip' : ''} (post, carré, story et Facebook)`;
   } finally { UX.busy(btn, false); }
 });
 

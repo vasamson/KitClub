@@ -432,7 +432,20 @@ function readLogo(file) {
 logoInput.addEventListener('change', () => readLogo(logoInput.files[0]));
 ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('is-over'); }));
 ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('is-over'); }));
-drop.addEventListener('drop', (e) => readLogo(e.dataTransfer.files[0]));
+drop.addEventListener('drop', (e) => { if (data.role === 'admin') readLogo(e.dataTransfer.files[0]); });
+
+// Bénévole : nom, logo, couleurs et réseaux du club en lecture seule (la base le vérifie aussi).
+// Les partenaires et l'effectif restent modifiables par tous.
+if (data.role !== 'admin') {
+  ['#cs-id', '#cs-col', '#cs-net'].forEach((sel) => {
+    const box = $(sel);
+    if (box) box.querySelectorAll('input, button, select, textarea').forEach((x) => { x.disabled = true; });
+  });
+  drop.setAttribute('aria-disabled', 'true'); drop.style.pointerEvents = 'none'; drop.style.opacity = '.55';
+  const note = document.createElement('p'); note.className = 'form-note';
+  note.textContent = 'Le nom, le logo, les couleurs et les réseaux du club sont réservés à l’administrateur. Tu peux ajouter les partenaires et les coureurs.';
+  $('#v-kit .cset')?.before(note);
+}
 $('#logo-remove').addEventListener('click', () => {
   data.logo = ''; logoInput.value = ''; paintAll();
   KC.clearLogo().then(() => flash('Logo retiré.')).catch(() => flash('Impossible de retirer le logo.', true));

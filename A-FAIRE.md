@@ -107,6 +107,17 @@ Plus petits :
 
 ## 3. 🟢 Le jour J (1er janvier 2027)
 
+- [ ] **Tribunal 4e passage (14/12) : 78/100** (Léa 76, Gérard 79, Nathalie 79, Julien 76, Sofia 82, Mathis 78). À trancher ou corriger :
+  - Prix : l'engagement 12 mois (49 × 12 = 588 €) coûte plus cher que l'annuel (490 €) pour le même engagement (Nathalie). Club Pro peu défendable (300 € de plus pour 7 places).
+  - Droits : un bénévole (non admin) peut modifier le nom, les couleurs, le logo et les partenaires du club (politique « club modifiable par ses membres »). Réserver à l'admin ?
+  - [x] Fait le 14/12 : 20 images réparties entre tous les départs + message si ça coupe ; zip au-delà de 4 images sur ordinateur ; rappel de l'adresse sur Rejoindre ; invitation la plus récente prise en premier ; boutons plus grands au toucher ; contour clavier visible en contraste élevé ; annuel « arrêt possible avant renouvellement » ; identité du club réservée à l'admin (lancer `supabase/maj-2026-12-14-droits.sql`). Engagement 12 mois gardé tel quel.
+  - Organisateur : plus de 20 diapos coupées sans prévenir ; téléchargement « tous les formats » sans zip ; résultats importables seulement par collage (Julien).
+  - Rejoindre : rappeler d'utiliser l'adresse qui a reçu l'invitation ; invitations de 2 clubs à la même adresse : club pris au hasard.
+  - Gérard : boutons et textes gris trop petits au téléphone, « Post »/« Story » encore en anglais.
+  - Visuels d'exemple : photos pros et floues, « Open 2 » incohérent, gabarits trop semblables (Léa, Nathalie, Mathis).
+  - Sofia : focus invisible en mode contraste élevé (app.css), polices lourdes, image de secours pour la vitrine en canvas.
+- Décision du 14/12 : **plus de nouvelles idées avant l'ouverture**, on finit et on nettoie l'existant. Après l'ouverture : préparer le code pour d'autres sports, puis course à pied et trail vers février-mars (une fois 10 clubs payants).
+- [ ] Idée (14/12, à décider) : ouvrir avant le 1er janvier pour Google. Étape 1 : rendre les 4 guides indexables, boutons vers la liste d'attente. Étape 2, une fois le logo V2 en place : vraie page d'accueil et comptes Découverte ouverts, paiement bloqué jusqu'au 1er janvier (début de la micro-entreprise), Supabase en Pro.
 - [ ] Déposer la marque **KitClub à l'INPI** juste avant, avec le nouveau logo : classes 09, 35 et 42, ou seulement la 42 (190 €) si le budget est serré.
 - [ ] Remplacer le teaser `index.html` par `apercu.html` (renommer apercu.html en index.html), enlever sa ligne robots noindex (la balise canonical est déjà en place).
 - [ ] Enlever le noindex des 4 pages guides et les ajouter à `sitemap.xml` :

@@ -512,3 +512,8 @@ section.guide-hero:not(#faq) > .wrap > .eyebrow { text-align: left; margin-inlin
 .guide-more__h { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.02em; text-align: center; }
 
 /* Garantie satisfait ou remboursé, sous les tarifs */
+
+/* Mode contraste élevé (Windows) : le contour de sélection au clavier reste visible */
+@media (forced-colors: active) {
+  :focus-visible { outline: 2px solid CanvasText !important; outline-offset: 2px; }
+}
