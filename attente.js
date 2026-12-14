@@ -60,6 +60,15 @@
 
   const done = () => { localStorage.setItem('kc-attente', '1'); hero.classList.add('is-done'); };
 
+  // Inscrire une autre adresse (ordinateur partagé, autre membre du club) : on réaffiche le formulaire
+  const again = document.getElementById('again');
+  if (again) again.addEventListener('click', () => {
+    localStorage.removeItem('kc-attente');
+    hero.classList.remove('is-done');
+    form.reset(); touched = false; paint(); say('');
+    email.focus();
+  });
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const mail = email.value.trim().toLowerCase();
