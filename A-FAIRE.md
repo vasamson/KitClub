@@ -108,7 +108,7 @@ Plus petits :
 ## 3. 🟢 Le jour J (1er janvier 2027)
 
 - [ ] **Tribunal 4e passage (14/12) : 78/100** (Léa 76, Gérard 79, Nathalie 79, Julien 76, Sofia 82, Mathis 78). Reste ouvert :
-  - [ ] Vérifier que `supabase/maj-2026-12-14-droits.sql` est bien lancé (identité du club réservée à l'admin côté serveur).
+  - [x] `supabase/maj-2026-12-14-droits.sql` lancé : déclencheur `clubs_admin_only` présent (vérifié le 14/12). Identité du club réservée à l'admin côté serveur.
   - [ ] À trancher : Club Pro peu défendable (300 € de plus pour 7 places) (Nathalie). Engagement 12 mois gardé tel quel.
   - [ ] Visuels d'exemple : photos pros et floues, « Open 2 » incohérent, gabarits trop semblables (Léa, Nathalie, Mathis). Attend les nouvelles photos.
   - [x] Fait le 14/12 : 20 images réparties entre tous les départs + message si ça coupe ; zip au-delà de 4 images ; rappel de l'adresse sur Rejoindre ; invitation la plus récente prise en premier ; boutons plus grands au toucher ; contour clavier visible en contraste élevé ; annuel « arrêt possible avant renouvellement » ; identité du club réservée à l'admin.
