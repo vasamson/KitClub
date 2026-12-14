@@ -243,7 +243,7 @@ function paintRiders() {
         pic.prepend(img); li.classList.add('has-photo');
       }).catch(() => {});
     }
-    pic.addEventListener('click', () => openRiderPhoto(r));
+    pic.addEventListener('click', () => riderPhoto(r));
     li.querySelector('.rl__txt b').textContent = `${r.first} ${r.last.toUpperCase()}`;
     li.querySelector('.rl__cat').textContent = r.cat;
     // Retirer un coureur : réservé à l'administrateur (règle aussi vérifiée par la base)
@@ -274,6 +274,21 @@ function paintRiders() {
 
 // Choisir le portrait d'un coureur : nouvelle photo (rangée aussi dans la médiathèque) ou photo existante
 let rpRider = null;
+// Coureur mineur : le club confirme une fois qu'il a l'accord des parents (souvent donné avec la licence)
+const MINOR = ['Junior', 'Cadet', 'Minime'];
+const minorKey = (r) => `kc-minor-ok-${r.id || `${r.first}|${r.last}`}`;
+let minorNext = null;
+$('#minor-ok').addEventListener('click', () => {
+  const go = minorNext; minorNext = null;
+  closeLayer($('#minor'));
+  if (go) go();
+});
+function riderPhoto(r) {
+  if (!MINOR.includes(r.cat) || localStorage.getItem(minorKey(r))) { openRiderPhoto(r); return; }
+  $('#minor-txt').textContent = `${r.first} est en catégorie ${r.cat}. En validant, tu confirmes que le club a l’accord de ses parents pour publier sa photo, son nom et ses résultats, par exemple via la licence ou la fiche d’inscription. Tu peux retirer la photo à tout moment.`;
+  minorNext = () => { localStorage.setItem(minorKey(r), new Date().toISOString()); openRiderPhoto(r); };
+  openLayer($('#minor'), $('#minor-ok'));
+}
 async function openRiderPhoto(r) {
   rpRider = r;
   $('#rphoto-title').textContent = `Photo de ${r.first} ${r.last.toUpperCase()}`;

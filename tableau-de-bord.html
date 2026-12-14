@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="fonts/titres.css?v=1">
   <link rel="stylesheet" href="styles.css?v=35">
-  <link rel="stylesheet" href="app.css?v=112">
+  <link rel="stylesheet" href="app.css?v=113">
   <!-- Scripts dans l’en-tête en « defer » : téléchargés pendant l’affichage, lancés dans l’ordre une fois la page prête -->
   <script src="vendor/supabase.js?v=2120" defer></script>
   <script src="config.js?v=22" defer></script>
@@ -27,7 +27,7 @@
   <script src="campagnes.js?v=4" defer></script>
   <script src="ux.js?v=3" defer></script>
   <script src="orga.js?v=11" defer></script>
-  <script src="app.js?v=71" defer></script>
+  <script src="app.js?v=72" defer></script>
   <script src="protect.js?v=2" defer></script>
 </head>
 <body class="app-body is-booting">
@@ -357,7 +357,7 @@
         </div>
         <button class="pill" type="submit" id="rider-submit">Ajouter le coureur</button>
         <button class="pill pill--line" type="button" id="rider-cancel" hidden>Annuler</button>
-        <p class="addrow__note">Coureur mineur (Junior, Cadet, Minime) : garde l’accord écrit d’un parent avant d’ajouter son nom ou sa photo. <a href="confidentialite.html#mineurs" target="_blank" rel="noopener">Modèle à coller dans la fiche d’inscription</a></p>
+        <p class="addrow__note">Coureur mineur (Junior, Cadet, Minime) : avant d’ajouter sa photo, tu confirmes en un clic que le club a l’accord des parents, souvent donné avec la licence. <a href="confidentialite.html#mineurs" target="_blank" rel="noopener">En savoir plus</a></p>
       </form>
       </div>
       <div class="panel rlist-wrap">
@@ -870,6 +870,18 @@
     <div class="paycf__act">
       <button class="pill" type="button" id="paycf-go">Continuer vers le paiement</button>
       <button class="pill pill--line" type="button" data-close>Annuler</button>
+    </div>
+  </div>
+</div>
+<div class="modal" id="minor" role="dialog" aria-modal="true" aria-labelledby="minor-title" aria-describedby="minor-txt" hidden>
+  <div class="modal__back" data-close></div>
+  <div class="modal__box modal__box--sm delcf">
+    <span class="delcf__ic minor__ic" aria-hidden="true"><svg><use href="#i-users"/></svg></span>
+    <h2 class="modal__title" id="minor-title">Coureur mineur</h2>
+    <p class="delcf__txt" id="minor-txt"></p>
+    <div class="delcf__act">
+      <button class="pill pill--line" type="button" data-close>Annuler</button>
+      <button class="pill" type="button" id="minor-ok">J’ai l’accord, continuer</button>
     </div>
   </div>
 </div>
