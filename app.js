@@ -2283,6 +2283,20 @@ const RESSOURCES = [
   { t: 'L’affiche de ta course', d: 'Affiche, engagés et résultats par catégorie quand le club organise.', href: 'affiche-course-cycliste.html' },
   { t: 'Où trouver tes résultats', d: 'Les sites où copier les classements, en un coup d’œil.', href: 'apercu.html#ressources' },
 ];
+// Accueil : les guides en grand, le premier mis en avant
+{
+  const IC = ['i-megaphone', 'i-list', 'i-podium', 'i-flag', 'i-search'];
+  const COL = ['#e8590c', '#0071e3', '#d6336c', '#1f8a4c', '#5b5bd6'];
+  const box = $('#guides');
+  if (box) RESSOURCES.forEach((r, i) => {
+    const a = mk('a', `guide${i === 0 ? ' guide--main' : ''}`);
+    a.href = r.href; a.target = '_blank'; a.rel = 'noopener';
+    a.style.setProperty('--gc', COL[i % COL.length]);
+    a.innerHTML = `<span class="guide__ic" aria-hidden="true"><svg><use href="#${IC[i % IC.length]}"/></svg></span><span class="guide__t"><b></b><span></span></span><span class="guide__go">Lire le guide</span>`;
+    a.querySelector('b').textContent = r.t; a.querySelector('.guide__t span').textContent = r.d;
+    box.append(a);
+  });
+}
 const DAM_NOM = { photos: 'Photos de course', logos: 'Logos des partenaires', ressources: 'Guides KitClub' };
 let damFolder = 'photos';
 let photosList = null;
