@@ -111,27 +111,3 @@
     } finally { busy(false); }
   });
 })();
-
-// Visite guidée : un bouton ouvre son écran (le faux tableau de bord change à droite)
-(() => {
-  const btns = [...document.querySelectorAll('.tour__b')];
-  if (!btns.length) return;
-  const title = document.getElementById('scr-title');
-  const navs = [...document.querySelectorAll('.scr__nav')];
-  const show = (b, focus) => {
-    btns.forEach((x) => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).classList.toggle('is-on', on); });
-    title.textContent = b.dataset.nav;
-    navs.forEach((n) => n.classList.toggle('is-on', n.dataset.n === b.dataset.nav));
-    if (focus) b.focus();
-  };
-  btns.forEach((b, i) => {
-    b.tabIndex = i ? -1 : 0;
-    b.addEventListener('click', () => show(b));
-    b.addEventListener('keydown', (e) => {
-      const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
-      if (!d) return;
-      e.preventDefault();
-      show(btns[(i + d + btns.length) % btns.length], true);
-    });
-  });
-})();

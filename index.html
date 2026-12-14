@@ -141,122 +141,6 @@
     .step__n { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-size: 14px; font-weight: 600; color: #fff; background: var(--blue); }
     .step h2 { margin: 16px 0 6px; font-size: 20px; letter-spacing: -.025em; }
     .step p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--grey); }
-    /* Visite guidée : boutons à gauche, écran du tableau de bord à droite */
-    .tour { position: relative; z-index: 2; width: 100%; max-width: 1180px; margin: clamp(56px, 8vh, 96px) auto 0; padding: 0 24px; }
-    .tour__box { display: grid; grid-template-columns: minmax(250px, 340px) minmax(0, 1fr); align-items: center; gap: clamp(24px, 4vw, 56px); padding: clamp(28px, 4vw, 56px); border-radius: 32px; background: var(--bg); overflow: hidden; }
-    .tour__h { grid-column: 1 / -1; margin: 0 0 4px; font-size: clamp(30px, 3.6vw, 44px); line-height: 1.08; letter-spacing: -.035em; }
-    .tour__h span { color: var(--grey); }
-    .tour__list { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
-    .tour__b { display: grid; grid-template-columns: 28px 1fr; column-gap: 12px; align-items: center; max-width: 100%; padding: 14px 22px 14px 14px; border: 0; border-radius: 30px; font: inherit; text-align: left; color: var(--ink); background: #e8e8ed; cursor: pointer; transition: background .3s var(--ease), border-radius .3s var(--ease); }
-    .tour__b:hover { background: #dedee3; }
-    .tour__b:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-    .tour__ic { display: grid; place-items: center; width: 28px; height: 28px; border: 1.6px solid var(--ink); border-radius: 50%; transition: background .3s, border-color .3s, transform .3s var(--ease); }
-    .tour__ic::before, .tour__ic::after { content: ""; grid-area: 1 / 1; width: 11px; height: 1.6px; border-radius: 2px; background: currentColor; }
-    .tour__ic::after { transform: rotate(90deg); transition: transform .3s var(--ease); }
-    .tour__t { font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
-    .tour__d { grid-column: 2; display: none; margin-top: 6px; font-size: 15px; line-height: 1.45; color: var(--grey); }
-    .tour__b.is-on { border-radius: 22px; background: #fff; cursor: default; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px -12px rgba(0,0,0,.12); }
-    .tour__b.is-on .tour__ic { color: #fff; border-color: var(--k); background: var(--k); }
-    .tour__b.is-on .tour__ic::after { transform: rotate(0); }
-    .tour__b.is-on .tour__d { display: block; animation: tourIn .35s var(--ease) both; }
-    @keyframes tourIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
-
-    /* L'écran : un faux tableau de bord dessiné en CSS, à l'échelle de sa largeur */
-    .tour__mac { position: relative; }
-    .scr { container-type: inline-size; position: relative; aspect-ratio: 16 / 10.4; padding: 1.4%; border-radius: 22px; background: #1d1d1f; box-shadow: 0 30px 60px -30px rgba(0,0,0,.45); }
-    .scr__in { display: grid; grid-template-columns: 17cqw 1fr; height: 100%; border-radius: 12px; overflow: hidden; background: #f5f5f7; }
-    .scr__side { display: flex; flex-direction: column; gap: 1.3cqw; padding: 2.4cqw 1.8cqw; background: #fff; border-right: 1px solid #ececf0; }
-    .scr__logo { display: flex; align-items: center; gap: 1cqw; margin-bottom: 1.6cqw; font-size: 1.7cqw; font-weight: 700; letter-spacing: -.02em; }
-    .scr__logo b { display: grid; place-items: center; width: 2.8cqw; height: 2.8cqw; border-radius: .8cqw; font-size: 1.6cqw; color: #fff; background: var(--blue); }
-    .scr__nav { display: flex; align-items: center; gap: .9cqw; padding: .8cqw 1cqw; border-radius: .9cqw; font-size: 1.3cqw; font-weight: 500; color: var(--grey); }
-    .scr__nav i { width: 1.4cqw; height: 1.4cqw; border-radius: .4cqw; background: #d2d2d7; }
-    .scr__nav.is-on { color: var(--blue); background: #eaf2ff; }
-    .scr__nav.is-on i { background: var(--blue); }
-    .scr__main { position: relative; padding: 2.6cqw 3cqw; min-width: 0; }
-    .scr__top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.2cqw; }
-    .scr__top h3 { margin: 0; font-size: 2.3cqw; letter-spacing: -.03em; }
-    .scr__bell { position: relative; width: 3.2cqw; height: 3.2cqw; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-    .scr__bell::after { content: ""; position: absolute; top: .3cqw; right: .3cqw; width: .9cqw; height: .9cqw; border-radius: 50%; background: #ff3b30; }
-    .pane { position: absolute; inset: 7.4cqw 3cqw 2.6cqw; display: none; }
-    .pane.is-on { display: flex; animation: tourIn .45s var(--ease) both; }
-    .card2 { border-radius: 1.4cqw; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
-
-    /* Visuel dessiné : photo + gros titre */
-    .vis { position: relative; flex: none; aspect-ratio: 4 / 5; height: 100%; border-radius: 1.2cqw; overflow: hidden; background: #0f1b3d center / cover no-repeat; }
-    .vis::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(180deg, rgba(15,27,61,0), rgba(15,27,61,.92)); }
-    .vis__t { position: absolute; z-index: 1; left: 7%; right: 7%; bottom: 13%; margin: 0; font-family: 'Barlow Condensed', Inter, sans-serif; font-size: 5.2cqw; font-weight: 700; line-height: .9; text-transform: uppercase; color: #fff; }
-    .vis__s { position: absolute; z-index: 1; left: 7%; bottom: 6%; font-size: 1.15cqw; font-weight: 600; color: rgba(255,255,255,.85); }
-    .vis__bar { position: absolute; z-index: 1; left: 0; top: 0; width: 100%; height: 3.5%; background: var(--blue); }
-
-    /* Détourage */
-    .p-detour { gap: 3cqw; }
-    .p-detour .vis__t { bottom: auto; top: 12%; font-size: 8.4cqw; color: rgba(255,255,255,.95); z-index: 0; }
-    .p-detour .vis::before { content: ""; position: absolute; z-index: 1; inset: 0; background: inherit; -webkit-mask: radial-gradient(28% 46% at 52% 66%, #000 98%, transparent 100%); mask: radial-gradient(28% 46% at 52% 66%, #000 98%, transparent 100%); }
-    .opts { flex: 1; display: flex; flex-direction: column; gap: 1.3cqw; padding: 2.2cqw; }
-    .opts p { margin: 0 0 .6cqw; font-size: 1.7cqw; font-weight: 700; letter-spacing: -.02em; }
-    .opt { display: flex; justify-content: space-between; align-items: center; padding: 1.2cqw 1.4cqw; border-radius: 1cqw; font-size: 1.3cqw; font-weight: 500; background: #f5f5f7; }
-    .sw { width: 3.4cqw; height: 2cqw; padding: .25cqw; border-radius: 2cqw; background: #d2d2d7; }
-    .sw::after { content: ""; display: block; width: 1.5cqw; height: 1.5cqw; border-radius: 50%; background: #fff; }
-    .sw.on { background: #34c759; } .sw.on::after { margin-left: auto; }
-    .fonts { display: flex; gap: .8cqw; }
-    .fonts span { flex: 1; padding: 1cqw 0; border-radius: .9cqw; text-align: center; font-family: 'Barlow Condensed', sans-serif; font-size: 1.6cqw; font-weight: 700; background: #f5f5f7; }
-    .fonts span:first-child { color: #fff; background: var(--ink); }
-
-    /* Carrousel */
-    .p-car { flex-direction: column; align-items: center; justify-content: center; gap: 2cqw; }
-    .car { display: flex; gap: 1.6cqw; }
-    .car .vis { width: 21cqw; height: auto; box-shadow: 0 .6cqw 1.6cqw -.6cqw rgba(0,0,0,.25); }
-    .dots { display: flex; gap: .7cqw; } .dots i { width: .9cqw; height: .9cqw; border-radius: 50%; background: #c7c7cc; } .dots i:first-child { background: var(--ink); }
-
-    /* Formats */
-    .p-fmt { align-items: flex-end; justify-content: center; gap: 2.4cqw; padding-bottom: 3cqw; }
-    .fmt2 { display: flex; flex-direction: column; align-items: center; gap: 1cqw; font-size: 1.25cqw; font-weight: 600; color: var(--grey); }
-    .fmt2 .vis { height: auto; }
-    .fmt2--post .vis { width: 17cqw; } .fmt2--story .vis { width: 13cqw; aspect-ratio: 9 / 16; } .fmt2--fb .vis { width: 26cqw; aspect-ratio: 1.91 / 1; }
-    .fmt2 .vis__t { font-size: 3.2cqw; } .fmt2--fb .vis__t { font-size: 3.6cqw; }
-    .car .vis__t { font-size: 3.4cqw; }
-
-    /* Légende */
-    .p-leg { gap: 3cqw; }
-    .leg { flex: 1; display: flex; flex-direction: column; gap: 1.4cqw; padding: 2.4cqw; }
-    .leg p { margin: 0; font-size: 1.45cqw; line-height: 1.5; }
-    .leg small { font-size: 1.2cqw; font-weight: 600; color: var(--grey); }
-    .leg em { font-style: normal; color: var(--blue); }
-    .leg b { align-self: flex-start; margin-top: auto; padding: 1cqw 2.2cqw; border-radius: 2cqw; font-size: 1.3cqw; color: #fff; background: var(--blue); }
-
-    /* Palmarès */
-    .p-pal { flex-direction: column; gap: 1.8cqw; }
-    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6cqw; }
-    .kpi { padding: 1.8cqw 2cqw; }
-    .kpi b { display: block; font-size: 4cqw; line-height: 1; letter-spacing: -.04em; }
-    .kpi span { font-size: 1.25cqw; font-weight: 500; color: var(--grey); }
-    .rank { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 1cqw; padding: 1.6cqw 2.2cqw; }
-    .rank div { display: grid; grid-template-columns: 14cqw 1fr 3cqw; align-items: center; gap: 1.4cqw; font-size: 1.3cqw; font-weight: 500; }
-    .rank i { height: 1.2cqw; border-radius: 1cqw; background: var(--k, var(--blue)); }
-    .rank em { font-style: normal; font-weight: 700; text-align: right; }
-
-    /* Organisateur */
-    .p-org { flex-direction: column; }
-    .tbl { flex: 1; padding: 1.2cqw 2.2cqw; }
-    .tbl div { display: grid; grid-template-columns: 6cqw 1fr 9cqw 9cqw; align-items: center; padding: 1.15cqw 0; border-bottom: 1px solid #f0f0f3; font-size: 1.3cqw; }
-    .tbl div:last-child { border: 0; }
-    .tbl div:first-child { font-size: 1.1cqw; font-weight: 600; color: var(--grey); }
-    .tbl b { display: inline-grid; place-items: center; width: 3.6cqw; height: 2.4cqw; border-radius: .6cqw; font-size: 1.2cqw; background: #f5f5f7; }
-    .tbl s { text-decoration: none; justify-self: start; padding: .4cqw 1cqw; border-radius: 1cqw; font-size: 1.1cqw; font-weight: 600; color: #1a7f43; background: #e5f6ec; }
-    .tbl s.w { color: #a35200; background: #fff1e0; }
-
-    @media (max-width: 860px) {
-      .tour__box { grid-template-columns: 1fr; border-radius: 24px; }
-      .tour__mac { order: -1; grid-row: 2; }
-      .tour__list { grid-row: 3; }
-      .scr { border-radius: 14px; } .scr__in { border-radius: 8px; }
-    }
-    @media (max-width: 640px) {
-      .tour { padding: 0 12px; }
-      .tour__box { padding: 24px 16px; gap: 20px; }
-      .tour__b { padding: 12px 18px 12px 12px; }
-      .tour__t { font-size: 16px; }
-    }
 
     .foot { position: relative; z-index: 2; margin-top: auto; width: 100%; max-width: 1080px; padding: 56px 24px 32px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--grey); }
     .foot a:hover { color: var(--ink); text-decoration: underline; }
@@ -361,51 +245,6 @@
     <div class="step"><span class="step__n">3</span><h2>Publie</h2><p>Télécharge ton post, prêt pour Instagram et Facebook.</p></div>
   </section>
 
-  <section class="tour" aria-labelledby="tour-h">
-    <div class="tour__box">
-      <h2 class="tour__h" id="tour-h">Et aussi, dès le 1er janvier. <span>Fait pour les clubs.</span></h2>
-      <div class="tour__list" role="tablist" aria-label="Fonctionnalités" aria-orientation="vertical">
-        <button type="button" class="tour__b is-on" role="tab" id="tb-detour" aria-selected="true" aria-controls="pane-detour" data-pane="detour" data-nav="Éditeur" style="--k:#e0306a"><span class="tour__ic" aria-hidden="true"></span><span class="tour__t">Coureur détouré</span><span class="tour__d">Un clic sur « Détourer » : le coureur passe devant le titre, comme une couverture de magazine.</span></button>
-        <button type="button" class="tour__b" role="tab" id="tb-car" aria-selected="false" aria-controls="pane-car" data-pane="car" data-nav="Éditeur" style="--k:#4b4acf"><span class="tour__ic" aria-hidden="true"></span><span class="tour__t">Carrousels</span><span class="tour__d">Plusieurs diapos dans un même post, chacune avec sa photo et ses textes, au même style.</span></button>
-        <button type="button" class="tour__b" role="tab" id="tb-fmt" aria-selected="false" aria-controls="pane-fmt" data-pane="fmt" data-nav="Éditeur" style="--k:#0071e3"><span class="tour__ic" aria-hidden="true"></span><span class="tour__t">3 formats d’un coup</span><span class="tour__d">Post, story et Facebook dans un seul téléchargement. Sur téléphone, Partager l’envoie vers Instagram.</span></button>
-        <button type="button" class="tour__b" role="tab" id="tb-leg" aria-selected="false" aria-controls="pane-leg" data-pane="leg" data-nav="Mes visuels" style="--k:#1a9d4b"><span class="tour__ic" aria-hidden="true"></span><span class="tour__t">Légende déjà écrite</span><span class="tour__d">Une légende et des hashtags proposés pour chaque visuel. Tu relis, tu copies, tu publies.</span></button>
-        <button type="button" class="tour__b" role="tab" id="tb-pal" aria-selected="false" aria-controls="pane-pal" data-pane="pal" data-nav="Palmarès" style="--k:#e8740c"><span class="tour__ic" aria-hidden="true"></span><span class="tour__t">Palmarès automatique</span><span class="tour__d">Victoires, podiums et classement interne du club se calculent à chaque résultat collé.</span></button>
-        <button type="button" class="tour__b" role="tab" id="tb-org" aria-selected="false" aria-controls="pane-org" data-pane="org" data-nav="Organisation" style="--k:#0f8fa8"><span class="tour__ic" aria-hidden="true"></span><span class="tour__t">Mode organisateur</span><span class="tour__d">Engagés, dossards, émargement, résultats de chaque départ et page publique de la course.</span></button>
-      </div>
-      <div class="tour__mac" aria-hidden="false">
-        <div class="scr"><div class="scr__in">
-          <div class="scr__side" aria-hidden="true"><span class="scr__logo"><b>K</b>KitClub</span><span class="scr__nav" data-n="Accueil"><i></i>Accueil</span><span class="scr__nav is-on" data-n="Éditeur"><i></i>Créer</span><span class="scr__nav" data-n="Mes visuels"><i></i>Mes visuels</span><span class="scr__nav" data-n="Palmarès"><i></i>Palmarès</span><span class="scr__nav" data-n="Organisation"><i></i>Organisation</span></div>
-          <div class="scr__main">
-            <div class="scr__top" aria-hidden="true"><h3 id="scr-title">Éditeur</h3><span class="scr__bell"></span></div>
-          <div class="pane p-detour is-on" id="pane-detour" role="tabpanel" aria-labelledby="tb-detour">
-            <div class="vis" style="background-image:url(assets/demo/action.jpg)"><i class="vis__bar"></i><p class="vis__t">Victoire</p><span class="vis__s">VC Exemple · Grand Prix de Carhaix</span></div>
-            <div class="opts card2"><p>Photo</p><div class="opt">Détourer le coureur <span class="sw on"></span></div><div class="opt">Texte derrière le coureur <span class="sw on"></span></div><p style="margin-top:1cqw">Police du titre</p><div class="fonts"><span>Classique</span><span>Impact</span><span>Stade</span></div></div>
-          </div>
-          <div class="pane p-car" id="pane-car" role="tabpanel" aria-labelledby="tb-car">
-            <div class="car"><div class="vis" style="background-image:url(assets/demo/sprint.jpg)"><i class="vis__bar"></i><p class="vis__t">Week-end<br>de course</p><span class="vis__s">Diapo 1</span></div><div class="vis" style="background-image:url(assets/demo/groupe.jpg)"><i class="vis__bar"></i><p class="vis__t">5 podiums</p><span class="vis__s">Diapo 2</span></div><div class="vis" style="background-image:url(assets/demo/peloton.jpg)"><i class="vis__bar"></i><p class="vis__t">Merci<br>les partenaires</p><span class="vis__s">Diapo 3</span></div></div>
-            <div class="dots"><i></i><i></i><i></i></div>
-          </div>
-          <div class="pane p-fmt" id="pane-fmt" role="tabpanel" aria-labelledby="tb-fmt">
-            <div class="fmt2 fmt2--post"><div class="vis" style="background-image:url(assets/demo/race.jpg)"><i class="vis__bar"></i><p class="vis__t">Podium</p><span class="vis__s"></span></div>Post</div>
-            <div class="fmt2 fmt2--story"><div class="vis" style="background-image:url(assets/demo/race.jpg)"><i class="vis__bar"></i><p class="vis__t">Podium</p><span class="vis__s"></span></div>Story</div>
-            <div class="fmt2 fmt2--fb"><div class="vis" style="background-image:url(assets/demo/race.jpg)"><i class="vis__bar"></i><p class="vis__t">Podium</p><span class="vis__s"></span></div>Facebook</div>
-          </div>
-          <div class="pane p-leg" id="pane-leg" role="tabpanel" aria-labelledby="tb-leg">
-            <div class="vis" style="background-image:url(assets/demo/action.jpg)"><i class="vis__bar"></i><p class="vis__t">Victoire</p><span class="vis__s">VC Exemple · Grand Prix de Carhaix</span></div>
-            <div class="leg card2"><small>Légende proposée</small><p>Quelle course ! Léo s’impose au Grand Prix de Carhaix après une échappée de 40 km. Bravo à toute l’équipe pour le travail.</p><p><em>#cyclisme #velo #victoire #vcexemple</em></p><b>Copier la légende</b></div>
-          </div>
-          <div class="pane p-pal" id="pane-pal" role="tabpanel" aria-labelledby="tb-pal">
-            <div class="kpis"><div class="kpi card2"><b>12</b><span>victoires</span></div><div class="kpi card2"><b>31</b><span>podiums</span></div><div class="kpi card2"><b>58</b><span>places dans les 10</span></div></div>
-            <div class="rank card2"><div>Léo Martin <i style="width:100%"></i><em>4</em></div><div>Hugo Le Gall <i style="width:75%;--k:#e8740c"></i><em>3</em></div><div>Tom Riou <i style="width:50%;--k:#1a9d4b"></i><em>2</em></div><div>Nina Caradec <i style="width:50%;--k:#e0306a"></i><em>2</em></div></div>
-          </div>
-          <div class="pane p-org" id="pane-org" role="tabpanel" aria-labelledby="tb-org">
-            <div class="tbl card2"><div><span>Dossard</span><span>Coureur</span><span>Catégorie</span><span>Émargement</span></div><div><b>1</b><span>Léo Martin</span><span>Open 1</span><s>Présent</s></div><div><b>2</b><span>Hugo Le Gall</span><span>Open 1</span><s>Présent</s></div><div><b>3</b><span>Tom Riou</span><span>Open 2</span><s class="w">En attente</s></div><div><b>4</b><span>Nina Caradec</span><span>Féminine</span><s>Présent</s></div><div><b>5</b><span>Paul Guéguen</span><span>Open 2</span><s class="w">En attente</s></div></div>
-          </div>
-          </div>
-        </div></div>
-      </div>
-    </div>
-  </section>
 
   <footer class="foot">
     <span>© 2027 KitClub · <a href="mailto:contact@kitclub.fr">contact@kitclub.fr</a> · <a href="https://www.instagram.com/kitclub.fr/" class="ig-link" target="_blank" rel="noopener"><span class="ig" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5.2"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.3" cy="6.7" r="1.15" class="ig__dot"/></svg></span>@kitclub.fr</a></span>
@@ -413,7 +252,7 @@
   </footer>
 </div>
 <script src="captcha.js?v=2" defer></script>
-<script src="attente.js?v=8" defer></script>
+<script src="attente.js?v=9" defer></script>
 <script src="protect.js?v=2" defer></script>
 <script src="mesure.js?v=1" defer></script>
 </body>
