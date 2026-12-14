@@ -76,7 +76,10 @@
     .jf input:focus + label, .jf input:not(:placeholder-shown) + label { transform: translateY(-112%) scale(.7); color: var(--grey); }
     .jf input:focus + label { color: var(--blue); }
     .jf.is-error label { color: #b42318; }
-    .jf.is-valid::after { content: ""; position: absolute; right: 10px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334c759' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+    /* Saisie automatique du navigateur : pas de fond jaune, le champ reste blanc et arrondi */
+    .jf:first-child input { padding-right: 38px; border-radius: 999px 0 0 999px; }
+    .join input:-webkit-autofill, .join input:-webkit-autofill:hover, .join input:-webkit-autofill:focus { -webkit-box-shadow: inset 0 0 0 100px #fff; box-shadow: inset 0 0 0 100px #fff; -webkit-text-fill-color: var(--ink); caret-color: var(--ink); transition: background-color 9999s; }
+    .jf.is-valid::after { content: ""; position: absolute; right: 14px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334c759' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat; }
     .spin { flex: none; width: 15px; height: 15px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
     .btn { flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border: 0; border-radius: 999px; font: inherit; font-size: 16px; font-weight: 500; color: #fff; background: var(--blue); cursor: pointer; transition: background .3s var(--ease), transform .3s var(--ease); }
@@ -157,6 +160,9 @@
       .jf.is-error input { box-shadow: 0 0 0 2px #b42318; }
       .jf label, .jf--club label { left: 20px; }
       .jf.is-valid::after { right: 20px; }
+      .jf:first-child input { padding-right: 46px; border-radius: 999px; }
+      .join input:-webkit-autofill, .join input:-webkit-autofill:hover { -webkit-box-shadow: inset 0 0 0 100px #fff, 0 0 0 1px var(--line); box-shadow: inset 0 0 0 100px #fff, 0 0 0 1px var(--line); }
+      .join input:-webkit-autofill:focus { -webkit-box-shadow: inset 0 0 0 100px #fff, 0 0 0 2px var(--blue); box-shadow: inset 0 0 0 100px #fff, 0 0 0 2px var(--blue); }
       .btn { justify-content: center; padding: 15px 22px; font-size: 17px; }
       .card { --w: 44vw; border-radius: 14px; }
       .card--1, .card--5 { display: none; }
@@ -234,8 +240,8 @@
     <span><a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a> · <a href="conditions.html">Conditions</a></span>
   </footer>
 </div>
-<script src="captcha.js?v=1" defer></script>
-<script src="attente.js?v=5" defer></script>
+<script src="captcha.js?v=2" defer></script>
+<script src="attente.js?v=6" defer></script>
 <script src="protect.js?v=2" defer></script>
 <script src="mesure.js?v=1" defer></script>
 </body>

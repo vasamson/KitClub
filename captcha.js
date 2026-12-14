@@ -46,8 +46,8 @@
         appearance: 'interaction-only',
         language: 'fr',
         callback: (token) => setTimeout(() => end(ok, token), 0),
-        'error-callback': () => { setTimeout(() => end(ko, new Error('captcha')), 0); return true; },
-        'timeout-callback': () => setTimeout(() => end(ko, new Error('captcha')), 0),
+        'error-callback': (code) => { setTimeout(() => end(ko, new Error(`captcha ${code || ''}`.trim())), 0); return true; },
+        'timeout-callback': () => setTimeout(() => end(ko, new Error('captcha timeout')), 0),
       });
     });
   };

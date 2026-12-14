@@ -10,7 +10,7 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-const SECRET = Deno.env.get('TURNSTILE_SECRET') ?? '';
+const SECRET = (Deno.env.get('TURNSTILE_SECRET') ?? '').trim();
 const supabase = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '');
 const ORIGINS = new Set(['https://kitclub.fr', 'https://www.kitclub.fr']);
 const MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -47,12 +47,16 @@ Deno.serve(async (req) => {
   const ip = req.headers.get('cf-connecting-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
   if (ip) form.append('remoteip', ip);
   let ok = false;
+  let codes: string[] = [];
   try {
     const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: form });
     const v = await r.json();
+    codes = Array.isArray(v['error-codes']) ? v['error-codes'].map(String).slice(0, 5) : [];
     ok = v.success === true && (!v.hostname || ['kitclub.fr', 'www.kitclub.fr'].includes(v.hostname));
-  } catch { ok = false; }
-  if (!ok) return json(req, { error: 'captcha' }, 403);
+    if (v.success === true && !ok) codes = ['hostname'];
+  } catch { ok = false; codes = ['fetch']; }
+  // Les codes Cloudflare (ex. invalid-input-secret) ne révèlent rien de sensible et aident à dépanner
+  if (!ok) return json(req, { error: 'captcha', codes }, 403);
 
   // 2. Inscription (doublon : succès silencieux)
   const { error } = await supabase.rpc('join_waitlist', { p_email: email, p_club: club });

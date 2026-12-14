@@ -75,7 +75,8 @@
     });
     // Jeton anti-robots (undefined tant que le captcha n'est pas activé)
     let token;
-    try { token = await (window.KCcaptcha ? window.KCcaptcha() : undefined); } catch { busy(false); say(window.KCcaptchaKO); return; }
+    // En cas d'échec, le code entre parenthèses aide à comprendre (navigateur : code Cloudflare, serveur : « s »)
+    try { token = await (window.KCcaptcha ? window.KCcaptcha() : undefined); } catch (err) { busy(false); say(`${window.KCcaptchaKO} (${String(err && err.message || '').replace('captcha', '').trim() || 'n'})`); return; }
     try {
       let r = { status: 404 };
       // 0) Avec le captcha : la fonction join-waitlist vérifie le jeton puis inscrit l'adresse
@@ -85,7 +86,7 @@
           headers: { apikey: KEY, 'Content-Type': 'application/json' },
           body: JSON.stringify({ email: mail, club: clubVal, token }),
         });
-        if (r.status === 403) { say(window.KCcaptchaKO); return; }
+        if (r.status === 403) { const j = await r.json().catch(() => ({})); say(`${window.KCcaptchaKO} (s ${(j.codes || []).join(' ')})`.replace(' )', ')')); return; }
       }
       // 1) Sans captcha (ou fonction pas encore en ligne) : fonction SQL sans fuite d'énumération
       if (r.status === 404) r = await post('/rpc/join_waitlist', { p_email: mail, p_club: clubVal });
