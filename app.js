@@ -182,6 +182,8 @@ const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'nu
 $('#today').textContent = today.charAt(0).toUpperCase() + today.slice(1);
 
 let setupDone = 0;
+let lastUnread = 0;
+$$('.topbell').forEach((b) => b.addEventListener('animationend', () => b.classList.remove('is-ring')));
 function paintHome() {
   const steps = {
     logo: !!data.logo,
@@ -2440,6 +2442,9 @@ function paintNotifs() {
   const unread = list.filter((n) => !read.has(n.id)).length;
   $$('[data-unread]').forEach((b) => { b.hidden = !unread; b.textContent = unread > 9 ? '9+' : unread; });
   $$('[data-unread-dot]').forEach((b) => { b.hidden = !unread; });
+  // La cloche du haut sonne quand une nouvelle notification arrive
+  if (unread > lastUnread) $$('.topbell').forEach((b) => { b.classList.remove('is-ring'); void b.offsetWidth; b.classList.add('is-ring'); });
+  lastUnread = unread;
   $$('[data-notifs]').forEach((b) => b.setAttribute('aria-label', unread ? `Notifications, ${unread} non lue${unread > 1 ? 's' : ''}` : 'Notifications'));
   const ul = $('#notifs-list');
   ul.innerHTML = '';
