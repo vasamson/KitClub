@@ -25,6 +25,7 @@ const club = () => ({
   partnerLogos: data.partnerLogos || [], riders: data.riders, watermark: isFree(),
 });
 
+var capReady = false; // la légende (plus bas) n'est prête qu'après le chargement
 /* ---------- Le visuel en cours ---------- */
 const STYLE = { overlay: 'auto', color: 'c2', force: 0.75, logoWhite: true, filtre: 'naturel', cadre: 'aucun', titreCouleur: 'blanc', logoPos: 'gauche' };
 // Style mémorisé (sur cet appareil, par club) : appliqué aux nouveaux visuels
@@ -96,6 +97,7 @@ const hits = []; // zones cliquables de l'aperçu (voir « Modifier directement 
 let timer;
 function changed(soft) {
   dirty = true; touched = true;
+  if (capReady) paintCaption();
   if (v.id) $('#saved-state').textContent = 'Modifications non enregistrées';
   clearTimeout(timer);
   timer = setTimeout(draw, soft ? 60 : 120);
@@ -678,7 +680,48 @@ function addSlide() {
 }
 
 /* ---------- Tout repeindre selon le modèle ---------- */
+/* ---------- Légende et hashtags ---------- */
+const CAP = {
+  victoire: ['Bravo pour cette belle victoire !', '#victoire'],
+  podium: ['Bravo à nos coureurs sur le podium !', '#podium'],
+  resultats: ['Tous nos résultats du week-end.', '#resultats'],
+  citation: ['', '#course'],
+  bilan: ['Merci à tous pour cette saison.', '#bilan'],
+  affiche: ['On vous attend nombreux au bord de la route !', '#course'],
+  engages: ['Venez les encourager !', '#course'],
+  programme: ['Le programme à ne pas manquer.', '#course'],
+  info: ['', '#infoclub'],
+  bienvenue: ['Bienvenue au club !', '#bienvenue'],
+  recrute: ['Envie de nous rejoindre ? Écris-nous en message privé.', '#recrutement'],
+  trio: ['', '#equipe'],
+  chiffre: ['Merci de nous suivre !', '#merci'],
+  merci: ['Merci à tous !', '#merci'],
+  partenaires: ['Un grand merci à nos partenaires.', '#partenaires'],
+};
+let captionTouched = false;
+function makeCaption(variant = 0) {
+  const t = PCT.TPL[sl.tpl];
+  const txt = sl.text || {};
+  const parts = (t.fields || []).filter((f) => f.type !== 'date').map((f) => String(txt[f.key] || '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const [head, ...rest] = parts;
+  const [line, tag] = CAP[sl.tpl] || ['', ''];
+  const clubTag = (data.club || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '');
+  const tags = [clubTag && `#${clubTag}`, tag, '#cyclisme', variant % 2 ? '#velo' : '#clubcycliste', variant % 2 ? '#sportcycliste' : '#velo'].filter(Boolean);
+  const body = [head && (rest.length ? `${head} · ${rest.slice(0, 2).join(' · ')}` : head), line].filter(Boolean).join('\n\n');
+  return `${body}\n\n${[...new Set(tags)].join(' ')}`.trim();
+}
+let capVariant = 0;
+function paintCaption() { if (!captionTouched) $('#caption').value = makeCaption(capVariant); }
+$('#caption').addEventListener('input', () => { captionTouched = true; });
+capReady = true;
+$('#caption-reset').addEventListener('click', () => { captionTouched = false; capVariant += 1; paintCaption(); });
+$('#caption-copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('#caption').value); UX.toast('Légende copiée.'); }
+  catch { $('#caption').select(); UX.toast('Sélectionne le texte, puis copie-le.'); }
+});
+
 function syncPanels() {
+  if (capReady) paintCaption();
   const t = PCT.TPL[sl.tpl];
   const n = v.slides.length;
   $('#dl-btn').lastChild.textContent = n > 1 ? ` Télécharger les ${n} images` : ' Télécharger';
@@ -787,7 +830,7 @@ $('#dl-btn').addEventListener('click', async () => {
     : n > 1 ? `${n} images téléchargées` : 'Téléchargé et enregistré';
 });
 
-// Les 3 formats d'un coup (post, story, Facebook), pour chaque diapo
+// Tous les formats d'un coup (post, carré, story, Facebook), pour chaque diapo
 $('#dl-all').addEventListener('click', async () => {
   const btn = $('#dl-all');
   if (btn.classList.contains('is-loading')) return;

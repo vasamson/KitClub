@@ -365,7 +365,7 @@
 .stage__frame { flex: 1; width: 100%; display: grid; place-items: center; padding: 24px; border-radius: 10px; background: var(--bg) radial-gradient(circle, #dfe0e4 1px, transparent 1.2px) 0 0 / 16px 16px; }
 .stage__frame canvas { display: block; max-width: 100%; max-height: calc(100vh - 350px); width: auto; height: auto; border-radius: 4px; box-shadow: 0 1px 2px rgba(14, 16, 21, .08), var(--shadow-3); }
 .stage__meta { margin-top: 12px; font-size: 12px; color: var(--grey-2); }
-.formats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 3px; border-radius: 10px; background: var(--light); }
+.formats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; padding: 3px; border-radius: 10px; background: var(--light); }
 .stage .formats { width: min(420px, 100%); margin-bottom: 16px; }
 .fmt { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px 6px; border: 0; border-radius: 7px; background: none; cursor: pointer; transition: background var(--t); }
 .fmt:hover { background: rgba(255, 255, 255, .6); }
@@ -375,6 +375,7 @@
 .fmt__shape { display: block; margin-bottom: 4px; border: 1.5px solid currentColor; border-radius: 3px; color: var(--grey-2); }
 .fmt.is-on .fmt__shape { color: var(--blue); }
 .fmt__shape--post { width: 16px; height: 20px; }
+.fmt__shape--carre { width: 18px; height: 18px; margin-top: 1px; margin-bottom: 2px; }
 .fmt__shape--story { width: 12px; height: 21px; }
 .fmt__shape--facebook { width: 24px; height: 13px; margin-top: 4px; margin-bottom: 7px; }
 .picks { display: grid; gap: 1px; max-height: 280px; overflow-y: auto; }
@@ -1313,7 +1314,7 @@ html.has-layer { overflow: hidden; }
 .ebar .fmt small { display: none; }
 .ebar .fmt b { font-size: 13px; }
 .ebar .fmt__shape { margin: 0; }
-.ebar .fmt__shape--post { width: 12px; height: 15px; } .ebar .fmt__shape--story { width: 9px; height: 16px; } .ebar .fmt__shape--facebook { width: 18px; height: 10px; margin: 0; }
+.ebar .fmt__shape--post { width: 12px; height: 15px; } .ebar .fmt__shape--carre { width: 14px; height: 14px; } .ebar .fmt__shape--story { width: 9px; height: 16px; } .ebar .fmt__shape--facebook { width: 18px; height: 10px; margin: 0; }
 .editor-body .ebar__saved { margin-right: 4px; }
 
 .editor-body .editor { grid-template-columns: 400px minmax(0, 1fr); gap: 20px; padding: 20px; }
@@ -2128,3 +2129,7 @@ a.seg__btn { display: grid; place-items: center; text-decoration: none; }
 .o-bib { -moz-appearance: textfield; appearance: textfield; }
 .o-bib::-webkit-inner-spin-button, .o-bib::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .o-chip { transition: border-color var(--t), background var(--t), color var(--t), transform .12s var(--ease); }
+
+/* Légende proposée dans l'éditeur */
+.caption { min-height: 130px; font-size: 14px; line-height: 1.45; }
+.caption__bar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }

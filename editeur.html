@@ -16,16 +16,16 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="fonts/titres.css?v=1">
   <link rel="stylesheet" href="styles.css?v=34">
-  <link rel="stylesheet" href="app.css?v=84">
+  <link rel="stylesheet" href="app.css?v=85">
   <!-- Scripts dans l’en-tête en « defer » : téléchargés pendant l’affichage, lancés dans l’ordre une fois la page prête -->
   <script src="vendor/supabase.js?v=2120" defer></script>
   <script src="config.js?v=21" defer></script>
   <script src="cloud.js?v=24" defer></script>
   <script src="photos.js?v=11" defer></script>
-  <script src="templates.js?v=28" defer></script>
+  <script src="templates.js?v=29" defer></script>
   <script src="detourage.js?v=10" defer></script>
   <script src="ux.js?v=2" defer></script>
-  <script src="editeur.js?v=32" defer></script>
+  <script src="editeur.js?v=33" defer></script>
   <script src="protect.js?v=2" defer></script>
 </head>
 <body class="app-body editor-body">
@@ -193,9 +193,18 @@
       <div class="formats formats--wiz" role="radiogroup" aria-label="Format" id="formats"></div>
       <button class="pill pill--line efmt-all" type="button" id="dl-all">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="4" width="7" height="9" rx="1.5"/><rect x="12" y="4" width="5" height="16" rx="1.5"/><rect x="3" y="15" width="7" height="5" rx="1.5"/></svg>
-        Télécharger les 3 formats d’un coup
+        Télécharger tous les formats d’un coup
       </button>
       <p class="ctrl__hint">Tu peux aussi <button type="button" class="linkbtn" data-tpl-open>changer de modèle</button> en gardant tes textes et tes photos.</p>
+    </section>
+    <section class="ctrl__group">
+      <label class="ctrl__label" for="caption">Légende proposée</label>
+      <textarea class="paste caption" id="caption" rows="6" maxlength="2200"></textarea>
+      <div class="caption__bar">
+        <button class="pill pill--line pill--sm" type="button" id="caption-copy">Copier la légende</button>
+        <button class="linkbtn" type="button" id="caption-reset">Nouvelle proposition</button>
+      </div>
+      <p class="ctrl__hint">À coller sous ta publication Instagram ou Facebook. Tu peux la modifier ici avant de la copier.</p>
     </section>
     </section>
     <nav class="wnav" aria-label="Étapes">

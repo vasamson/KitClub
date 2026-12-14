@@ -59,6 +59,13 @@ Deno.serve(async (req) => {
         stripe.invoices.list({ customer, limit: 24, expand: ['data.charge'] }),
         stripe.charges.list({ customer, limit: 24 }),
       ]);
+      const subOf = (i: unknown) => {
+        const x = i as { subscription?: unknown; parent?: { subscription_details?: { subscription?: unknown } } };
+        return x.subscription ?? x.parent?.subscription_details?.subscription ?? null;
+      };
+      // Factures d'un paiement unique (Organisateur) : le reçu du même paiement ne doit pas apparaître en double
+      const oneOff = invoices.data.filter((i) => !subOf(i) && i.status === 'paid')
+        .map((i) => ({ cents: i.amount_paid, at: i.status_transitions?.paid_at ?? i.created }));
       const rows = invoices.data
         .filter((i) => i.status !== 'draft' && i.status !== 'void')
         .map((i) => {
@@ -66,7 +73,7 @@ Deno.serve(async (req) => {
           const charge = ch && typeof ch === 'object' ? ch : null;
           return {
             at: i.status_transitions?.paid_at ?? i.created,
-            label: 'Abonnement KitClub',
+            label: subOf(i) ? 'Abonnement KitClub' : 'Forfait Organisateur',
             number: i.number,
             cents: i.amount_paid || i.total,
             status: charge?.refunded ? 'refunded' : i.status === 'paid' ? 'paid' : 'due',
@@ -80,7 +87,8 @@ Deno.serve(async (req) => {
         return typeof ch === 'string' ? ch : ch?.id;
       }));
       charges.data
-        .filter((c) => c.status === 'succeeded' && !billed.has(c.id) && !(c as unknown as { invoice?: unknown }).invoice)
+        .filter((c) => c.status === 'succeeded' && !billed.has(c.id) && !(c as unknown as { invoice?: unknown }).invoice
+          && !oneOff.some((o) => o.cents === c.amount && Math.abs(o.at - c.created) < 3600))
         .forEach((c) => rows.push({
           at: c.created, label: 'Paiement KitClub', number: null, cents: c.amount,
           status: c.refunded ? 'refunded' : 'paid', pdf: null, receipt: c.receipt_url ?? null,

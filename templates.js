@@ -42,6 +42,7 @@ const PCT = (() => {
 
   const FORMATS = {
     post: { w: 1080, h: 1350, label: 'Post Instagram', ratio: '4:5' },
+    carre: { w: 1080, h: 1080, label: 'Carré', ratio: '1:1' },
     story: { w: 1080, h: 1920, label: 'Story', ratio: '9:16' },
     facebook: { w: 1200, h: 630, label: 'Facebook', ratio: '1,91:1' },
   };

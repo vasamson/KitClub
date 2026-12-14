@@ -219,6 +219,8 @@ Deno.serve(async (req) => {
         const inv = event.data.object as Stripe.Invoice;
         if (!inv.amount_paid) break;
         const subId = invoiceSubId(inv);
+        // Facture d'un paiement unique (forfait Organisateur) : déjà notée au paiement (checkout), on ne la compte pas deux fois
+        if (!subId) break;
         const { data } = subId ? await supabase.from('subscriptions').select('plan').eq('stripe_subscription', subId).maybeSingle() : { data: null };
         await logEvent(event.id, {
           kind: 'payment', amount_cents: inv.amount_paid, fee_cents: await feeOf(await invoiceCharge(inv)),
