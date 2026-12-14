@@ -207,6 +207,10 @@ function chooseTemplate(id) {
 // Fenêtre « Changer de modèle »
 function openTpl() {
   tplLast = document.activeElement;
+  // Nouveau visuel : on pose la question simplement ; ensuite c'est « changer de modèle »
+  const first = !v.id && !touched;
+  $('#tpl-title').textContent = first ? 'Tu veux publier quoi ?' : 'Changer de modèle';
+  $('#tpl-modal .panel__sub').textContent = first ? 'Choisis le type de visuel. Tu pourras en changer ensuite, tes textes et tes photos sont gardés.' : 'Tes textes et tes photos sont gardés quand c’est possible.';
   tplModal.hidden = false;
   if (tplDirty) paintTemplates();
   (tplsEl.querySelector('.tpl.is-on') || tplsEl.querySelector('.tpl'))?.focus();
@@ -224,7 +228,9 @@ tplsEl.addEventListener('click', (e) => { const b = e.target.closest('.tpl'); if
 /* ---------- Réglages en 4 onglets : Contenu, Photo, Look, Format ---------- */
 // Chaque onglet montre ses parties (celles sans réglage pour ce modèle sont cachées).
 // « Suivant » guide la première fois ; on peut aussi cliquer sur n'importe quel onglet.
-const TAB_NAME = { contenu: 'Contenu', photo: 'Photo', look: 'Look', format: 'Format' };
+// Deux gestes : Remplir puis Publier. Le style est facultatif (on peut l'ouvrir quand on veut).
+const TAB_NAME = { contenu: 'Remplir', look: 'Style', format: 'Publier' };
+const NEXT = { contenu: 'format', look: 'format' };
 const wsteps = [...$$('.wstep')];
 const etabs = [...$$('.etab')];
 let tab = null;
@@ -242,7 +248,7 @@ function paintWiz() {
     b.hidden = !act.includes(b.dataset.etab);
     b.classList.toggle('is-on', on); b.setAttribute('aria-selected', String(on));
   });
-  const next = act[act.indexOf(tab) + 1];
+  const next = act.includes(NEXT[tab]) ? NEXT[tab] : null;
   $('#w-next').hidden = !next;
   if (next) $('#w-next').textContent = `Suivant : ${TAB_NAME[next].toLowerCase()} →`;
   $('.wnav').classList.toggle('wnav--end', !next);
@@ -256,9 +262,10 @@ function setTab(t, focus = true) {
   if (focus && matchMedia('(max-width: 1000px)').matches) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 // Compatibilité : les vérifications et « Voir dans les réglages » ouvrent l'onglet de la partie
-function goStep(x, focus = true) { if (x) setTab(x.dataset.tab, focus); }
+function goStep(x, focus = true) { if (!x) return; setTab(x.dataset.tab, focus); if (x.previousElementSibling && x.dataset.tab === 'contenu') x.scrollIntoView({ block: 'start' }); }
 etabs.forEach((b) => b.addEventListener('click', () => setTab(b.dataset.etab)));
-$('#w-next').addEventListener('click', () => { const act = tabsOn(); const n = act[act.indexOf(tab) + 1]; if (n) setTab(n); });
+$('#w-next').addEventListener('click', () => { const n = NEXT[tab]; if (n && tabsOn().includes(n)) setTab(n); });
+$('#dl-main').addEventListener('click', () => $('#dl-btn').click());
 
 /* ---------- Looks : 6 styles finis, aux couleurs du club ---------- */
 // Chaque look règle d'un coup police, effet, filtre, couleur du titre et cadre. Les réglages avancés restent possibles.

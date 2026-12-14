@@ -2033,7 +2033,7 @@ a.seg__btn { display: grid; place-items: center; text-decoration: none; }
 .wstep__sub { font-size: 14px; }
 .wstep__head { margin-bottom: 14px; }
 .wstep--solo .wstep__title { display: none; }
-.etabs { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 10px; border-bottom: 1px solid rgba(14, 16, 21, .07); background: #fff; }
+.etabs { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 10px; border-bottom: 1px solid rgba(14, 16, 21, .07); background: #fff; }
 .etab { display: grid; justify-items: center; gap: 3px; padding: 8px 0 7px; border: 0; border-radius: 12px; font: inherit; font-size: 12.5px; font-weight: 500; color: var(--grey); background: none; cursor: pointer; }
 .etab svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .etab:hover { color: var(--ink); background: var(--bg); }
@@ -2150,3 +2150,6 @@ a.seg__btn { display: grid; place-items: center; text-decoration: none; }
 /* Éditeur, étape Format : date de publication et « déjà publié » */
 .pub__row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 10px; }
 .pub__row .field { flex: 1 1 180px; margin: 0; }
+.etab small { font-size: 11px; font-weight: 400; color: var(--grey); }
+/* Publier : le téléchargement est l'action principale de l'étape */
+.efmt-dl { width: 100%; justify-content: center; gap: 8px; margin-top: 14px; height: 48px; font-size: 16px; }
