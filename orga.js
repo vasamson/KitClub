@@ -13,7 +13,7 @@ window.Orga = (() => {
     ['programme', 'Programme et horaires', 'Une semaine avant', 'cal'],
     ['engages', 'Les engagés', 'Deux jours avant', 'users'],
     ['podium', 'Podiums', 'Juste après l’arrivée', 'podium'],
-    ['resultats', 'Résultats par catégorie', 'Le soir de la course', 'list'],
+    ['resultats', 'Résultats par départ', 'Le soir de la course', 'list'],
     ['partenaires', 'Merci aux partenaires', 'Le lendemain', 'heart'],
   ];
   const STATUS = { '': 'Normal', dns: 'Non partant', dnf: 'Abandon', dsq: 'Disqualifié' };
@@ -69,7 +69,7 @@ window.Orga = (() => {
       show('#o-on', false); show('#o-first', false); show('#o-pick', false); show('#o-off', true);
       $('#o-off-txt').textContent = races === null && allowed
         ? 'L’espace Organisateur arrive très bientôt sur ton compte.'
-        : 'Inclus dans les forfaits Club et Club Pro, ou avec le forfait Organisateur pour une seule course : engagés rangés par départ, dossards en un clic, feuilles d’émargement, résultats par catégorie, page publique de la course et visuels prêts à publier.';
+        : 'Inclus dans les forfaits Club et Club Pro, ou avec le forfait Organisateur pour une seule course : engagés rangés par départ, dossards en un clic, feuilles d’émargement, résultats de chaque départ, page publique de la course et visuels prêts à publier.';
       $('#o-off-cta').hidden = races === null && allowed;
       return;
     }

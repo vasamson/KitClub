@@ -41,10 +41,10 @@ const PCT = (() => {
   const TEXT = '"Inter", -apple-system, Arial, sans-serif';
 
   const FORMATS = {
-    post: { w: 1080, h: 1350, label: 'Post Instagram', ratio: '4:5' },
-    carre: { w: 1080, h: 1080, label: 'Carré', ratio: '1:1' },
-    story: { w: 1080, h: 1920, label: 'Story', ratio: '9:16' },
-    facebook: { w: 1200, h: 630, label: 'Facebook', ratio: '1,91:1' },
+    post: { w: 1080, h: 1350, label: 'Post Instagram', ratio: '4:5', hint: 'Fil Instagram' },
+    carre: { w: 1080, h: 1080, label: 'Carré', ratio: '1:1', hint: 'Insta et Facebook' },
+    story: { w: 1080, h: 1920, label: 'Story', ratio: '9:16', hint: 'Plein écran, 24 h' },
+    facebook: { w: 1200, h: 630, label: 'Facebook', ratio: '1,91:1', hint: 'Page Facebook' },
   };
 
   /* ================= Outils ================= */

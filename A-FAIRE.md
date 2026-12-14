@@ -12,9 +12,10 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 - [ ] Demander au graphiste les fichiers sources et une **cession de droits d'auteur écrite**.
 - [ ] **Ne pas déposer l'INPI avec l'ancien logo.**
 
-**Adresse de l'entreprise (erreur au registre)**
-- [ ] Le registre (INPI / Kbis) indique « 248 Lankleuzen, 29270 Kergloff » alors que la bonne adresse est **248 Kergloff Vihan, 29270 Kergloff** (celle du site, qui est juste). Faire corriger sur le **guichet unique** (formalites.entreprises.gouv.fr › Modifier une entreprise › adresse), en précisant qu'il s'agit d'une erreur de saisie. En cas de doute, appeler le greffe de Brest.
-- [ ] Une fois corrigé : vérifier le nouveau Kbis et l'avis de situation INSEE. Si le SIRET change, mettre à jour `mentions-legales.html`, `conditions.html` et le bas de page des factures Stripe. Sinon rien à changer sur le site.
+**Adresse de l'entreprise**
+- L'adresse officielle est **248 Kergloff Vihan, 29270 Kergloff** (site, devis et factures justes).
+- [x] Mail envoyé à la mairie le 14/12 : quelle adresse est officielle, Kergloff Vihan ou Lankleuzen (la Base Adresse Nationale n'a que Lankleuzen, en double).
+- [ ] Attendre la réponse. Si Kergloff Vihan : la mairie corrige la base, puis corriger l'INPI. Si Lankleuzen : certificat de numérotage, puis changer site, devis, Stripe, banque, SIRENE.
 
 **Aides et statut**
 - [x] Inscrit à France Travail le 10 décembre 2026 (motif : rupture anticipée du contrat d'apprentissage d'un commun accord, projet : trouver un emploi).
@@ -76,12 +77,12 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 **Retours du jury (10 décembre) encore à faire**
 Gros chantiers (déjà notés plus haut : visuels d'exemple, mode Organisateur) :
 - [ ] **Visuels d'exemple** (Léa, Nathalie, Mathis) : vraies photos de club amateur nettes et autorisées, plus de maillots pros, au moins un exemple détouré avec le texte derrière le coureur, un carrousel en vitrine, mises en page variées. Corriger le vide entre le chiffre et « VICTOIRES » sur `bilan-saison-club.jpg`, et l'incohérence « Open 2 » avec des coureurs Élite et Junior.
-- [ ] **Mode Organisateur** (Julien, 64/100, n'achète pas) : import d'un fichier CSV ou d'un classement complet, un visuel de résultats par catégorie (top 10, toutes équipes), liste des engagés importable en volume (200 coureurs) sans passer par l'effectif, affiche avec horaires, parcours et QR d'inscription, format carré et affiche à imprimer (A4/A3). En attendant, la page d'accueil et le guide affiche promettent « résultats par catégorie » et « liste des engagés » : à nuancer ou à livrer avant le 1er janvier.
+- [ ] **Mode Organisateur** (Julien, 64/100, n'achète pas) : import d'un fichier CSV ou d'un classement complet, un visuel de résultats par catégorie (top 10, toutes équipes), liste des engagés importable en volume (200 coureurs) sans passer par l'effectif, affiche avec horaires, parcours et QR d'inscription, format carré et affiche à imprimer (A4/A3). Le 14/12 : textes alignés sur l'existant (résultats « de chaque départ », un visuel par départ, 20 engagés et 10 classés par image, import CSV et collage déjà là).
 - [ ] **« Je suis Valentin »** (Gérard) : un visage, un nom, une ville et deux lignes « qui je suis » sur l'accueil, à côté du téléphone. Mis de côté pour le moment.
 
 Plus petits :
-- [ ] Proposer une légende et des hashtags avec chaque visuel (Léa).
-- [ ] Moins de jargon pour les non-initiés : « post », « story », « top 10 », « Séries », « Pilotage » (Gérard). Il trouve aussi le menu du tableau de bord trop chargé.
+- [x] Proposer une légende et des hashtags avec chaque visuel (Léa). Fait le 14/12 (étape Format de l'éditeur).
+- [x] Le 14/12 : formats expliqués dans l'éditeur (Fil Instagram, Plein écran 24 h…), « top 10 » devenu « dans les 10 premiers », « Séries » devenu « Kits de campagne », Pilotage n'est visible que du patron. Point de départ : moins de jargon pour les non-initiés : « post », « story », « top 10 », « Séries », « Pilotage » (Gérard). Il trouve aussi le menu du tableau de bord trop chargé.
 - [x] (11 déc., réponse sous 24 h en semaine) Club Pro : chiffrer l'« aide prioritaire » (par exemple réponse sous 24 h), sinon difficile à défendre en AG (Nathalie, marché).
 - [x] (11 déc.) Rappeler l'accord des parents au moment d'ajouter un coureur mineur ou sa photo, pas seulement dans la page confidentialité (Nathalie).
 - [x] (11 déc.) Tableau de bord hors connexion : réessayer l'enregistrement de l'effectif et prévenir avant de quitter la page (Mathis).

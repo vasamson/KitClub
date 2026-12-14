@@ -512,7 +512,7 @@ function paintPalmares() {
   const stats = [
     { n: count((e) => e.rank === 1), m: count((e) => e.rank === 1, list.filter(thisMonth)), l: ['victoire', 'victoires'], ic: 'trophy', c: '#c98a00', b: '#fff4d6' },
     { n: count((e) => e.rank <= 3), m: count((e) => e.rank <= 3, list.filter(thisMonth)), l: ['podium', 'podiums'], ic: 'star', c: '#0071e3', b: '#e2edff' },
-    { n: count((e) => e.rank <= 10), m: count((e) => e.rank <= 10, list.filter(thisMonth)), l: ['top 10', 'top 10'], ic: 'check', c: '#1f8a4c', b: '#dcf5e8' },
+    { n: count((e) => e.rank <= 10), m: count((e) => e.rank <= 10, list.filter(thisMonth)), l: ['dans les 10 premiers', 'dans les 10 premiers'], ic: 'check', c: '#1f8a4c', b: '#dcf5e8' },
     { n: courses.size, m: coursesMonth.size, l: ['course', 'courses'], ic: 'flag', c: '#d6336c', b: '#ffe1ec' },
   ];
   const box = $('#pm-stats'); box.innerHTML = '';
@@ -1644,7 +1644,7 @@ document.addEventListener('click', (e) => {
 });
 
 /* ---------- Kits : outils communs ---------- */
-const FMT_NOM = { post: 'post', story: 'story', facebook: 'Facebook' };
+const FMT_NOM = { post: 'post', carre: 'carré', story: 'story', facebook: 'Facebook' };
 const plural = (n, w) => `${n} ${n > 1 ? ({ story: 'stories', Facebook: 'Facebook' }[w] || w + 's') : w}`;
 const fmtSummary = (k) => {
   const c = {};
@@ -2185,7 +2185,7 @@ const qs = new URLSearchParams(location.search);
 const visF = {
   q: qs.get('q') || '',
   s: STATUTS.some((x) => x.id === qs.get('statut')) ? qs.get('statut') : 'tous',
-  fmt: ['post', 'story', 'facebook'].includes(qs.get('format')) ? qs.get('format') : '',
+  fmt: ['post', 'carre', 'story', 'facebook'].includes(qs.get('format')) ? qs.get('format') : '',
   per: ['30', '90', '365'].includes(qs.get('periode')) ? qs.get('periode') : '',
 };
 $('#vis-q').value = visF.q; $('#vis-fmt').value = visF.fmt; $('#vis-per').value = visF.per;

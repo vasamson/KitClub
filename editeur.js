@@ -626,7 +626,7 @@ $('#sponsors').addEventListener('change', (e) => { v.sponsors = e.target.checked
 const formatsEl = $('#formats');
 Object.entries(PCT.FORMATS).forEach(([key, f]) => {
   const b = el('button', 'fmt'); b.type = 'button'; b.dataset.format = key; b.setAttribute('role', 'radio');
-  b.innerHTML = `<span class="fmt__shape fmt__shape--${key}" aria-hidden="true"></span><b>${f.label}</b><small>${f.ratio}</small>`;
+  b.innerHTML = `<span class="fmt__shape fmt__shape--${key}" aria-hidden="true"></span><b>${f.label}</b><small>${f.hint || f.ratio}</small>`; b.title = `${f.w} × ${f.h} px (${f.ratio})`;
   b.addEventListener('click', () => { v.format = key; paintFormats(); paintSlides(); changed(true); });
   formatsEl.append(b);
 });
@@ -848,7 +848,7 @@ $('#dl-all').addEventListener('click', async () => {
         await new Promise((r) => setTimeout(r, 400));
       }
     }
-    $('#saved-state').textContent = `${fmts.length * n} images téléchargées (post, story et Facebook)`;
+    $('#saved-state').textContent = `${fmts.length * n} images téléchargées (post, carré, story et Facebook)`;
   } finally { UX.busy(btn, false); }
 });
 
