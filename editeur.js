@@ -5,6 +5,7 @@
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+let bellCount = 0; // nombre d'alertes affiché sur la cloche
 
 let data;
 try { data = await KC.load(); } catch (err) {
@@ -143,16 +144,37 @@ function paintPreflight() {
   }
   if (isFree()) checks.push({ ok: false, info: true, t: 'Filigrane KitClub (forfait Découverte)', go: 'tableau-de-bord.html#abonnement', a: 'Le retirer' });
   ul.innerHTML = '';
-  // Seulement ce qui manque : rien ne s'affiche quand tout est prêt
-  checks.filter((c) => !c.ok).forEach((c) => {
-    const li = el('li', c.ok ? 'is-ok' : c.info ? 'is-info' : 'is-miss');
-    li.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${c.ok ? '<path d="m5 12.5 4.5 4.5L19 7.5"/>' : '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/>'}</svg>`;
+  // Seulement ce qui manque : la cloche reste muette quand tout est prêt
+  const miss = checks.filter((c) => !c.ok);
+  miss.forEach((c) => {
+    const li = el('li', c.info ? 'is-info' : 'is-miss');
+    li.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>';
     li.append(el('span', '', c.t));
     if (c.go) { const a = el('a', '', c.a); a.href = c.go; li.append(a); }
-    if (c.step) { const b = el('button', 'linkbtn', c.a); b.type = 'button'; b.addEventListener('click', () => goStep($(`.wstep[data-step="${c.step}"]`))); li.append(b); }
+    if (c.step) { const b = el('button', 'linkbtn', c.a); b.type = 'button'; b.addEventListener('click', () => { bellOpen(false); goStep($(`.wstep[data-step="${c.step}"]`)); }); li.append(b); }
     ul.append(li);
   });
+  paintBell(miss.filter((c) => !c.info).length);
 }
+
+/* ---------- Cloche : les alertes, en haut à droite ---------- */
+// Un rond rouge avec le nombre d'alertes ; la cloche bouge à chaque nouvelle alerte.
+function paintBell(n) {
+  const dot = $('#bell-n'); const btn = $('#bell-btn');
+  dot.hidden = !n; dot.textContent = n > 9 ? '9+' : String(n);
+  btn.setAttribute('aria-label', n ? `Alertes : ${n} à vérifier` : 'Alertes : rien à signaler');
+  $('#bell-ok').hidden = !!$('#preflight').children.length;
+  if (n > bellCount) { btn.classList.remove('is-ring'); void btn.offsetWidth; btn.classList.add('is-ring'); }
+  bellCount = n;
+}
+function bellOpen(on) {
+  $('#bell-pop').hidden = !on;
+  $('#bell-btn').setAttribute('aria-expanded', String(on));
+}
+$('#bell-btn').addEventListener('click', () => bellOpen($('#bell-pop').hidden));
+$('#bell-btn').addEventListener('animationend', (e) => e.currentTarget.classList.remove('is-ring'));
+document.addEventListener('pointerdown', (e) => { if (!$('#bell-pop').hidden && !e.target.closest('#bell')) bellOpen(false); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#bell-pop').hidden) { bellOpen(false); $('#bell-btn').focus(); } });
 
 /* ---------- 1. Modèles ---------- */
 const tplsEl = $('#tpls');
@@ -686,7 +708,7 @@ function paintSlides() {
   });
   const add = el('button', 'slide slide--add'); add.type = 'button';
   add.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Diapo</span>';
-  add.setAttribute('aria-label', 'Ajouter une diapo');
+  add.setAttribute('aria-label', 'Ajouter une diapo'); add.title = 'Ajouter une diapo';
   add.addEventListener('click', addSlide);
   slidesEl.append(add);
   if (v.slides.length > 1) {

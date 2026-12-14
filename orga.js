@@ -76,7 +76,7 @@ window.Orga = (() => {
     show('#o-off', false);
     show('#o-ro', ro);
     $('#v-orga').classList.toggle('is-ro', ro);
-    $('#o-new').hidden = ro;
+    $('#o-new').hidden = ro; $('#o-delete-top').hidden = ro;
     if (!races.length) { firstForm(false); return; }
     if (!race) {
       const last = localStorage.getItem('kc-race');
@@ -733,6 +733,7 @@ window.Orga = (() => {
       }
       fixOrphans(); paintPick(); paintAll(); paintInfos();
     });
+    $('#o-delete-top').addEventListener('click', () => $('#o-delete').click());
     $('#o-delete').addEventListener('click', async () => {
       if (!confirm(`Supprimer « ${race.name} » avec ses ${list.length} engagés et ses résultats ? C’est définitif.`)) return;
       try {

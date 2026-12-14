@@ -1897,6 +1897,10 @@ a.seg__btn { display: grid; place-items: center; text-decoration: none; }
 [data-m="orga"] { --m: #d9480f; }
 .o-pick { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .o-pick .dd select { max-width: 320px; }
+.o-del-top { gap: 6px; color: var(--st-late); }
+.o-del-top svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.o-del-top:hover { background: var(--st-late-bg); }
+.o-del-top[hidden] { display: none; }
 .vhead--hero:has(.o-pick:not([hidden])) .vhead__deco { right: 360px; }
 .o-off, .o-first { max-width: 760px; }
 .o-off .pill { margin-top: 18px; }
@@ -2292,4 +2296,58 @@ a.seg__btn { display: grid; place-items: center; text-decoration: none; }
   .rl__sub, .cset__club small, .csw__tag small, .ins3-st small, .o-cats li, .o-chip small, .o-sub,
   .look, .adv summary small, .crs__why, .etab small, .qe__lab, .layer small { font-size: 13px; }
   .pal small, .rail__name { font-size: 11.5px; }
+}
+
+/* =========================================================
+   Éditeur (14/12, soir) : retour au tableau de bord, cloche d'alertes, page plus aérée
+   ========================================================= */
+/* Cloche */
+.bell { position: relative; flex: none; }
+.bell__btn { position: relative; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 12px; color: var(--ink); background: none; cursor: pointer; transition: background var(--t); }
+.bell__btn:hover, .bell__btn[aria-expanded="true"] { background: var(--bg); }
+.bell__btn:focus-visible { outline: 2px solid transparent; box-shadow: var(--focus); }
+.bell__btn svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; transform-origin: 50% 4px; }
+.bell__n { position: absolute; top: 4px; right: 4px; min-width: 18px; height: 18px; display: grid; place-items: center; padding: 0 5px; border-radius: 99px; font-size: 11px; font-weight: 700; line-height: 1; color: #fff; background: #e5484d; box-shadow: 0 0 0 2px #fff; }
+.bell__n[hidden] { display: none; }
+.bell__btn.is-ring svg { animation: bell-ring .9s ease-in-out; }
+@keyframes bell-ring { 0%, 100% { transform: rotate(0); } 15% { transform: rotate(16deg); } 30% { transform: rotate(-14deg); } 45% { transform: rotate(10deg); } 60% { transform: rotate(-6deg); } 75% { transform: rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) { .bell__btn.is-ring svg { animation: none; } }
+.bell__pop { position: absolute; top: calc(100% + 8px); right: 0; z-index: 40; width: min(340px, calc(100vw - 24px)); padding: 16px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 18px 40px -16px rgba(14,16,21,.35); }
+.bell__pop[hidden] { display: none; }
+.bell__h { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--grey); }
+.bell__pop .preflight--list { margin: 0; }
+.bell__pop .preflight--list li { min-height: 44px; font-size: 14px; }
+.bell__ok { margin: 0; font-size: 14px; color: var(--ink); }
+.bell__ok[hidden] { display: none; }
+
+/* Retour : libellé visible sur ordinateur seulement */
+.ebar__back span { display: none; }
+
+/* Champs du panneau : plus fins */
+.editor-body .fields { gap: 14px; }
+.editor-body .ctrl .field label { font-size: 13px; color: var(--grey); font-weight: 600; }
+.editor-body .ctrl .field input, .editor-body .ctrl .field select { height: 46px; padding: 0 14px; border-color: var(--line-strong); border-radius: 12px; font-size: 15px; }
+.editor-body .ctrl .field textarea { border-color: var(--line-strong); border-radius: 12px; font-size: 15px; }
+
+@media (min-width: 1000px) {
+  .editor-body .ebar__brand { display: none; }
+  .editor-body .ebar .ebar__back { display: inline-flex; align-items: center; gap: 6px; width: auto; height: 40px; margin-right: 18px; padding: 0 14px 0 10px; border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--ink); background: var(--bg); text-decoration: none; }
+  .editor-body .ebar .ebar__back:hover { background: var(--light); }
+  .editor-body .ebar__back span { display: inline; }
+  .editor-body .bell { margin-left: 4px; }
+  /* Le visuel prend plus de place, sans contour bleu permanent */
+  .editor-body .stage__frame { padding: 28px 40px 96px; }
+  .editor-body .stage__frame canvas { max-height: calc(100vh - 68px - 124px); outline: 0; border-radius: 4px; box-shadow: 0 1px 3px rgba(14,16,21,.08), 0 30px 60px -30px rgba(14,16,21,.4); }
+  /* Diapos : une rangée discrète en bas à gauche, à hauteur du zoom */
+  .editor-body .slides { left: 20px; bottom: 22px; flex-direction: row; align-items: flex-end; gap: 8px; }
+  .editor-body .slide { width: 40px; }
+  .editor-body .slide--add { width: 40px; height: 50px; font-size: 0; gap: 0; }
+  /* Chaque onglet garde son titre : on sait où on est */
+  .editor-body .wstep--solo .wstep__title { display: block; }
+  .editor-body .wstep { padding: 24px 24px 8px; }
+  .editor-body .wstep__title { font-size: 18px; }
+  .editor-body .wstep__sub { font-size: 13.5px; color: var(--grey); }
+}
+@media (max-width: 999px) {
+  .editor-body .ebar .ebar__dl { margin-left: auto; }
 }
