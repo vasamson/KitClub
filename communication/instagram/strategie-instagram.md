@@ -166,3 +166,4 @@ Légendes :
 - **Ouverture** : « Clubs cyclistes, KitClub ouvre le 1er janvier 🚴 Effectif, palmarès, partenaires, calendrier, courses et réseaux : tout ton club au même endroit. Inscris-toi pour être prévenu 👉 lien en bio #KitClub #clubcycliste #cyclisme »
 - **Tout ton club** : la légende du post 1 (section 9).
 - **J-15** : « Plus que 15 jours ⏳ Le 1er janvier, ton club gère sa saison au même endroit : coureurs, résultats, partenaires et courses. Lien en bio pour être prévenu 👉 #KitClub #clubcycliste #cyclisme »
+- **Bienvenue** (`da/bienvenue.jpg`, publié le 14/12) : « Bienvenue chez KitClub 👋 Ici, on parle des clubs cyclistes : leur saison, leurs coureurs, leurs bénévoles. Et de l'app qui gère tout le club au même endroit : effectif, palmarès, partenaires, calendrier, courses et réseaux. Rendez-vous le 1er janvier 🚴 Abonne-toi pour ne rien rater 👉 lien en bio #KitClub #clubcycliste #cyclisme »
