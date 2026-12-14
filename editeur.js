@@ -279,7 +279,6 @@ const wsteps = [...$$('.wstep')];
 const etabs = [...$$('.etab')];
 let tab = null;
 const hasTab = (t) => wsteps.some((x) => x.dataset.tab === t && x.querySelector('.ctrl__group:not([hidden])'));
-const fmtStep = $('.wstep[data-step="format"]');
 const tabsOn = () => Object.keys(TAB_NAME).filter((t) => hasTab(t));
 function paintWiz() {
   const act = tabsOn();
@@ -351,7 +350,6 @@ function paintLooks() {
   }, 150);
 }
 $$('.wstep__title').forEach((t) => { t.tabIndex = -1; });
-$$('[data-tpl-open]').forEach((b) => b.addEventListener('click', openModels));
 
 /* ---------- 2. Photos ---------- */
 const slotsEl = $('#slots');
