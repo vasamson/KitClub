@@ -2294,6 +2294,8 @@ const RESSOURCES = [
     a.style.setProperty('--gc', COL[i % COL.length]);
     a.innerHTML = `<span class="guide__ic" aria-hidden="true"><svg><use href="#${IC[i % IC.length]}"/></svg></span><span class="guide__t"><b></b><span></span></span><span class="guide__go">Lire le guide</span>`;
     a.querySelector('b').textContent = r.t; a.querySelector('.guide__t span').textContent = r.d;
+    // Le guide principal : la grande icône penchée à droite, comme la bannière de « Créer un visuel »
+    if (i === 0) a.insertAdjacentHTML('beforeend', `<span class="guide__art" aria-hidden="true"><svg><use href="#${IC[0]}"/></svg></span>`);
     box.append(a);
   });
 }
