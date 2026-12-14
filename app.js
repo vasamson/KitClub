@@ -1255,7 +1255,6 @@ function paintKinds() {
   const box = $('#kinds-app');
   const kit = kitFor();
   const key = JSON.stringify([kit.club, kit.c1, kit.c2, kit.logo, kit.sponsors, (kit.riders || []).length]);
-  paintSubjects(kit, key);
   if (key === kindsKey && box.children.length) { paintQuick(kit, key); return; }
   kindsKey = key;
   box.innerHTML = '';
@@ -1320,29 +1319,19 @@ function pickSubject(id) {
   $('#kinds-box').scrollIntoView({ block: 'start' });
 }
 $('#kinds-back').addEventListener('click', () => { kindOnly = null; $('#kinds-box').hidden = true; $('#subj-box').hidden = false; paintSuggest(); window.scrollTo({ top: 0 }); });
-// Chaque sujet montre trois de ses modèles en éventail, aux couleurs du club
-const SUBJ_FAN = { tous: ['victoire', 'affiche', 'bienvenue'] };
-let subjKey = '';
-function paintSubjects(kit, key) {
+// Chaque sujet : une grande icône de couleur, le nom et ce qu'on y trouve
+const SUBJ_IC = { resultat: ['i-trophy', '#e8590c'], course: ['i-flag', '#1f8a4c'], partenaires: ['i-heart', '#d6336c'], club: ['i-users', '#0e7490'], bilan: ['i-chart', '#5b5bd6'], tous: ['i-grid', '#0071e3'] };
+{
   const ul = $('#subj');
-  if (key === subjKey && ul.children.length) return;
-  subjKey = key;
-  ul.innerHTML = '';
-  SUBJECTS.forEach(([id, nom, desc, tpls]) => {
+  SUBJECTS.forEach(([id, nom, desc]) => {
+    const [ic, col] = SUBJ_IC[id];
     const li = document.createElement('li');
     const b = document.createElement('button'); b.type = 'button'; b.className = 'subj__card';
-    const figs = document.createElement('span'); figs.className = 'subj__figs'; figs.setAttribute('aria-hidden', 'true');
-    const t = document.createElement('span'); t.className = 'subj__t';
-    const name = document.createElement('b'); name.textContent = nom;
-    const d = document.createElement('span'); d.textContent = desc;
-    t.append(name, d);
-    b.append(figs, t);
+    b.style.setProperty('--sc', col);
+    b.innerHTML = `<span class="subj__ic" aria-hidden="true"><svg><use href="#${ic}"/></svg></span><span class="subj__t"><b></b><span></span></span>`;
+    b.querySelector('b').textContent = nom; b.querySelector('.subj__t span').textContent = desc;
     b.addEventListener('click', () => pickSubject(id));
     li.append(b); ul.append(li);
-    (SUBJ_FAN[id] || tpls).filter((x) => PCT.TPL[x]).slice(0, 3).forEach((tpl) => {
-      const cv = document.createElement('canvas'); figs.append(cv);
-      try { const ex = PCT.sample(tpl, kit); PCT.render(cv, ex.v, ex.club, 0.22).then(() => cv.classList.add('is-ready')).catch(() => {}); } catch { /* aperçu facultatif */ }
-    });
   });
 }
 
