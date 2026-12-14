@@ -792,7 +792,7 @@ window.Orga = (() => {
         const h = out[0].map(norm); const at = (re) => h.findIndex((x) => re.test(x));
         const c = { pl: at(/^(place|pl|rang|clt|class|pos)/), nom: at(/^nom/), pre: at(/^prenom/), eq: at(/(club|equipe|team)/) };
         out = c.pl >= 0 && c.nom >= 0
-          ? out.slice(1).map((r) => [r[c.pl], `${(r[c.nom] || '').toUpperCase()} ${c.pre >= 0 && c.pre !== c.nom ? r[c.pre] || '' : ''}`.trim(), c.eq >= 0 ? r[c.eq] || '' : ''].join('\t'))
+          ? out.slice(1).map((r) => [r[c.pl], (c.pre >= 0 && c.pre !== c.nom ? `${(r[c.nom] || '').toUpperCase()} ${r[c.pre] || ''}` : r[c.nom] || '').trim(), c.eq >= 0 ? r[c.eq] || '' : ''].join('\t'))
           : out.map((r) => r.join('\t'));
       }
       $('#o-order').value = (out || lines).join('\n');
