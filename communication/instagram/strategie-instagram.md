@@ -131,3 +131,17 @@ Elle a toujours 4 parties :
 > Essaie-le sur kitclub.fr 👉 lien en bio
 >
 > #KitClub #clubsportif #gestiondeclub
+
+---
+
+## 9. Post 1 (après la bannière) : « Tout ce qu'il faut à ton club »
+
+Image : `post-1.jpg` (source `post-1-source.html`), pilier Produit.
+
+> Tout ton club cycliste dans une seule app 🚴
+>
+> Les résultats, l'effectif, le palmarès, les partenaires, le calendrier de la saison et même ta course : tout est au même endroit, et tes bénévoles travaillent à plusieurs.
+>
+> Ouverture le 1er janvier. Inscris-toi pour être prévenu 👉 lien en bio
+>
+> #KitClub #clubcycliste #cyclisme
