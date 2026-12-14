@@ -72,12 +72,7 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 - [ ] Pilotage : vérifier que `is_site_owner` est lancé, et ouvrir Pilotage une fois sur l'ordi et une fois sur le téléphone.
 - [ ] Décider si le bleu du site passe au bleu du nouveau logo (#2443CB).
 - [ ] Créer soi-même 2 ou 3 visuels de A à Z avec un vrai résultat du club, pour voir ce qui coince à l'usage.
-- [ ] **Captcha anti-robots (Cloudflare Turnstile)** : code en place le 14/12 (captcha.js, CSP de toutes les pages, fonction join-waitlist), inactif tant que la clé est vide. **Dans l'ordre :**
-  1. Cloudflare › Turnstile › ajouter un widget « KitClub », domaines kitclub.fr et www.kitclub.fr, mode Managed. Donner la **Site Key** (publique) à Claude, garder la **Secret Key** pour soi.
-  2. Claude met la Site Key dans captcha.js, push, attendre 2 minutes.
-  3. Seulement ensuite : Supabase › Authentication › Attack Protection › Captcha : Turnstile + Secret Key.
-  4. Supabase › Edge Functions : déployer join-waitlist (sans vérification JWT) et créer le secret TURNSTILE_SECRET.
-  5. Tester connexion, inscription et liste d'attente sur kitclub.fr, puis lancer `supabase/maj-2026-12-14-captcha.sql`.
+- [x] **Captcha anti-robots (Cloudflare Turnstile)** en place le 14/12 : connexion, inscription, invitation, mot de passe oublié (vérifié par Supabase) et liste d'attente (fonction join-waitlist, SQL lancé). Domaines autorisés dans le widget : kitclub.fr et www.kitclub.fr. Si un jour le site change de domaine, l'ajouter dans Cloudflare › Turnstile, sinon plus personne ne peut se connecter (code 110200).
 
 **Retours du jury (10 décembre) encore à faire**
 Gros chantiers (déjà notés plus haut : visuels d'exemple, mode Organisateur) :
