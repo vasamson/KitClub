@@ -2374,12 +2374,18 @@ a.seg__btn { display: grid; place-items: center; text-decoration: none; }
 .guide__t span { font-size: 14px; line-height: 1.45; color: var(--grey); }
 .guide__go { margin-top: auto; font-size: 14px; font-weight: 600; color: var(--gc); }
 .guide__go::after { content: " ›"; }
-.guide--main { grid-column: span 2; justify-content: center; gap: 18px; padding: 32px; color: #fff; background: var(--gc); }
-.guide--main .guide__ic { width: 64px; height: 64px; color: #fff; background: rgba(255,255,255,.18); }
+.guide--main { --m: #0071e3; --gc: #0071e3; grid-column: span 2; justify-content: center; gap: 18px; padding: 32px; isolation: isolate; color: var(--ink);
+  background:
+    radial-gradient(65% 130% at 0% 0%, color-mix(in srgb, var(--m) 20%, #fff) 0, transparent 64%),
+    radial-gradient(45% 110% at 100% 0%, #e2edff 0, transparent 62%),
+    radial-gradient(55% 120% at 75% 120%, color-mix(in srgb, var(--m) 12%, #fff) 0, transparent 64%),
+    #f9f9fb; }
+.guide--main:hover { box-shadow: 0 20px 40px -26px color-mix(in srgb, var(--m) 70%, transparent); }
+.guide--main .guide__ic { width: 64px; height: 64px; color: var(--m); background: #fff; box-shadow: 0 6px 16px -10px color-mix(in srgb, var(--m) 70%, transparent); }
 .guide--main .guide__ic svg { width: 32px; height: 32px; }
 .guide--main .guide__t b { font-size: 24px; letter-spacing: -.025em; }
-.guide--main .guide__t span { max-width: 46ch; font-size: 15px; color: rgba(255,255,255,.88); }
-.guide--main .guide__go { margin-top: 4px; padding: 10px 18px; border-radius: 99px; color: var(--gc); background: #fff; }
+.guide--main .guide__t span { max-width: 46ch; font-size: 15px; color: #5f5f66; }
+.guide--main .guide__go { margin-top: 4px; padding: 10px 18px; border-radius: 99px; color: #fff; background: var(--m); box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--m) 80%, transparent); }
 .guide-band { --m: #0071e3; position: relative; display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 16px; padding: 32px 36px; overflow: hidden; isolation: isolate; border-radius: 24px; color: var(--ink); text-decoration: none;
   background:
     radial-gradient(65% 130% at 0% 0%, color-mix(in srgb, var(--m) 20%, #fff) 0, transparent 64%),
