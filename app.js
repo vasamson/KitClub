@@ -8,8 +8,11 @@ const defaults = { club: '', name: '', email: '', c1: '#2f55d4', c2: '#0f1b3d', 
 const FREE_LIMIT = KITCLUB.freeLimit;
 const isFree = () => !(KITCLUB.offres[data.plan] || KITCLUB.offres.decouverte).illimite;
 const usedCount = () => Math.max(data.created || 0, (data.visuals || []).length);
+// Anciens noms de catégories FFC : Junior, Cadet, Minime deviennent U19, U17, U15 (enregistré à la prochaine sauvegarde)
+const OLD_CAT = { Junior: 'U19', Juniors: 'U19', Cadet: 'U17', Cadets: 'U17', Minime: 'U15', Minimes: 'U15' };
+function fixCats(d) { (d.riders || []).forEach((r) => { if (OLD_CAT[r.cat]) r.cat = OLD_CAT[r.cat]; }); }
 let data;
-try { data = { ...defaults, ...(await KC.load()) }; } catch (err) {
+try { data = { ...defaults, ...(await KC.load()) }; fixCats(data); } catch (err) {
   const full = /complet/.test(err.message || '');
   if (err.message === 'sans club' || full) {
     // Bénévole retiré du club, invitation annulée ou club complet : message clair, pas de club vide créé
@@ -221,7 +224,7 @@ function paintHome() {
 
 /* ---------- Effectif ---------- */
 // Une couleur par catégorie, pour repérer les groupes d'un coup d'œil
-const CAT_COLOR = { 'Élite': '#0071e3', 'Open 1': '#5b5bd6', 'Open 2': '#5b5bd6', 'Open 3': '#5b5bd6', Access: '#0e7490', Junior: '#1f8a4c', Cadet: '#e8590c', Minime: '#d6336c', 'Féminine': '#a23fd1' };
+const CAT_COLOR = { 'Élite': '#0071e3', 'Open 1': '#5b5bd6', 'Open 2': '#5b5bd6', 'Open 3': '#5b5bd6', Access: '#0e7490', U19: '#1f8a4c', U17: '#e8590c', U15: '#d6336c', U13: '#c2410c', U11: '#b45309', U9: '#b45309', U7: '#b45309', 'Féminine': '#a23fd1' };
 function paintRiders() {
   const body = $('#riders-body');
   body.innerHTML = '';
@@ -275,7 +278,13 @@ function paintRiders() {
 // Choisir le portrait d'un coureur : nouvelle photo (rangée aussi dans la médiathèque) ou photo existante
 let rpRider = null;
 // Coureur mineur : le club confirme une fois qu'il a l'accord des parents (souvent donné avec la licence)
-const MINOR = ['Junior', 'Cadet', 'Minime'];
+// Mineur : U19 et moins, ou une catégorie libre qui le dit (UFOLEP, FSGT, anciens noms)
+const isMinor = (cat) => {
+  const c = String(cat || '').toLowerCase();
+  const u = c.match(/\bu\s?(\d{1,2})\b/);
+  if (u) return +u[1] <= 19;
+  return /junior|cadet|minime|benjamin|pupille|poussin|pr[ée]-licenci|[ée]cole de v[ée]lo|moins de 1\d/.test(c);
+};
 const minorKey = (r) => `kc-minor-ok-${r.id || `${r.first}|${r.last}`}`;
 let minorNext = null;
 $('#minor-ok').addEventListener('click', () => {
@@ -284,7 +293,7 @@ $('#minor-ok').addEventListener('click', () => {
   if (go) go();
 });
 function riderPhoto(r) {
-  if (!MINOR.includes(r.cat) || r.minorOk || localStorage.getItem(minorKey(r))) { openRiderPhoto(r); return; }
+  if (!isMinor(r.cat) || r.minorOk || localStorage.getItem(minorKey(r))) { openRiderPhoto(r); return; }
   $('#minor-txt').textContent = `${r.first} est en catégorie ${r.cat}. En validant, tu confirmes que le club a l’accord de ses parents pour publier sa photo, son nom et ses résultats, par exemple via la licence ou la fiche d’inscription. Tu peux retirer la photo à tout moment.`;
   minorNext = async () => {
     localStorage.setItem(minorKey(r), new Date().toISOString());
@@ -347,12 +356,26 @@ $('#rphoto-file').addEventListener('change', async (e) => {
   $('#rphoto-busy').hidden = true;
 });
 $('#riders-first')?.addEventListener('click', () => $('#r-first').focus());
+// Catégories : listes de la FFC, ou « Autre » pour une catégorie libre (UFOLEP, FSGT…)
+const catSel = () => $('#r-cat');
+function showOther(on, val = '') {
+  $('#r-other-wrap').hidden = !on;
+  $('#r-other').required = on;
+  $('#r-other').value = val;
+}
+catSel().addEventListener('change', () => { const on = catSel().value === 'autre'; showOther(on); if (on) $('#r-other').focus(); });
+function setCat(cat) {
+  const known = [...catSel().options].some((o) => o.value === cat && cat !== 'autre');
+  catSel().value = known ? cat : 'autre';
+  showOther(!known, known ? '' : cat);
+}
+const readCat = () => (catSel().value === 'autre' ? $('#r-other').value.trim().slice(0, 30) : catSel().value);
 // Modifier un coureur : le formulaire d'ajout se remplit avec ses informations
 let editing = null;
 function editRider(r) {
   const f = $('#rider-form');
   editing = r;
-  f.first.value = r.first; f.last.value = r.last; f.cat.value = r.cat;
+  f.first.value = r.first; f.last.value = r.last; setCat(r.cat);
   $('#rider-submit').textContent = 'Enregistrer';
   $('#rider-cancel').hidden = false;
   f.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -362,6 +385,7 @@ function stopEdit() {
   const f = $('#rider-form');
   editing = null;
   f.first.value = ''; f.last.value = '';
+  if (catSel().value === 'autre') setCat('Élite');
   $('#rider-submit').textContent = 'Ajouter le coureur';
   $('#rider-cancel').hidden = true;
 }
@@ -371,11 +395,12 @@ $('#rider-form').addEventListener('submit', (e) => {
   const f = e.target;
   const first = f.first.value.trim();
   const last = f.last.value.trim();
-  if (!first || !last) return;
+  const cat = readCat();
+  if (!first || !last || !cat) return;
   if (editing && data.riders.includes(editing)) {
-    Object.assign(editing, { first, last, cat: f.cat.value });
+    Object.assign(editing, { first, last, cat });
     UX.toast(`${first} ${last} modifié.`);
-  } else data.riders.push({ first, last, cat: f.cat.value });
+  } else data.riders.push({ first, last, cat });
   data.riders.sort((a, b) => a.last.localeCompare(b.last, 'fr'));
   save();
   stopEdit();

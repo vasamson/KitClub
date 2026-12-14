@@ -16,18 +16,18 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="fonts/titres.css?v=1">
   <link rel="stylesheet" href="styles.css?v=35">
-  <link rel="stylesheet" href="app.css?v=113">
+  <link rel="stylesheet" href="app.css?v=114">
   <!-- Scripts dans l’en-tête en « defer » : téléchargés pendant l’affichage, lancés dans l’ordre une fois la page prête -->
   <script src="vendor/supabase.js?v=2120" defer></script>
   <script src="config.js?v=22" defer></script>
   <script src="captcha.js?v=2" defer></script>
   <script src="cloud.js?v=27" defer></script>
   <script src="photos.js?v=11" defer></script>
-  <script src="templates.js?v=33" defer></script>
+  <script src="templates.js?v=34" defer></script>
   <script src="campagnes.js?v=4" defer></script>
   <script src="ux.js?v=3" defer></script>
-  <script src="orga.js?v=11" defer></script>
-  <script src="app.js?v=73" defer></script>
+  <script src="orga.js?v=12" defer></script>
+  <script src="app.js?v=74" defer></script>
   <script src="protect.js?v=2" defer></script>
 </head>
 <body class="app-body is-booting">
@@ -351,13 +351,14 @@
         <div class="field"><input id="r-last" name="last" placeholder=" " required><label for="r-last">Nom</label></div>
         <div class="field field--select">
           <select id="r-cat" name="cat">
-            <option>Élite</option><option>Open 1</option><option>Open 2</option><option>Open 3</option><option>Access</option><option>Junior</option><option>Cadet</option><option>Minime</option><option>Féminine</option>
+            <optgroup label="Adultes"><option>Élite</option><option>Open 1</option><option>Open 2</option><option>Open 3</option><option>Access</option><option>Féminine</option></optgroup><optgroup label="Jeunes"><option value="U19">U19 (ex-Junior)</option><option value="U17">U17 (ex-Cadet)</option><option value="U15">U15 (ex-Minime)</option><option value="U13">U13</option><option value="U11">U11</option><option value="U9">U9</option><option value="U7">U7</option></optgroup><option value="autre">Autre (UFOLEP, FSGT…)</option>
           </select>
           <label for="r-cat">Catégorie</label>
         </div>
+        <div class="field addrow__other" id="r-other-wrap" hidden><input id="r-other" name="other" placeholder=" " maxlength="30"><label for="r-other">Ta catégorie (ex. UFOLEP 2, FSGT 3, Pass’Cyclisme D2)</label></div>
         <button class="pill" type="submit" id="rider-submit">Ajouter le coureur</button>
         <button class="pill pill--line" type="button" id="rider-cancel" hidden>Annuler</button>
-        <p class="addrow__note">Coureur mineur (Junior, Cadet, Minime) : avant d’ajouter sa photo, tu confirmes en un clic que le club a l’accord des parents, souvent donné avec la licence. <a href="confidentialite.html#mineurs" target="_blank" rel="noopener">En savoir plus</a></p>
+        <p class="addrow__note">Coureur mineur (U19 et moins) : avant d’ajouter sa photo, tu confirmes en un clic que le club a l’accord des parents, souvent donné avec la licence. <a href="confidentialite.html#mineurs" target="_blank" rel="noopener">En savoir plus</a></p>
       </form>
       </div>
       <div class="panel rlist-wrap">

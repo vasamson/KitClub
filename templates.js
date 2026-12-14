@@ -1085,7 +1085,7 @@ const PCT = (() => {
       { key: 'sur', label: 'Au-dessus du titre', def: 'Nouvelle recrue' },
       { key: 'titre', label: 'Titre', def: 'Bienvenue' },
       { key: 'coureur', label: 'Coureur', def: 'Hugo Petit' },
-      { key: 'info', label: 'En dessous', def: 'Junior · Arrive de l’AC Voisin' },
+      { key: 'info', label: 'En dessous', def: 'U19 · Arrive de l’AC Voisin' },
     ],
     draw(S) {
       const { ctx, H, s, m, bw } = S;
@@ -1351,7 +1351,7 @@ const PCT = (() => {
   };
   const DEMO_RIDERS = [
     { first: 'Léo', last: 'Martin', cat: 'Élite' }, { first: 'Hugo', last: 'Petit', cat: 'Open 1' },
-    { first: 'Noé', last: 'Durand', cat: 'Junior' }, { first: 'Tom', last: 'Leroy', cat: 'Open 2' },
+    { first: 'Noé', last: 'Durand', cat: 'U19' }, { first: 'Tom', last: 'Leroy', cat: 'Open 2' },
     { first: 'Jules', last: 'Moreau', cat: 'Open 2' },
   ];
   function sample(id, club, v = {}) {

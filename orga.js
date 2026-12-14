@@ -526,9 +526,13 @@ window.Orga = (() => {
     return { first_name: cap(w[0]), last_name: cap(w.slice(1).join(' ')) };
   }
   // Le départ correspondant à une catégorie lue dans le fichier
+  // Mêmes catégories sous deux noms : U19 = juniors, U17 = cadets, U15 = minimes…
+  const CAT_ALIAS = [['u19', 'junior'], ['u17', 'cadet'], ['u15', 'minime'], ['u13', 'benjamin'], ['u11', 'pupille'], ['u9', 'poussin']];
+  const catWords = (c) => { const out = [c]; CAT_ALIAS.forEach((p) => { if (p.some((w) => c.includes(w))) out.push(...p); }); return out; };
   function startForCat(cat, fallback) {
     const c = norm(cat); if (!c) return fallback;
-    const s = baseStarts().find((x) => norm(x.label) && (norm(x.label).includes(c) || c.includes(norm(x.label))));
+    const words = catWords(c);
+    const s = baseStarts().find((x) => { const l = norm(x.label); return l && (l.includes(c) || c.includes(l) || words.some((w) => w.length > 2 && l.includes(w))); });
     return s ? s.id : fallback;
   }
   // Même coureur : même licence, ou même nom dans le même départ (deux homonymes peuvent courir dans deux catégories)

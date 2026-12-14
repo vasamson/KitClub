@@ -2454,3 +2454,6 @@ a.seg__btn { display: grid; place-items: center; text-decoration: none; }
 .delcf__go:hover { background: #b80012; }
 @media (max-width: 480px) { .delcf__act { grid-template-columns: 1fr; } .delcf__go { order: -1; } }
 .minor__ic { color: #1f8a4c; background: #e6f6ec; }
+.addrow__other { grid-column: 1 / -1; order: 1; }
+.addrow__note { order: 2; }
+.addrow__other[hidden] { display: none; }
