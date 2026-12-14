@@ -140,12 +140,10 @@ addEventListener('hashchange', () => go(location.hash.slice(1)));
 function paintClub() {
   document.documentElement.style.setProperty('--c1', data.c1);
   document.documentElement.style.setProperty('--c2', data.c2);
-  $('#side-club').textContent = clubName();
   $('#cs-name').textContent = clubName();
-  const logo = $('#side-logo');
   const prev = $('#logo-preview');
   const csLogo = $('#cs-logo');
-  [logo, csLogo].forEach((el) => {
+  [csLogo].forEach((el) => {
     el.style.backgroundImage = data.logo ? `url("${data.logo}")` : '';
     el.textContent = data.logo ? '' : initials(clubName());
     el.classList.toggle('has-img', !!data.logo);
