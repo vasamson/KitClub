@@ -166,7 +166,8 @@ function paintCats() {
 }
 paintCats();
 function paintTemplates() {
-  if (tplModal.hidden) { tplDirty = true; return; }
+  // Peints seulement quand on les voit : fenêtre ouverte ou onglet Modèles
+  if (tplModal.hidden && !document.querySelector('.wstep[data-step="modeles"]:not([hidden])')) { tplDirty = true; return; }
   tplDirty = false;
   tplsEl.innerHTML = '';
   PCT.LIST.forEach((id) => {
@@ -211,6 +212,7 @@ function openTpl() {
   const first = !v.id && !touched;
   $('#tpl-title').textContent = first ? 'Tu veux publier quoi ?' : 'Changer de modèle';
   $('#tpl-modal .panel__sub').textContent = first ? 'Choisis le type de visuel. Tu pourras en changer ensuite, tes textes et tes photos sont gardés.' : 'Tes textes et tes photos sont gardés quand c’est possible.';
+  placeTpls($('#tpl-modal .modal__box'));
   tplModal.hidden = false;
   if (tplDirty) paintTemplates();
   (tplsEl.querySelector('.tpl.is-on') || tplsEl.querySelector('.tpl'))?.focus();
@@ -218,9 +220,14 @@ function openTpl() {
 function closeTpl() {
   if (tplModal.hidden) return;
   tplModal.hidden = true;
+  placeTpls($('#tpl-dock'));
   if (tplLast) tplLast.focus();
 }
-$('#tpl-open').addEventListener('click', openTpl);
+// La grille des modèles vit dans l'onglet Modèles ; elle passe dans la fenêtre au premier choix
+function placeTpls(box) { if (tplsEl.parentElement !== box) { box.append($('#tpl-cats'), tplsEl); tplDirty = true; } }
+placeTpls($('#tpl-dock'));
+const openModels = () => setTab('modeles');
+$('#tpl-open').addEventListener('click', openModels);
 tplModal.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) closeTpl(); });
 // Même modèle recliqué : on ferme simplement
 tplsEl.addEventListener('click', (e) => { const b = e.target.closest('.tpl'); if (b && b.dataset.tpl === sl.tpl) closeTpl(); });
@@ -229,19 +236,31 @@ tplsEl.addEventListener('click', (e) => { const b = e.target.closest('.tpl'); if
 // Chaque onglet montre ses parties (celles sans réglage pour ce modèle sont cachées).
 // « Suivant » guide la première fois ; on peut aussi cliquer sur n'importe quel onglet.
 // Deux gestes : Remplir puis Publier. Le style est facultatif (on peut l'ouvrir quand on veut).
-const TAB_NAME = { contenu: 'Remplir', look: 'Style', format: 'Publier' };
-const NEXT = { contenu: 'format', look: 'format' };
+const TAB_NAME = { modeles: 'Modèles', contenu: 'Remplir', look: 'Style', format: 'Publier' };
+const NEXT = { modeles: 'contenu', contenu: 'format', look: 'format' };
 const wsteps = [...$$('.wstep')];
 const etabs = [...$$('.etab')];
 let tab = null;
 const hasTab = (t) => wsteps.some((x) => x.dataset.tab === t && x.querySelector('.ctrl__group:not([hidden])'));
-const tabsOn = () => Object.keys(TAB_NAME).filter(hasTab);
+// Grand écran : Publier reste ouvert à droite de l'aperçu
+const wide = matchMedia('(min-width: 1280px)');
+const fmtStep = $('.wstep[data-step="format"]');
+const docked = () => fmtStep.parentElement.id === 'epub';
+const tabsOn = () => Object.keys(TAB_NAME).filter((t) => hasTab(t) && !(t === 'format' && docked()));
+function dockPub() {
+  if (wide.matches) $('#epub').append(fmtStep); else $('.wnav').before(fmtStep);
+  $('#epub').hidden = !wide.matches;
+  if (tab) paintWiz();
+}
+wide.addEventListener('change', dockPub);
+dockPub();
 function paintWiz() {
   const act = tabsOn();
-  if (!act.includes(tab)) tab = act[0];
-  wsteps.forEach((x) => { x.hidden = x.dataset.tab !== tab || !x.querySelector('.ctrl__group:not([hidden])'); });
+  if (!act.includes(tab)) tab = act.includes('contenu') ? 'contenu' : act[0];
+  wsteps.forEach((x) => { x.hidden = !x.querySelector('.ctrl__group:not([hidden])') || (x.dataset.tab !== tab && !(x === fmtStep && docked())); });
+  if (tab === 'modeles' && tplDirty) paintTemplates();
   // Plusieurs parties dans un onglet (Contenu) : on garde leurs titres, sinon le titre de l'onglet suffit
-  const shown = wsteps.filter((x) => !x.hidden);
+  const shown = wsteps.filter((x) => !x.hidden && x.dataset.tab === tab);
   shown.forEach((x) => x.classList.toggle('wstep--solo', shown.length === 1));
   etabs.forEach((b) => {
     const on = b.dataset.etab === tab;
@@ -252,6 +271,7 @@ function paintWiz() {
   $('#w-next').hidden = !next;
   if (next) $('#w-next').textContent = `Suivant : ${TAB_NAME[next].toLowerCase()} →`;
   $('.wnav').classList.toggle('wnav--end', !next);
+  $('.wnav').hidden = !next;
   if (tab === 'look') paintLooks();
 }
 function setTab(t, focus = true) {
@@ -262,7 +282,7 @@ function setTab(t, focus = true) {
   if (focus && matchMedia('(max-width: 1000px)').matches) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 // Compatibilité : les vérifications et « Voir dans les réglages » ouvrent l'onglet de la partie
-function goStep(x, focus = true) { if (!x) return; setTab(x.dataset.tab, focus); if (x.previousElementSibling && x.dataset.tab === 'contenu') x.scrollIntoView({ block: 'start' }); }
+function goStep(x, focus = true) { if (!x) return; if (x === fmtStep && docked()) { x.scrollIntoView({ block: 'start' }); return; } setTab(x.dataset.tab, focus); if (x.previousElementSibling && x.dataset.tab === 'contenu') x.scrollIntoView({ block: 'start' }); }
 etabs.forEach((b) => b.addEventListener('click', () => setTab(b.dataset.etab)));
 $('#w-next').addEventListener('click', () => { const n = NEXT[tab]; if (n && tabsOn().includes(n)) setTab(n); });
 $('#dl-main').addEventListener('click', () => $('#dl-btn').click());
@@ -303,7 +323,7 @@ function paintLooks() {
   }, 150);
 }
 $$('.wstep__title').forEach((t) => { t.tabIndex = -1; });
-$$('[data-tpl-open]').forEach((b) => b.addEventListener('click', openTpl));
+$$('[data-tpl-open]').forEach((b) => b.addEventListener('click', openModels));
 
 /* ---------- 2. Photos ---------- */
 const slotsEl = $('#slots');
