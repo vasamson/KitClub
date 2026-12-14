@@ -16,18 +16,18 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="fonts/titres.css?v=1">
   <link rel="stylesheet" href="styles.css?v=34">
-  <link rel="stylesheet" href="app.css?v=91">
+  <link rel="stylesheet" href="app.css?v=92">
   <!-- Scripts dans l’en-tête en « defer » : téléchargés pendant l’affichage, lancés dans l’ordre une fois la page prête -->
   <script src="vendor/supabase.js?v=2120" defer></script>
   <script src="config.js?v=22" defer></script>
   <script src="captcha.js?v=2" defer></script>
   <script src="cloud.js?v=26" defer></script>
   <script src="photos.js?v=11" defer></script>
-  <script src="templates.js?v=31" defer></script>
-  <script src="campagnes.js?v=2" defer></script>
+  <script src="templates.js?v=32" defer></script>
+  <script src="campagnes.js?v=3" defer></script>
   <script src="ux.js?v=2" defer></script>
-  <script src="orga.js?v=7" defer></script>
-  <script src="app.js?v=61" defer></script>
+  <script src="orga.js?v=8" defer></script>
+  <script src="app.js?v=62" defer></script>
   <script src="protect.js?v=2" defer></script>
 </head>
 <body class="app-body is-booting">
@@ -140,7 +140,7 @@
           <ul class="hub__results" id="hub-results" role="listbox" aria-label="Résultats" hidden></ul>
         </div>
         <div class="hub__filters">
-          <label class="dd"><span class="sr">Filtrer par format</span><select id="hub-fmt"><option value="">Filtrer par format</option><option value="post">Post Instagram</option><option value="carre">Carré</option><option value="story">Story</option><option value="facebook">Facebook</option></select></label>
+          <label class="dd"><span class="sr">Filtrer par format</span><select id="hub-fmt"><option value="">Filtrer par format</option><option value="post">Fil Instagram</option><option value="carre">Carré</option><option value="story">Plein écran 24 h</option><option value="facebook">Facebook</option></select></label>
           <label class="dd"><span class="sr">Filtrer par catégorie</span><select id="hub-cat"><option value="">Filtrer par catégorie</option></select></label>
           <label class="dd"><span class="sr">Filtrer par période</span><select id="hub-per"><option value="">Filtrer par période</option><option value="now">Ce mois-ci</option><option value="all">Toute l’année</option></select></label>
         </div>
@@ -223,7 +223,7 @@
       <header class="vhead vhead--hero" data-m="kits"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="kits" aria-hidden="true"><svg><use href="#i-layers"/></svg></span>Kits de campagne</h1><p class="vhead__sub">Plusieurs visuels pensés ensemble, au bon format et au bon moment. Choisis un kit, puis crée chaque visuel quand tu en as besoin.</p></div></header>
       <div class="toolbar">
         <label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><span class="sr">Rechercher un kit</span><input type="search" id="kits-q" placeholder="Rechercher un kit" autocomplete="off"></label>
-        <label class="dd"><span class="sr">Format</span><select id="kits-fmt"><option value="">Format</option><option value="post">Post Instagram</option><option value="carre">Carré</option><option value="story">Story</option><option value="facebook">Facebook</option></select></label>
+        <label class="dd"><span class="sr">Format</span><select id="kits-fmt"><option value="">Format</option><option value="post">Fil Instagram</option><option value="carre">Carré</option><option value="story">Plein écran 24 h</option><option value="facebook">Facebook</option></select></label>
         <label class="dd"><span class="sr">Période</span><select id="kits-per"><option value="">Période</option><option value="now">Ce mois-ci</option><option value="all">Toute l’année</option></select></label>
         <button class="btn-link" type="button" id="kits-reset" hidden>Effacer les filtres</button>
         <p class="toolbar__count" id="kits-count" role="status" aria-live="polite"></p>
@@ -281,7 +281,7 @@
       <div class="tabs" id="vis-status" role="tablist" aria-label="Statut"></div>
       <div class="toolbar" id="vis-filters">
         <label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><span class="sr">Rechercher un visuel</span><input type="search" id="vis-q" placeholder="Rechercher" autocomplete="off"></label>
-        <label class="dd"><span class="sr">Format</span><select id="vis-fmt"><option value="">Format</option><option value="post">Post Instagram</option><option value="carre">Carré</option><option value="story">Story</option><option value="facebook">Facebook</option></select></label>
+        <label class="dd"><span class="sr">Format</span><select id="vis-fmt"><option value="">Format</option><option value="post">Fil Instagram</option><option value="carre">Carré</option><option value="story">Plein écran 24 h</option><option value="facebook">Facebook</option></select></label>
         <label class="dd"><span class="sr">Période</span><select id="vis-per"><option value="">Période</option><option value="30">30 derniers jours</option><option value="90">3 derniers mois</option><option value="365">12 derniers mois</option></select></label>
         <button class="btn-link" type="button" id="vis-reset" hidden>Effacer les filtres</button>
         <span class="toolbar__grow"></span>
@@ -600,9 +600,9 @@
           <div class="o-filter" id="o-rfilter" role="group" aria-label="Départ"></div>
           <div class="o-two o-two--res">
             <article class="panel">
-              <div class="oh"><span class="tic" aria-hidden="true"><svg><use href="#i-pen"/></svg></span><div><h2>Saisir l’arrivée</h2><p class="panel__sub">Tape les dossards dans l’ordre d’arrivée, séparés par un espace. Ou colle le classement officiel.</p></div></div>
+              <div class="oh"><span class="tic" aria-hidden="true"><svg><use href="#i-pen"/></svg></span><div><h2>Saisir l’arrivée</h2><p class="panel__sub">Tape les dossards dans l’ordre d’arrivée, séparés par un espace. Ou colle le classement officiel, ou importe-le en fichier CSV (une ligne par coureur, la place en premier).</p></div></div>
               <textarea id="o-order" rows="4" class="o-order" placeholder="204 201 202 217 …" aria-label="Dossards dans l’ordre d’arrivée"></textarea>
-              <div class="o-bar"><button class="pill pill--sm" type="button" id="o-order-go">Classer</button><button class="link-btn o-del" type="button" id="o-res-clear">Effacer le classement</button></div>
+              <div class="o-bar"><button class="pill pill--sm" type="button" id="o-order-go">Classer</button><label class="pill pill--sm pill--line"><input type="file" id="o-res-csv" accept=".csv,text/csv,text/plain" hidden><svg aria-hidden="true"><use href="#i-upload"/></svg>Fichier CSV</label><button class="link-btn o-del" type="button" id="o-res-clear">Effacer le classement</button></div>
               <p class="form-note" id="o-res-msg" role="status" aria-live="polite"></p>
             </article>
             <article class="panel">

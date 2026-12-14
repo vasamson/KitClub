@@ -2293,3 +2293,16 @@ a.seg__btn { display: grid; place-items: center; text-decoration: none; }
   .editor-body .stage__frame { padding-top: 64px; }
 }
 @media (min-width: 1280px) { .ppane .wstep__head { display: none; } }
+
+/* Téléphone : petits textes gris plus grands et plus foncés (retour du jury, Gérard) */
+@media (max-width: 640px) {
+  :root { --grey: #55555a; --grey-2: #55555a; }
+  .tag, .meter__txt, .auth__foot, .auth__legal, .mini-list li span:last-child,
+  .vcard__kind, .vcard__date, .ebar__kicker, .ebar__saved, .tpl .tpl__desc, .slot__add,
+  .stage__meta, .fmt small, .picks small, .slide--add, .tfilter .chip small, .stage__add small,
+  .step__t small, .kv__meta, .clist__t small, .menu__head span, .post__who small, .dam__label,
+  .stage__tip, .inv__who small, .pm-note, .pm-who small, .pm-feed div span, .pm-feed time, .pm-src,
+  .rl__sub, .cset__club small, .csw__tag small, .ins3-st small, .o-cats li, .o-chip small, .o-sub,
+  .look, .adv summary small, .crs__why, .etab small, .qe__lab, .layer small { font-size: 13px; }
+  .pal small, .rail__name { font-size: 11.5px; }
+}

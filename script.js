@@ -61,7 +61,19 @@ addEventListener('scroll', paintNav, { passive: true });
 paintNav();
 
 // 5. Visuels de démonstration : des clubs fictifs, dessinés en direct par le moteur de l'appli (templates.js)
-if (typeof PCT !== 'undefined') {
+// Image de secours : si le dessin échoue (moteur absent, canvas bloqué), on met le même visuel en JPG
+const FAN_JPG = { programme: 'programme-club-cycliste', citation: 'citation-coureur-cycliste', bienvenue: 'bienvenue-club-cycliste', bilan: 'bilan-saison-club', abonnes: 'abonnes-club-cycliste' };
+const fanFallback = (cv) => {
+  const f = FAN_JPG[cv.dataset.demo];
+  if (!f || !cv.isConnected) return;
+  const img = new Image();
+  img.className = cv.className; img.alt = ''; img.decoding = 'async';
+  img.width = 810; img.height = 1013;
+  img.src = `assets/exemples/${f}.jpg`;
+  cv.replaceWith(img);
+};
+if (typeof PCT === 'undefined' || !document.createElement('canvas').getContext) document.querySelectorAll('canvas[data-demo]').forEach(fanFallback);
+else {
   const KIT = {
     club: 'VC Vilaine', c1: '#2f55d4', c2: '#0f1b3d', logo: 'assets/demo/logo-1.svg', watermark: false,
     sponsors: ['Boulangerie Martin', 'Garage du Centre', 'Mairie'], partnerLogos: [],
@@ -85,11 +97,12 @@ if (typeof PCT !== 'undefined') {
   const paint = (cv) => {
     const d = FAN[cv.dataset.demo];
     if (!d) return;
-    const { v, club } = PCT.sample(d.tpl, CLUBS[d.club], { photos: d.photos, text: d.text || {} });
+    let v, club;
+    try { ({ v, club } = PCT.sample(d.tpl, CLUBS[d.club], { photos: d.photos, text: d.text || {} })); } catch { fanFallback(cv); return; }
     PCT.render(document.createElement('canvas'), v, club, 0.6).then((src) => {
       cv.width = src.width; cv.height = src.height;
       cv.getContext('2d').drawImage(src, 0, 0);
-    }).catch(() => {});
+    }).catch(() => fanFallback(cv));
   };
   const all = document.querySelectorAll('canvas[data-demo]');
   if ('IntersectionObserver' in window) {

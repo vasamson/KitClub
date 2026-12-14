@@ -393,7 +393,7 @@ window.Orga = (() => {
     show('#o-out', out.length > 0);
     $('#o-out-list').replaceChildren(...out.map((e) => { const li = el('li'); li.append(el('b', '', fullName(e)), el('span', '', STATUS[e.status])); return li; }));
     $('#o-res-clear').hidden = !ranked.length || ro;
-    $('#o-order-go').disabled = ro; $('#o-order').disabled = ro;
+    $('#o-order-go').disabled = ro; $('#o-order').disabled = ro; $('#o-res-csv').disabled = ro;
     $('#o-res-export').disabled = !ranked.length && !out.length;
     $('#o-res-vis').href = pubLink('resultats');
     paintHomePodium();
@@ -779,6 +779,25 @@ window.Orga = (() => {
     $('#o-res-export').addEventListener('click', exportResults);
 
     $('#o-order-go').addEventListener('click', rank);
+    // Classement en fichier CSV (Excel, logiciel de chrono) : colonnes remises en tabulations, puis même lecture qu'un collage
+    $('#o-res-csv').addEventListener('change', async () => {
+      const f = $('#o-res-csv').files[0]; $('#o-res-csv').value = '';
+      if (!f) return;
+      if (f.size > 2 * 1024 * 1024) { $('#o-res-msg').textContent = 'Fichier trop lourd (2 Mo maximum).'; return; }
+      const lines = (await f.text()).replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.trim());
+      const sep = lines.length ? sepOf(lines[Math.min(1, lines.length - 1)]) : null;
+      let out = sep ? lines.map((l) => splitCSV(l, sep)) : null;
+      if (out) {
+        // En-têtes reconnus (Place, Nom, Prénom, Club) : une ligne « place NOM Prénom club » par coureur
+        const h = out[0].map(norm); const at = (re) => h.findIndex((x) => re.test(x));
+        const c = { pl: at(/^(place|pl|rang|clt|class|pos)/), nom: at(/^nom/), pre: at(/^prenom/), eq: at(/(club|equipe|team)/) };
+        out = c.pl >= 0 && c.nom >= 0
+          ? out.slice(1).map((r) => [r[c.pl], `${(r[c.nom] || '').toUpperCase()} ${c.pre >= 0 && c.pre !== c.nom ? r[c.pre] || '' : ''}`.trim(), c.eq >= 0 ? r[c.eq] || '' : ''].join('\t'))
+          : out.map((r) => r.join('\t'));
+      }
+      $('#o-order').value = (out || lines).join('\n');
+      rank();
+    });
     $('#o-res-clear').addEventListener('click', clearRank);
 
     $('#o-pub').addEventListener('change', async () => {

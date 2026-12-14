@@ -1657,8 +1657,8 @@ document.addEventListener('click', (e) => {
 });
 
 /* ---------- Kits : outils communs ---------- */
-const FMT_NOM = { post: 'post', carre: 'carré', story: 'story', facebook: 'Facebook' };
-const plural = (n, w) => `${n} ${n > 1 ? ({ story: 'stories', Facebook: 'Facebook' }[w] || w + 's') : w}`;
+const FMT_NOM = { post: 'fil Instagram', carre: 'carré', story: 'plein écran', facebook: 'Facebook' };
+const plural = (n, w) => `${n} ${n > 1 ? ({ 'fil Instagram': 'fil Instagram', 'plein écran': 'plein écran', Facebook: 'Facebook' }[w] || w + 's') : w}`;
 const fmtSummary = (k) => {
   const c = {};
   k.livrables.forEach((l) => { c[l.format] = (c[l.format] || 0) + 1; });
@@ -1753,7 +1753,7 @@ function tplCard(id, fmt) {
   const top = mk('span', 'opcard__badges');
   top.append((PCT.NEW || []).includes(id) ? badge('Nouveau', 'pastille--blue') : badge('Modèle'));
   const fm = mk('span', 'kfmts');
-  [['post', 'Post'], ['story', 'Story'], ['facebook', 'Facebook']].forEach(([f, n]) => { const x = mk('span', 'kfmt'); x.append(mk('i', `kfmt__${f}`), document.createTextNode(n)); fm.append(x); });
+  [['post', 'Fil Instagram'], ['story', 'Plein écran'], ['facebook', 'Facebook']].forEach(([f, n]) => { const x = mk('span', 'kfmt'); x.append(mk('i', `kfmt__${f}`), document.createTextNode(n)); fm.append(x); });
   body.append(top, mk('b', 'opcard__title', t.nom), mk('span', 'opcard__desc', t.desc), fm);
   a.append(cover, body);
   return a;
@@ -2268,7 +2268,7 @@ $('#vis-export').addEventListener('click', () => {
 
 /* ---------- Médiathèque : dossiers, sélection, guides partagés ---------- */
 const RESSOURCES = [
-  { t: 'Communication d’un club cycliste', d: 'Quoi publier toute la saison : calendrier, idées de posts, partenaires, droit à l’image.', href: 'communication-club-cycliste.html' },
+  { t: 'Communication d’un club cycliste', d: 'Quoi publier toute la saison : calendrier, idées de publications, partenaires, droit à l’image.', href: 'communication-club-cycliste.html' },
   { t: 'Publier les résultats sur Instagram', d: 'Où trouver le classement, repérer les coureurs du club, créer le visuel.', href: 'resultats-course-velo-instagram.html' },
   { t: 'Le visuel podium', d: 'Les trois premiers mis en page automatiquement, aux couleurs du club.', href: 'visuel-podium-cyclisme.html' },
   { t: 'L’affiche de ta course', d: 'Affiche, engagés et résultats par catégorie quand le club organise.', href: 'affiche-course-cycliste.html' },
