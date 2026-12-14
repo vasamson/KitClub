@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://wkjymrujrrhzxrfsrojm.supabase.co; font-src 'self'; connect-src 'self' https://wkjymrujrrhzxrfsrojm.supabase.co wss://wkjymrujrrhzxrfsrojm.supabase.co; worker-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://wkjymrujrrhzxrfsrojm.supabase.co; font-src 'self'; connect-src 'self' https://wkjymrujrrhzxrfsrojm.supabase.co wss://wkjymrujrrhzxrfsrojm.supabase.co https://challenges.cloudflare.com; worker-src 'self' blob:; manifest-src 'self'; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tableau de bord — KitClub</title>
@@ -20,7 +20,8 @@
   <!-- Scripts dans l’en-tête en « defer » : téléchargés pendant l’affichage, lancés dans l’ordre une fois la page prête -->
   <script src="vendor/supabase.js?v=2120" defer></script>
   <script src="config.js?v=22" defer></script>
-  <script src="cloud.js?v=24" defer></script>
+  <script src="captcha.js?v=1" defer></script>
+  <script src="cloud.js?v=25" defer></script>
   <script src="photos.js?v=11" defer></script>
   <script src="templates.js?v=30" defer></script>
   <script src="campagnes.js?v=2" defer></script>

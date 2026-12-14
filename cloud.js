@@ -390,7 +390,8 @@ const KC = (() => {
   async function checkPassword(password) {
     const { data: { user } } = await sb.auth.getUser();
     if (!user?.email) return false;
-    const { error } = await sb.auth.signInWithPassword({ email: user.email, password });
+    const captchaToken = await (window.KCcaptcha ? window.KCcaptcha() : undefined);
+    const { error } = await sb.auth.signInWithPassword({ email: user.email, password, options: { captchaToken } });
     if (error && /rate|too many/i.test(error.message || '')) throw error;
     return !error;
   }

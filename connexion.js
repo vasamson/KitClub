@@ -73,6 +73,7 @@ function why(error) {
   if (/error sending/i.test(m)) return 'L’e-mail n’a pas pu être envoyé. Réessaie dans quelques minutes, ou écris à contact@kitclub.fr.';
   if (/rate limit|too many/i.test(m)) return 'Trop de tentatives. Patiente quelques minutes et réessaie.';
   if (/password/i.test(m) && /least|short|weak/i.test(m)) return 'Mot de passe trop faible : 8 caractères minimum, avec des lettres et des chiffres.';
+  if (/captcha/i.test(m)) return KCcaptchaKO;
   if (/fetch|network/i.test(m)) return 'Pas de connexion internet. Vérifie ton réseau et réessaie.';
   return 'Une erreur est survenue. Réessaie, ou écris à contact@kitclub.fr.';
 }
@@ -90,7 +91,9 @@ panels.login.addEventListener('submit', async (e) => {
   if (!check(f)) { say(f, 'Vérifie ton e-mail et ton mot de passe.', 'error'); return; }
   busy(f, true, 'Connexion…'); say(f, '');
   $('#resend').hidden = true;
-  const { error } = await KC.sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value });
+  let captchaToken;
+  try { captchaToken = await (window.KCcaptcha ? window.KCcaptcha() : undefined); } catch { busy(f, false); say(f, KCcaptchaKO, 'error'); return; }
+  const { error } = await KC.sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value, options: { captchaToken } });
   busy(f, false);
   if (error) {
     say(f, why(error), 'error');
@@ -107,7 +110,9 @@ $('#resend').addEventListener('click', async () => {
   const email = f.email.value.trim();
   const btn = $('#resend');
   btn.disabled = true;
-  const { error } = await KC.sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: KC.base() + 'verifie.html' } });
+  let captchaToken;
+  try { captchaToken = await (window.KCcaptcha ? window.KCcaptcha() : undefined); } catch { say(f, KCcaptchaKO, 'error'); btn.disabled = false; return; }
+  const { error } = await KC.sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: KC.base() + 'verifie.html', captchaToken } });
   if (error) { say(f, why(error), 'error'); btn.disabled = false; return; }
   say(f, `Nouveau lien envoyé à ${email}. Clique dessus, puis reviens te connecter ici.`, 'ok');
   setTimeout(() => { btn.disabled = false; }, 60e3);
@@ -127,7 +132,9 @@ document.getElementById('forgot').addEventListener('click', async (e) => {
   if (link.getAttribute('aria-disabled') === 'true') return;
   link.setAttribute('aria-disabled', 'true');
   say(f, 'Envoi du lien…');
-  const { error } = await KC.sb.auth.resetPasswordForEmail(email, { redirectTo: KC.base() + 'connexion.html' });
+  let captchaToken;
+  try { captchaToken = await (window.KCcaptcha ? window.KCcaptcha() : undefined); } catch { link.removeAttribute('aria-disabled'); say(f, KCcaptchaKO, 'error'); return; }
+  const { error } = await KC.sb.auth.resetPasswordForEmail(email, { redirectTo: KC.base() + 'connexion.html', captchaToken });
   if (error) { link.removeAttribute('aria-disabled'); say(f, why(error), 'error'); return; }
   // Même message que le compte existe ou non : on ne révèle pas quelles adresses sont inscrites
   say(f, `Si un compte existe pour ${email}, un lien pour changer le mot de passe vient d’y être envoyé. Pense à regarder dans les indésirables.`, 'ok');

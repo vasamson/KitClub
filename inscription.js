@@ -234,6 +234,7 @@ $('#f3').addEventListener('submit', (e) => {
 function why(error) {
   const m = (error && error.message) || '';
   if (/already registered|already exists/i.test(m)) return 'Un compte existe déjà avec cet e-mail. Connecte-toi.';
+  if (/captcha/i.test(m)) return KCcaptchaKO;
   if (/security purposes|after \d+ seconds/i.test(m)) return 'Patiente une minute avant de réessayer.';
   if (/error sending/i.test(m)) return 'L’e-mail n’a pas pu être envoyé. Réessaie dans quelques minutes, ou écris à contact@kitclub.fr.';
   if (/rate limit|too many/i.test(m)) return 'Trop de tentatives. Patiente quelques minutes et réessaie.';
@@ -250,6 +251,8 @@ $('#f4').addEventListener('submit', async (e) => {
   const btn = $('#ins-go');
   UX.busy(btn, true, 'Création du compte…'); say(f, '');
   const email = $('#s-email').value.trim();
+  let captchaToken;
+  try { captchaToken = await (window.KCcaptcha ? window.KCcaptcha() : undefined); } catch { UX.busy(btn, false); say(f, KCcaptchaKO, 'error'); return; }
   const { data, error } = await KC.sb.auth.signUp({
     email,
     password: $('#s-pass').value,
@@ -258,6 +261,7 @@ $('#f4').addEventListener('submit', async (e) => {
       data: { club: $('#s-club').value.trim(), name: $('#s-name').value.trim(), c1: $('#s-c1').value, c2: $('#s-c2').value, ...(paid() ? { offre: st.plan, f: st.f } : {}) },
       // Le lien du mail ouvre une simple page « adresse vérifiée » qui ne connecte pas l'appareil (voir verifie.js)
       emailRedirectTo: KC.base() + (paid() ? 'verifie.html?suite=paiement' : 'verifie.html'),
+      captchaToken,
     },
   });
   if (error) { UX.busy(btn, false); say(f, why(error), 'error'); return; }
@@ -305,7 +309,8 @@ function waitConfirm(email, password) {
     busy = true; clearTimeout(timer);
     let ok = false;
     try {
-      const { data } = await KC.sb.auth.signInWithPassword({ email, password });
+      const captchaToken = await (window.KCcaptcha ? window.KCcaptcha() : undefined);
+      const { data } = await KC.sb.auth.signInWithPassword({ email, password, options: { captchaToken } });
       ok = !!(data && data.session);
     } catch { /* réseau : on réessaie au prochain tour */ }
     busy = false;

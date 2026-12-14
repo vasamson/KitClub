@@ -1,9 +1,10 @@
 // Page d'attente : inscription à la liste « préviens-moi au lancement ».
-// L'inscription passe par la fonction serveur join_waitlist : elle ne révèle pas
+// L'inscription passe par la fonction join-waitlist (captcha) ou, sans captcha, par join_waitlist : elle ne révèle pas
 // si une adresse est déjà inscrite (un doublon répond « ok » sans rien dire).
 (() => {
   const API = 'https://wkjymrujrrhzxrfsrojm.supabase.co/rest/v1';
   const KEY = 'sb_publishable_LL6ohnE_GIzylc_JO8Z8WQ_7KUnzalF';
+  const FN = 'https://wkjymrujrrhzxrfsrojm.supabase.co/functions/v1/join-waitlist';
   const form = document.getElementById('join');
   const email = document.getElementById('email');
   const club = document.getElementById('club');
@@ -72,9 +73,22 @@
       headers: { apikey: KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
       body: JSON.stringify(body),
     });
+    // Jeton anti-robots (undefined tant que le captcha n'est pas activé)
+    let token;
+    try { token = await (window.KCcaptcha ? window.KCcaptcha() : undefined); } catch { busy(false); say(window.KCcaptchaKO); return; }
     try {
-      // 1) Fonction serveur sans fuite d'énumération
-      let r = await post('/rpc/join_waitlist', { p_email: mail, p_club: clubVal });
+      let r = { status: 404 };
+      // 0) Avec le captcha : la fonction join-waitlist vérifie le jeton puis inscrit l'adresse
+      if (token) {
+        r = await fetch(FN, {
+          method: 'POST',
+          headers: { apikey: KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: mail, club: clubVal, token }),
+        });
+        if (r.status === 403) { say(window.KCcaptchaKO); return; }
+      }
+      // 1) Sans captcha (ou fonction pas encore en ligne) : fonction SQL sans fuite d'énumération
+      if (r.status === 404) r = await post('/rpc/join_waitlist', { p_email: mail, p_club: clubVal });
       // 2) Si la fonction n'est pas encore en place (404), on retombe sur l'insertion directe
       if (r.status === 404) {
         r = await post('/waitlist', { email: mail, club: clubVal });

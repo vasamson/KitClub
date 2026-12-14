@@ -25,14 +25,17 @@ form.addEventListener('submit', async (e) => {
   const btn = form.querySelector('[type=submit]');
   UX.busy(btn, true, 'Création…');
   const mail = form.email.value.trim().toLowerCase();
+  let captchaToken;
+  try { captchaToken = await (window.KCcaptcha ? window.KCcaptcha() : undefined); } catch { UX.busy(btn, false); say(KCcaptchaKO, 'error'); return; }
   const { data, error } = await KC.sb.auth.signUp({
     email: mail,
     password: form.password.value,
-    options: { data: { name: form.name.value.trim().slice(0, 60), join: true }, emailRedirectTo: `${KC.base()}verifie.html?suite=rejoindre` },
+    options: { data: { name: form.name.value.trim().slice(0, 60), join: true }, emailRedirectTo: `${KC.base()}verifie.html?suite=rejoindre`, captchaToken },
   });
   UX.busy(btn, false);
   if (error) {
     say(/registered|exists/i.test(error.message || '') ? 'Cette adresse a déjà un compte KitClub : connecte-toi depuis « J’ai déjà un compte ».'
+      : /captcha/i.test(error.message || '') ? KCcaptchaKO
       : /rate|seconds/i.test(error.message || '') ? 'Trop de demandes d’un coup. Réessaie dans une minute.'
         : 'Création impossible pour le moment. Réessaie.', 'error');
     return;
