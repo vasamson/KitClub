@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="fonts/titres.css?v=1">
   <link rel="stylesheet" href="styles.css?v=34">
-  <link rel="stylesheet" href="app.css?v=87">
+  <link rel="stylesheet" href="app.css?v=88">
   <!-- Scripts dans l’en-tête en « defer » : téléchargés pendant l’affichage, lancés dans l’ordre une fois la page prête -->
   <script src="vendor/supabase.js?v=2120" defer></script>
   <script src="config.js?v=22" defer></script>
@@ -25,7 +25,7 @@
   <script src="templates.js?v=31" defer></script>
   <script src="detourage.js?v=10" defer></script>
   <script src="ux.js?v=2" defer></script>
-  <script src="editeur.js?v=35" defer></script>
+  <script src="editeur.js?v=36" defer></script>
   <script src="protect.js?v=2" defer></script>
 </head>
 <body class="app-body editor-body">
@@ -205,6 +205,15 @@
         <button class="linkbtn" type="button" id="caption-reset">Nouvelle proposition</button>
       </div>
       <p class="ctrl__hint">À coller sous ta publication Instagram ou Facebook. Tu peux la modifier ici avant de la copier.</p>
+    </section>
+    <section class="ctrl__group">
+      <p class="ctrl__label">Publication</p>
+      <p class="ctrl__hint">KitClub ne publie pas à ta place : télécharge l’image, puis publie-la depuis Instagram ou Facebook en collant la légende. Sur téléphone, « Partager » ouvre directement l’application.</p>
+      <div class="pub__row">
+        <div class="field"><input type="date" id="pub-date" placeholder=" "><label for="pub-date">À publier le</label></div>
+        <label class="switch"><input type="checkbox" id="pub-done"><span class="switch__ui" aria-hidden="true"></span><span>Déjà publié</span></label>
+      </div>
+      <p class="ctrl__hint" id="pub-state" aria-live="polite"></p>
     </section>
     </section>
     <nav class="wnav" aria-label="Étapes">

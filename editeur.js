@@ -1165,6 +1165,27 @@ document.addEventListener('scroll', () => paintHover(), true);
 
 /* ---------- Démarrage ---------- */
 syncPanels();
+/* ---------- Publication : date prévue et « déjà publié » (les mêmes réglages que dans le calendrier) ---------- */
+{
+  const d = $('#pub-date'); const done = $('#pub-done'); const st = $('#pub-state');
+  const paintPub = () => {
+    d.value = v.planned || ''; done.checked = !!v.published;
+    st.textContent = v.published ? 'Marqué comme publié. Tu le retrouves dans le calendrier.'
+      : v.planned ? 'Il est dans le calendrier. La veille et le jour J, un rappel s’affiche dans tes notifications KitClub.'
+        : 'Choisis une date pour le retrouver dans le calendrier du club.';
+  };
+  const applyPub = async () => {
+    if (d.value) v.planned = d.value; else delete v.planned;
+    if (done.checked) { if (!v.published) v.publishedAt = new Date().toISOString(); v.published = true; } else { delete v.published; delete v.publishedAt; }
+    paintPub();
+    if (!v.id) { dirty = true; st.textContent = 'Enregistre le visuel pour l’ajouter au calendrier.'; return; }
+    if (await persist()) UX.toast(v.published ? 'Marqué comme publié.' : v.planned ? 'Ajouté au calendrier.' : 'Retiré du calendrier.');
+  };
+  d.addEventListener('change', applyPub);
+  done.addEventListener('change', applyPub);
+  paintPub();
+}
+
 paintSlides();
 draw();
 if (blocked()) showLimit();
