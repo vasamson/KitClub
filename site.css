@@ -512,6 +512,3 @@ section.guide-hero:not(#faq) > .wrap > .eyebrow { text-align: left; margin-inlin
 .guide-more__h { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.02em; text-align: center; }
 
 /* Garantie satisfait ou remboursé, sous les tarifs */
-.guarantee { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 28px auto 0; max-width: 640px; font-size: 16px; line-height: 1.45; color: var(--ink, #1d1d1f); text-align: left; }
-.guarantee svg { flex: none; width: 26px; height: 26px; fill: #1f9d55; }
-.guarantee b { font-weight: 700; }
