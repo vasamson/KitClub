@@ -96,6 +96,9 @@ const KC = (() => {
       sb.from('visuals').select('id, content, created_at, updated_at, created_by').eq('club_id', clubId).order('updated_at', { ascending: false }),
     ]);
     [club, sub, riders, visuals].forEach((r) => fail(r.error));
+    // Accord des parents (mineurs) : seulement si la base a la colonne (SQL du 14 décembre lancé)
+    const okRes = await sb.from('riders').select('id, minor_ok_at').eq('club_id', clubId);
+    const minorOk = new Map(okRes.error ? [] : okRes.data.filter((r) => r.minor_ok_at).map((r) => [r.id, r.minor_ok_at]));
     const c = club.data;
     logoPath = c.logo_path;
     riderIds = new Set(riders.data.map((r) => r.id));
@@ -119,7 +122,7 @@ const KC = (() => {
       partnerLogos: c.partner_logos || [],
       hasInfo,
       info: { discipline: c.discipline || '', city: c.city || '', instagram: c.instagram || '', facebook: c.facebook || '', website: c.website || '' },
-      riders: riders.data.map((r) => ({ id: r.id, first: r.first_name, last: r.last_name, cat: r.category, photo: r.photo_id || null })),
+      riders: riders.data.map((r) => ({ id: r.id, first: r.first_name, last: r.last_name, cat: r.category, photo: r.photo_id || null, minorOk: minorOk.get(r.id) || null })),
       visuals: visuals.data.map((r) => ({ ...r.content, id: r.id, createdAt: r.created_at, updatedAt: r.updated_at, by: r.created_by || null })),
       userId: user.id,
       plan: sub.data.plan,
@@ -324,6 +327,10 @@ const KC = (() => {
     const { data } = await sb.from('photos').select('path').eq('id', id).maybeSingle();
     return data ? thumbUrl(data) : '';
   }
+  // Le club confirme avoir l'accord des parents ; la date et l'auteur sont posés par le serveur
+  async function setRiderMinorOk(riderId) {
+    fail((await sb.from('riders').update({ minor_ok_at: new Date().toISOString() }).eq('id', riderId)).error);
+  }
   async function setRiderPhoto(riderId, photoId) {
     fail((await sb.from('riders').update({ photo_id: photoId }).eq('id', riderId)).error);
   }
@@ -477,7 +484,7 @@ const KC = (() => {
 
   return {
     sb, base, session, load, saveKit, saveStyle, setLogo, clearLogo, saveVisual, deleteVisual,
-    team, invite, cancelInvite, removeMember, transferAdmin, inviteLink, redeem, photoThumb, setRiderPhoto,
+    team, invite, cancelInvite, removeMember, transferAdmin, inviteLink, redeem, photoThumb, setRiderPhoto, setRiderMinorOk,
     addPhoto, listPhotos, exportPhotos, photoUrl, thumbUrl, removePhoto, signOut, deleteAccount, pendingInvite, switchToInvite,
     races, saveRace, deleteRace, raceUnpublish, entries, saveEntries, deleteEntries, publicRace,
     billingPortal, billingInvoices, setMyName, changeEmail, changePassword, checkPassword,

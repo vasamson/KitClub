@@ -284,9 +284,15 @@ $('#minor-ok').addEventListener('click', () => {
   if (go) go();
 });
 function riderPhoto(r) {
-  if (!MINOR.includes(r.cat) || localStorage.getItem(minorKey(r))) { openRiderPhoto(r); return; }
+  if (!MINOR.includes(r.cat) || r.minorOk || localStorage.getItem(minorKey(r))) { openRiderPhoto(r); return; }
   $('#minor-txt').textContent = `${r.first} est en catégorie ${r.cat}. En validant, tu confirmes que le club a l’accord de ses parents pour publier sa photo, son nom et ses résultats, par exemple via la licence ou la fiche d’inscription. Tu peux retirer la photo à tout moment.`;
-  minorNext = () => { localStorage.setItem(minorKey(r), new Date().toISOString()); openRiderPhoto(r); };
+  minorNext = async () => {
+    localStorage.setItem(minorKey(r), new Date().toISOString());
+    r.minorOk = new Date().toISOString();
+    openRiderPhoto(r);
+    // Gardé en ligne pour tout le club (si la base a la colonne) ; sinon l'accord reste noté sur cet appareil
+    try { if (!r.id) await KC.saveKit(data); await KC.setRiderMinorOk(r.id); } catch (err) { console.warn('Accord parental non enregistré en ligne', err); }
+  };
   openLayer($('#minor'), $('#minor-ok'));
 }
 async function openRiderPhoto(r) {
