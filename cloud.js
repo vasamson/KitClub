@@ -262,6 +262,7 @@ const KC = (() => {
   async function invite(email) {
     const { error } = await sb.from('club_invites').insert({ club_id: clubId, email: email.trim().toLowerCase(), invited_by: user.id });
     if (error && error.code === '23505') throw new Error('Cette personne est déjà invitée.');
+    if (error && error.code === '42501') throw new Error('Toutes les places de ton forfait sont prises.');
     fail(error);
   }
   async function cancelInvite(id) { fail((await sb.from('club_invites').delete().eq('id', id)).error); }
@@ -409,15 +410,27 @@ const KC = (() => {
       ({ data, error } = await sb.from('races').select(raceCols).eq('club_id', clubId).order('race_date', { ascending: false, nullsFirst: true }));
     }
     if (missing(error)) return null;
-    fail(error); return data;
+    fail(error); data.forEach(snapRace); return data;
   }
+  // Dernière version connue de chaque épreuve : on n'envoie que ce qui a changé,
+  // pour que deux bénévoles qui travaillent en même temps ne s'écrasent pas.
+  const raceSnap = new Map();
+  const RACE_FIELDS = ['name', 'race_date', 'place', 'federation', 'circuit', 'info', 'starts', 'todo', 'slug', 'published', 'show_entries'];
+  function snapRace(r) { if (r && r.id) raceSnap.set(r.id, JSON.parse(JSON.stringify(r))); return r; }
   async function saveRace(r) {
     const row = { name: r.name, race_date: r.race_date || null, place: r.place || null, federation: r.federation || null,
       circuit: r.circuit || null, info: r.info || null, starts: r.starts || [], todo: r.todo || [], slug: r.slug || null, published: !!r.published };
     if (raceCols !== RACE_COLS) row.show_entries = r.show_entries !== false;
-    const q = r.id ? sb.from('races').update(row).eq('id', r.id) : sb.from('races').insert({ ...row, club_id: clubId });
+    let patch = row;
+    const prev = r.id && raceSnap.get(r.id);
+    if (prev) {
+      patch = {};
+      RACE_FIELDS.forEach((k) => { if (k in row && JSON.stringify(row[k]) !== JSON.stringify(prev[k] ?? null)) patch[k] = row[k]; });
+      if (!Object.keys(patch).length) return prev;
+    }
+    const q = r.id ? sb.from('races').update(patch).eq('id', r.id) : sb.from('races').insert({ ...row, club_id: clubId });
     const { data, error } = await q.select(raceCols).single();
-    fail(error); return data;
+    fail(error); return snapRace(data);
   }
   async function raceUnpublish(id) { fail((await sb.rpc('race_unpublish', { p_race: id })).error); }
   // Refusé par la sécurité (pas responsable du club) : rien n'est supprimé, sans erreur ; on le signale
@@ -444,8 +457,14 @@ const KC = (() => {
     } } catch (err) { err.saved = out; throw err; }
     return out;
   }
+  // Refusé par la sécurité (forfait terminé) : rien n'est supprimé, sans erreur ; on le signale
   async function deleteEntries(ids) {
-    for (let i = 0; i < ids.length; i += 200) fail((await sb.from('race_entries').delete().in('id', ids.slice(i, i + 200))).error);
+    for (let i = 0; i < ids.length; i += 200) {
+      const part = ids.slice(i, i + 200);
+      const { data, error } = await sb.from('race_entries').delete().in('id', part).select('id');
+      fail(error);
+      if (!data || data.length < part.length) { const e = new Error('Suppression refusée'); e.code = '42501'; throw e; }
+    }
   }
   async function publicRace(slug) {
     const { data, error } = await sb.rpc('public_race', { p_slug: slug });

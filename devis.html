@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://wkjymrujrrhzxrfsrojm.supabase.co; font-src 'self'; connect-src 'self' https://wkjymrujrrhzxrfsrojm.supabase.co wss://wkjymrujrrhzxrfsrojm.supabase.co; worker-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Devis pour ton club | KitClub</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Prépare un devis KitClub au nom de ton club, à faire valider par le bureau.">
+  <link rel="stylesheet" href="fonts/fonts.css?v=1">
+  <link rel="stylesheet" href="styles.css?v=34">
+  <link rel="stylesheet" href="site.css?v=86">
+  <style>
+    .dv { max-width: 860px; margin: 0 auto; padding: 110px 20px 80px; }
+    .dv h1 { font-size: clamp(30px, 5vw, 44px); letter-spacing: -.03em; margin: 0 0 10px; }
+    .dv__lead { color: var(--grey); font-size: 17px; margin: 0 0 28px; }
+    .dv__form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 24px; border-radius: 20px; background: #f5f5f7; }
+    .dv__form .field { margin: 0; }
+    .dv__form .field--full { grid-column: 1 / -1; }
+    .dv__form label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    .dv__form input, .dv__form select, .dv__form textarea { width: 100%; box-sizing: border-box; padding: 12px 14px; border: 1px solid var(--line-strong, #d2d2d7); border-radius: 12px; font: inherit; font-size: 16px; background: #fff; }
+    .dv__form textarea { min-height: 76px; resize: vertical; }
+    .dv__actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .dv__actions p { margin: 0; font-size: 14px; color: var(--grey); }
+    .sheet { margin-top: 32px; padding: 44px; border-radius: 20px; background: #fff; box-shadow: 0 0 0 1px var(--line, #e5e5ea), 0 12px 40px rgba(0, 0, 0, .06); font-size: 14px; line-height: 1.5; color: #1d1d1f; }
+    .sheet__top { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; }
+    .sheet__brand { font-size: 26px; font-weight: 800; letter-spacing: -.03em; }
+    .sheet__ref { text-align: right; }
+    .sheet__ref b { display: block; font-size: 20px; letter-spacing: -.02em; }
+    .sheet__parties { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 32px 0; }
+    .sheet__parties h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #6e6e73; margin: 0 0 6px; }
+    .sheet__parties p { margin: 0; white-space: pre-line; }
+    .sheet table { width: 100%; border-collapse: collapse; }
+    .sheet th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #6e6e73; border-bottom: 1px solid #d2d2d7; padding: 8px 6px; }
+    .sheet td { padding: 12px 6px; border-bottom: 1px solid #ececf0; vertical-align: top; }
+    .sheet td small { display: block; color: #6e6e73; }
+    .sheet .num { text-align: right; white-space: nowrap; }
+    .sheet__total td { border-bottom: 0; font-size: 17px; font-weight: 700; padding-top: 16px; }
+    .sheet__notes { margin-top: 24px; color: #424245; }
+    .sheet__notes p { margin: 0 0 6px; }
+    .sheet__sign { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 32px; }
+    .sheet__sign div { min-height: 110px; padding: 12px 14px; border: 1px dashed #c7c7cc; border-radius: 12px; }
+    .sheet__sign b { display: block; margin-bottom: 4px; }
+    .sheet__foot { margin-top: 28px; font-size: 12px; color: #6e6e73; text-align: center; }
+    @media (max-width: 640px) {
+      .dv__form, .sheet__parties, .sheet__sign { grid-template-columns: 1fr; }
+      .sheet { padding: 24px 18px; }
+      .sheet__top { flex-direction: column; }
+      .sheet__ref { text-align: left; }
+    }
+    @media print {
+      @page { size: A4; margin: 14mm; }
+      body { background: #fff; }
+      .gnav, .dv h1, .dv__lead, .dv__form, .skip { display: none !important; }
+      .dv { padding: 0; max-width: none; }
+      .sheet { margin: 0; padding: 0; box-shadow: none; border-radius: 0; }
+    }
+  </style>
+</head>
+<body class="site-body legal-body">
+<a class="skip" href="#contenu">Aller au contenu</a>
+
+<header class="gnav is-scrolled">
+  <div class="gnav__row">
+    <a href="index.html" class="gnav__brand">KitClub</a>
+    <a href="index.html" class="legal__back">Retour au site</a>
+  </div>
+</header>
+
+<main id="contenu" class="dv">
+  <h1>Devis pour ton club</h1>
+  <p class="dv__lead">Remplis le nom du club et choisis la formule : le devis se met à jour en dessous. Imprime-le ou enregistre-le en PDF pour le faire valider par le bureau.</p>
+
+  <form class="dv__form" id="dv-form" novalidate>
+    <div class="field">
+      <label for="dv-club">Nom du club</label>
+      <input id="dv-club" autocomplete="organization" maxlength="80" placeholder="Vélo Club de ta ville">
+    </div>
+    <div class="field">
+      <label for="dv-plan">Forfait et formule</label>
+      <select id="dv-plan"></select>
+    </div>
+    <div class="field field--full">
+      <label for="dv-addr">Adresse du club (facultatif)</label>
+      <textarea id="dv-addr" maxlength="200" placeholder="Siège, code postal, ville"></textarea>
+    </div>
+    <div class="field field--full" id="dv-race-box" hidden>
+      <label for="dv-race">Nom et date de la course (facultatif)</label>
+      <input id="dv-race" maxlength="100" placeholder="Grand Prix de ta ville, 12 avril 2027">
+    </div>
+    <div class="dv__actions">
+      <button class="pill" type="button" id="dv-print">Imprimer ou enregistrer en PDF</button>
+      <p>Rien n’est enregistré : le devis reste sur ton appareil.</p>
+    </div>
+  </form>
+
+  <article class="sheet" aria-label="Devis">
+    <div class="sheet__top">
+      <div>
+        <div class="sheet__brand">KitClub</div>
+        <div>kitclub.fr</div>
+      </div>
+      <div class="sheet__ref">
+        <b>Devis <span id="dv-num"></span></b>
+        <span>Date : <span id="dv-date"></span></span><br>
+        <span>Valable jusqu’au <span id="dv-valid"></span></span>
+      </div>
+    </div>
+
+    <div class="sheet__parties">
+      <section>
+        <h2>Prestataire</h2>
+        <p>Valentin Samson EI (nom commercial : KitClub)
+248 Kergloff Vihan, 29270 Kergloff
+SIRET 133 725 812 00019
+contact@kitclub.fr · 07 69 51 71 40</p>
+      </section>
+      <section>
+        <h2>Client</h2>
+        <p id="dv-client"></p>
+      </section>
+    </div>
+
+    <table>
+      <thead><tr><th>Désignation</th><th class="num">Quantité</th><th class="num">Prix unitaire</th><th class="num">Total</th></tr></thead>
+      <tbody id="dv-lines"></tbody>
+      <tfoot><tr class="sheet__total"><td colspan="3">Total net à payer</td><td class="num" id="dv-total"></td></tr></tfoot>
+    </table>
+
+    <div class="sheet__notes" id="dv-notes"></div>
+
+    <div class="sheet__sign">
+      <div><b>Bon pour accord</b>Date, nom, qualité et signature du représentant du club</div>
+      <div><b>Cachet du club</b></div>
+    </div>
+
+    <p class="sheet__foot">TVA non applicable, article 293 B du CGI. Conditions générales de vente : kitclub.fr/conditions.html</p>
+  </article>
+</main>
+
+<script src="config.js?v=21" defer></script>
+<script src="devis.js?v=1" defer></script>
+<script src="protect.js?v=2" defer></script>
+</body>
+</html>

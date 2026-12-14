@@ -15,18 +15,18 @@
   <meta name="description" content="Ton tableau de bord KitClub : retrouve les visuels de ton club et crée-en de nouveaux.">
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="fonts/titres.css?v=1">
-  <link rel="stylesheet" href="styles.css?v=33">
-  <link rel="stylesheet" href="app.css?v=83">
+  <link rel="stylesheet" href="styles.css?v=34">
+  <link rel="stylesheet" href="app.css?v=84">
   <!-- Scripts dans l’en-tête en « defer » : téléchargés pendant l’affichage, lancés dans l’ordre une fois la page prête -->
   <script src="vendor/supabase.js?v=2120" defer></script>
-  <script src="config.js?v=20" defer></script>
-  <script src="cloud.js?v=23" defer></script>
+  <script src="config.js?v=21" defer></script>
+  <script src="cloud.js?v=24" defer></script>
   <script src="photos.js?v=11" defer></script>
-  <script src="templates.js?v=27" defer></script>
+  <script src="templates.js?v=28" defer></script>
   <script src="campagnes.js?v=2" defer></script>
   <script src="ux.js?v=2" defer></script>
-  <script src="orga.js?v=3" defer></script>
-  <script src="app.js?v=58" defer></script>
+  <script src="orga.js?v=4" defer></script>
+  <script src="app.js?v=59" defer></script>
   <script src="protect.js?v=2" defer></script>
 </head>
 <body class="app-body is-booting">
@@ -95,7 +95,7 @@
     <button class="rail__create" type="button" data-create><svg aria-hidden="true"><use href="#i-plus"/></svg><span>Créer</span></button>
     <nav class="side__nav rail__nav" aria-label="Sections">
       <a href="#accueil" data-view="accueil" data-m="home"><svg aria-hidden="true"><use href="#i-home"/></svg><span>Accueil</span></a>
-      <a href="#kits" data-view="kits" data-m="kits"><svg aria-hidden="true"><use href="#i-layers"/></svg><span>Séries</span></a>
+      <a href="#kits" data-view="kits" data-m="kits"><svg aria-hidden="true"><use href="#i-layers"/></svg><span>Campagnes</span></a>
       <a href="#nouveau" data-view="nouveau" data-m="tpl"><svg aria-hidden="true"><use href="#i-new"/></svg><span>Créer</span></a>
       <a href="#visuels" data-view="visuels" data-m="vis"><svg aria-hidden="true"><use href="#i-grid"/></svg><span>Visuels</span></a>
       <a href="#photos" data-view="photos" data-m="pho"><svg aria-hidden="true"><use href="#i-media"/></svg><span>Photos</span></a>
@@ -218,8 +218,8 @@
     <!-- CRÉER UN VISUEL -->
 
     <!-- KITS DE CAMPAGNE -->
-    <section class="view" id="v-kits" data-title="Séries de posts" data-m="kits" hidden>
-      <header class="vhead vhead--hero" data-m="kits"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="kits" aria-hidden="true"><svg><use href="#i-layers"/></svg></span>Séries de posts</h1><p class="vhead__sub">Plusieurs visuels pensés ensemble, au bon format et au bon moment. Choisis un kit, puis crée chaque visuel quand tu en as besoin.</p></div></header>
+    <section class="view" id="v-kits" data-title="Kits de campagne" data-m="kits" hidden>
+      <header class="vhead vhead--hero" data-m="kits"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="kits" aria-hidden="true"><svg><use href="#i-layers"/></svg></span>Kits de campagne</h1><p class="vhead__sub">Plusieurs visuels pensés ensemble, au bon format et au bon moment. Choisis un kit, puis crée chaque visuel quand tu en as besoin.</p></div></header>
       <div class="toolbar">
         <label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><span class="sr">Rechercher un kit</span><input type="search" id="kits-q" placeholder="Rechercher un kit" autocomplete="off"></label>
         <label class="dd"><span class="sr">Format</span><select id="kits-fmt"><option value="">Format</option><option value="post">Post Instagram</option><option value="story">Story</option><option value="facebook">Facebook</option></select></label>

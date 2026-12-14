@@ -10,11 +10,14 @@ const isFree = () => !(KITCLUB.offres[data.plan] || KITCLUB.offres.decouverte).i
 const usedCount = () => Math.max(data.created || 0, (data.visuals || []).length);
 let data;
 try { data = { ...defaults, ...(await KC.load()) }; } catch (err) {
-  if (err.message === 'sans club') {
-    // Bénévole retiré du club (ou invitation annulée) : message clair, pas de club vide créé
+  const full = /complet/.test(err.message || '');
+  if (err.message === 'sans club' || full) {
+    // Bénévole retiré du club, invitation annulée ou club complet : message clair, pas de club vide créé
     const box = document.createElement('main'); box.className = 'verif is-ko';
-    const t = document.createElement('h1'); t.textContent = 'Ton compte n’est rattaché à aucun club';
-    const p = document.createElement('p'); p.textContent = `Aucune invitation n’attend l’adresse de ce compte : elle a peut-être été annulée, envoyée à une autre adresse, ou tu as été retiré du club. Demande à l’administrateur de ton club de t’inviter avec cette adresse, puis reconnecte-toi.`;
+    const t = document.createElement('h1'); t.textContent = full ? 'Le club qui t’invite est complet' : 'Ton compte n’est rattaché à aucun club';
+    const p = document.createElement('p'); p.textContent = full
+      ? 'Ton invitation est bien là, mais toutes les places du forfait de ce club sont prises. Demande à l’administrateur du club de libérer une place (ou de passer à un forfait avec plus d’utilisateurs), puis reconnecte-toi.'
+      : `Aucune invitation n’attend l’adresse de ce compte : elle a peut-être été annulée, envoyée à une autre adresse, ou tu as été retiré du club. Demande à l’administrateur de ton club de t’inviter avec cette adresse, puis reconnecte-toi.`;
     const out = document.createElement('button'); out.type = 'button'; out.className = 'pill pill--line'; out.textContent = 'Se déconnecter';
     out.addEventListener('click', async () => { await KC.signOut(); location.replace('connexion.html'); });
     box.append(t, p, out);
@@ -719,7 +722,7 @@ $('#invite-form').addEventListener('submit', async (e) => {
     inviteMsg(`Invitation prête pour ${email}. Envoie-lui le lien : il crée son accès et arrive directement dans ton club.`, 'ok');
     $('#invite-msg').append(document.createElement('br'), shareInvite(email, false));
     paintTeam();
-  } catch (err) { inviteMsg(err.message.includes('déjà') ? err.message : 'Invitation impossible. Réessaie.', 'error'); }
+  } catch (err) { inviteMsg(/déjà|places/.test(err.message) ? err.message : 'Invitation impossible. Réessaie.', 'error'); paintTeam(); }
   UX.busy(btn, false);
 });
 UX.live($('#inv-email'));
@@ -1750,7 +1753,7 @@ function paintModules() {
   if (!box) return;
   const planned = (data.visuals || []).filter((x) => x.planned && !x.published && x.planned >= todayKey()).length;
   const mods = [
-    { m: 'kits', view: 'kits', t: 'Séries de posts', n: plural(KCK.KITS.length, 'série'), ic: 'i-layers' },
+    { m: 'kits', view: 'kits', t: 'Kits de campagne', n: plural(KCK.KITS.length, 'kit'), ic: 'i-layers' },
     { m: 'tpl', view: 'nouveau', t: 'Modèles', n: plural(PCT.LIST.length, 'modèle'), ic: 'i-new' },
     { m: 'cal', view: 'calendrier', t: 'Calendrier', n: planned ? `${planned} publication${planned > 1 ? 's' : ''} prévue${planned > 1 ? 's' : ''}` : 'Rien de prévu', ic: 'i-cal' },
     { m: 'pho', view: 'photos', t: 'Photos et logos', n: photoCount == null ? 'Photos et logos' : plural(photoCount, 'photo'), ic: 'i-media' },

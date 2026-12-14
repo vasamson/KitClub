@@ -53,3 +53,6 @@
 .cr-tab { transition: color .2s, background .2s; } .cr-tab:hover:not(.is-on) { color: var(--ink); }
 .cr-chip { transition: border-color .2s, background .2s, transform .12s; } .cr-chip:hover:not(.is-on) { border-color: #c7c7cc; } .cr-chip:active { transform: scale(.96); }
 .cr-list li { transition: background .2s; }
+
+/* Focus clavier bien visible */
+.cr-tab:focus-visible, .cr-chip:focus-visible, .cr-foot a:focus-visible { outline: 3px solid var(--c1, #1d1d1f); outline-offset: 2px; }

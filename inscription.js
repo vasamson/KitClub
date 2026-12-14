@@ -33,7 +33,7 @@ function price(key = st.plan, f = st.f) {
           : `Puis ${eur(n)} chaque année, payés d’avance.`,
     };
   }
-  if (key === 'organisateur') return { n: 179, per: '/course', terms: 'Paiement unique, sans abonnement', then: 'Paiement unique, sans abonnement. Actif jusqu’à 30 jours après ta course.' };
+  if (key === 'organisateur') return { n: 179, per: '/course', terms: 'Paiement unique, sans abonnement', then: 'Paiement unique, sans abonnement. Actif jusqu’à 30 jours après ta course, et au moins 90 jours après le paiement.' };
   return { n: 0, per: '', terms: '3 visuels offerts, une seule fois', then: '3 visuels offerts, sans carte bancaire. Tu passes au forfait Club quand tu veux.' };
 }
 
@@ -161,7 +161,7 @@ function paintRecap() {
   const ul = $('#cur-list'); ul.innerHTML = '';
   o.liste.forEach((t) => { const li = document.createElement('li'); li.textContent = t; ul.append(li); });
   $('#pay-today').innerHTML = paid() ? `<b>${eur(p.n)}</b> à payer aujourd’hui` : '<b>0&nbsp;€</b> à payer';
-  $("#pay-then").textContent = p.then.replace(/&nbsp;/g, "\u00a0");
+  $("#pay-then").textContent = p.then.replace(/&nbsp;/g, "\u00a0") + (st.plan === 'club' || st.plan === 'pro' ? ' Première souscription : satisfait ou remboursé pendant 14 jours.' : st.plan === 'organisateur' ? ' Remboursé tant qu’aucun visuel de la course n’est créé.' : '');
   $('#ins-go').textContent = paid() ? 'Créer le compte et payer' : 'Créer le compte du club';
   $('#t4-txt').textContent = paid() ? 'Paiement' : 'Confirmation';
   $('#s4-sub').textContent = paid() ? 'Vérifie tes informations. On crée le compte, puis tu règles sur la page sécurisée de Stripe.' : 'Vérifie tes informations, puis crée le compte du club.';

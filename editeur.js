@@ -60,6 +60,21 @@ if (!Array.isArray(v.slides) || !v.slides.length) {
   v.slides = [{ tpl: v.tpl, photos: v.photos || [], text: v.text || {}, paste: v.paste || '', selected: v.selected || [] }];
 }
 ['tpl', 'photos', 'text', 'paste', 'selected'].forEach((k) => delete v[k]);
+// Depuis Mon épreuve : un visuel par départ (engagés ou résultats de toute l'épreuve)
+if (!existing && params.get('orga') === '1') {
+  try {
+    const got = JSON.parse(sessionStorage.getItem('kc-orga-pub') || 'null');
+    sessionStorage.removeItem('kc-orga-pub');
+    if (got && got.tpl === v.slides[0].tpl && Array.isArray(got.slides) && got.slides.length) {
+      v.slides = got.slides.slice(0, 20).map((x) => ({
+        tpl: got.tpl, photos: [], selected: [], full: true,
+        text: { ...PCT.defaults(got.tpl), ...Object.fromEntries(Object.entries(x.text || {}).map(([k, t]) => [k, String(t).slice(0, 200)])) },
+        paste: String(x.paste || '').slice(0, 4000),
+        ...(Array.isArray(x.list) ? { list: x.list.slice(0, 20).map((r) => ({ first: String(r.first || '').slice(0, 40), last: String(r.last || '').slice(0, 40), cat: String(r.cat || '').slice(0, 30) })) } : {}),
+      }));
+    }
+  } catch { /* on garde le visuel vide */ }
+}
 // Visuel lancé depuis un kit de campagne : on garde le lien pour suivre l'avancement du kit
 if (!existing && /^[a-z]{2,20}$/.test(params.get('campagne') || '')) {
   v.campaign = params.get('campagne');

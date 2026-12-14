@@ -917,14 +917,17 @@ const PCT = (() => {
       if (S.land) { ctx.fillStyle = shade(S.col, 0.3, 0.3 * Math.min(1, S.style.force * 1.3)); ctx.fillRect(0, 0, W, H); }
       else ramp(ctx, 0, H * 0.28, W, H * 0.72, [[0, shade(S.col, 0.3, 0)], [0.5, shade(S.col, 0.35, 0.4 * Math.min(1, S.style.force * 1.3))], [1, shade(S.col, 0.45, 0.5 * Math.min(1, S.style.force * 1.3))]]);
       logoTop(S, S.ty, S.lg, m, 'left');
-      let rows = parseRanking(S.v.paste, S.club.riders, S.club.club).filter((e) => e.club);
+      // Depuis Mon épreuve (full) : tout le classement du départ, 10 lignes au plus.
+      // Sinon : les coureurs du club d'abord, 7 lignes au plus.
+      let rows = S.v.full ? parseRanking(S.v.paste, S.club.riders, S.club.club) : parseRanking(S.v.paste, S.club.riders, S.club.club).filter((e) => e.club);
       if (!rows.length) rows = parseRanking(S.v.paste, S.club.riders, S.club.club).slice(0, 5);
-      rows = rows.slice(0, 7);
+      rows = rows.slice(0, S.v.full ? 10 : 7);
       const L = S.land
         ? { tx: m, tw: W * 0.4 - m, rx: W * 0.44, rw: W - W * 0.44 - m, ry0: S.ty, ry1: S.by }
         : { tx: m, tw: W - 2 * m, rx: m, rw: W - 2 * m, ry0: 0, ry1: S.by };
       const n = Math.max(rows.length, 3);
-      const rh = S.land ? Math.min(104 * s, (L.ry1 - L.ry0) / n) : Math.min(112 * s, 1500 * s / n);
+      // Lignes moins hautes quand la liste est longue, pour laisser la place au titre
+      const rh = S.land ? Math.min(104 * s, (L.ry1 - L.ry0) / n) : Math.min(112 * s, 1500 * s / n, S.v.full ? (S.by - S.ty - S.lg - 330 * s) / n : Infinity);
       const gapR = 12 * s; const listH = rows.length * rh;
       const y0 = L.ry1 - listH;
       // titre
@@ -982,7 +985,9 @@ const PCT = (() => {
       if (S.land) { ctx.fillStyle = shade(S.col, 0.3, 0.3 * k); ctx.fillRect(0, 0, W, H); }
       else ramp(ctx, 0, H * 0.28, W, H * 0.72, [[0, shade(S.col, 0.3, 0)], [0.5, shade(S.col, 0.35, 0.4 * k)], [1, shade(S.col, 0.45, 0.5 * k)]]);
       logoTop(S, S.ty, S.lg, m, 'left');
-      const chosen = (S.club.riders || []).filter((r) => (S.v.selected || []).includes(`${r.first}|${r.last}`)).slice(0, 14);
+      // Depuis Mon épreuve : la liste des engagés du départ (20 au plus, sur deux colonnes)
+      const chosen = Array.isArray(S.v.list) && S.v.list.length ? S.v.list.slice(0, 20)
+        : (S.club.riders || []).filter((r) => (S.v.selected || []).includes(`${r.first}|${r.last}`)).slice(0, 14);
       const n = chosen.length;
       const L = S.land
         ? { tx: m, tw: W * 0.36 - m, rx: W * 0.4, rw: W - W * 0.4 - m, ry0: S.ty, ry1: S.by }

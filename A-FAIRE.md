@@ -58,15 +58,11 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 - [ ] Tester une invitation de bout en bout : Équipe › inviter une 2e adresse › « Envoyer l'invitation » › page Rejoindre › connexion › arrivée dans le club.
 - [ ] Club Pro : fonctions retirées de l'offre (vidéos, publication directe) à remettre quand elles existeront.
 - [x] Tribunal 3e passage (11/12 au soir) : **77/100** (Léa 75, Gérard 79, Nathalie 78, Julien 75, Sofia 81, Mathis 74). Tous achèteraient.
-- [ ] **À corriger le 12/12 (les 8 points du tribunal)** :
-  1. Exemples (`assets/exemples/`, `assets/demo/`) : photos floues (1100×734 agrandies) et maillots pros BORA/UAE (droits ?) ; « Open 2 » dans le titre mais Élite/Junior dans les lignes. Refaire avec des photos libres de droits en HD (≥ 1350 px de haut) et des données cohérentes.
-  2. Sécurité : policy suppression des engagés (`race_entries`) réservée à `is_admin` (aujourd'hui `is_member`, même forfait expiré) ; places vérifiées côté serveur à l'invitation (`seat_limit`) ; vrai message « club complet » au lieu de « vérifie ta connexion » (cloud.js `ensureClub`, app.js). Bonus : `saveRace` n'envoie que les champs modifiés.
-  3. « Satisfait ou remboursé 14 jours » visible près des prix (apercu.html) et à l'étape Paiement (inscription), pas seulement dans la fenêtre du tableau de bord.
-  4. Durée Organisateur identique partout (conditions.html dit 90 jours après paiement et au moins 30 jours après la course ; accueil/config/inscription disent seulement 30 jours après la course).
-  5. Mon épreuve vers visuels : envoyer engagés et classement de chaque départ à l'éditeur, un visuel par catégorie, plusieurs pages si long ; partenaires de l'épreuve ; format carré.
-  6. Aperçu de partage de course.html (nom de la course et du club dans og:title/image) ; course.css `:focus-visible`, onglets ARIA complets, `aria-live` ; bug compteur d'un départ avec seulement des abandons.
-  7. Factures : vraie facture numérotée pour l'Organisateur (pas seulement un reçu), devis téléchargeable.
-  8. Petits textes 11-13 px à agrandir, boutons `pill--sm` 32 px, jargon (« Séries », post/story, Stripe), outline focus trop faible (app.css ~1934/1957/1975).
+- [x] **Corrections du tribunal faites le 14/12** : suppression des engagés limitée au forfait actif, places vérifiées par le serveur à l'invitation, message « club complet », enregistrement d'une épreuve champ par champ ; « Satisfait ou remboursé 14 jours » près des prix et au paiement ; durée Organisateur identique partout (30 jours après la course, 90 jours minimum) ; page de course (onglets au clavier, focus visible, abandons seuls affichés, partage avec le nom de la course) ; textes 11 px agrandis, petits boutons 36 px, focus plus visible, « Séries » devient « Campagnes » ; page **devis.html** pour les trésoriers ; engagés et résultats de Mon épreuve envoyés à l'éditeur, un visuel par départ (10 résultats ou 20 engagés par diapo).
+- [ ] **Lancer `supabase/maj-2026-12-14-tribunal.sql`** dans Supabase › SQL Editor.
+- [ ] **Stripe › Liens de paiement › Organisateur › Modifier** : activer la facture après paiement (« Créer une facture PDF »), pour que l'Organisateur ait une vraie facture numérotée et pas seulement un reçu.
+- [ ] **Photos d'exemple** : `action.jpg`, `peloton.jpg` et `race.jpg` (assets/demo, licence Pexels) montrent des équipes pros (Tudor, UAE, BORA…) et ne font que 1100×734. Les remplacer par des photos de course amateur, verticales, au moins 1080×1350, dont on a les droits (photos à soi ou d'un photographe qui donne son accord écrit), puis régénérer les 11 exemples (cohérence « Open 2 », vide de bilan-saison-club.jpg).
+- [ ] Plus tard (Julien) : partenaires propres à l'épreuve, format carré, aperçu de partage avec le nom de la course (demanderait une petite fonction serveur).
 - [ ] Recoller les 4 modèles de mails (nouveau logo) dans Supabase › Authentication › Emails.
 - [ ] Pilotage : vérifier que `is_site_owner` est lancé, et ouvrir Pilotage une fois sur l'ordi et une fois sur le téléphone.
 - [ ] Décider si le bleu du site passe au bleu du nouveau logo (#2443CB).

@@ -95,7 +95,7 @@ table, .plan__price, .sub__price, .usage__big, .stat-line b { font-variant-numer
 .pill:disabled:hover { background: var(--blue); } .pill:disabled:active { transform: none; }
 .pill--line:disabled:hover { background: transparent; }
 .pill svg { width: 17px; height: 17px; stroke-width: 2; }
-.pill--sm { height: 32px; padding: 0 14px; font-size: 14px; letter-spacing: -.016em; }
+.pill--sm { height: 36px; padding: 0 14px; font-size: 14px; letter-spacing: -.016em; }
 .pill--big { height: 50px; padding: 0 28px; font-size: 17px; }
 /* Bouton secondaire : contour bleu */
 .pill--line { color: var(--blue); background: transparent; box-shadow: inset 0 0 0 1px var(--blue); }

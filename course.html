@@ -9,8 +9,8 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="description" content="Horaires, engagés et résultats de la course, par catégorie, mis à jour le jour J.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Engagés et résultats de la course">
-  <meta property="og:description" content="Horaires, engagés et résultats par catégorie, mis à jour le jour J.">
+  <meta property="og:title" content="Course cycliste : horaires, engagés et résultats en direct">
+  <meta property="og:description" content="La page officielle de la course : départs, liste des engagés et classement par catégorie, mis à jour le jour J.">
   <meta property="og:locale" content="fr_FR">
   <meta property="og:site_name" content="KitClub">
   <meta property="og:image" content="https://kitclub.fr/og-image.jpg">
@@ -20,11 +20,11 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="theme-color" content="#ffffff">
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
-  <link rel="stylesheet" href="styles.css?v=33">
-  <link rel="stylesheet" href="course.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=34">
+  <link rel="stylesheet" href="course.css?v=4">
   <script src="vendor/supabase.js?v=2120" defer></script>
-  <script src="cloud.js?v=23" defer></script>
-  <script src="course.js?v=3" defer></script>
+  <script src="cloud.js?v=24" defer></script>
+  <script src="course.js?v=4" defer></script>
   <script src="protect.js?v=2" defer></script>
 </head>
 <body class="cr-body">
@@ -49,12 +49,14 @@
 
       <section class="cr-sec cr-sec--main">
         <div class="cr-tabs" role="tablist" aria-label="Affichage">
-          <button type="button" role="tab" class="cr-tab" data-crtab="res" aria-selected="false">Résultats</button>
-          <button type="button" role="tab" class="cr-tab" data-crtab="eng" aria-selected="false">Engagés</button>
+          <button type="button" role="tab" class="cr-tab" id="cr-tab-res" data-crtab="res" aria-selected="false" aria-controls="cr-panel">Résultats</button>
+          <button type="button" role="tab" class="cr-tab" id="cr-tab-eng" data-crtab="eng" aria-selected="false" aria-controls="cr-panel" tabindex="-1">Engagés</button>
         </div>
-        <div class="cr-chips" id="cr-chips" role="group" aria-label="Départ"></div>
-        <ol class="cr-list" id="cr-list"></ol>
-        <p class="cr-empty" id="cr-empty" hidden></p>
+        <div id="cr-panel" role="tabpanel" aria-labelledby="cr-tab-res">
+          <div class="cr-chips" id="cr-chips" role="group" aria-label="Départ"></div>
+          <ol class="cr-list" id="cr-list"></ol>
+          <p class="cr-empty" id="cr-empty" hidden></p>
+        </div>
       </section>
 
       <section class="cr-sec" id="cr-sp-sec" hidden>
@@ -63,7 +65,7 @@
       </section>
     </div>
 
-    <footer class="cr-foot"><span id="cr-updated"></span><a href="index.html">Page créée avec KitClub</a></footer>
+    <footer class="cr-foot"><span id="cr-updated" aria-live="polite"></span><a href="index.html">Page créée avec KitClub</a></footer>
     <p class="cr-rgpd">Liste publiée par le club organisateur pour l’épreuve. Pour être retiré de cette page, contacte le club organisateur.</p>
   </div>
 

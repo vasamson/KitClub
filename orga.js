@@ -152,8 +152,46 @@ window.Orga = (() => {
       const top = list.filter((e) => e.start_id === rstart && e.rank && e.rank <= 3).sort((a, b) => a.rank - b.rank);
       if (top.length) p.set('paste', top.map((e) => `${e.rank} ${(e.last_name || '').toUpperCase()} ${e.first_name} ${e.team}`.trim()).join('\n'));
     }
+    // Engagés et résultats : toute la liste de l'épreuve, un visuel par départ (voir pubPayload)
+    if ((tpl === 'engages' || tpl === 'resultats') && list.length) p.set('orga', '1');
     return `editeur.html?${p}`;
   }
+
+  // Engagés ou résultats de chaque départ, prêts à devenir un carrousel dans l'éditeur.
+  // Passés par sessionStorage (une liste de 200 coureurs ne tient pas dans une adresse).
+  const PER = { engages: 20, resultats: 10 };
+  function pubPayload(tpl) {
+    const slides = [];
+    const day = race.race_date ? dateFr(race.race_date, { weekday: 'long', day: 'numeric', month: 'long' }) : '';
+    const starts = [...race.starts, { id: SANS, label: '' }];
+    starts.forEach((st) => {
+      let rows = list.filter((e) => e.start_id === st.id && (tpl === 'engages' ? e.status !== 'dns' : e.rank));
+      if (!rows.length) return;
+      rows = tpl === 'engages'
+        ? rows.sort((a, b) => (a.bib || 1e6) - (b.bib || 1e6) || (a.last_name || '').localeCompare(b.last_name || '', 'fr'))
+        : rows.sort((a, b) => a.rank - b.rank);
+      const pages = Math.ceil(rows.length / PER[tpl]);
+      for (let pg = 0; pg < pages && slides.length < 20; pg++) {
+        const part = rows.slice(pg * PER[tpl], (pg + 1) * PER[tpl]);
+        const more = pages > 1 ? ` (${pg + 1}/${pages})` : '';
+        if (tpl === 'engages') {
+          slides.push({ full: true, text: { titre: st.label || 'Les engagés', course: [race.name, day].filter(Boolean).join(' · ') + more },
+            list: part.map((e) => ({ first: e.first_name || '', last: e.last_name || '', cat: e.bib ? `N° ${e.bib}` : (e.team || '') })) });
+        } else {
+          slides.push({ full: true, text: { titre: st.label || 'Résultats', course: race.name + more, jour: race.race_date || '' },
+            paste: part.map((e) => `${e.rank} ${(e.last_name || '').toUpperCase()} ${e.first_name || ''} ${e.team || ''}`.trim()).join('\n') });
+        }
+      }
+    });
+    return slides;
+  }
+  // Juste avant d'ouvrir l'éditeur, on dépose la liste à reprendre
+  document.addEventListener('click', (ev) => {
+    const a = ev.target.closest && ev.target.closest('a[href*="orga=1"]');
+    if (!a || !race) return;
+    const tpl = new URL(a.href, location.href).searchParams.get('type');
+    try { sessionStorage.setItem('kc-orga-pub', JSON.stringify({ tpl, slides: pubPayload(tpl) })); } catch { /* l'éditeur s'ouvrira vide */ }
+  });
 
   function paintHome() {
     const d = race.race_date ? Math.round((new Date(`${race.race_date}T12:00`) - new Date(`${ymd(new Date())}T12:00`)) / 864e5) : null;
@@ -764,7 +802,13 @@ window.Orga = (() => {
     $('#o-copy').addEventListener('click', async () => {
       if (!race.slug) { flash('Enregistre d’abord l’adresse de la page.', true); $('#o-slug').focus(); return; }
       const url = `${KC.base()}course.html?c=${race.slug}`;
-      try { await navigator.clipboard.writeText(url); flash(race.published ? 'Lien copié.' : 'Lien copié. Pense à mettre la page en ligne.'); } catch { flash(url); }
+      // Sur téléphone : feuille de partage, avec le nom de la course dans le message
+      // (WhatsApp et Facebook ne lisent pas le nom dans la page elle-même).
+      const text = `${race.name}${race.race_date ? `, ${new Date(`${race.race_date}T12:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}` : ''} : horaires, engagés et résultats`;
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+        try { await navigator.share({ title: race.name, text, url }); return; } catch (err) { if (err && err.name === 'AbortError') return; }
+      }
+      try { await navigator.clipboard.writeText(`${text}\n${url}`); flash(race.published ? 'Lien copié, avec le nom de la course.' : 'Lien copié. Pense à mettre la page en ligne.'); } catch { flash(url); }
     });
   }
 

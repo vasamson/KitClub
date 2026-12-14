@@ -90,7 +90,7 @@
   }
 
   function paintList() {
-    document.querySelectorAll('.cr-tab').forEach((b) => { const on = b.dataset.crtab === tab; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', String(on)); });
+    document.querySelectorAll('.cr-tab').forEach((b) => { const on = b.dataset.crtab === tab; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on) $('#cr-panel').setAttribute('aria-labelledby', b.id); });
     const chips = $('#cr-chips'); chips.innerHTML = '';
     startsOf().forEach((s) => {
       const n = race.entries.filter((e) => e.s === s.id && (tab === 'eng' || e.rank || e.status === 'dnf' || e.status === 'dsq')).length;
@@ -104,7 +104,7 @@
       .sort(tab === 'res' ? (a, b) => a.rank - b.rank : (a, b) => (a.bib || 1e6) - (b.bib || 1e6) || (a.last || '').localeCompare(b.last || '', 'fr'));
     const ol = $('#cr-list'); ol.innerHTML = ''; ol.classList.toggle('is-eng', tab === 'eng');
     // Abandons et disqualifiés à la suite du classement
-    if (tab === 'res' && rows.length) rows.push(...race.entries.filter((e) => e.s === start && !e.rank && (e.status === 'dnf' || e.status === 'dsq')));
+    if (tab === 'res') rows.push(...race.entries.filter((e) => e.s === start && !e.rank && (e.status === 'dnf' || e.status === 'dsq')));
     rows.forEach((e) => {
       const li = el('li');
       const pos = tab === 'res' ? (e.rank || '–') : (e.bib || '');
@@ -118,5 +118,14 @@
   }
 
   document.querySelectorAll('.cr-tab').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.crtab; paintList(); }));
+  // Onglets au clavier : flèches gauche et droite
+  $('.cr-tabs').addEventListener('keydown', (ev) => {
+    if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+    const tabs = [...document.querySelectorAll('.cr-tab')].filter((b) => !b.hidden);
+    const i = tabs.findIndex((b) => b.dataset.crtab === tab);
+    const next = tabs[(i + (ev.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+    if (!next) return;
+    ev.preventDefault(); tab = next.dataset.crtab; paintList(); next.focus();
+  });
   load(true);
 })();
