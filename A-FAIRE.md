@@ -140,7 +140,7 @@ Plus petits :
 **Dès les premiers clubs payants**
 - [ ] **Passer Supabase en Pro (25 $/mois)** : sauvegardes quotidiennes, pas de mise en pause, 100 Go pour les photos (voir le rapport du 9 décembre).
 - [x] Compte bancaire pro ouvert le 11 décembre (RIB dédié KitClub).
-- [ ] Mettre le RIB pro dans **Stripe** (Paramètres › Comptes bancaires et virements). Stripe peut demander une vérification : les virements du lundi passent alors sur le nouveau compte.
+- [x] RIB pro mis dans **Stripe** le 14 décembre (Paramètres › Comptes bancaires et virements). Si Stripe demande une vérification, la faire : les virements du lundi passent alors sur le nouveau compte.
 - [ ] Mettre le RIB pro pour le **prélèvement URSSAF** des cotisations (autoentrepreneur.urssaf.fr › Mon compte › Coordonnées bancaires), avant la première déclaration.
 - [ ] Payer les frais KitClub (Ionos, Supabase Pro, graphiste) avec la carte pro.
 - [ ] Garder le RIB perso pour **France Travail** (les allocations sont personnelles, pas à changer).
