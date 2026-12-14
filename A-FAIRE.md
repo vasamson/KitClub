@@ -5,6 +5,18 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 
 ---
 
+## En bref (soir du 14/12)
+- [ ] Logo V2 du graphiste
+- [ ] Sources + droits du logo
+- [ ] Réponse mairie (adresse)
+- [ ] Recharger l'Effectif (U17)
+- [ ] Paiement test Stripe
+- [ ] Guides visibles Google
+- [ ] 9 posts Instagram
+- [ ] Mail d'ouverture (Brevo)
+- [ ] Supabase Pro (fin décembre)
+- [ ] Ouverture le 1er janvier
+
 ## 1. 🔴 Urgent (décembre)
 
 **Logo**
