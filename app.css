@@ -2418,3 +2418,37 @@ a.seg__btn { display: grid; place-items: center; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) { .guide { transition: none; } .guide:hover { transform: none; } }
 @media (max-width: 900px) { .guides { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .guides { grid-template-columns: 1fr; gap: 10px; } .guide--main { grid-column: auto; padding: 24px; flex-direction: column; align-items: flex-start; } .guide--main .guide__t { flex: none; } .guide--main .guide__t b { font-size: 20px; } .guide { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 14px; padding: 18px; } .guide__t { flex: 1; min-width: 0; } .guide__go { display: none; } .guide--main .guide__go { display: inline-block; } .guide__ic { width: 48px; height: 48px; } }
+
+/* Prépare ton club : une frise de 5 étapes, la prochaine mise en avant */
+.panel--setup { grid-column: 1 / -1; grid-row: auto; padding: 28px 32px; }
+.panel--setup .todo { counter-reset: st; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 26px 0 0; padding: 0; list-style: none; }
+.panel--setup .todo li { counter-increment: st; position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 0 20px 0 0; border: 0; }
+.panel--setup .todo li::after { content: ""; position: absolute; top: 21px; left: 56px; right: 12px; height: 2px; border-radius: 2px; background: var(--line); }
+.panel--setup .todo li:last-child::after { display: none; }
+.panel--setup .todo li.is-done::after { background: var(--blue); }
+.panel--setup .todo__dot { width: 44px; height: 44px; font-size: 16px; font-weight: 700; color: var(--grey); background: #fff; box-shadow: inset 0 0 0 2px var(--line-strong); }
+.panel--setup .todo__dot::before { content: counter(st); }
+.panel--setup .todo li:not(.is-done) .todo__dot svg { display: none; }
+.panel--setup .todo li.is-done .todo__dot { color: #fff; background: var(--blue); box-shadow: none; }
+.panel--setup .todo li.is-done .todo__dot::before { display: none; }
+.panel--setup .todo li.is-done .todo__dot svg { width: 20px; height: 20px; }
+.panel--setup .todo li.is-next .todo__dot { color: var(--blue); background: var(--blue-soft); box-shadow: inset 0 0 0 2px var(--blue), 0 0 0 6px color-mix(in srgb, var(--blue) 12%, transparent); }
+.panel--setup .todo li div { gap: 4px; }
+.panel--setup .todo b { font-size: 15.5px; font-weight: 650; letter-spacing: -.015em; }
+.panel--setup .todo li div span { font-size: 13px; line-height: 1.45; color: var(--grey); }
+.panel--setup .todo li.is-done b { font-weight: 600; color: var(--grey); text-decoration: none; }
+.panel--setup .todo li.is-done div span { display: none; }
+.panel--setup .todo li.is-done div::after { content: "Fait"; font-size: 13px; font-weight: 600; color: #1f8a4c; }
+.panel--setup .todo__go { margin-top: auto; }
+.panel--setup .todo li.is-next .todo__go { color: #fff; background: var(--blue); box-shadow: none; }
+.panel--setup .todo li.is-next .todo__go svg { color: #fff; }
+.panel--setup .todo li.is-next .todo__go:hover { background: var(--blue-hover); }
+@media (max-width: 900px) {
+  .panel--setup { padding: 22px 20px; }
+  .panel--setup .todo { grid-template-columns: 1fr; margin-top: 20px; }
+  .panel--setup .todo li { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 14px; row-gap: 8px; align-items: start; padding: 0 0 22px; }
+  .panel--setup .todo li::after { top: 50px; bottom: 6px; left: 21px; right: auto; width: 2px; height: auto; }
+  .panel--setup .todo li div { padding-top: 2px; }
+  .panel--setup .todo__go { grid-column: 2; justify-self: start; margin: 0; }
+  .panel--setup .todo li.is-done .todo__go { display: none; }
+}

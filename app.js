@@ -197,6 +197,9 @@ function paintHome() {
     if (ok) done++;
   });
   setupDone = done;
+  // Frise : la prochaine étape à faire ressort
+  const nextLi = [...$$('#todo li')].find((li) => !li.classList.contains('is-done'));
+  $$('#todo li').forEach((li) => li.classList.toggle('is-next', li === nextLi));
   paintMoment();
   $('#ring').style.setProperty('--p', (done / 5) * 100);
   $('#ring-txt').textContent = `${done}/5`;
