@@ -155,7 +155,7 @@
 ]
   </script>
   <link rel="stylesheet" href="styles.css?v=35">
-  <link rel="stylesheet" href="site.css?v=89">
+  <link rel="stylesheet" href="site.css?v=90">
 </head>
 <body class="site-body home">
 <a class="skip" href="#contenu">Aller au contenu</a>
@@ -181,12 +181,15 @@
     <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5M2 17l10 5 10-5"/></symbol>
     <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
-    <symbol id="i-cut" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></symbol>
     <symbol id="i-slides" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="16" rx="2"/><path d="M2 7v10M22 7v10"/></symbol>
     <symbol id="i-type" viewBox="0 0 24 24"><path d="M4 7V5h16v2M12 5v14M9 19h6"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
     <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></symbol>
     <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></symbol>
+    <symbol id="i-hash" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></symbol>
   </defs>
 </svg>
 
@@ -195,6 +198,7 @@
     <a href="#top" class="gnav__brand">KitClub</a>
     <nav class="gnav__links" id="menu" aria-label="Menu">
       <a href="#comment">Comment ça marche</a>
+      <a href="#organisateur">Organisateur</a>
       <a href="#tarifs">Tarifs</a>
       <a href="#faq">Questions</a>
       <a href="connexion.html">Se connecter</a>
@@ -279,71 +283,15 @@
     </div>
   </section>
 
-  <!-- TOUTE LA SAISON -->
-  <section class="white season" id="saison" data-m="cal">
-    <div class="wrap">
-      <h2 class="headline">Le bon visuel au bon moment de la saison</h2>
-      <div class="grid3">
-        <article class="tile">
-          <span class="tile__icon"><svg><use href="#i-layers"/></svg></span>
-          <h3>Des kits de campagne</h3>
-          <p>Un week-end de course, c’est cinq publications : les engagés, le jour J, le podium, les classés, le merci aux partenaires. KitClub les prépare ensemble, chacun au bon format.</p>
-        </article>
-        <article class="tile">
-          <span class="tile__icon"><svg><use href="#i-cal"/></svg></span>
-          <h3>Un calendrier qui te le rappelle</h3>
-          <p>Donne une date à chaque visuel. Le jour venu, la cloche du tableau de bord te prévient. Tu publies sur tes réseaux et tu gardes l’historique de la saison.</p>
-        </article>
-        <article class="tile">
-          <span class="tile__icon"><svg><use href="#i-shield"/></svg></span>
-          <h3>Vérifié avant de publier</h3>
-          <p>Logo, photo, partenaires : avant chaque téléchargement, tu vois ce qui manque.</p>
-        </article>
-      </div>
-      <ul class="season__kits" aria-label="Les kits de campagne">
-        <li style="--k:#0071e3">Week-end de course</li>
-        <li style="--k:#1f8a4c">Lancement de saison</li>
-        <li style="--k:#e8590c">Le club organise une course</li>
-        <li style="--k:#a23fd1">Rentrée et recrutement</li>
-        <li style="--k:#5b5bd6">Bilan de saison</li>
-        <li style="--k:#d6336c">Merci les partenaires</li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- TON CLUB : palmarès, coureurs, kit -->
-  <section class="light club-up" id="club" data-m="tpl">
-    <div class="wrap">
-      <h2 class="headline">Ton palmarès et tes coureurs mis en valeur</h2>
-      <div class="grid3">
-        <article class="tile">
-          <span class="tile__icon"><svg><use href="#i-chart"/></svg></span>
-          <h3>Un palmarès automatique</h3>
-          <p>Chaque classement collé compte. Victoires, podiums, places dans les dix premiers et classement interne du club : tout se calcule sans rien saisir. Le bilan de saison est prêt en un clic.</p>
-        </article>
-        <article class="tile">
-          <span class="tile__icon"><svg><use href="#i-users"/></svg></span>
-          <h3>Tes coureurs en photo</h3>
-          <p>Une photo de profil pour chaque coureur. Dans un visuel, tu choisis le coureur : son nom et son portrait se posent tout seuls.</p>
-        </article>
-        <article class="tile">
-          <span class="tile__icon"><svg><use href="#i-palette"/></svg></span>
-          <h3>Ton kit en direct</h3>
-          <p>Logo, couleurs, partenaires : tu vois tout de suite un vrai visuel aux couleurs du club. Ce que tu changes s’applique à tous les visuels.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
   <!-- L'ÉDITEUR -->
   <section class="white editor-up" id="editeur" data-m="tpl">
     <div class="wrap">
       <h2 class="headline">Un éditeur pensé pour le vélo</h2>
       <div class="grid3">
         <article class="tile">
-          <span class="tile__icon"><svg><use href="#i-cut"/></svg></span>
-          <h3>Le coureur devant le titre</h3>
-          <p>Un clic sur « Détourer » : le coureur passe devant le texte, comme sur les couvertures de magazine.</p>
+          <span class="tile__icon"><svg><use href="#i-layers"/></svg></span>
+          <h3>Des modèles faits pour ton club</h3>
+          <p>Quinze modèles pensés de A à Z pour le vélo amateur : victoire, podium, engagés, affiche, recrutement, merci aux partenaires… Déjà à tes couleurs.</p>
         </article>
         <article class="tile">
           <span class="tile__icon"><svg><use href="#i-slides"/></svg></span>
@@ -371,6 +319,86 @@
           <p>Toutes les photos du club rangées au même endroit, prêtes à resservir dans n’importe quel visuel.</p>
         </article>
       </div>
+    </div>
+  </section>
+
+  <!-- TON CLUB : palmarès, équipe, partenaires, calendrier -->
+  <section class="light club-up" id="club" data-m="club">
+    <div class="wrap">
+      <h2 class="headline">Ton palmarès, ton équipe, tes partenaires</h2>
+      <div class="grid3">
+        <article class="tile">
+          <span class="tile__icon"><svg><use href="#i-podium"/></svg></span>
+          <h3>Un palmarès automatique</h3>
+          <p>Chaque classement collé compte. Victoires, podiums, places dans les dix premiers et classement interne du club se calculent sans rien saisir.</p>
+        </article>
+        <article class="tile">
+          <span class="tile__icon"><svg><use href="#i-chart"/></svg></span>
+          <h3>Les bilans en un clic</h3>
+          <p>Le bilan du mois et le bilan de la saison sortent en visuel, avec les chiffres du club déjà remplis.</p>
+        </article>
+        <article class="tile">
+          <span class="tile__icon"><svg><use href="#i-users"/></svg></span>
+          <h3>Ton équipe au complet</h3>
+          <p>L’effectif du club avec une photo pour chaque coureur. KitClub les repère dans les classements et pose leur nom et leur portrait dans tes visuels.</p>
+        </article>
+        <article class="tile">
+          <span class="tile__icon"><svg><use href="#i-heart"/></svg></span>
+          <h3>Tes partenaires mis en avant</h3>
+          <p>Leurs logos en bas de chaque visuel, des visuels pour les remercier et un bilan de saison à leur montrer. De quoi garder tes sponsors l’an prochain.</p>
+        </article>
+        <article class="tile">
+          <span class="tile__icon"><svg><use href="#i-cal"/></svg></span>
+          <h3>Un calendrier éditorial</h3>
+          <p>Planifie tes publications sur le mois. La veille et le jour J, KitClub te le rappelle : tu n’oublies plus un post.</p>
+        </article>
+        <article class="tile">
+          <span class="tile__icon"><svg><use href="#i-star"/></svg></span>
+          <h3>Des campagnes prêtes</h3>
+          <p>Week-end de course, lancement de saison, rentrée, bilan, merci aux partenaires : les posts de chaque temps fort, préparés ensemble.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ORGANISATEUR -->
+  <section class="white orga-up" id="organisateur" data-m="orga">
+    <div class="wrap">
+      <h2 class="headline">Tu organises une course&nbsp;?</h2>
+      <p class="sec-sub">Engagés, dossards, émargement, résultats et page de la course, au même endroit.</p>
+      <div class="grid3">
+        <article class="tile">
+          <span class="tile__icon"><svg><use href="#i-list"/></svg></span>
+          <h3>Les engagés rangés par départ</h3>
+          <p>Colle la liste ou importe un fichier CSV : chaque coureur est rangé dans son départ, sans retaper un nom.</p>
+        </article>
+        <article class="tile">
+          <span class="tile__icon"><svg><use href="#i-hash"/></svg></span>
+          <h3>Les dossards en un clic</h3>
+          <p>Les numéros sont attribués d’un coup, départ par départ. Tu peux toujours les modifier à la main.</p>
+        </article>
+        <article class="tile">
+          <span class="tile__icon"><svg><use href="#i-print"/></svg></span>
+          <h3>Les feuilles d’émargement</h3>
+          <p>Une feuille par départ, prête à imprimer pour la table d’inscription le jour de la course.</p>
+        </article>
+        <article class="tile">
+          <span class="tile__icon"><svg><use href="#i-podium"/></svg></span>
+          <h3>Les résultats de chaque départ</h3>
+          <p>Tape les dossards dans l’ordre d’arrivée ou colle le classement : les résultats de chaque départ sont prêts.</p>
+        </article>
+        <article class="tile">
+          <span class="tile__icon"><svg><use href="#i-globe"/></svg></span>
+          <h3>La page de la course</h3>
+          <p>Une page publique avec les infos, les engagés et les résultats, à partager aux coureurs et aux partenaires.</p>
+        </article>
+        <article class="tile">
+          <span class="tile__icon"><svg><use href="#i-download"/></svg></span>
+          <h3>Les visuels de l’épreuve</h3>
+          <p>Affiche, liste des engagés, podiums et merci aux partenaires, aux couleurs de ta course.</p>
+        </article>
+      </div>
+      <p class="sec-note">Inclus dans les forfaits Club et Club Pro, ou 179&nbsp;€ pour une seule course.</p>
     </div>
   </section>
 
