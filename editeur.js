@@ -947,7 +947,7 @@ $('#dl-all').addEventListener('click', async () => {
         }
       }
     }
-    $('#saved-state').textContent = `${total} images téléchargées${useZip(total) ? ' dans un fichier .zip' : ''} (fil Instagram, carré, plein écran et Facebook)`;
+    $('#saved-state').textContent = `${total} images téléchargées${useZip(total) ? ' dans un fichier .zip' : ''} (post, carré, story et Facebook)`;
   } finally { UX.busy(btn, false); }
 });
 

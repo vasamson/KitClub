@@ -4,7 +4,7 @@
 (() => {
   const KITS = [
     {
-      id: 'course', conseils: ['Publie les engagés la veille au soir : c’est là que tes abonnés regardent le plus.', 'Le podium part le soir même, tant que l’émotion est là.', 'Identifie les partenaires dans le visuel plein écran (story) du lendemain : ils la repartagent souvent.'], nom: 'Week-end de course', couleur: '#0071e3',
+      id: 'course', conseils: ['Publie les engagés la veille au soir : c’est là que tes abonnés regardent le plus.', 'Le podium part le soir même, tant que l’émotion est là.', 'Identifie les partenaires dans la story du lendemain : ils la repartagent souvent.'], nom: 'Week-end de course', couleur: '#0071e3',
       accroche: 'Avant, pendant et après la course : les cinq publications qui font vivre un week-end.',
       periode: 'Chaque week-end de course', mois: [2, 3, 4, 5, 6, 7, 8, 9],
       besoins: ['logo', 'colors', 'riders'],
@@ -17,7 +17,7 @@
       ],
     },
     {
-      id: 'saison', conseils: ['Présente l’équipe avant la première course, pas après.', 'Une recrue par publication marche mieux qu’une publication groupée.', 'Envoie le visuel partenaires à chaque partenaire : ils le relaient.'], nom: 'Lancement de saison', couleur: '#1f8a4c',
+      id: 'saison', conseils: ['Présente l’équipe avant la première course, pas après.', 'Une recrue par post marche mieux qu’un post groupé.', 'Envoie le visuel partenaires à chaque partenaire : ils le relaient.'], nom: 'Lancement de saison', couleur: '#1f8a4c',
       accroche: 'Présenter l’équipe, les recrues et le programme avant les premières courses.',
       periode: 'Janvier à mars', mois: [0, 1, 2],
       besoins: ['logo', 'colors', 'riders', 'sponsors'],
@@ -30,7 +30,7 @@
       ],
     },
     {
-      id: 'organisation', conseils: ['Annonce la course un mois avant, puis relance une semaine avant.', 'Le visuel plein écran « infos pratiques » évite beaucoup de messages privés.', 'Le merci aux bénévoles se publie le lendemain, avec une photo de groupe.'], nom: 'Le club organise une course', couleur: '#e8590c',
+      id: 'organisation', conseils: ['Annonce la course un mois avant, puis relance une semaine avant.', 'La story « infos pratiques » évite beaucoup de messages privés.', 'Le merci aux bénévoles se publie le lendemain, avec une photo de groupe.'], nom: 'Le club organise une course', couleur: '#e8590c',
       accroche: 'De l’annonce un mois avant au merci aux bénévoles, toute la communication de ta course.',
       periode: 'Toute l’année', mois: [],
       besoins: ['logo', 'colors', 'sponsors'],
@@ -55,7 +55,7 @@
       ],
     },
     {
-      id: 'bilan', conseils: ['Choisis trois chiffres simples : victoires, podiums, kilomètres.', 'Demande une phrase à un coureur pour le visuel citation.', 'Publie le bilan avant l’assemblée générale pour donner envie d’y venir.'], nom: 'Bilan de saison', couleur: '#5b5bd6',
+      id: 'bilan', conseils: ['Choisis trois chiffres simples : victoires, podiums, kilomètres.', 'Demande une phrase à un coureur pour le post citation.', 'Publie le bilan avant l’assemblée générale pour donner envie d’y venir.'], nom: 'Bilan de saison', couleur: '#5b5bd6',
       accroche: 'Victoires, kilomètres, souvenirs : refermer la saison en beauté avant l’assemblée générale.',
       periode: 'Octobre et novembre', mois: [9, 10],
       besoins: ['logo', 'colors', 'riders'],
@@ -67,7 +67,7 @@
       ],
     },
     {
-      id: 'merci', conseils: ['Un merci par partenaire, c’est encore mieux qu’un merci groupé.', 'Publie avant les fêtes, quand on pense aux cadeaux.', 'Termine l’année sur le visuel plein écran « bonnes fêtes ».'], nom: 'Merci les partenaires', couleur: '#d6336c',
+      id: 'merci', conseils: ['Un merci par partenaire, c’est encore mieux qu’un merci groupé.', 'Publie avant les fêtes, quand on pense aux cadeaux.', 'Termine l’année sur la story « bonnes fêtes ».'], nom: 'Merci les partenaires', couleur: '#d6336c',
       accroche: 'Remercier ceux qui font vivre le club : partenaires, bénévoles, supporters.',
       periode: 'Décembre', mois: [11],
       besoins: ['logo', 'colors', 'sponsors', 'partnerLogos'],

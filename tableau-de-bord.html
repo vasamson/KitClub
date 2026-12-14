@@ -23,11 +23,11 @@
   <script src="captcha.js?v=2" defer></script>
   <script src="cloud.js?v=26" defer></script>
   <script src="photos.js?v=11" defer></script>
-  <script src="templates.js?v=32" defer></script>
-  <script src="campagnes.js?v=3" defer></script>
+  <script src="templates.js?v=33" defer></script>
+  <script src="campagnes.js?v=4" defer></script>
   <script src="ux.js?v=2" defer></script>
   <script src="orga.js?v=8" defer></script>
-  <script src="app.js?v=62" defer></script>
+  <script src="app.js?v=63" defer></script>
   <script src="protect.js?v=2" defer></script>
 </head>
 <body class="app-body is-booting">
@@ -140,7 +140,7 @@
           <ul class="hub__results" id="hub-results" role="listbox" aria-label="Résultats" hidden></ul>
         </div>
         <div class="hub__filters">
-          <label class="dd"><span class="sr">Filtrer par format</span><select id="hub-fmt"><option value="">Filtrer par format</option><option value="post">Fil Instagram</option><option value="carre">Carré</option><option value="story">Plein écran 24 h</option><option value="facebook">Facebook</option></select></label>
+          <label class="dd"><span class="sr">Filtrer par format</span><select id="hub-fmt"><option value="">Filtrer par format</option><option value="post">Post Instagram</option><option value="carre">Carré</option><option value="story">Story</option><option value="facebook">Facebook</option></select></label>
           <label class="dd"><span class="sr">Filtrer par catégorie</span><select id="hub-cat"><option value="">Filtrer par catégorie</option></select></label>
           <label class="dd"><span class="sr">Filtrer par période</span><select id="hub-per"><option value="">Filtrer par période</option><option value="now">Ce mois-ci</option><option value="all">Toute l’année</option></select></label>
         </div>
@@ -223,7 +223,7 @@
       <header class="vhead vhead--hero" data-m="kits"><div><h1 class="vhead__title"><span class="vhead__ic" data-m="kits" aria-hidden="true"><svg><use href="#i-layers"/></svg></span>Kits de campagne</h1><p class="vhead__sub">Plusieurs visuels pensés ensemble, au bon format et au bon moment. Choisis un kit, puis crée chaque visuel quand tu en as besoin.</p></div></header>
       <div class="toolbar">
         <label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><span class="sr">Rechercher un kit</span><input type="search" id="kits-q" placeholder="Rechercher un kit" autocomplete="off"></label>
-        <label class="dd"><span class="sr">Format</span><select id="kits-fmt"><option value="">Format</option><option value="post">Fil Instagram</option><option value="carre">Carré</option><option value="story">Plein écran 24 h</option><option value="facebook">Facebook</option></select></label>
+        <label class="dd"><span class="sr">Format</span><select id="kits-fmt"><option value="">Format</option><option value="post">Post Instagram</option><option value="carre">Carré</option><option value="story">Story</option><option value="facebook">Facebook</option></select></label>
         <label class="dd"><span class="sr">Période</span><select id="kits-per"><option value="">Période</option><option value="now">Ce mois-ci</option><option value="all">Toute l’année</option></select></label>
         <button class="btn-link" type="button" id="kits-reset" hidden>Effacer les filtres</button>
         <p class="toolbar__count" id="kits-count" role="status" aria-live="polite"></p>
@@ -281,7 +281,7 @@
       <div class="tabs" id="vis-status" role="tablist" aria-label="Statut"></div>
       <div class="toolbar" id="vis-filters">
         <label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><span class="sr">Rechercher un visuel</span><input type="search" id="vis-q" placeholder="Rechercher" autocomplete="off"></label>
-        <label class="dd"><span class="sr">Format</span><select id="vis-fmt"><option value="">Format</option><option value="post">Fil Instagram</option><option value="carre">Carré</option><option value="story">Plein écran 24 h</option><option value="facebook">Facebook</option></select></label>
+        <label class="dd"><span class="sr">Format</span><select id="vis-fmt"><option value="">Format</option><option value="post">Post Instagram</option><option value="carre">Carré</option><option value="story">Story</option><option value="facebook">Facebook</option></select></label>
         <label class="dd"><span class="sr">Période</span><select id="vis-per"><option value="">Période</option><option value="30">30 derniers jours</option><option value="90">3 derniers mois</option><option value="365">12 derniers mois</option></select></label>
         <button class="btn-link" type="button" id="vis-reset" hidden>Effacer les filtres</button>
         <span class="toolbar__grow"></span>
