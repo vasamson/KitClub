@@ -501,9 +501,4 @@ section.guide-hero:not(#faq) > .wrap > .eyebrow { text-align: left; margin-inlin
 @media (forced-colors: active) {
   :focus-visible { outline: 2px solid CanvasText !important; outline-offset: 2px; }
 }
-.editor-up .grid3 .tile:nth-child(1) { --c: var(--c-pink); } .editor-up .grid3 .tile:nth-child(2) { --c: var(--c-indigo); } .editor-up .grid3 .tile:nth-child(3) { --c: var(--c-orange); } .editor-up .grid3 .tile:nth-child(4) { --c: var(--c-blue); } .editor-up .grid3 .tile:nth-child(5) { --c: var(--c-green); } .editor-up .grid3 .tile:nth-child(6) { --c: var(--c-teal); }
-.club-up .grid3 .tile:nth-child(1) { --c: var(--c-orange); } .club-up .grid3 .tile:nth-child(2) { --c: var(--c-violet); } .club-up .grid3 .tile:nth-child(3) { --c: var(--c-teal); } .club-up .grid3 .tile:nth-child(4) { --c: var(--c-pink); } .club-up .grid3 .tile:nth-child(5) { --c: var(--c-green); } .club-up .grid3 .tile:nth-child(6) { --c: var(--c-blue); }
-.orga-up .grid3 .tile:nth-child(1) { --c: var(--c-teal); } .orga-up .grid3 .tile:nth-child(2) { --c: var(--c-blue); } .orga-up .grid3 .tile:nth-child(3) { --c: var(--c-indigo); } .orga-up .grid3 .tile:nth-child(4) { --c: var(--c-orange); } .orga-up .grid3 .tile:nth-child(5) { --c: var(--c-green); } .orga-up .grid3 .tile:nth-child(6) { --c: var(--c-pink); }
-.sec-sub { max-width: 640px; margin: -40px auto 48px; text-align: center; font-size: 21px; line-height: 1.38; color: var(--grey); }
-.sec-note { margin-top: 28px; text-align: center; font-size: 17px; font-weight: 600; }
-@media (max-width: 760px) { .sec-sub { margin: -24px auto 32px; font-size: 18px; } }
+.six-up .grid3 .tile:nth-child(1) { --c: var(--c-blue); } .six-up .grid3 .tile:nth-child(2) { --c: var(--c-orange); } .six-up .grid3 .tile:nth-child(3) { --c: var(--c-teal); } .six-up .grid3 .tile:nth-child(4) { --c: var(--c-pink); } .six-up .grid3 .tile:nth-child(5) { --c: var(--c-green); } .six-up .grid3 .tile:nth-child(6) { --c: var(--c-indigo); }
