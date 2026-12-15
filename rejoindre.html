@@ -15,21 +15,30 @@
   <meta name="theme-color" content="#2443CB">
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="styles.css?v=37">
-  <link rel="stylesheet" href="app.css?v=118">
+  <link rel="stylesheet" href="app.css?v=119">
 </head>
-<body class="auth-body">
+<body class="auth-body lg-body">
 
-<div class="auth">
-  <main class="auth__panel">
-    <header class="auth__top">
-      <a href="index.html" class="gnav__brand">KitClub</a>
-      <a href="connexion.html" class="auth-back">J’ai déjà un compte</a>
-    </header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-team" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></symbol>
+</svg>
 
-    <div class="auth__box">
-      <div class="auth__icon" aria-hidden="true"><img src="assets/logo/kitclub-icone-k-bleu.svg" alt=""></div>
-      <h1 class="auth__title">Rejoins ton club sur KitClub.</h1>
-      <p class="auth__sub">Ton club t’a invité. Crée ton accès en 30 secondes : pas de club à créer, rien à payer.</p>
+<div class="lg">
+  <aside class="lg-side">
+    <div class="lg-side__top">
+      <a href="index.html" class="lg-logo" aria-label="KitClub, retour au site"><img src="assets/logo/kitclub-horizontal-bleu.svg" alt="KitClub" width="140" height="32"></a>
+    </div>
+    <span class="lg-deco" aria-hidden="true"><svg><use href="#i-team"/></svg></span>
+    <h2 class="lg-side__title">Ton club t’a invité.</h2>
+    <p class="lg-side__sub">Crée ton accès en 30 secondes : pas de club à créer, rien à payer.</p>
+  </aside>
+
+  <main class="lg-main">
+    <p class="lg-top">Déjà un compte&nbsp;? <a href="connexion.html" class="more">Se connecter</a></p>
+
+    <div class="lg-box">
+      <h1 class="lg-title">Rejoins ton club.</h1>
+      <p class="lg-sub">Quelques secondes et tu y es.</p>
 
       <form class="auth__form" id="join" novalidate>
         <div class="field">
@@ -53,7 +62,7 @@
       </form>
     </div>
 
-    <footer class="auth__legal">
+    <footer class="lg-legal">
       <a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a> · <a href="conditions.html">Conditions</a>
     </footer>
   </main>
