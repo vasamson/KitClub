@@ -157,7 +157,7 @@
 ]
   </script>
   <link rel="stylesheet" href="styles.css?v=36">
-  <link rel="stylesheet" href="site.css?v=94">
+  <link rel="stylesheet" href="site.css?v=95">
 </head>
 <body class="site-body home">
 <a class="skip" href="#contenu">Aller au contenu</a>
@@ -249,15 +249,14 @@
     </div>
   </section>
 
-  <!-- DÉCOUVRIR : un seul bloc, quatre onglets (comment ça marche, fonctionnalités, sources, comparatif) -->
+  <!-- DÉCOUVRIR : un seul bloc, trois onglets (comment ça marche, fonctionnalités, organisateur) -->
   <section class="white discover" id="decouvrir" data-m="tpl">
     <div class="wrap">
       <h2 class="headline">Découvre KitClub</h2>
       <div class="seg" role="tablist" aria-label="Découvre KitClub">
         <button type="button" role="tab" id="tab-comment" aria-controls="comment" aria-selected="true">Comment ça marche</button>
         <button type="button" role="tab" id="tab-fonctions" aria-controls="fonctions" aria-selected="false" tabindex="-1">Fonctionnalités</button>
-        <button type="button" role="tab" id="tab-ressources" aria-controls="ressources" aria-selected="false" tabindex="-1">Où trouver tes résultats</button>
-        <button type="button" role="tab" id="tab-comparer" aria-controls="comparer" aria-selected="false" tabindex="-1">Comparatif</button>
+        <button type="button" role="tab" id="tab-organisateur" aria-controls="organisateur" aria-selected="false" tabindex="-1">Organisateur</button>
       </div>
       <div class="tpanel" id="comment" role="tabpanel" aria-labelledby="tab-comment" tabindex="0">
       <div class="grid3">
@@ -315,20 +314,47 @@
         </article>
       </div>
       </div>
-      <div class="tpanel sources" id="ressources" role="tabpanel" aria-labelledby="tab-ressources" tabindex="0" hidden>
-      <ul class="sources__list">
-        <li><a href="https://www.directvelo.com" target="_blank" rel="noopener"><span class="sources__logo"><img src="assets/sources/directvelo.png" alt="DirectVelo" loading="lazy" class="src--directvelo"></span><span class="sources__what">Classements amateurs</span></a></li>
-        <li><a href="https://www.ffc.fr" target="_blank" rel="noopener"><span class="sources__logo"><img src="assets/sources/ffc.svg" alt="Fédération Française de Cyclisme" loading="lazy" class="src--ffc"></span><span class="sources__what">Résultats officiels FFC</span></a></li>
-        <li><a href="https://velopressecollection.ouest-france.fr" target="_blank" rel="noopener"><span class="sources__logo"><img src="assets/sources/vpc.png" alt="Vélopressecollection" loading="lazy" class="src--vpc"></span><span class="sources__what">Courses du Grand Ouest</span></a></li>
-        <li><a href="https://www.letelegramme.fr" target="_blank" rel="noopener"><span class="sources__logo"><img src="assets/sources/letelegramme.png" alt="Le Télégramme" loading="lazy" class="src--letelegramme"></span><span class="sources__what">Presse Bretagne</span></a></li>
-        <li><a href="https://www.ouest-france.fr" target="_blank" rel="noopener"><span class="sources__logo"><img src="assets/sources/ouestfrance.svg" alt="Ouest-France" loading="lazy" class="src--ouestfrance"></span><span class="sources__what">Presse régionale</span></a></li>
-        <li><a href="https://www.velo101.com" target="_blank" rel="noopener"><span class="sources__logo"><img src="assets/sources/velo101.png" alt="Vélo 101" loading="lazy" class="src--velo101"></span><span class="sources__what">Actus et résultats</span></a></li>
-        <li><a href="https://ufolep.org" target="_blank" rel="noopener"><span class="sources__logo"><img src="assets/sources/ufolep.png" alt="UFOLEP" loading="lazy" class="src--ufolep"></span><span class="sources__what">Courses UFOLEP</span></a></li>
-        <li><a href="https://www.fsgt.org" target="_blank" rel="noopener"><span class="sources__logo"><img src="assets/sources/fsgt.svg" alt="FSGT" loading="lazy" class="src--fsgt"></span><span class="sources__what">Courses FSGT</span></a></li>
-      </ul>
-      <p class="sources__note">Logos cités à titre indicatif, propriété de leurs titulaires. KitClub n'est affilié à aucune de ces organisations.</p>
+      <div class="tpanel six-up" id="organisateur" role="tabpanel" aria-labelledby="tab-organisateur" tabindex="0" hidden>
+      <div class="grid3">
+        <article class="tile">
+          <span class="tile__icon"><svg><use href="#i-list"/></svg></span>
+          <h3>Les engagés en un collage</h3>
+          <p>Colle la liste de la fédération ou importe un fichier CSV. Chaque coureur est rangé dans son départ.</p>
+        </article>
+        <article class="tile">
+          <span class="tile__icon"><svg><use href="#i-star"/></svg></span>
+          <h3>Les dossards attribués</h3>
+          <p>Un clic et chaque engagé a son numéro. Chaque départ a sa centaine : 101, 201, 301…</p>
+        </article>
+        <article class="tile">
+          <span class="tile__icon"><svg><use href="#i-check"/></svg></span>
+          <h3>L’émargement prêt à imprimer</h3>
+          <p>Une feuille par départ, avec la colonne signature et des lignes vides pour les inscrits sur place.</p>
+        </article>
+        <article class="tile">
+          <span class="tile__icon"><svg><use href="#i-podium"/></svg></span>
+          <h3>Les résultats de chaque départ</h3>
+          <p>Tape les dossards dans l’ordre d’arrivée ou colle le classement officiel. KitClub retrouve les noms.</p>
+        </article>
+        <article class="tile">
+          <span class="tile__icon"><svg><use href="#i-phone"/></svg></span>
+          <h3>La page de ta course</h3>
+          <p>Départs, engagés, résultats et partenaires sur une page publique, avec un lien à partager.</p>
+        </article>
+        <article class="tile">
+          <span class="tile__icon"><svg><use href="#i-palette"/></svg></span>
+          <h3>Les visuels de l’épreuve</h3>
+          <p>Affiche, départs, engagés, podiums et résultats, déjà remplis avec les infos de ta course.</p>
+        </article>
       </div>
-      <div class="tpanel" id="comparer" role="tabpanel" aria-labelledby="tab-comparer" tabindex="0" hidden>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPARATIF -->
+  <section class="light" id="comparer" data-m="tpl">
+    <div class="wrap">
+      <h2 class="headline">À la main ou avec KitClub</h2>
       <div class="compare" role="table" aria-label="Comparatif">
         <div class="compare__row compare__head" role="row">
           <span role="columnheader"></span>
@@ -371,12 +397,11 @@
           <span role="cell" class="compare__us"><svg role="img" class="ic ic--yes" aria-label="Oui"><use href="#i-check"/></svg></span>
         </div>
       </div>
-      </div>
     </div>
   </section>
 
   <!-- TARIFS : chaque bouton mène à l'inscription avec l'offre choisie -->
-  <section class="light" id="tarifs" data-m="pho">
+  <section class="white" id="tarifs" data-m="pho">
     <div class="wrap">
       <h2 class="headline">Quel forfait pour ton club&nbsp;?</h2>
       <!-- Choix de la formule : change les prix des forfaits Club et Club Pro (script.js) -->
@@ -461,6 +486,24 @@
         <li title="Google Pay"><svg viewBox="0 0 46 30" role="img" aria-label="Google Pay"><text x="7" y="19.6" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700"><tspan fill="#4285f4">G</tspan><tspan fill="#5f6368" font-weight="500" dx="1.5">Pay</tspan></text></svg></li>
       </ul>
       <p class="paylogos__txt">Carte bancaire (CB, Visa, Mastercard, American Express), Apple Pay ou Google Pay. Prix nets, TVA non applicable (article 293 B du CGI).</p>
+    </div>
+  </section>
+
+  <!-- SOURCES : où copier les classements -->
+  <section class="light" id="ressources" data-m="club">
+    <div class="wrap sources">
+      <h2 class="headline">Où trouver tes résultats</h2>
+      <ul class="sources__list">
+        <li><a href="https://www.directvelo.com" target="_blank" rel="noopener"><span class="sources__logo"><img src="assets/sources/directvelo.png" alt="DirectVelo" loading="lazy" class="src--directvelo"></span><span class="sources__what">Classements amateurs</span></a></li>
+        <li><a href="https://www.ffc.fr" target="_blank" rel="noopener"><span class="sources__logo"><img src="assets/sources/ffc.svg" alt="Fédération Française de Cyclisme" loading="lazy" class="src--ffc"></span><span class="sources__what">Résultats officiels FFC</span></a></li>
+        <li><a href="https://velopressecollection.ouest-france.fr" target="_blank" rel="noopener"><span class="sources__logo"><img src="assets/sources/vpc.png" alt="Vélopressecollection" loading="lazy" class="src--vpc"></span><span class="sources__what">Courses du Grand Ouest</span></a></li>
+        <li><a href="https://www.letelegramme.fr" target="_blank" rel="noopener"><span class="sources__logo"><img src="assets/sources/letelegramme.png" alt="Le Télégramme" loading="lazy" class="src--letelegramme"></span><span class="sources__what">Presse Bretagne</span></a></li>
+        <li><a href="https://www.ouest-france.fr" target="_blank" rel="noopener"><span class="sources__logo"><img src="assets/sources/ouestfrance.svg" alt="Ouest-France" loading="lazy" class="src--ouestfrance"></span><span class="sources__what">Presse régionale</span></a></li>
+        <li><a href="https://www.velo101.com" target="_blank" rel="noopener"><span class="sources__logo"><img src="assets/sources/velo101.png" alt="Vélo 101" loading="lazy" class="src--velo101"></span><span class="sources__what">Actus et résultats</span></a></li>
+        <li><a href="https://ufolep.org" target="_blank" rel="noopener"><span class="sources__logo"><img src="assets/sources/ufolep.png" alt="UFOLEP" loading="lazy" class="src--ufolep"></span><span class="sources__what">Courses UFOLEP</span></a></li>
+        <li><a href="https://www.fsgt.org" target="_blank" rel="noopener"><span class="sources__logo"><img src="assets/sources/fsgt.svg" alt="FSGT" loading="lazy" class="src--fsgt"></span><span class="sources__what">Courses FSGT</span></a></li>
+      </ul>
+      <p class="sources__note">Logos cités à titre indicatif, propriété de leurs titulaires. KitClub n'est affilié à aucune de ces organisations.</p>
     </div>
   </section>
 
@@ -572,7 +615,7 @@
 </footer>
 
 <script src="templates.js?v=34" defer></script>
-<script src="script.js?v=29" defer></script>
+<script src="script.js?v=30" defer></script>
 <script src="protect.js?v=2" defer></script>
 <script src="mesure.js?v=1" defer></script>
 </body>

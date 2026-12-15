@@ -151,7 +151,7 @@ if (formula) {
   });
 }
 
-// Découvrir : quatre onglets. Un lien vers #comment, #fonctions, #ressources ou #comparer ouvre le bon onglet.
+// Découvrir : trois onglets. Un lien vers #comment, #fonctions ou #organisateur ouvre le bon onglet.
 (() => {
   const tabs = [...document.querySelectorAll('.seg [role="tab"]')];
   if (!tabs.length) return;
