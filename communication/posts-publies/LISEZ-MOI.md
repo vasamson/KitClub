@@ -73,13 +73,11 @@ Publié. Pilier Coulisses. Bannière du profil, image du milieu, refaite avec le
 
 > Il se cachait sous le drap depuis un moment 👀
 >
-> KitClub, c'est l'app qui réunit tout ton club cycliste : effectif, résultats, palmarès, partenaires, calendrier et courses.
+> Voici le logo de KitClub, l'app qui réunit tout ton club cycliste : effectif, résultats, palmarès, partenaires, calendrier et courses. Ouverture le 1er janvier.
 >
-> Ouverture le 1er janvier. Inscris-toi pour être prévenu 👉 lien en bio
+> Dis-nous en commentaire ce que tu en penses 👇
 >
-> Alors, tu en penses quoi ? 👇
->
-> #KitClub #clubcycliste #cyclisme
+> #KitClub #clubsportif #startup
 
 ## Prêts, pas encore publiés
 
