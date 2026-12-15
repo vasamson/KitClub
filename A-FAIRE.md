@@ -32,7 +32,7 @@ Où il faut encore mettre le nouveau logo :
 Droits :
 - [x] **Cession de droits d'auteur** signée par le graphiste, à titre gratuit (15/12).
 - [x] Version signée gardée par Valentin dans son dossier perso.
-- [ ] Recevoir les **fichiers sources** du logo (la cession prévoit 15 jours après la signature).
+- [x] **Fichiers sources** du logo reçus (gardés par Valentin).
 - [ ] **Ne pas déposer l'INPI avec l'ancien logo.**
 
 **Adresse de l'entreprise**
