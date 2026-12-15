@@ -38,7 +38,8 @@ Droits :
 **Adresse de l'entreprise**
 - L'adresse officielle est **248 Kergloff Vihan, 29270 Kergloff** (site, devis et factures justes).
 - [x] Mail envoyé à la mairie le 14/12 : quelle adresse est officielle, Kergloff Vihan ou Lankleuzen (la Base Adresse Nationale n'a que Lankleuzen, en double).
-- [ ] Attendre la réponse. Si Kergloff Vihan : la mairie corrige la base, puis corriger l'INPI. Si Lankleuzen : certificat de numérotage, puis changer site, devis, Stripe, banque, SIRENE.
+- [x] Réponse de la mairie reçue le 15/12 : l'adresse officielle est bien 248 Kergloff Vihan, elle fait corriger la Base Adresse Nationale.
+- [ ] Corriger l'adresse au registre INPI (Lankleuzen → Kergloff Vihan), sur le guichet unique.
 
 **Aides et statut**
 - [x] Inscrit à France Travail le 10 décembre 2026 (motif : rupture anticipée du contrat d'apprentissage d'un commun accord, projet : trouver un emploi).
