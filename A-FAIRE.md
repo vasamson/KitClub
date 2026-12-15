@@ -8,7 +8,7 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 ## En bref (soir du 14/12)
 - [x] Nouveau logo reçu et en ligne sur le site (15/12)
 - [ ] Nouveau logo : Stripe, mails Supabase
-- [ ] Droits du logo
+- [x] Droits du logo (signés le 15/12)
 - [ ] Réponse mairie (adresse)
 - [ ] Recharger l'Effectif (U17)
 - [ ] Paiement test Stripe
@@ -27,10 +27,12 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 Où il faut encore mettre le nouveau logo :
 - [ ] **Stripe** › Paramètres › Image de marque : logo et couleur `#2443CB` (la page de paiement affiche l'ancien).
 - [ ] **Mails Supabase** : recoller les 4 modèles de `supabase/emails/` dans Authentication › Emails.
-- [ ] **Posts Instagram déjà publiés** avec l'ancien logo : les republier avec les nouvelles images, ou les laisser (au choix).
+- [x] **Instagram** : image du milieu de la bannière republiée avec le nouveau logo (15/12).
 
 Droits :
-- [ ] Demander au graphiste les fichiers sources et une **cession de droits d'auteur écrite**.
+- [x] **Cession de droits d'auteur** signée par le graphiste, à titre gratuit (15/12).
+- [ ] Ranger la version signée dans `Administratif/` (dossier local, hors GitHub) et en garder une copie ailleurs.
+- [ ] Recevoir les **fichiers sources** du logo (la cession prévoit 15 jours après la signature).
 - [ ] **Ne pas déposer l'INPI avec l'ancien logo.**
 
 **Adresse de l'entreprise**
