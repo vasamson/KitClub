@@ -100,7 +100,7 @@ Elle a toujours 4 parties :
 
 ## 8. Légendes des 3 posts épinglés (bannière)
 
-**Recadrage du profil** : la grille affiche les posts 4:5 en 3:4 et coupe environ 3 % de chaque côté. Les 3 images se chevauchent exprès pour se raccorder une fois recadrées. Elles se publient toujours ensemble. **Choix du 15/12** : on garde en ligne les images gauche et droite du 9/12 et on remplace seulement celle du milieu par `banniere-2-seule.jpg`, calée sur elles (ne pas la mélanger avec `banniere-1/2/3.jpg`). Pour les refaire : `python3 banniere-rendu.py <dossier temporaire>`. Pour les autres posts, garder textes et logo à plus de 70 px des bords gauche et droit.
+**Recadrage du profil** : la grille affiche les posts 4:5 en 3:4 et coupe environ 3 % de chaque côté. `banniere-1.jpg` et `banniere-3.jpg` sont celles publiées le 9/12. `banniere-2.jpg` (nouveau logo, 15/12, source `banniere-2-source.html`) est calée sur elles pour que les cartes se raccordent une fois recadrées. Pour les autres posts, garder textes et logo à plus de 70 px des bords gauche et droit.
 
 
 **banniere-1 (gauche)**, pilier Produit
