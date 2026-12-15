@@ -24,13 +24,6 @@
 .g-hero .hero__note { text-align: left; }
 .g-art { display: block; width: 100%; max-width: 420px; height: auto; margin-inline: auto; overflow: visible; filter: drop-shadow(0 28px 36px color-mix(in srgb, var(--g2) 26%, transparent)); }
 
-/* ---------- Trois exemples de visuels ---------- */
-.g-figs { padding: 0 0 104px; background: var(--white); }
-.g-figs ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-.g-figs figure { margin: 0; }
-.g-figs img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--r-l); background: var(--bg); }
-.g-figs figcaption { margin-top: 14px; font-size: 15px; color: var(--grey); }
-.g-figs figcaption b { font-weight: 600; color: var(--ink); }
 
 /* ---------- Sections ---------- */
 .g-sec { padding: 104px 0; }
@@ -130,7 +123,7 @@
   .g-hero { padding: calc(var(--nav-h) + 40px) 0 64px; }
   .g-hero .wrap { grid-template-columns: 1fr; gap: 48px; }
   .g-art { max-width: 300px; }
-  .g-figs, .g-end { padding-bottom: 72px; }
+  .g-end { padding-bottom: 72px; }
   .g-sec, .g-end { padding-top: 72px; }
   .g-sec { padding-bottom: 72px; }
   .g-sec .headline { margin-bottom: 32px; }
@@ -155,9 +148,6 @@
 }
 @media (max-width: 734px) {
   .guide-nav .gnav__links { display: none; }
-  .g-figs ul { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 72%; gap: 14px; margin-inline: calc(50% - 50vw); padding-inline: calc(50vw - 50%); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; scrollbar-width: none; }
-  .g-figs ul::-webkit-scrollbar { display: none; }
-  .g-figs li { scroll-snap-align: start; }
 }
 @media (max-width: 600px) {
   .g-cards--4, .g-cards--6 { grid-template-columns: 1fr; }
