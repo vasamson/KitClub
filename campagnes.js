@@ -4,7 +4,7 @@
 (() => {
   const KITS = [
     {
-      id: 'course', conseils: ['Publie les engagés la veille au soir : c’est là que tes abonnés regardent le plus.', 'Le podium part le soir même, tant que l’émotion est là.', 'Identifie les partenaires dans la story du lendemain : ils la repartagent souvent.'], nom: 'Week-end de course', couleur: '#0071e3',
+      id: 'course', conseils: ['Publie les engagés la veille au soir : c’est là que tes abonnés regardent le plus.', 'Le podium part le soir même, tant que l’émotion est là.', 'Identifie les partenaires dans la story du lendemain : ils la repartagent souvent.'], nom: 'Week-end de course', couleur: '#2443CB',
       accroche: 'Avant, pendant et après la course : les cinq publications qui font vivre un week-end.',
       periode: 'Chaque week-end de course', mois: [2, 3, 4, 5, 6, 7, 8, 9],
       besoins: ['logo', 'colors', 'riders'],

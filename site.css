@@ -22,7 +22,7 @@ section { padding: 140px 0; }
 /* Deuxième ligne en bleu, comme les titres produits Apple */
 .hero .mark { color: var(--blue); }
 @supports (-webkit-background-clip: text) or (background-clip: text) {
-  .hero .mark { color: transparent; background: linear-gradient(90deg, #0071e3, #3d8bfd 55%, #0071e3); -webkit-background-clip: text; background-clip: text; }
+  .hero .mark { color: transparent; background: linear-gradient(90deg, #2443CB, #3B9BFF 55%, #2443CB); -webkit-background-clip: text; background-clip: text; }
 }
 .hero__sub { margin-top: 24px; max-width: 600px; font-size: 21px; line-height: 1.38; letter-spacing: .011em; color: var(--grey); }
 .hero__cta { margin-top: 36px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 16px; }
@@ -95,7 +95,7 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline { te
 
 /* ---------- Étapes ---------- */
 .tile { position: relative; overflow: hidden; padding: 40px 36px 44px; }
-.tile { --c-blue: #0071e3; --c-green: #1a9d4b; --c-orange: #e8740c; --c-violet: #8e44d6; --c-pink: #e0306a; --c-indigo: #4b4acf; --c-teal: #0f8fa8; --c-red: #d93a2f; --c: var(--c-blue); }
+.tile { --c-blue: #2443CB; --c-green: #1a9d4b; --c-orange: #e8740c; --c-violet: #8e44d6; --c-pink: #e0306a; --c-indigo: #4b4acf; --c-teal: #0f8fa8; --c-red: #d93a2f; --c: var(--c-blue); }
 .grid3 .tile:nth-child(2) { --c: var(--c-orange); }
 .grid3 .tile:nth-child(3) { --c: var(--c-green); }
 .tile__icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 13px; color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); }
@@ -137,7 +137,7 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline { te
 .plan__list { display: grid; gap: 12px; margin-top: 28px; padding-top: 28px; border-top: 1px solid var(--line-strong); font-size: 14px; letter-spacing: -.016em; color: var(--ink); }
 .plan__list li { display: flex; gap: 10px; }
 .plan__list li::before { content: ""; flex: none; width: 16px; height: 16px; margin-top: 2px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230071e3' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 16px no-repeat; }
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232443CB' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 16px no-repeat; }
 .plan-orga { display: grid; grid-template-columns: 1.1fr 1fr auto; gap: 36px; align-items: center; margin-top: 20px; padding: 40px 36px; }
 
 .plan-orga__list { margin: 0; padding: 0 0 0 36px; border-top: 0; border-left: 1px solid var(--line-strong); }
@@ -392,7 +392,7 @@ section.guide-hero:not(#faq) > .wrap > .eyebrow { text-align: left; margin-inlin
    section (data-m), dégradés pastel, étiquettes en pastille
    ========================================================= */
 .site-body { --pk: #ffe1ec; --mn: #dcf5e8; --bl: #e2edff; }
-.site-body [data-m="tpl"] { --m: #0071e3; } .site-body [data-m="cal"] { --m: #1f8a4c; } .site-body [data-m="kits"] { --m: #e8590c; }
+.site-body [data-m="tpl"] { --m: #2443CB; } .site-body [data-m="cal"] { --m: #1f8a4c; } .site-body [data-m="kits"] { --m: #e8590c; }
 .site-body [data-m="vis"] { --m: #5b5bd6; } .site-body [data-m="pho"] { --m: #d6336c; } .site-body [data-m="club"] { --m: #0e7490; }
 .site-body [data-m="kitc"] { --m: #a23fd1; }
 
@@ -420,7 +420,7 @@ section.guide-hero:not(#faq) > .wrap > .eyebrow { text-align: left; margin-inlin
   var(--white); }
 
 /* Chiffres clés : une teinte par carte */
-.site-body .stats div:nth-child(1) { --m: #0071e3; } .site-body .stats div:nth-child(2) { --m: #5b5bd6; }
+.site-body .stats div:nth-child(1) { --m: #2443CB; } .site-body .stats div:nth-child(2) { --m: #5b5bd6; }
 .site-body .stats div:nth-child(3) { --m: #e8590c; } .site-body .stats div:nth-child(4) { --m: #1f8a4c; }
 .site-body .stats div { background: linear-gradient(160deg, color-mix(in srgb, var(--m) 11%, #fff), color-mix(in srgb, var(--m) 4%, #fff)); }
 .site-body .stats small { color: var(--m); }
@@ -432,12 +432,12 @@ section.guide-hero:not(#faq) > .wrap > .eyebrow { text-align: left; margin-inlin
 .site-body .guide-hero { background: none; }
 .site-body .guide-hero > .wrap { position: relative; padding: 48px 48px 44px; border-radius: 28px; overflow: hidden; isolation: isolate;
   background:
-    radial-gradient(60% 120% at 0% 0%, color-mix(in srgb, var(--m, #0071e3) 18%, #fff) 0, transparent 66%),
+    radial-gradient(60% 120% at 0% 0%, color-mix(in srgb, var(--m, #2443CB) 18%, #fff) 0, transparent 66%),
     radial-gradient(45% 110% at 100% 0%, var(--bl) 0, transparent 62%),
     radial-gradient(55% 120% at 80% 120%, var(--mn) 0, transparent 64%),
     #f9f9fb; }
 .site-body .guide-more a { box-shadow: inset 0 0 0 1px rgba(14, 16, 21, .05); }
-.site-body .guide-more a:nth-child(3n+1) { background: linear-gradient(160deg, color-mix(in srgb, #0071e3 9%, #fff), #fff); }
+.site-body .guide-more a:nth-child(3n+1) { background: linear-gradient(160deg, color-mix(in srgb, #2443CB 9%, #fff), #fff); }
 .site-body .guide-more a:nth-child(3n+2) { background: linear-gradient(160deg, color-mix(in srgb, #d6336c 9%, #fff), #fff); }
 .site-body .guide-more a:nth-child(3n) { background: linear-gradient(160deg, color-mix(in srgb, #1f8a4c 9%, #fff), #fff); }
 
@@ -492,7 +492,7 @@ section.guide-hero:not(#faq) > .wrap > .eyebrow { text-align: left; margin-inlin
   mask-image: linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%), linear-gradient(to bottom, #000 72%, rgba(0,0,0,.4) 88%, transparent 100%); }
 @media (max-width: 734px) { .site-body .fan { --w: 46vw; padding-bottom: 60px; } }
 /* Accueil : « Ton club, mis en valeur » (palmarès, coureurs, kit) */
-.ldoc__quote { margin: 12px 0; padding: 14px 18px; border-left: 3px solid var(--blue, #0071e3); border-radius: 0 12px 12px 0; background: #f5f5f7; font-style: italic; }
+.ldoc__quote { margin: 12px 0; padding: 14px 18px; border-left: 3px solid var(--blue, #2443CB); border-radius: 0 12px 12px 0; background: #f5f5f7; font-style: italic; }
 .guide-more__h { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.02em; text-align: center; }
 
 /* Garantie satisfait ou remboursé, sous les tarifs */

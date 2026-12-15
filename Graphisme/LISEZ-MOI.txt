@@ -1,0 +1,21 @@
+KITCLUB : LIVRAISON DU LOGO
+Version 1.0, décembre 2026
+
+00_Charte-graphique     À lire en premier : règles d'usage, couleurs, choix du fichier
+01_Logo                 Trois versions du logo en SVG, PDF, PNG, WebP et JPG
+02_Symbole              Le K et le b seuls
+03_Icones-application   iOS, Android, icônes arrondies
+04_Site-web             Favicon, logos d'en-tête, code à coller, signature e-mail
+05_Reseaux-sociaux      Profils, couvertures, publications, fonds à compléter, filigrane vidéo
+06_Impression           PDF vectoriels en CMJN pour l'imprimeur
+
+PAR OÙ COMMENCER
+Site           04_Site-web/code-a-coller.html (remplacer VOTRE-DOMAINE par l'adresse du site)
+Réseaux        05_Reseaux-sociaux/1_Photo-de-profil/kitclub-profil-k-bleu-1080px.png
+Bureautique    01_Logo/1_Principal/PNG-transparent/kitclub-principal-bleu-2000px.png
+Imprimeur      06_Impression/1_Principal/kitclub-principal-bleu-CMJN.pdf
+
+COULEURS DU NOM DE FICHIER
+bleu, duo, degrade, noir     sur fond clair
+blanc                        sur fond bleu ou photo sombre
+nuit                         sur fond noir

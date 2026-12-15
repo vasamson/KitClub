@@ -224,7 +224,7 @@ function paintHome() {
 
 /* ---------- Effectif ---------- */
 // Une couleur par catégorie, pour repérer les groupes d'un coup d'œil
-const CAT_COLOR = { 'Élite': '#0071e3', 'Open 1': '#5b5bd6', 'Open 2': '#5b5bd6', 'Open 3': '#5b5bd6', Access: '#0e7490', U19: '#1f8a4c', U17: '#e8590c', U15: '#d6336c', U13: '#c2410c', U11: '#b45309', U9: '#b45309', U7: '#b45309', 'Féminine': '#a23fd1' };
+const CAT_COLOR = { 'Élite': '#2443CB', 'Open 1': '#5b5bd6', 'Open 2': '#5b5bd6', 'Open 3': '#5b5bd6', Access: '#0e7490', U19: '#1f8a4c', U17: '#e8590c', U15: '#d6336c', U13: '#c2410c', U11: '#b45309', U9: '#b45309', U7: '#b45309', 'Féminine': '#a23fd1' };
 function paintRiders() {
   const body = $('#riders-body');
   body.innerHTML = '';
@@ -573,7 +573,7 @@ function paintPalmares() {
   const coursesMonth = new Set(list.filter(thisMonth).map((e) => e.courseKey));
   const stats = [
     { n: count((e) => e.rank === 1), m: count((e) => e.rank === 1, list.filter(thisMonth)), l: ['victoire', 'victoires'], ic: 'trophy', c: '#c98a00', b: '#fff4d6' },
-    { n: count((e) => e.rank <= 3), m: count((e) => e.rank <= 3, list.filter(thisMonth)), l: ['podium', 'podiums'], ic: 'star', c: '#0071e3', b: '#e2edff' },
+    { n: count((e) => e.rank <= 3), m: count((e) => e.rank <= 3, list.filter(thisMonth)), l: ['podium', 'podiums'], ic: 'star', c: '#2443CB', b: '#e2edff' },
     { n: count((e) => e.rank <= 10), m: count((e) => e.rank <= 10, list.filter(thisMonth)), l: ['dans les 10 premiers', 'dans les 10 premiers'], ic: 'check', c: '#1f8a4c', b: '#dcf5e8' },
     { n: courses.size, m: coursesMonth.size, l: ['course', 'courses'], ic: 'flag', c: '#d6336c', b: '#ffe1ec' },
   ];
@@ -602,7 +602,7 @@ function paintPalmares() {
   const riders = [...by.values()].sort((a, b) => b.pts - a.pts || b.v - a.v || b.p - a.p || b.n - a.n || a.name.localeCompare(b.name));
   const top = riders[0] ? Math.max(1, riders[0].pts) : 1;
   const ol = $('#pm-rank'); ol.innerHTML = '';
-  const tints = [data.c1 || '#0071e3', '#0071e3', '#1f8a4c', '#a23fd1', '#e8590c', '#0e7490', '#d6336c', '#5b5bd6'];
+  const tints = [data.c1 || '#0071e3', '#2443CB', '#1f8a4c', '#a23fd1', '#e8590c', '#0e7490', '#d6336c', '#5b5bd6'];
   riders.slice(0, pmOpen ? riders.length : 5).forEach((r, i) => {
     const li = document.createElement('li');
     li.innerHTML = `<span class="pm-pos${i < 3 ? ` pm-pos--${i + 1}` : ''}">${i + 1}</span><span class="pm-av" aria-hidden="true"></span><div class="pm-who"><b></b><small></small></div><div class="pm-nums"><span title="Victoires"><b>${r.v}</b> V</span><span title="Podiums"><b>${r.p}</b> P</span><span title="Top 10"><b>${r.t}</b> T10</span></div><div class="pm-pts"><span class="pm-bar"><i style="width:${Math.round((r.pts / top) * 100)}%"></i></span><b>${r.pts}</b> pts</div>`;
@@ -1369,7 +1369,7 @@ function pickSubject(id) {
 }
 $('#kinds-back').addEventListener('click', () => { kindOnly = null; $('#kinds-box').hidden = true; $('#subj-box').hidden = false; paintSuggest(); window.scrollTo({ top: 0 }); });
 // Chaque sujet : une grande icône de couleur, le nom et ce qu'on y trouve
-const SUBJ_IC = { resultat: ['i-trophy', '#e8590c'], course: ['i-flag', '#1f8a4c'], partenaires: ['i-heart', '#d6336c'], club: ['i-users', '#0e7490'], bilan: ['i-chart', '#5b5bd6'], tous: ['i-grid', '#0071e3'] };
+const SUBJ_IC = { resultat: ['i-trophy', '#e8590c'], course: ['i-flag', '#1f8a4c'], partenaires: ['i-heart', '#d6336c'], club: ['i-users', '#0e7490'], bilan: ['i-chart', '#5b5bd6'], tous: ['i-grid', '#2443CB'] };
 {
   const ul = $('#subj');
   SUBJECTS.forEach(([id, nom, desc]) => {
@@ -1779,13 +1779,13 @@ function kitCard(k) {
 }
 // Couverture d'un modèle : même style que les kits (halo, icône, icône en filigrane)
 const TPL_IC = {
-  victoire: ['i-star', '#e8590c'], podium: ['i-podium', '#0071e3'], resultats: ['i-list', '#5b5bd6'], citation: ['i-quote', '#a23fd1'],
-  bilan: ['i-trophy', '#5b5bd6'], affiche: ['i-megaphone', '#e8590c'], engages: ['i-flag', '#0071e3'], programme: ['i-cal', '#1f8a4c'],
+  victoire: ['i-star', '#e8590c'], podium: ['i-podium', '#2443CB'], resultats: ['i-list', '#5b5bd6'], citation: ['i-quote', '#a23fd1'],
+  bilan: ['i-trophy', '#5b5bd6'], affiche: ['i-megaphone', '#e8590c'], engages: ['i-flag', '#2443CB'], programme: ['i-cal', '#1f8a4c'],
   info: ['i-alert', '#c2410c'], bienvenue: ['i-sparkle', '#1f8a4c'], recrute: ['i-rocket', '#a23fd1'], trio: ['i-users', '#0e7490'],
-  chiffre: ['i-hash', '#0071e3'], merci: ['i-heart', '#d6336c'], partenaires: ['i-team', '#d6336c'],
+  chiffre: ['i-hash', '#2443CB'], merci: ['i-heart', '#d6336c'], partenaires: ['i-team', '#d6336c'],
 };
 function tplCover(id) {
-  const [ic, col] = TPL_IC[id] || ['i-layers', '#0071e3'];
+  const [ic, col] = TPL_IC[id] || ['i-layers', '#2443CB'];
   const c = mk('span', 'kcov');
   c.style.setProperty('--k', col);
   const svg = `<svg><use href="#${ic}"/></svg>`;
@@ -2335,7 +2335,7 @@ const RESSOURCES = [
 // Accueil : les guides en grand, le premier mis en avant
 {
   const IC = ['i-megaphone', 'i-list', 'i-podium', 'i-flag', 'i-search'];
-  const COL = ['#e8590c', '#0071e3', '#d6336c', '#1f8a4c', '#5b5bd6'];
+  const COL = ['#e8590c', '#2443CB', '#d6336c', '#1f8a4c', '#5b5bd6'];
   const box = $('#guides');
   if (box) RESSOURCES.forEach((r, i) => {
     const a = mk('a', `guide${i === 0 ? ' guide--main' : ''}`);

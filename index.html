@@ -8,24 +8,26 @@
   <title>KitClub : tout ton club cycliste dans une seule app, ouverture le 1er janvier</title>
   <meta name="description" content="Tout ton club cycliste dans une seule app : visuels Instagram et Facebook à ses couleurs, effectif, palmarès. KitClub ouvre le 1er janvier 2027 : inscris-toi pour être prévenu.">
   <link rel="canonical" href="https://kitclub.fr/">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" href="favicon.ico?v=2" sizes="48x48">
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="icon" href="favicon-96x96.png?v=2" type="image/png" sizes="96x96">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
   <link rel="manifest" href="site.webmanifest">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#2443CB">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://kitclub.fr/">
   <meta property="og:site_name" content="KitClub">
   <meta property="og:locale" content="fr_FR">
   <meta property="og:title" content="KitClub, tout ton club cycliste dans une seule app">
   <meta property="og:description" content="Effectif, palmarès, partenaires, courses et réseaux du club, au même endroit. Ouverture le 1er janvier 2027.">
-  <meta property="og:image" content="https://kitclub.fr/og-image.jpg">
+  <meta property="og:image" content="https://kitclub.fr/og-image.jpg?v=2">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="assets/exemples/bienvenue-club-cycliste.jpg" as="image">
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <style>
-    :root { --ink: #1d1d1f; --grey: #6e6e73; --line: #e3e3e8; --blue: #0071e3; --bg: #f5f5f7; --green: #1a9d4b; --ease: cubic-bezier(.28,.11,.32,1); }
+    :root { --ink: #161616; --grey: #6e6e73; --line: #e3e3e8; --blue: #2443CB; --bg: #f5f5f7; --green: #1a9d4b; --ease: cubic-bezier(.28,.11,.32,1); }
     * { box-sizing: border-box; }
     html { overflow-x: clip; }
     body { margin: 0; font-family: Inter, -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; color: var(--ink); background: #fff; letter-spacing: -.022em; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
@@ -43,8 +45,8 @@
     /* En-tête */
     .top { position: relative; z-index: 2; width: 100%; max-width: 1080px; padding: 24px 24px 0; display: flex; justify-content: space-between; align-items: center; }
     .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 600; letter-spacing: -.02em; }
-    .brand img { height: 56px; width: auto; display: block; }
-    @media (max-width: 640px) { .brand img { height: 48px; } }
+    .brand img { height: 36px; width: auto; display: block; }
+    @media (max-width: 640px) { .brand img { height: 30px; } }
     .status { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--grey); }
     .status #countdown { color: var(--ink); font-weight: 600; white-space: nowrap; }
     .status i { display: none; }
@@ -52,12 +54,12 @@
 
     /* Accroche */
     .hero { position: relative; z-index: 2; text-align: center; padding: clamp(48px, 9vh, 104px) 24px 0; max-width: 1120px; }
-    .eyebrow { display: inline-flex; margin: 0 0 18px; padding: 7px 16px; border-radius: 999px; font-size: 16px; font-weight: 600; color: var(--blue); letter-spacing: 0; background: rgba(255,255,255,.75); box-shadow: 0 1px 2px rgba(14,16,21,.05), 0 6px 18px -10px rgba(0,113,227,.35); }
+    .eyebrow { display: inline-flex; margin: 0 0 18px; padding: 7px 16px; border-radius: 999px; font-size: 16px; font-weight: 600; color: var(--blue); letter-spacing: 0; background: rgba(255,255,255,.75); box-shadow: 0 1px 2px rgba(14,16,21,.05), 0 6px 18px -10px rgba(36,67,203,.35); }
     h1 { margin: 0; font-size: clamp(44px, 8.2vw, 96px); line-height: 1.02; font-weight: 700; letter-spacing: -.045em; }
     /* Dégradé fixe : un dégradé animé sur du texte disparaît par moments dans Safari */
-    h1 .shine { display: inline-block; color: #0071e3; padding-bottom: .06em; }
+    h1 .shine { display: inline-block; color: #2443CB; padding-bottom: .06em; }
     @supports (-webkit-background-clip: text) or (background-clip: text) {
-      h1 .shine { background: linear-gradient(90deg, #0071e3 0%, #2b8cff 55%, #6d8bff 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+      h1 .shine { background: linear-gradient(90deg, #2443CB 0%, #3B9BFF 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
     }
     .lede { margin: 22px auto 0; max-width: 640px; text-wrap: balance; font-size: clamp(18px, 2.1vw, 22px); line-height: 1.42; color: var(--grey); }
     .lede b { color: var(--ink); font-weight: 600; }
@@ -83,7 +85,7 @@
     .spin { flex: none; width: 15px; height: 15px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
     .btn { flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border: 0; border-radius: 999px; font: inherit; font-size: 16px; font-weight: 500; color: #fff; background: var(--blue); cursor: pointer; transition: background .3s var(--ease), transform .3s var(--ease); }
-    .btn:hover { background: #0077ed; } .btn:active { transform: scale(.98); }
+    .btn:hover { background: #1D38B0; } .btn:active { transform: scale(.98); }
     .btn[disabled] { opacity: .6; cursor: default; }
     .btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
     .join__note { margin: 12px 0 0; font-size: 13px; color: var(--grey); }
@@ -145,9 +147,9 @@
     .feat { position: relative; z-index: 2; width: 100%; max-width: 1028px; margin: clamp(64px, 9vh, 104px) auto 0; padding: 0 24px; }
     .feat__h { margin: 0 auto 48px; max-width: 820px; text-align: center; font-size: clamp(34px, 4.6vw, 56px); line-height: 1.07; font-weight: 700; letter-spacing: -.028em; text-wrap: balance; }
     .feat .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-    .feat .tile { --c: #0071e3; position: relative; overflow: hidden; padding: 40px 36px 44px; border-radius: 28px; background: linear-gradient(165deg, color-mix(in srgb, var(--c) 9%, #fff) 0, #fff 58%); box-shadow: inset 0 0 0 1px rgba(14, 16, 21, .04); transition: box-shadow .4s var(--ease), transform .4s var(--ease); }
+    .feat .tile { --c: #2443CB; position: relative; overflow: hidden; padding: 40px 36px 44px; border-radius: 28px; background: linear-gradient(165deg, color-mix(in srgb, var(--c) 9%, #fff) 0, #fff 58%); box-shadow: inset 0 0 0 1px rgba(14, 16, 21, .04); transition: box-shadow .4s var(--ease), transform .4s var(--ease); }
     .feat .tile:hover { transform: scale(1.015); box-shadow: inset 0 0 0 1px rgba(14, 16, 21, .04), 0 4px 24px rgba(0, 0, 0, .08); }
-    .six-up .tile:nth-child(1) { --c: #0071e3; } .six-up .tile:nth-child(2) { --c: #e8740c; } .six-up .tile:nth-child(3) { --c: #0f8fa8; } .six-up .tile:nth-child(4) { --c: #e0306a; } .six-up .tile:nth-child(5) { --c: #1a9d4b; } .six-up .tile:nth-child(6) { --c: #4b4acf; }
+    .six-up .tile:nth-child(1) { --c: #2443CB; } .six-up .tile:nth-child(2) { --c: #e8740c; } .six-up .tile:nth-child(3) { --c: #0f8fa8; } .six-up .tile:nth-child(4) { --c: #e0306a; } .six-up .tile:nth-child(5) { --c: #1a9d4b; } .six-up .tile:nth-child(6) { --c: #4b4acf; }
     .tile__icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 13px; color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); }
     .tile__icon svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
     .feat .tile h3 { margin: 56px 0 8px; font-size: 24px; font-weight: 600; line-height: 1.17; letter-spacing: -.02em; }
@@ -203,7 +205,7 @@
   <div class="halo" aria-hidden="true"></div>
 
   <header class="top">
-    <span class="brand"><img src="logos/01-logo/empile/svg/kitclub-empile-degrade.svg" alt="KitClub" width="98" height="56"></span>
+    <span class="brand"><img src="assets/logo/kitclub-horizontal-bleu.svg" alt="KitClub" width="158" height="36"></span>
     <span class="status"><i></i><span>Ouverture le 1er&nbsp;janvier<b id="countdown"></b></span></span>
   </header>
 

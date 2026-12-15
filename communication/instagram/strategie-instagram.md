@@ -79,7 +79,7 @@ Elle a toujours 4 parties :
 
 ## 6. Les visuels
 
-- Toujours la charte : fond blanc ou bleu nuit, dégradé bleu KitClub, titres en **Anton** (voir `charte-graphique-kitclub.pdf`).
+- Toujours la charte : fond blanc ou bleu nuit, dégradé bleu KitClub, titres en **Anton** (voir `Graphisme/KitClub-charte-graphique.pdf`).
 - Format **4:5**, exporté en **2160×2700** pour rester net sur téléphone.
 - Pas de point final dans les titres des visuels.
 - Le logo KitClub est présent sur chaque visuel, discret, toujours au même endroit.

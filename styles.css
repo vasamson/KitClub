@@ -5,7 +5,7 @@
    - Typo système (SF Pro sur Mac/iPhone, Inter ailleurs), titres
      gras serrés en minuscules, pas d'italique ni de majuscules.
    - Fonds blanc et gris clair #f5f5f7 en alternance, texte #1d1d1f.
-   - Un seul bleu (#0071e3) pour les actions et les liens.
+   - Un seul bleu (#2443CB) pour les actions et les liens.
    - Boutons en pilule, cartes très arrondies, sans bordure.
    ========================================================= */
 
@@ -14,16 +14,16 @@
   --white: #ffffff;
   --bg: #f5f5f7;             /* gris clair Apple : fond de l'application, sections alternées */
   --light: #e8e8ed;
-  --ink: #1d1d1f;
+  --ink: #161616;
   --grey: #6e6e73;
   --grey-2: #6e6e73;
   --line: rgba(0, 0, 0, .08);
   --line-strong: #d2d2d7;
-  --blue: #0071e3;
-  --blue-hover: #0077ed;
-  --link: #0066cc;
-  --blue-soft: #e8f2fd;
-  --navy: #1d1d1f;
+  --blue: #2443CB;
+  --blue-hover: #1D38B0;
+  --link: #2443CB;
+  --blue-soft: #EAEEFB;
+  --navy: #161616;
   --green: #248a3d;
   --red: #e30000;
   --red-soft: #fcedec;
@@ -37,7 +37,7 @@
   /* Ombres : légères, au survol ou pour un élément mis en avant */
   --shadow-2: 0 4px 24px rgba(0, 0, 0, .08);
   --shadow-3: 0 20px 50px rgba(0, 0, 0, .12);
-  --focus: 0 0 0 4px rgba(0, 113, 227, .3);
+  --focus: 0 0 0 4px rgba(36,67,203, .3);
 
   /* Verre : barre de navigation seulement */
   --glass: rgba(251, 251, 253, .8);
@@ -64,7 +64,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round
 /* Boutons qui ont leur propre ombre (contour, onglet actif, tuile) : l'anneau de focus passe par le contour,
    pour rester visible au clavier sans changer leur forme */
 .pill--line:focus-visible, .tile:focus-visible, [aria-pressed="true"]:focus-visible, [aria-selected="true"]:focus-visible, .is-on:focus-visible {
-  outline: 3px solid rgba(0, 113, 227, .45); outline-offset: 2px; }
+  outline: 3px solid rgba(36,67,203, .45); outline-offset: 2px; }
 [hidden] { display: none !important; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 table, .plan__price, .sub__price, .usage__big, .stat-line b { font-variant-numeric: tabular-nums; }
@@ -135,8 +135,9 @@ table, .plan__price, .sub__price, .usage__big, .stat-line b { font-variant-numer
 /* ---------- Logo ---------- */
 /* Le texte « KitClub » reste dans la page (lecteurs d'écran), seul le logo du graphiste est affiché */
 .gnav__brand { display: inline-flex; align-items: center; font-size: 0; color: var(--ink); }
-.gnav__brand::before { content: ""; width: 77px; height: 44px; flex: none;
-  background: url("logos/01-logo/empile/svg/kitclub-empile-degrade.svg") left center / contain no-repeat; }
+.gnav__brand::before { content: ""; width: 140px; height: 32px; flex: none;
+  background: url("assets/logo/kitclub-horizontal-bleu.svg") left center / contain no-repeat; }
+@media (max-width: 360px) { .gnav__brand::before { width: 120px; height: 28px; } }
 
 /* ---------- Barre de navigation : pleine largeur, translucide ---------- */
 :root { --nav-h: 64px; }
@@ -195,7 +196,7 @@ h1, h2, h3, .display, .headline { text-wrap: balance; }
 p, li, .lede, .panel__sub { text-wrap: pretty; }
 
 /* Détails iOS */
-::selection { background: rgba(0, 113, 227, .18); }
+::selection { background: rgba(36,67,203, .18); }
 
 /* Lien d'évitement : visible uniquement au focus clavier */
 .skip { position: fixed; top: 12px; left: 12px; z-index: 1000; padding: 10px 18px; border-radius: 980px; font-size: 14px; font-weight: 500; color: #fff; background: var(--blue); transform: translateY(-200%); transition: transform .2s; }

@@ -6,7 +6,7 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 ---
 
 ## En bref (soir du 14/12)
-- [ ] Logo V2 du graphiste
+- [x] Logo V2 du graphiste (reçu le 15/12)
 - [ ] Sources + droits du logo
 - [ ] Réponse mairie (adresse)
 - [ ] Recharger l'Effectif (U17)
@@ -20,7 +20,8 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 ## 1. 🔴 Urgent (décembre)
 
 **Logo**
-- [ ] Le « Kit » du logo du graphiste reprend les tracés du logo de Kit.com : il prépare une **V2 originale**. À sa réception : vérification par Claude, puis remplacement partout (site, icônes, mails, charte, Instagram, vidéo, présentation Figma).
+- [x] Logo V2 reçu le 15/12 (dossier `Graphisme/`), tracés différents de ceux de Kit.com, remplacé sur le site, les icônes, les mails, Instagram et la vidéo.
+- [ ] Changer la photo de profil Instagram, Facebook et LinkedIn : `Graphisme/05_Reseaux-sociaux/1_Photo-de-profil/kitclub-profil-k-bleu-1080px.png`.
 - [ ] Demander au graphiste les fichiers sources et une **cession de droits d'auteur écrite**.
 - [ ] **Ne pas déposer l'INPI avec l'ancien logo.**
 
@@ -79,11 +80,11 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 - [x] Format carré (1:1) ajouté aux 15 modèles, et légende avec hashtags proposée à l'étape Format de l'éditeur (14/12).
 - [ ] **Facture Organisateur** : aucune case « facture PDF » trouvée sur le lien, ni en création. Faire un faux paiement en **mode test** sur le lien Organisateur (carte 4242…) puis regarder Factures (mode test) : facture créée ou seulement un reçu ?
 - [x] (14/12) Redéployé `stripe-webhook` et `stripe-portal` (Edge Functions › coller le fichier › Deploy) : un paiement unique avec facture n'est plus compté deux fois, et sa facture s'appelle « Forfait Organisateur ».
-- [ ] Logo V2 : le remplacer aussi dans **Stripe › Paramètres › Image de marque** (la page de paiement affiche l'ancien logo).
+- [ ] Logo V2 : le remplacer aussi dans **Stripe › Paramètres › Image de marque** (la page de paiement affiche l'ancien logo), avec le bleu #2443CB.
 - [ ] Plus tard (Julien) : partenaires propres à l'épreuve, aperçu de partage avec le nom de la course (demanderait une petite fonction serveur).
 - [ ] Recoller les 4 modèles de mails (nouveau logo) dans Supabase › Authentication › Emails.
 - [ ] Pilotage : vérifier que `is_site_owner` est lancé, et ouvrir Pilotage une fois sur l'ordi et une fois sur le téléphone.
-- [ ] Décider si le bleu du site passe au bleu du nouveau logo (#2443CB).
+- [x] Le bleu du site passe au bleu du nouveau logo (#2443CB), comme dans la charte.
 - [ ] Créer soi-même 2 ou 3 visuels de A à Z avec un vrai résultat du club, pour voir ce qui coince à l'usage.
 - [x] **Captcha anti-robots (Cloudflare Turnstile)** en place le 14/12 : connexion, inscription, invitation, mot de passe oublié (vérifié par Supabase) et liste d'attente (fonction join-waitlist, SQL lancé). Domaines autorisés dans le widget : kitclub.fr et www.kitclub.fr. Si un jour le site change de domaine, l'ajouter dans Cloudflare › Turnstile, sinon plus personne ne peut se connecter (code 110200).
 
@@ -185,7 +186,7 @@ Plus petits :
 - Inscription : la page d'attente passe toute seule au paiement dès que l'e-mail est validé.
 
 **Communication**
-- Logo du graphiste en place partout (à remplacer par la V2).
+- Logo V2 du graphiste en place partout (15/12).
 - Bannière Instagram publiée (3 posts) et stratégie Instagram écrite.
 - Présentation « Modèle d'affaire » mise à jour sur Figma (nouvelle DA, vrais prix, 3 scénarios à 10, 60 et 100 clubs).
 

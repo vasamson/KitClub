@@ -8,8 +8,8 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const N = (n) => Math.round(n).toLocaleString('fr-FR');
 const EUR = (c) => { const d = Math.abs(c) < 10000 && c % 100 ? 2 : 0; return `${(c / 100).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d })} €`; };
 const PLAN = { club: 'Club', pro: 'Club Pro', organisateur: 'Organisateur', '?': 'Autre' };
-const PLAN_C = { club: '#0071e3', organisateur: '#d9480f', pro: '#5f3dc4', '?': '#86868b' };
-const SRC = { google: ['Google et moteurs', '#0071e3'], instagram: ['Instagram', '#d6336c'], facebook: ['Facebook', '#5f3dc4'], direct: ['Lien direct', '#0e7490'], mail: ['E-mails', '#c98a00'], autre: ['Autres sites', '#86868b'] };
+const PLAN_C = { club: '#2443CB', organisateur: '#d9480f', pro: '#5f3dc4', '?': '#86868b' };
+const SRC = { google: ['Google et moteurs', '#2443CB'], instagram: ['Instagram', '#d6336c'], facebook: ['Facebook', '#5f3dc4'], direct: ['Lien direct', '#0e7490'], mail: ['E-mails', '#c98a00'], autre: ['Autres sites', '#86868b'] };
 const PAGES = { '/': 'Accueil', '/index.html': 'Accueil', '/apercu.html': 'Accueil (aperçu)', '/inscription.html': 'Création de compte', '/connexion.html': 'Connexion',
   '/visuel-podium-cyclisme.html': 'Guide · Visuel podium', '/affiche-course-cycliste.html': 'Guide · Affiche de course', '/resultats-course-velo-instagram.html': 'Guide · Résultats Instagram',
   '/communication-club-cycliste.html': 'Guide · Communication club', '/conditions.html': 'Conditions', '/confidentialite.html': 'Confidentialité', '/mentions-legales.html': 'Mentions légales', '/404.html': 'Page introuvable' };
@@ -107,7 +107,7 @@ async function load() {
 /* ---------- Les quatre chiffres clés et la courbe ---------- */
 const METRICS = [
   { t: 'Revenu mensuel récurrent', ic: 'euro', c: '#1f8a4c', key: 'mrr', src: 'Stripe', sub: 'Ce que rapportent les abonnements actifs chaque mois (un annuel compte pour 1/12)', fmt: (v, ax) => (ax ? N(v / 100) : EUR(v)) },
-  { t: 'Encaissé', ic: 'card', c: '#0071e3', key: 'cash', src: 'Stripe', sub: 'Argent reçu chaque jour, net des frais Stripe', fmt: (v, ax) => (ax ? N(v / 100) : EUR(v)) },
+  { t: 'Encaissé', ic: 'card', c: '#2443CB', key: 'cash', src: 'Stripe', sub: 'Argent reçu chaque jour, net des frais Stripe', fmt: (v, ax) => (ax ? N(v / 100) : EUR(v)) },
   { t: 'Clubs payants', ic: 'users', c: '#a23fd1', key: 'paying', src: 'Supabase', sub: 'Clubs avec un forfait payant actif', fmt: (v) => N(v) },
   { t: 'Visites', ic: 'eye', c: '#0e7490', key: 'visits', src: 'Compteur KitClub', sub: 'Arrivées sur le site depuis l’extérieur, sans cookie', fmt: (v) => N(v) },
 ];
@@ -183,7 +183,7 @@ function paintTodo() {
   const t = data.todo; const items = [];
   if (st?.disputes > 0) items.push(['flag', '#d92d20', `${st.disputes} litige${st.disputes > 1 ? 's' : ''} ouvert${st.disputes > 1 ? 's' : ''}`, 'Réponds dans Stripe avant la date limite, sinon le paiement est perdu.', 'https://dashboard.stripe.com/disputes', 'Voir']);
   t.failed.forEach((f) => items.push(['x', '#d92d20', `Paiement refusé · ${f.name || 'club inconnu'}`, `${EUR(f.cents)} · ${ago(f.at)}. Stripe réessaie tout seul.`, 'https://dashboard.stripe.com/payments?status[0]=failed', 'Voir']));
-  t.engagements.forEach((e) => items.push(['flag', '#0071e3', `Fin d’engagement · ${e.name}`, `le ${new Date(e.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`, null, '']));
+  t.engagements.forEach((e) => items.push(['flag', '#2443CB', `Fin d’engagement · ${e.name}`, `le ${new Date(e.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`, null, '']));
   t.to_convert.forEach((c) => items.push(['user', '#a23fd1', `${c.name} a fini ses visuels offerts`, `${c.n} visuels en Découverte, inscrit ${ago(c.at)}`, null, '']));
   $('#todo').innerHTML = items.length
     ? items.slice(0, 6).map(([i, c, a, b, href, act]) => `<li>${ico(i, c)}<div>${esc(a)}<small>${esc(b)}</small></div>${href ? `<a href="${href}" target="_blank" rel="noopener">${act}</a>` : '<span></span>'}</li>`).join('')
