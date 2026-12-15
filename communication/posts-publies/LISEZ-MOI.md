@@ -12,7 +12,7 @@ Tous les posts, classés par mois, avec leur légende. Chaque image est une copi
 | 9 décembre 2026 | Publié | Produit | `2026-12-decembre/2026-12-09_02_banniere-droite.jpg` |
 | 14 décembre 2026 | Publié | Coulisses | `2026-12-decembre/2026-12-14_bienvenue.jpg` |
 | 15 décembre 2026 | Publié | Coulisses | `2026-12-decembre/2026-12-15_01_banniere-milieu-logo.jpg` |
-| 15 décembre 2026 | À publier ce soir à 18h30 | Coulisses | `2026-12-decembre/2026-12-15_02_voici-notre-logo.jpg` |
+| 15 décembre 2026 | Publié | Coulisses | `2026-12-decembre/2026-12-15_02_voici-notre-logo.jpg` |
 
 ### 9 décembre 2026 : `2026-12-09_01_banniere-gauche.jpg`
 
@@ -69,7 +69,7 @@ Publié. Pilier Coulisses. Bannière du profil, image du milieu, refaite avec le
 
 ### 15 décembre 2026 : `2026-12-15_02_voici-notre-logo.jpg`
 
-À publier ce soir à 18h30. Pilier Coulisses. Scène 3D Blender avec le vrai logo, titre « Le voile est levé / Voici notre logo », composée dans Figma (cadre « Logo dévoilé »). Sources : `instagram/da/logo-devoile-scene.py`.
+Publié. Pilier Coulisses. Scène 3D Blender avec le vrai logo, titre « Le voile est levé / Voici notre logo », composée dans Figma (cadre « Logo dévoilé »). Sources : `instagram/da/logo-devoile-scene.py`.
 
 > Il se cachait sous le drap depuis un moment 👀
 >
