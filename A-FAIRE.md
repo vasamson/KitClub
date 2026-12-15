@@ -1,6 +1,6 @@
 # KitClub · ce qu'il reste à faire
 
-Mis à jour le mardi 15 décembre 2026.
+Mis à jour le mardi 15 décembre 2026 (au soir).
 Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 
 ---
@@ -9,11 +9,13 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 - [x] Nouveau logo reçu et en ligne sur le site (15/12)
 - [ ] Nouveau logo : Stripe, mails Supabase
 - [x] Droits du logo (signés le 15/12)
-- [ ] Réponse mairie (adresse)
+- [x] Réponse mairie (adresse) : reçue le 15/12
+- [ ] **INPI : signer la correction d'adresse** (FranceConnect+, formalité Y00311064034 en attente de signature)
 - [ ] Recharger l'Effectif (U17)
 - [ ] Paiement test Stripe
 - [x] Guides visibles Google (15/12)
-- [ ] 9 posts Instagram
+- [ ] Posts Instagram : 5 publiés (bannière, Bienvenue, Voici notre logo), reste J-15 (jeu. 17), « Tout ton club » (ven. 18), carrousel du bouton lecture, puis J-7, J-1 et « C'est ouvert »
+- [x] Pages connexion, rejoindre et vérification refaites en deux colonnes (15/12)
 - [ ] Mail d'ouverture (Brevo)
 - [ ] Supabase Pro (fin décembre)
 - [ ] Ouverture le 1er janvier
@@ -26,7 +28,7 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 
 Où il faut encore mettre le nouveau logo :
 - [ ] **Stripe** › Paramètres › Image de marque : logo et couleur `#2443CB` (la page de paiement affiche l'ancien).
-- [ ] **Mails Supabase** : recoller les 4 modèles de `supabase/emails/` dans Authentication › Emails.
+- [ ] **Mails Supabase** : recoller les 4 modèles de `supabase/emails/` dans Authentication › Emails. Ensuite Claude supprime le dossier `logos/`.
 - [x] **Instagram** : image du milieu de la bannière republiée avec le nouveau logo (15/12).
 
 Droits :
@@ -39,7 +41,11 @@ Droits :
 - L'adresse officielle est **248 Kergloff Vihan, 29270 Kergloff** (site, devis et factures justes).
 - [x] Mail envoyé à la mairie le 14/12 : quelle adresse est officielle, Kergloff Vihan ou Lankleuzen (la Base Adresse Nationale n'a que Lankleuzen, en double).
 - [x] Réponse de la mairie reçue le 15/12 : l'adresse officielle est bien 248 Kergloff Vihan, elle fait corriger la Base Adresse Nationale.
-- [ ] Corriger l'adresse au registre INPI (Lankleuzen → Kergloff Vihan), sur le guichet unique.
+- [ ] **Corriger l'adresse au registre INPI** (Lankleuzen → Kergloff Vihan), sur le guichet unique. Fait côté saisie le 15/12 : établissement corrigé en 248 Kergloff Vihan, SIRET inchangé 133 725 812 00019, formalité **Y00311064034** « En attente de signature ». Il reste :
+  - [ ] Attendre la validation de l'Identité Numérique par La Poste (environ 3 h annoncées), puis se déconnecter et se reconnecter avec **FranceConnect+**.
+  - [ ] Ouvrir « État d'avancement des formalités », **signer** la correction, vérifier qu'elle passe en « en attente de validation ».
+  - [ ] Surveiller les e-mails (un « régularisation » peut arriver) et supprimer le brouillon restant s'il y en a un.
+  - Ne pas payer de certificat : la correction est gratuite. Ne pas déposer la marque avant la fin de cette correction.
 
 **Aides et statut**
 - [x] Inscrit à France Travail le 10 décembre 2026 (motif : rupture anticipée du contrat d'apprentissage d'un commun accord, projet : trouver un emploi).
@@ -73,6 +79,12 @@ Droits :
 - [x] Redéployer la fonction `stripe-webhook` (sécurité double paiement du 10/12).
 - [x] Stripe › Paramètres › Billing › Récupération des revenus : après les relances, **résilier l'abonnement** (sinon un club qui ne paie plus garde son forfait).
 - [x] Stripe › Paramètres › Billing › E-mails clients : activer les mails « paiement échoué », « carte bientôt expirée » et le **rappel avant renouvellement** des abonnements annuels et engagés (obligatoire : les associations sont protégées comme les particuliers pour la reconduction).
+
+**Nouvelles pages d'accès (15/12)**
+- [x] Connexion, « Rejoins ton club » et vérification de l'e-mail refaites en deux colonnes (panneau bleu et blanc, logo, grand pictogramme penché), vérifiées en image sur ordinateur.
+- [ ] Tester une **vraie connexion**, « mot de passe oublié », et le nouveau mot de passe depuis le lien reçu.
+- [ ] Regarder les trois pages sur **téléphone** (contrôlées seulement à 500 px de large).
+- [ ] Tester « Rejoins ton club » avec une vraie invitation, puis la page « Adresse e-mail vérifiée » (réussie et lien expiré).
 
 **Supabase et site**
 - [x] Lancé le 10 décembre : `supabase/maj-2026-12-10-equipe.sql` dans Supabase › SQL Editor (rôle admin transmissible, un bénévole ne supprime que ses visuels).
@@ -124,7 +136,13 @@ Plus petits :
 - [ ] Passer Supabase en **Pro** (environ 25 $ par mois) juste avant l'ouverture : Settings › Billing. Même projet, mêmes clés, rien à changer dans le site. Surtout pour la **sauvegarde quotidienne** (aucune en gratuit) et pour que le projet ne soit plus mis en pause. Garder le plafond de dépenses activé. Si un jour on prend un serveur plus puissant, le faire le soir : redémarrage d'une à deux minutes.
 
 **Communication**
-- [ ] Instagram @kitclub.fr : préparer les **9 premiers posts** (règles dans `communication/instagram/strategie-instagram.md`).
+- [ ] Instagram @kitclub.fr (règles dans `communication/instagram/strategie-instagram.md`, posts rangés par mois dans `communication/posts-publies/`) :
+  - [x] Publiés : bannière (3 images), Bienvenue (14/12), image du milieu au nouveau logo et « Voici notre logo » (15/12).
+  - [ ] **Jeudi 17/12** : compte à rebours J-15 (`da/compte-j15.jpg`, légende prête).
+  - [ ] **Vendredi 18/12** : « Tout ton club dans une seule app » (`da/tout.jpg`).
+  - [ ] **Semaine suivante** : carrousel du bouton lecture caché dans le logo (`da/logo-1.jpg` à `logo-4.jpg`).
+  - [ ] Puis J-7, J-1 et « C'est ouvert » (à écrire). Le post « Ouverture » (`da/ouverture.jpg`) ne doit **pas** être publié : photo de coureurs pros reconnaissables, à refaire avec une autre photo.
+  - [ ] Après chaque publication : passer la ligne en « Publié » dans `communication/posts-publies/LISEZ-MOI.md`.
 - [ ] Créer la page Facebook.
 - [ ] Préparer la campagne Brevo pour le mail d'ouverture (modèle dans `communication/email-ouverture.html`).
 
@@ -146,7 +164,8 @@ Plus petits :
   - visuel-podium-cyclisme ;
   - resultats-course-velo-instagram ;
   - affiche-course-cycliste.
-- [ ] Search Console, dès maintenant : soumettre à nouveau le sitemap et demander l'indexation des 4 guides.
+- [x] (15/12) Sitemap renvoyé dans Search Console : Google y lit maintenant 8 pages (4 de plus).
+- [ ] Facultatif : demander l'indexation des 4 guides un par un (Inspection de l'URL › Demander une indexation), pour aller plus vite. Laissé de côté le 15/12.
 - [ ] Search Console, le jour J : soumettre à nouveau `https://kitclub.fr/sitemap.xml` et demander l'indexation de la page d'accueil.
 - [ ] Mail d'ouverture à la liste d'attente :
   - exporter la table `waitlist` en CSV depuis Supabase ;
@@ -199,6 +218,8 @@ Plus petits :
 **Communication**
 - Nouveau logo du graphiste en place sur le site (15/12).
 - Bannière Instagram publiée (3 posts) et stratégie Instagram écrite.
+- Posts publiés : Bienvenue (14/12), nouveau logo et « Voici notre logo » (15/12). Dossier `communication/posts-publies/` rangé par mois, avec toutes les légendes.
+- Pages connexion, rejoindre et vérification refaites au nouveau design (15/12).
 - Présentation « Modèle d'affaire » mise à jour sur Figma (nouvelle DA, vrais prix, 3 scénarios à 10, 60 et 100 clubs).
 
 ---
