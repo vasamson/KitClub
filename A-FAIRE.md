@@ -28,7 +28,8 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 
 Où il faut encore mettre le nouveau logo :
 - [x] **Stripe** › Paramètres › Image de marque : icône K, logo bleu sans fond, couleur de la marque `#F5F5F7` (fond de la page de paiement) et couleur d'accentuation `#2443CB` (boutons), faits le 15/12 au soir. Attention : chez Stripe, « marque » = fond, « accentuation » = boutons.
-- [ ] **Mails Supabase** : recoller les 4 modèles de `supabase/emails/` dans Authentication › Emails. Ensuite Claude supprime le dossier `logos/`.
+- [x] **Mails Supabase** : les 4 modèles recollés le 15/12 au soir (confirmation, lien de connexion, changement d'adresse, mot de passe), avec leurs objets. Dossier `logos/` supprimé.
+  - [ ] Test avec un vrai mail (« Mot de passe oublié ? » sur la page de connexion) : vérifier que le logo s'affiche. L'aperçu de Supabase ne l'affichait pas.
 - [x] **Instagram** : image du milieu de la bannière republiée avec le nouveau logo (15/12).
 
 Droits :
