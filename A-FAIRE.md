@@ -31,7 +31,7 @@ Où il faut encore mettre le nouveau logo :
 
 Droits :
 - [x] **Cession de droits d'auteur** signée par le graphiste, à titre gratuit (15/12).
-- [ ] Ranger la version signée dans `Administratif/` (dossier local, hors GitHub) et en garder une copie ailleurs.
+- [x] Version signée gardée par Valentin dans son dossier perso.
 - [ ] Recevoir les **fichiers sources** du logo (la cession prévoit 15 jours après la signature).
 - [ ] **Ne pas déposer l'INPI avec l'ancien logo.**
 
