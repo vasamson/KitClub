@@ -71,6 +71,8 @@
           <label for="r-pass">Nouveau mot de passe</label>
           <button type="button" class="field__eye" aria-label="Afficher le mot de passe" data-eye="r-pass">Afficher</button>
         </div>
+        <div class="meter" aria-hidden="true"><span></span><span></span><span></span></div>
+        <p class="meter__txt" id="r-meter-txt">8 caractères minimum, avec au moins une lettre et un chiffre.</p>
         <button type="submit" class="pill pill--big auth__submit">Changer le mot de passe</button>
         <p class="auth__msg" role="status" aria-live="polite"></p>
       </form>
@@ -89,7 +91,7 @@
 <script src="captcha.js?v=2"></script>
 <script src="cloud.js?v=27"></script>
 <script src="ux.js?v=3"></script>
-<script src="connexion.js?v=21"></script>
+<script src="connexion.js?v=22"></script>
 <script src="protect.js?v=2" defer></script>
 <script src="mesure.js?v=1" defer></script>
 </body>

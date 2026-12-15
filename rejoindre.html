@@ -55,7 +55,8 @@
           <label for="j-pass">Mot de passe</label>
           <button type="button" class="field__eye" aria-label="Afficher le mot de passe" data-eye="j-pass">Afficher</button>
         </div>
-        <p class="meter__txt">8 caractères minimum, avec au moins une lettre et un chiffre.</p>
+        <div class="meter" aria-hidden="true"><span></span><span></span><span></span></div>
+        <p class="meter__txt" id="j-meter-txt">8 caractères minimum, avec au moins une lettre et un chiffre.</p>
         <label class="check check--top"><input type="checkbox" name="terms" required> <span>J’accepte les <a href="conditions.html" class="more more--plain" target="_blank" rel="noopener">conditions d’utilisation</a> et la <a href="confidentialite.html" class="more more--plain" target="_blank" rel="noopener">politique de confidentialité</a>.</span></label>
         <button type="submit" class="pill pill--big auth__submit">Rejoindre le club</button>
         <p class="auth__msg" role="status" aria-live="polite"></p>
@@ -73,7 +74,7 @@
 <script src="captcha.js?v=2"></script>
 <script src="cloud.js?v=27"></script>
 <script src="ux.js?v=3"></script>
-<script src="rejoindre.js?v=2"></script>
+<script src="rejoindre.js?v=3"></script>
 <script src="protect.js?v=2" defer></script>
 </body>
 </html>

@@ -45,3 +45,19 @@ form.addEventListener('submit', async (e) => {
   form.querySelectorAll('input, button').forEach((x) => { x.disabled = true; });
   say(`C’est presque fini : clique sur le lien envoyé à ${mail} (regarde aussi dans les indésirables), puis connecte-toi. Tu arriveras directement dans ton club.`, 'ok');
 });
+
+// Jauge du mot de passe : même règle et mêmes messages qu'à l'inscription
+const jpass = $('#j-pass');
+jpass.addEventListener('input', () => {
+  const v = jpass.value;
+  const err = UX.passRule(v);
+  let level = 0;
+  if (v && !err) level = v.length >= 12 && /[^a-zA-Z0-9]/.test(v) ? 3 : 2;
+  else if (v.length >= 8) level = 1;
+  form.querySelector('.meter').dataset.level = String(level);
+  const txt = $('#j-meter-txt');
+  txt.textContent = !v ? '8 caractères minimum, avec au moins une lettre et un chiffre.'
+    : err || (level === 3 ? 'Très bon mot de passe.' : 'Bien. 12 caractères et un symbole pour un très bon mot de passe.');
+  txt.classList.toggle('is-error', Boolean(err && v.length >= 8));
+  jpass.closest('.field').classList.remove('is-error');
+});

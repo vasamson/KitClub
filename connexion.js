@@ -146,9 +146,23 @@ function showReset() {
   sw.hidden = true;
   reset.hidden = false;
   title.textContent = 'Choisis un nouveau mot de passe.';
-  sub.textContent = '8 caractères minimum, avec au moins une lettre et un chiffre.';
+  sub.textContent = 'Un mot de passe que tu n’utilises nulle part ailleurs.';
   reset.password.focus();
 }
+// Jauge du nouveau mot de passe : même règle et mêmes messages qu'à l'inscription
+reset.password.addEventListener('input', () => {
+  const v = reset.password.value;
+  const err = UX.passRule(v);
+  let level = 0;
+  if (v && !err) level = v.length >= 12 && /[^a-zA-Z0-9]/.test(v) ? 3 : 2;
+  else if (v.length >= 8) level = 1;
+  reset.querySelector('.meter').dataset.level = String(level);
+  const txt = document.getElementById('r-meter-txt');
+  txt.textContent = !v ? '8 caractères minimum, avec au moins une lettre et un chiffre.'
+    : err || (level === 3 ? 'Très bon mot de passe.' : 'Bien. 12 caractères et un symbole pour un très bon mot de passe.');
+  txt.classList.toggle('is-error', Boolean(err && v.length >= 8));
+  reset.password.closest('.field').classList.remove('is-error');
+});
 reset.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!check(reset)) { say(reset, UX.passRule(reset.password.value) || 'Choisis un nouveau mot de passe.', 'error'); return; }
