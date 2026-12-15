@@ -308,64 +308,9 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline { te
 
 /* ---------- Guides (pages de référencement) ---------- */
 .guide-nav .gnav__links { display: flex; }
-.guide-hero { padding: 72px 0 56px; background: linear-gradient(180deg, var(--bg), var(--white)); }
-.guide-hero .crumbs { margin: 0 0 18px; font-size: 13px; color: var(--grey); }
-.guide-hero .crumbs a { color: var(--grey); }
-.guide-hero .crumbs a:hover { color: var(--ink); }
-.guide-hero h1 { max-width: 760px; font-size: clamp(40px, 6vw, 64px); line-height: 1.05; letter-spacing: -.035em; }
-.guide-hero .lede { max-width: 640px; }
-.guide-hero .hero__cta { justify-content: flex-start; margin-top: 32px; }
-.guide-hero .hero__note { text-align: left; }
-.guide-figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
-.guide-figs figure { margin: 0; }
-.guide-figs img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 18px; box-shadow: 0 24px 48px -24px rgba(0, 30, 80, .35); background: var(--bg); }
-.guide-figs figcaption { margin-top: 10px; font-size: 14px; color: var(--grey); }
-.guide-figs figcaption b { color: var(--ink); font-weight: 600; }
-.prose { padding: 64px 0; }
-.prose h2 { margin: 56px 0 16px; font-size: clamp(26px, 3.2vw, 34px); letter-spacing: -.02em; }
-.prose h2:first-child { margin-top: 0; }
-.prose h3 { margin: 28px 0 8px; font-size: 20px; }
-.prose p, .prose li { font-size: 18px; line-height: 1.6; color: #424245; }
-.prose p + p { margin-top: 14px; }
-.prose ul, .prose ol { margin: 14px 0 0; padding-left: 22px; }
-.prose li + li { margin-top: 8px; }
-.prose a { color: var(--blue); }
-.prose strong { color: var(--ink); }
-.guide-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 20px 0 0 !important; padding: 0 !important; list-style: none; counter-reset: s; }
-.guide-steps li { margin: 0 !important; padding: 22px 20px; border-radius: 18px; background: var(--bg); counter-increment: s; font-size: 16px !important; }
-.guide-steps li::before { content: counter(s); display: grid; place-items: center; width: 28px; height: 28px; margin-bottom: 12px; border-radius: 50%; font-size: 14px; font-weight: 600; color: #fff; background: var(--blue); }
-.guide-steps b { display: block; margin-bottom: 4px; color: var(--ink); font-size: 17px; }
-.guide-tip { margin-top: 24px !important; padding: 18px 22px; border-radius: 18px; background: var(--blue-soft); color: var(--ink) !important; font-size: 17px !important; }
-.guide-table { width: 100%; margin-top: 18px; border-collapse: collapse; font-size: 16px; }
-.guide-table th, .guide-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
-.guide-table th { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .02em; color: var(--grey-2); }
-.guide-faq { padding: 64px 0; }
-.guide-faq details { padding: 20px 0; border-top: 1px solid var(--line); }
-.guide-faq summary { cursor: pointer; font-size: 19px; font-weight: 600; list-style: none; }
-.guide-faq summary::-webkit-details-marker { display: none; }
-.guide-faq details p { margin-top: 10px; font-size: 17px; line-height: 1.55; color: var(--grey); }
-.guide-cta { padding: 72px 0; text-align: center; }
-.guide-cta h2 { font-size: clamp(30px, 4vw, 44px); letter-spacing: -.03em; }
-.guide-cta p { margin: 12px auto 28px; max-width: 520px; font-size: 19px; color: var(--grey); }
-.guide-more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
-.guide-more a { display: block; padding: 20px; border-radius: 18px; background: var(--white); color: var(--ink); transition: transform .3s; }
-.guide-more a:hover { transform: translateY(-2px); }
-.guide-more b { display: block; font-size: 17px; }
-.guide-more span { display: block; margin-top: 6px; font-size: 14px; color: var(--grey); }
 @media (max-width: 734px) {
   .guide-nav .gnav__links { display: none; }
-  .guide-figs, .guide-steps, .guide-more { grid-template-columns: 1fr; }
-  .guide-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .guide-hero { padding: 48px 0 40px; }
-  .prose p, .prose li { font-size: 17px; }
 }
-section.guide-hero:not(#faq) > .wrap > .eyebrow { text-align: left; margin-inline: 0; }
-.guide-hero + .white { padding: 8px 0 24px; }
-.prose ul { list-style: disc; }
-.prose ol:not(.guide-steps) { list-style: decimal; }
-.prose li::marker { color: var(--blue); }
-.prose ul + p, .prose ol + p, .prose table + p { margin-top: 18px; }
-.guide-faq .headline { margin-left: 0; }
 /* Pied de page : lien Instagram sous la marque */
 .sfoot__ig { display: inline-flex; align-items: center; gap: 9px; margin-top: 18px; font-size: 14px; font-weight: 500; color: var(--ink); }
 .sfoot__ig .ig { width: 26px; height: 26px; border-radius: 8px; }
@@ -428,19 +373,6 @@ section.guide-hero:not(#faq) > .wrap > .eyebrow { text-align: left; margin-inlin
 /* Pied de page : léger halo */
 .site-body .sfoot { background: radial-gradient(40% 80% at 0% 0%, var(--pk) 0, transparent 70%), radial-gradient(40% 80% at 100% 0%, var(--mn) 0, transparent 70%), #f6f7fa; }
 
-/* Guides : en-tête en carte pastel */
-.site-body .guide-hero { background: none; }
-.site-body .guide-hero > .wrap { position: relative; padding: 48px 48px 44px; border-radius: 28px; overflow: hidden; isolation: isolate;
-  background:
-    radial-gradient(60% 120% at 0% 0%, color-mix(in srgb, var(--m, #2443CB) 18%, #fff) 0, transparent 66%),
-    radial-gradient(45% 110% at 100% 0%, var(--bl) 0, transparent 62%),
-    radial-gradient(55% 120% at 80% 120%, var(--mn) 0, transparent 64%),
-    #f9f9fb; }
-.site-body .guide-more a { box-shadow: inset 0 0 0 1px rgba(14, 16, 21, .05); }
-.site-body .guide-more a:nth-child(3n+1) { background: linear-gradient(160deg, color-mix(in srgb, #2443CB 9%, #fff), #fff); }
-.site-body .guide-more a:nth-child(3n+2) { background: linear-gradient(160deg, color-mix(in srgb, #d6336c 9%, #fff), #fff); }
-.site-body .guide-more a:nth-child(3n) { background: linear-gradient(160deg, color-mix(in srgb, #1f8a4c 9%, #fff), #fff); }
-
 /* Pages légales et 404 : en-tête pastel */
 .site-body .ldoc__head { background:
   radial-gradient(45% 90% at 0% 0%, var(--pk) 0, transparent 70%),
@@ -454,14 +386,13 @@ section.guide-hero:not(#faq) > .wrap > .eyebrow { text-align: left; margin-inlin
   #f6f7fa; }
 
 @media (max-width: 734px) {
-  .site-body .guide-hero > .wrap { padding: 32px 22px 28px; border-radius: 22px; margin-inline: 12px; width: auto; }
   .site-body [data-m] .eyebrow { font-size: 14px; }
 }
 
 /* Cartes : léger dégradé de leur couleur, numéro d'étape teinté */
 .site-body .tile { background: linear-gradient(165deg, color-mix(in srgb, var(--c) 9%, #fff) 0, #fff 58%); box-shadow: inset 0 0 0 1px rgba(14, 16, 21, .04); }
 .site-body .tile__step { padding: 4px 10px; border-radius: 999px; top: 36px; color: var(--c); background: color-mix(in srgb, var(--c) 10%, #fff); }
-.site-body section:not(#faq):not(.guide-hero) > .wrap > .eyebrow { margin-inline: auto; }
+.site-body section:not(#faq) > .wrap > .eyebrow { margin-inline: auto; }
 .site-body.legal-body:not(.legal-page) { min-height: 100vh; }
 
 /* Accueil : éventail en arc (comme le teaser), cartes qui se chevauchent,
@@ -493,7 +424,6 @@ section.guide-hero:not(#faq) > .wrap > .eyebrow { text-align: left; margin-inlin
 @media (max-width: 734px) { .site-body .fan { --w: 46vw; padding-bottom: 60px; } }
 /* Accueil : « Ton club, mis en valeur » (palmarès, coureurs, kit) */
 .ldoc__quote { margin: 12px 0; padding: 14px 18px; border-left: 3px solid var(--blue, #2443CB); border-radius: 0 12px 12px 0; background: #f5f5f7; font-style: italic; }
-.guide-more__h { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.02em; text-align: center; }
 
 /* Garantie satisfait ou remboursé, sous les tarifs */
 
