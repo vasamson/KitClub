@@ -1,13 +1,14 @@
 # KitClub · ce qu'il reste à faire
 
-Mis à jour le lundi 14 décembre 2026.
+Mis à jour le mardi 15 décembre 2026.
 Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 
 ---
 
 ## En bref (soir du 14/12)
-- [x] Logo V2 du graphiste (reçu le 15/12)
-- [ ] Sources + droits du logo
+- [x] Nouveau logo reçu et en ligne sur le site (15/12)
+- [ ] Nouveau logo : Stripe, mails Supabase
+- [ ] Droits du logo
 - [ ] Réponse mairie (adresse)
 - [ ] Recharger l'Effectif (U17)
 - [ ] Paiement test Stripe
@@ -20,8 +21,15 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 ## 1. 🔴 Urgent (décembre)
 
 **Logo**
-- [x] Logo V2 reçu le 15/12 (dossier `Graphisme/`), tracés différents de ceux de Kit.com, remplacé sur le site, les icônes, les mails, Instagram et la vidéo.
-- [ ] Changer la photo de profil Instagram, Facebook et LinkedIn : `Graphisme/05_Reseaux-sociaux/1_Photo-de-profil/kitclub-profil-k-bleu-1080px.png`.
+- [x] Nouveau logo reçu le 15/12 (dossier `Graphisme/`) et en ligne sur le site, les icônes et l'image de partage. Visuels Instagram, vidéo et Figma refaits.
+- [x] Photo de profil **Instagram** changée (15/12).
+
+Où il faut encore mettre le nouveau logo :
+- [ ] **Stripe** › Paramètres › Image de marque : logo et couleur `#2443CB` (la page de paiement affiche l'ancien).
+- [ ] **Mails Supabase** : recoller les 4 modèles de `supabase/emails/` dans Authentication › Emails.
+- [ ] **Posts Instagram déjà publiés** avec l'ancien logo : les republier avec les nouvelles images, ou les laisser (au choix).
+
+Droits :
 - [ ] Demander au graphiste les fichiers sources et une **cession de droits d'auteur écrite**.
 - [ ] **Ne pas déposer l'INPI avec l'ancien logo.**
 
@@ -80,9 +88,7 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 - [x] Format carré (1:1) ajouté aux 15 modèles, et légende avec hashtags proposée à l'étape Format de l'éditeur (14/12).
 - [ ] **Facture Organisateur** : aucune case « facture PDF » trouvée sur le lien, ni en création. Faire un faux paiement en **mode test** sur le lien Organisateur (carte 4242…) puis regarder Factures (mode test) : facture créée ou seulement un reçu ?
 - [x] (14/12) Redéployé `stripe-webhook` et `stripe-portal` (Edge Functions › coller le fichier › Deploy) : un paiement unique avec facture n'est plus compté deux fois, et sa facture s'appelle « Forfait Organisateur ».
-- [ ] Logo V2 : le remplacer aussi dans **Stripe › Paramètres › Image de marque** (la page de paiement affiche l'ancien logo), avec le bleu #2443CB.
 - [ ] Plus tard (Julien) : partenaires propres à l'épreuve, aperçu de partage avec le nom de la course (demanderait une petite fonction serveur).
-- [ ] Recoller les 4 modèles de mails (nouveau logo) dans Supabase › Authentication › Emails.
 - [ ] Pilotage : vérifier que `is_site_owner` est lancé, et ouvrir Pilotage une fois sur l'ordi et une fois sur le téléphone.
 - [x] Le bleu du site passe au bleu du nouveau logo (#2443CB), comme dans la charte.
 - [ ] Créer soi-même 2 ou 3 visuels de A à Z avec un vrai résultat du club, pour voir ce qui coince à l'usage.
@@ -128,7 +134,7 @@ Plus petits :
   - [x] Fait le 14/12 : 20 images réparties entre tous les départs + message si ça coupe ; zip au-delà de 4 images ; rappel de l'adresse sur Rejoindre ; invitation la plus récente prise en premier ; boutons plus grands au toucher ; contour clavier visible en contraste élevé ; annuel « arrêt possible avant renouvellement » ; identité du club réservée à l'admin.
   - [x] Fait le 14/12 (soir) (« Post » et « Story » gardés : ce sont les vrais noms) : petits textes gris à 13 px et plus foncés sur téléphone ; image JPG de secours si la vitrine de l'accueil ne se dessine pas ; résultats Organisateur importables en fichier CSV (colonnes Place, Nom, Prénom, Club reconnues). Polices : déjà en WOFF2 hébergées sur le site, découpées par alphabet, seules celles affichées sont téléchargées : rien à gagner de plus sans changer le style.
 - Décision du 14/12 : **plus de nouvelles idées avant l'ouverture**, on finit et on nettoie l'existant. Après l'ouverture : préparer le code pour d'autres sports, puis course à pied et trail vers février-mars (une fois 10 clubs payants).
-- [ ] Idée (14/12, à décider) : ouvrir avant le 1er janvier pour Google. Étape 1 : rendre les 4 guides indexables, boutons vers la liste d'attente. Étape 2, une fois le logo V2 en place : vraie page d'accueil et comptes Découverte ouverts, paiement bloqué jusqu'au 1er janvier (début de la micro-entreprise), Supabase en Pro.
+- [ ] Idée (14/12, à décider) : ouvrir avant le 1er janvier pour Google. Étape 1 : rendre les 4 guides indexables, boutons vers la liste d'attente. Étape 2, maintenant que le nouveau logo est en place : vraie page d'accueil et comptes Découverte ouverts, paiement bloqué jusqu'au 1er janvier (début de la micro-entreprise), Supabase en Pro.
 - [ ] Déposer la marque **KitClub à l'INPI** juste avant, avec le nouveau logo : classes 09, 35 et 42, ou seulement la 42 (190 €) si le budget est serré.
 - [ ] Remplacer le teaser `index.html` par `apercu.html` (renommer apercu.html en index.html), enlever sa ligne robots noindex (la balise canonical est déjà en place).
 - [ ] Enlever le noindex des 4 pages guides et les ajouter à `sitemap.xml` :
@@ -186,7 +192,7 @@ Plus petits :
 - Inscription : la page d'attente passe toute seule au paiement dès que l'e-mail est validé.
 
 **Communication**
-- Logo V2 du graphiste en place partout (15/12).
+- Nouveau logo du graphiste en place sur le site (15/12).
 - Bannière Instagram publiée (3 posts) et stratégie Instagram écrite.
 - Présentation « Modèle d'affaire » mise à jour sur Figma (nouvelle DA, vrais prix, 3 scénarios à 10, 60 et 100 clubs).
 
