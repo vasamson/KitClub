@@ -8,7 +8,7 @@
 .guide[data-g="cal"] { --g1: #4CCB86; --g2: #157F43; --g3: #0B5229; }
 .guide[data-g="kits"] { --g1: #FFA64D; --g2: #C24405; --g3: #8A2F02; }
 .g-ico, .g-art { stroke: none; fill: none; }
-.guide ul, .guide ol { margin: 0; padding: 0; list-style: none; }
+:where(.guide) ul, :where(.guide) ol { margin: 0; padding: 0; list-style: none; }
 .guide .gnav__links a[aria-current="page"] { font-weight: 600; color: var(--g2); }
 
 /* ---------- Haut de page : texte à gauche, illustration à droite ---------- */
