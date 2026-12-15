@@ -64,6 +64,13 @@ Droits :
 
 ## 2. 🟠 Avant l'ouverture
 
+**Semaine du 21/12 : commercial et marketing (décidé le 15/12)**
+- [ ] Regarder le nombre d'inscrits sur la **liste d'attente** (table `waitlist` dans Supabase) : c'est l'indicateur principal avant l'ouverture.
+- [ ] Faire une liste de **clubs cyclistes que tu connais** à contacter à la main (3 ou 4 premiers clubs avant ou le jour de l'ouverture), avec un message court à leur envoyer.
+- [ ] Remplacer les **photos d'exemple** (voir plus bas) : photos de club amateur, pas de maillots pros.
+- [ ] Plan de publication des deux dernières semaines : J-7, J-1 et « C'est ouvert » à écrire.
+- [ ] Revoir le prix et le contenu de Club Pro (jugé peu défendable par le jury).
+
 **Stripe**
 - [x] Paramètres › Factures (10 décembre) : préfixe KITCLUB, mémo, bas de page avec Valentin Samson EI, SIRET, « TVA non applicable, article 293 B du CGI » et pénalités de retard.
 - [x] Portail client configuré (10 décembre) : résiliation en fin de période, pas de changement d'offre ni de pause. Ouvert depuis KitClub par la fonction `stripe-portal`.
