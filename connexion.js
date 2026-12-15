@@ -2,7 +2,6 @@
 // Les comptes sont gérés par Supabase (voir cloud.js).
 
 const $ = (q) => document.querySelector(q);
-const seg = document.querySelector('.seg');
 const panels = { login: document.getElementById('login') };
 const title = document.getElementById('auth-title');
 const sub = document.getElementById('auth-sub');
@@ -11,7 +10,6 @@ const sw = document.getElementById('auth-switch');
 // La création de compte a sa propre page, en 4 étapes (inscription.html)
 const toSignup = () => { location.replace(`inscription.html${location.search}`); };
 if (location.hash === '#creer') toSignup();
-document.getElementById('tab-signup').href = `inscription.html${location.search}`;
 sw.querySelector('a').href = `inscription.html${location.search}`;
 
 // Afficher / masquer le mot de passe
@@ -145,7 +143,7 @@ document.getElementById('forgot').addEventListener('click', async (e) => {
 const reset = document.getElementById('reset');
 function showReset() {
   Object.values(panels).forEach((p) => { p.hidden = true; });
-  seg.hidden = true; sw.hidden = true;
+  sw.hidden = true;
   reset.hidden = false;
   title.textContent = 'Choisis un nouveau mot de passe.';
   sub.textContent = '8 caractères minimum, avec au moins une lettre et un chiffre.';

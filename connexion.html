@@ -18,32 +18,36 @@
   <meta name="description" content="Connecte-toi à KitClub ou crée le compte de ton club pour fabriquer tes visuels Instagram.">
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="styles.css?v=37">
-  <link rel="stylesheet" href="app.css?v=116">
+  <link rel="stylesheet" href="app.css?v=117">
 </head>
-<body class="auth-body">
+<body class="auth-body lg-body">
 
-<div class="auth">
-  <!-- Colonne unique -->
-  <main class="auth__panel">
-    <header class="auth__top">
-      <a href="index.html" class="gnav__brand">KitClub</a>
-      <a href="index.html" class="auth-back">Retour au site</a>
-    </header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+</svg>
 
-    <div class="auth__box">
-      <div class="auth__icon" aria-hidden="true"><img src="assets/logo/kitclub-icone-k-bleu.svg" alt=""></div>
-      <h1 class="auth__title" id="auth-title">Connecte-toi à KitClub.</h1>
-      <p class="auth__sub" id="auth-sub">Retrouve les visuels de ton club.</p>
+<div class="lg">
+  <!-- Panneau de gauche : même dégradé que les en-têtes du site -->
+  <aside class="lg-side">
+    <div class="lg-side__top">
+      <span class="lg-tile" aria-hidden="true"><svg><use href="#i-lock"/></svg></span>
+      <a href="index.html" class="lg-logo" aria-label="KitClub, retour au site"><img src="assets/logo/kitclub-horizontal-bleu.svg" alt="KitClub" width="140" height="32"></a>
+    </div>
+    <span class="lg-deco" aria-hidden="true"><svg><use href="#i-lock"/></svg></span>
+    <h2 class="lg-side__title">Tout ton club cycliste dans une seule app.</h2>
+    <p class="lg-side__sub">Retrouve ton effectif, tes résultats et les visuels de ton club là où tu les as laissés.</p>
+  </aside>
+
+  <main class="lg-main">
+    <p class="lg-top" id="auth-switch">Pas encore de compte&nbsp;? <a href="inscription.html" class="more">Crée celui de ton club</a></p>
+
+    <div class="lg-box">
+      <h1 class="lg-title" id="auth-title">Connecte-toi.</h1>
+      <p class="lg-sub" id="auth-sub">Content de te revoir.</p>
       <p class="chosen" id="chosen" hidden>Offre choisie&nbsp;: <b></b> <span></span></p>
 
-      <div class="seg" role="tablist" aria-label="Connexion ou création de compte">
-        <button class="seg__btn is-on" role="tab" id="tab-login" aria-selected="true" aria-controls="login">Se connecter</button>
-        <a class="seg__btn" id="tab-signup" href="inscription.html">Créer un compte</a>
-        <span class="seg__thumb" aria-hidden="true"></span>
-      </div>
-
       <!-- CONNEXION -->
-      <form class="auth__form" id="login" role="tabpanel" aria-labelledby="tab-login" novalidate>
+      <form class="auth__form" id="login" novalidate>
         <div class="field">
           <input id="l-email" data-empty="Écris ton e-mail." name="email" type="email" autocomplete="email" placeholder=" " required>
           <label for="l-email">E-mail</label>
@@ -72,12 +76,10 @@
         <p class="auth__msg" role="status" aria-live="polite"></p>
       </form>
 
-      <p class="auth__switch" id="auth-switch">Pas encore de compte&nbsp;? <a href="inscription.html" class="more">Crée celui de ton club</a></p>
+      <p class="lg-invite">Ton club t’a invité&nbsp;? <a href="rejoindre.html" class="more more--plain">Crée ton accès ici</a></p>
     </div>
 
-
-    <p class="auth__foot">Ton club t’a invité&nbsp;? <a href="rejoindre.html" class="more more--plain">Crée ton accès ici</a>, sans créer de club.</p>
-    <footer class="auth__legal">
+    <footer class="lg-legal">
       <a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a> · <a href="conditions.html">Conditions</a>
     </footer>
   </main>
@@ -88,7 +90,7 @@
 <script src="captcha.js?v=2"></script>
 <script src="cloud.js?v=27"></script>
 <script src="ux.js?v=3"></script>
-<script src="connexion.js?v=20"></script>
+<script src="connexion.js?v=21"></script>
 <script src="protect.js?v=2" defer></script>
 <script src="mesure.js?v=1" defer></script>
 </body>
