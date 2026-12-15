@@ -10,7 +10,7 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 - [ ] Nouveau logo : Stripe, mails Supabase
 - [x] Droits du logo (signés le 15/12)
 - [x] Réponse mairie (adresse) : reçue le 15/12
-- [ ] **INPI : signer la correction d'adresse** (FranceConnect+, formalité Y00311064034 en attente de signature)
+- [x] **INPI : correction d'adresse signée le 15/12 au soir** (formalité Y00311064034, « en attente de validation par l'INPI »). Reste à attendre la validation (voir section 1)
 - [ ] Recharger l'Effectif (U17)
 - [ ] Paiement test Stripe
 - [x] Guides visibles Google (15/12)
@@ -41,11 +41,11 @@ Droits :
 - L'adresse officielle est **248 Kergloff Vihan, 29270 Kergloff** (site, devis et factures justes).
 - [x] Mail envoyé à la mairie le 14/12 : quelle adresse est officielle, Kergloff Vihan ou Lankleuzen (la Base Adresse Nationale n'a que Lankleuzen, en double).
 - [x] Réponse de la mairie reçue le 15/12 : l'adresse officielle est bien 248 Kergloff Vihan, elle fait corriger la Base Adresse Nationale.
-- [ ] **Corriger l'adresse au registre INPI** (Lankleuzen → Kergloff Vihan), sur le guichet unique. Fait côté saisie le 15/12 : établissement corrigé en 248 Kergloff Vihan, SIRET inchangé 133 725 812 00019, formalité **Y00311064034** « En attente de signature ». Il reste :
-  - [ ] Attendre la validation de l'Identité Numérique par La Poste (environ 3 h annoncées), puis se déconnecter et se reconnecter avec **FranceConnect+**.
-  - [ ] Ouvrir « État d'avancement des formalités », **signer** la correction, vérifier qu'elle passe en « en attente de validation ».
+- [ ] **Corriger l'adresse au registre INPI** (Lankleuzen → Kergloff Vihan), sur le guichet unique. Saisie et **signature faites le 15/12 (21 h)** : établissement corrigé en 248 Kergloff Vihan, SIRET inchangé 133 725 812 00019, formalité **Y00311064034** « En attente de validation par l'INPI ». Il reste :
+  - [x] Identité Numérique validée, reconnexion FranceConnect+, correction signée (15/12).
+  - [ ] Attendre la validation par l'INPI (passe en « Formalité validée » dans « État d'avancement des formalités »).
   - [ ] Surveiller les e-mails (un « régularisation » peut arriver) et supprimer le brouillon restant s'il y en a un.
-  - Ne pas payer de certificat : la correction est gratuite. Ne pas déposer la marque avant la fin de cette correction.
+  - Ne pas payer de certificat : la correction est gratuite. Ne pas déposer la marque avant que la correction soit validée.
 
 **Aides et statut**
 - [x] Inscrit à France Travail le 10 décembre 2026 (motif : rupture anticipée du contrat d'apprentissage d'un commun accord, projet : trouver un emploi).
