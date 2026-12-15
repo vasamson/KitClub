@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Bannière Instagram KitClub (3 posts)</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+@font-face { font-family: 'Anton'; src: url('../../fonts/anton-e66dfabd.woff2') format('woff2'); }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 3240px; height: 1350px; overflow: hidden; background: #fff; }
+body { font-family: 'Inter', sans-serif; color: #0B1640; -webkit-font-smoothing: antialiased; }
+.stage { position: relative; width: 3240px; height: 1350px; overflow: hidden;
+  background:
+    radial-gradient(1100px 700px at 1620px 420px, rgba(59,155,255,.14), transparent 70%),
+    linear-gradient(180deg, #FFFFFF 0%, #F3F7FF 100%); }
+
+/* ---------- mur de visuels en perspective ---------- */
+.wall-wrap { position: absolute; inset: -400px -300px; perspective: 2400px; perspective-origin: 50% 30%; }
+.wall { position: absolute; left: 50%; top: 57%; width: 4600px; display: grid;
+  grid-template-columns: repeat(13, 1fr); gap: 34px;
+  transform: translate(-50%, -50%) rotateX(52deg) rotateZ(-14deg); transform-style: preserve-3d; }
+.wall img { width: 100%; aspect-ratio: 4/5; object-fit: cover; border-radius: 22px; display: block;
+  box-shadow: 0 30px 60px rgba(11,22,64,.35); }
+.wall .row-off { transform: translateY(-40%); }
+/* voiles pour la lisibilité */
+.veil { position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(180deg, #fff 0%, #fff 47%, rgba(255,255,255,.82) 59%, rgba(255,255,255,.3) 72%, rgba(255,255,255,0) 86%); }
+.veil2 { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, transparent 72%, rgba(59,155,255,.55) 90%, rgba(36,67,203,.92) 100%); }
+.tint { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color;
+  background: linear-gradient(90deg, rgba(36,67,203,.18), rgba(59,155,255,.08), rgba(36,67,203,.18)); }
+
+
+/* ---------- contenu ---------- */
+.post { position: absolute; top: 0; width: 1080px; height: 1350px; }
+.p1 { left: 0; } .p2 { left: 1080px; } .p3 { left: 2160px; }
+.kick { font-family: 'Barlow Condensed'; font-style: italic; font-weight: 800; font-size: 34px;
+  letter-spacing: .14em; text-transform: uppercase; color: #2F6FE8; display: flex; align-items: center; gap: 18px; }
+.kick::before { content: ''; width: 56px; height: 4px; border-radius: 4px; background: linear-gradient(90deg, #3B9BFF, #2443CB); }
+h1, h2 { font-weight: 700; letter-spacing: -.045em; line-height: .94; }
+.grad { background: linear-gradient(100deg, #3B9BFF 0%, #2E6CF0 50%, #2443CB 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* post 1 */
+.p1 .in { position: absolute; left: 120px; top: 140px; }
+.p1 h1 { font-size: 138px; margin-top: 40px; }
+
+/* post 2 */
+.p2 .halo { position: absolute; left: 50%; top: 530px; width: 900px; height: 900px; transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(255,255,255,.97) 0%, rgba(255,255,255,.9) 32%, rgba(235,243,255,.6) 48%, rgba(59,155,255,.08) 58%, transparent 68%); filter: blur(10px); }
+.p2 .logo { position: absolute; left: 50%; top: 530px; width: 660px; transform: translate(-50%, -50%);
+  filter: drop-shadow(0 24px 40px rgba(36,67,203,.28)); }
+
+/* post 3 */
+.p3 .in { position: absolute; left: 110px; top: 140px; }
+.p3 h1 { font-size: 138px; margin-top: 40px; }
+
+/* icônes de fond, barre de l’appli, textures */
+
+
+.bgi { position: absolute; opacity: .55;
+  -webkit-mask-image: linear-gradient(200deg, #000 30%, transparent 95%); }
+.bgi svg { width: 100%; height: auto; display: block; }
+.tabbar { position: absolute; left: 200px; right: 200px; bottom: 64px; height: 150px; border-radius: 48px;
+  background: rgba(255,255,255,.94); border: 1.5px solid rgba(255,255,255,.8);
+  box-shadow: 0 30px 60px rgba(11,22,64,.28), 0 2px 0 rgba(255,255,255,.6) inset; }
+.tb { position: absolute; top: 50%; left: calc(var(--x) - 200px); transform: translate(-50%, -50%);
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  font-size: 25px; font-weight: 600; color: #3A4767; letter-spacing: -.01em; white-space: nowrap; }
+.tb-lab { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); font-size: 25px; font-weight: 700; color: #2443CB; }
+.tb svg { width: 54px; height: 54px; }
+.tb-plus { position: absolute; left: 50%; top: -60px; transform: translateX(-50%); width: 140px; height: 140px; border-radius: 50%; display: grid; place-items: center;
+  background: linear-gradient(135deg, #3B9BFF, #2443CB); border: 8px solid #fff;
+  box-shadow: 0 18px 40px rgba(36,67,203,.5); }
+.tb-plus svg { width: 56px; height: 56px; }
+.wall-wrap.base { filter: blur(.7px); }
+.wall-wrap.zb { transform-origin: 1920px 820px; filter: blur(1.5px); }
+.mesh { position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(700px 500px at 420px 260px, rgba(59,155,255,.10), transparent 70%),
+              radial-gradient(700px 500px at 2850px 300px, rgba(36,67,203,.09), transparent 70%),
+              radial-gradient(900px 420px at 1620px 0, rgba(124,192,255,.12), transparent 70%); }
+.topo { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 760px 560px at 1620px 530px, #000 45%, rgba(0,0,0,.5) 75%, transparent 100%); }
+/* grain */
+.grain { position: absolute; inset: 0; pointer-events: none; opacity: .06; mix-blend-mode: multiply; width: 100%; height: 100%; }
+/* Image du milieu SEULE, calée sur banniere-1 et banniere-3 publiées le 9/12 (recadrées 3:4 par le profil) */
+.fondx { position: absolute; inset: 0; transform: scaleX(.88235); transform-origin: 1620px 0;
+  background: radial-gradient(1100px 700px at 1620px 420px, rgba(59,155,255,.14), transparent 70%), linear-gradient(180deg, #FFFFFF 0%, #F3F7FF 100%); }
+.p2 .logo { filter: none !important; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="fondx"><div class="wall-wrap"><div class="wall" id="wall"></div></div>
+  <div class="tint"></div>
+  <div class="veil"></div>
+  <div class="veil2"></div>
+  <div class="mesh"></div>
+  <svg class="topo" id="topo" viewBox="0 0 3240 1350" preserveAspectRatio="none"></svg></div>
+  <canvas class="grain" id="grain" width="3240" height="1350"></canvas>
+  <!-- grandes icônes en fond, comme sur les cartes de l’appli -->
+  <div class="bgi" style="left:770px;top:-22px;width:240px;transform:rotate(-10deg)"><svg viewBox="0 0 24 24" fill="none" stroke="#F0B08F" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></div>
+  <div class="bgi" style="left:1850px;top:-22px;width:240px;transform:rotate(-10deg)"><svg viewBox="0 0 24 24" fill="none" stroke="#9DBDF5" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg></div>
+  <div class="bgi" style="left:2930px;top:-22px;width:240px;transform:rotate(-10deg)"><svg viewBox="0 0 24 24" fill="none" stroke="#9FD2B4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg></div>
+
+  <!-- POST 1 -->
+  <section class="post p1"><div class="in">
+    <div class="kick">Clubs sportifs</div>
+    <h1>Ton club<br>mérite une<br><span class="grad">vraie identité</span></h1>
+  </div></section>
+
+  <!-- POST 2 -->
+  <section class="post p2">
+    <div class="halo"></div>
+    <img class="logo" src="../../Graphisme/01_Logo/1_Principal/SVG/kitclub-principal-degrade.svg" alt="KitClub">
+  </section>
+
+  <!-- POST 3 -->
+  <section class="post p3"><div class="in">
+    <div class="kick">Tout-en-un</div>
+    <h1>Tout ton club<br>dans une<br><span class="grad">seule appli</span></h1>
+  </div>
+  </section>
+
+  <nav class="tabbar">
+    <div class="tb" style="--x:324px"><svg viewBox="0 0 24 24" fill="none" stroke="#2F6FE8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</div>
+    <div class="tb" style="--x:540px"><svg viewBox="0 0 24 24" fill="none" stroke="#E2683C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5M2 17l10 5 10-5"/></svg>Kits</div>
+    <div class="tb" style="--x:756px"><svg viewBox="0 0 24 24" fill="none" stroke="#2443CB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>Modèles</div>
+    <div class="tb" style="--x:972px"><svg viewBox="0 0 24 24" fill="none" stroke="#1A9BAA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>Visuels</div>
+    <div class="tb" style="--x:1233px"><svg viewBox="0 0 24 24" fill="none" stroke="#7C4DDB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Effectif</div>
+    <div class="tb" style="--x:1427px"><svg viewBox="0 0 24 24" fill="none" stroke="#D94C86" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="3.5"/><path d="m14 3.5 7 7M21 3.5l-7 7"/><path d="M7 13.5 3 20.5h8z"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg>Médiathèque</div>
+    <div class="tb" style="--x:1813px"><svg viewBox="0 0 24 24" fill="none" stroke="#E07B3C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>Palmarès</div>
+    <div class="tb" style="--x:2007px"><svg viewBox="0 0 24 24" fill="none" stroke="#C2338A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4 4h-2a2 2 0 0 0-1.5 3.3A1.6 1.6 0 0 1 12 22z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="12" cy="7" r="1"/><circle cx="16.5" cy="10.5" r="1"/></svg>Kit club</div>
+    <div class="tb" style="--x:2268px"><svg viewBox="0 0 24 24" fill="none" stroke="#2E9E62" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-7"/></svg>Pilotage</div>
+    <div class="tb" style="--x:2484px"><svg viewBox="0 0 24 24" fill="none" stroke="#2F6FE8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Calendrier</div>
+    <div class="tb" style="--x:2700px"><svg viewBox="0 0 24 24" fill="none" stroke="#D99A0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Alertes</div>
+    <div class="tb" style="--x:2916px"><svg viewBox="0 0 24 24" fill="none" stroke="#55627F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.9M12 17v.01"/></svg>Aide</div>
+    <div class="tb-plus"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+    <div class="tb-lab">Créer</div>
+  </nav>
+</div>
+<script>
+// mur : 13 colonnes × 6 rangées, ordre mélangé déterministe
+const files = ['victoire','jour-de-course','podium','saison-2027','la-selection','premier'];
+const wall = document.getElementById('wall');
+for (let r = 0; r < 6; r++) for (let c = 0; c < 13; c++) {
+  const img = new Image(); img.decoding = 'sync';
+  img.src = 'visuels-pro/' + files[(r * 2 + c) % files.length] + '.jpg';
+  if (c % 2) img.className = 'row-off';
+  wall.appendChild(img);
+}
+// flou de zoom : copies du mur agrandies depuis le centre du logo
+const base = document.querySelector('.wall-wrap'); base.classList.add('base');
+[[1.012,.20],[1.026,.10]].forEach(([k, o]) => {
+  const c = base.cloneNode(true); c.classList.remove('base'); c.classList.add('zb');
+  c.style.transform = 'scale(' + k + ')'; c.style.opacity = o;
+  base.after(c);
+});
+// lignes de vitesse autour du logo (post 2, x 0..1080, centre 540/420)
+// courbes de niveau : sommet sur le logo, relief irrégulier, déterministe
+(() => {
+  const svg = document.getElementById('topo'), cx = 1620, cy = 530;
+  const n = (t, k) => Math.sin(t + 1.3 + k * .4) * .5 + Math.sin(t * 2 + .7 + k * .9) * .45 + Math.sin(t * 3 + 2.1 + k * 1.3) * .3 + Math.sin(t * 5 + k * 2.1) * .14 + Math.sin(t * 8 + k * 3.1) * .06;
+  let d = '';
+  for (let i = 0; i < 9; i++) {
+    const r0 = 410 + i * 46, amp = 26 + i * 8, pts = [];
+    for (let j = 0; j <= 180; j++) {
+      const t = j / 180 * Math.PI * 2;
+      const r = r0 + amp * n(t, i * .06);
+      pts.push((cx + Math.cos(t) * r * 1.12).toFixed(1) + ' ' + (cy + Math.sin(t) * r * .86).toFixed(1));
+    }
+    const o = i % 4 === 0 ? .26 : .15;
+    d += '<path d="M' + pts.join(' L') + 'Z" fill="none" stroke="rgba(47,111,232,' + o + ')" stroke-width="' + (i % 4 === 0 ? 2.2 : 1.4) + '"/>';
+  }
+  svg.innerHTML = d;
+})();
+// grain
+let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+const g = document.getElementById('grain'), x = g.getContext('2d'), id = x.createImageData(g.width, g.height);
+for (let i = 0; i < id.data.length; i += 4) { const v = rnd() * 255; id.data[i] = id.data[i+1] = id.data[i+2] = v; id.data[i+3] = 255; }
+x.putImageData(id, 0, 0);
+</script>
+</body>
+</html>
