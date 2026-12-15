@@ -14,17 +14,37 @@
   <meta name="theme-color" content="#2443CB">
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="styles.css?v=37">
-  <link rel="stylesheet" href="app.css?v=119">
+  <link rel="stylesheet" href="app.css?v=120">
 </head>
-<body class="auth-body">
-<main class="verif" id="verif" hidden>
-  <span class="verif__ic" aria-hidden="true">
-    <svg viewBox="0 0 24 24" class="verif__ok"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-    <svg viewBox="0 0 24 24" class="verif__ko"><path d="M12 7.5v6M12 16.5v.01"/></svg>
-  </span>
-  <h1 id="verif-t">Adresse e-mail vérifiée</h1>
-  <p id="verif-p">Retourne sur la page où tu étais pour finir le paiement.</p>
-</main>
+<body class="auth-body lg-body">
+<div class="lg" id="verif" hidden>
+  <aside class="lg-side">
+    <div class="lg-side__top">
+      <a href="index.html" class="lg-logo" aria-label="KitClub, retour au site"><img src="assets/logo/kitclub-horizontal-bleu.svg" alt="KitClub" width="140" height="32"></a>
+    </div>
+    <span class="lg-deco" aria-hidden="true">
+      <svg class="st-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      <svg class="st-ko" viewBox="0 0 24 24"><path d="M12 7.5v6M12 16.5v.01"/></svg>
+    </span>
+    <h2 class="lg-side__title">Tout ton club cycliste dans une seule app.</h2>
+    <p class="lg-side__sub">Retrouve ton effectif, tes résultats et les visuels de ton club là où tu les as laissés.</p>
+  </aside>
+
+  <main class="lg-main">
+    <p class="lg-top"><a href="index.html" class="more">Retour au site</a></p>
+    <div class="lg-box">
+      <span class="lg-state" aria-hidden="true">
+        <svg class="st-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        <svg class="st-ko" viewBox="0 0 24 24"><path d="M12 7.5v6M12 16.5v.01"/></svg>
+      </span>
+      <h1 class="lg-title" id="verif-t">Adresse e-mail vérifiée</h1>
+      <p class="lg-sub lg-sub--txt" id="verif-p">Retourne sur la page où tu étais pour finir le paiement.</p>
+    </div>
+    <footer class="lg-legal">
+      <a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a> · <a href="conditions.html">Conditions</a>
+    </footer>
+  </main>
+</div>
 <script src="verifie.js?v=3"></script>
 <script src="protect.js?v=2" defer></script>
 </body>
