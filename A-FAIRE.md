@@ -12,7 +12,7 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 - [ ] Réponse mairie (adresse)
 - [ ] Recharger l'Effectif (U17)
 - [ ] Paiement test Stripe
-- [ ] Guides visibles Google
+- [x] Guides visibles Google (15/12)
 - [ ] 9 posts Instagram
 - [ ] Mail d'ouverture (Brevo)
 - [ ] Supabase Pro (fin décembre)
@@ -139,12 +139,14 @@ Plus petits :
 - [ ] Idée (14/12, à décider) : ouvrir avant le 1er janvier pour Google. Étape 1 : rendre les 4 guides indexables, boutons vers la liste d'attente. Étape 2, maintenant que le nouveau logo est en place : vraie page d'accueil et comptes Découverte ouverts, paiement bloqué jusqu'au 1er janvier (début de la micro-entreprise), Supabase en Pro.
 - [ ] Déposer la marque **KitClub à l'INPI** juste avant, avec le nouveau logo : classes 09, 35 et 42, ou seulement la 42 (190 €) si le budget est serré.
 - [ ] Remplacer le teaser `index.html` par `apercu.html` (renommer apercu.html en index.html), enlever sa ligne robots noindex (la balise canonical est déjà en place).
-- [ ] Enlever le noindex des 4 pages guides et les ajouter à `sitemap.xml` :
+- [ ] **Le jour J : remettre les boutons des 4 guides vers `inscription.html`** (ils mènent à la liste d'attente `index.html#join`, qui disparaît avec le teaser) et les textes « Créer le compte du club ». Version d'avant : commit 81f82e3.
+- [x] (15/12) Noindex enlevé des 4 pages guides, ajoutées à `sitemap.xml`, nouveau design :
   - communication-club-cycliste ;
   - visuel-podium-cyclisme ;
   - resultats-course-velo-instagram ;
   - affiche-course-cycliste.
-- [ ] Search Console : soumettre à nouveau `https://kitclub.fr/sitemap.xml` et demander l'indexation de la page d'accueil.
+- [ ] Search Console, dès maintenant : soumettre à nouveau le sitemap et demander l'indexation des 4 guides.
+- [ ] Search Console, le jour J : soumettre à nouveau `https://kitclub.fr/sitemap.xml` et demander l'indexation de la page d'accueil.
 - [ ] Mail d'ouverture à la liste d'attente :
   - exporter la table `waitlist` en CSV depuis Supabase ;
   - l'importer dans Brevo et envoyer la campagne ;
