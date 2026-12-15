@@ -159,6 +159,9 @@
 
     .foot { position: relative; z-index: 2; margin-top: auto; width: 100%; max-width: 1080px; padding: 56px 24px 32px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--grey); }
     .foot a:hover { color: var(--ink); text-decoration: underline; }
+    .foot__guides { flex: 0 0 100%; display: flex; flex-wrap: wrap; gap: 10px 28px; margin-bottom: 8px; padding-bottom: 20px; border-bottom: 1px solid rgba(0, 0, 0, .08); font-size: 14px; }
+    .foot__guides b { color: var(--ink); font-weight: 600; }
+    @media (max-width: 600px) { .foot__guides { flex-direction: column; } }
 
     .rise { opacity: 0; transform: translateY(18px); animation: rise 1s var(--ease) forwards; }
     .d1 { animation-delay: .08s; } .d2 { animation-delay: .16s; } .d3 { animation-delay: .24s; } .d4 { animation-delay: .34s; }
@@ -300,6 +303,13 @@
   </section>
 
   <footer class="foot">
+    <nav class="foot__guides" aria-label="Guides">
+      <b>Nos guides</b>
+      <a href="communication-club-cycliste.html">Communication d’un club</a>
+      <a href="visuel-podium-cyclisme.html">Visuel podium</a>
+      <a href="resultats-course-velo-instagram.html">Résultats sur Instagram</a>
+      <a href="affiche-course-cycliste.html">Affiche de course</a>
+    </nav>
     <span>© 2027 KitClub · <a href="mailto:contact@kitclub.fr">contact@kitclub.fr</a> · <a href="https://www.instagram.com/kitclub.fr/" class="ig-link" target="_blank" rel="noopener"><span class="ig" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5.2"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.3" cy="6.7" r="1.15" class="ig__dot"/></svg></span>@kitclub.fr</a></span>
     <span><a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a> · <a href="conditions.html">Conditions</a></span>
   </footer>
