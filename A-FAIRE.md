@@ -27,7 +27,7 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 - [x] Photo de profil **Instagram** changée (15/12).
 
 Où il faut encore mettre le nouveau logo :
-- [x] **Stripe** › Paramètres › Image de marque : icône K, logo et couleur `#2443CB` mis le 15/12 au soir (marque et accentuation). Option : logo blanc sans fond pour éviter le cadre blanc sur le bandeau bleu.
+- [x] **Stripe** › Paramètres › Image de marque : icône K, logo bleu sans fond, couleur de la marque `#F5F5F7` (fond de la page de paiement) et couleur d'accentuation `#2443CB` (boutons), faits le 15/12 au soir. Attention : chez Stripe, « marque » = fond, « accentuation » = boutons.
 - [ ] **Mails Supabase** : recoller les 4 modèles de `supabase/emails/` dans Authentication › Emails. Ensuite Claude supprime le dossier `logos/`.
 - [x] **Instagram** : image du milieu de la bannière republiée avec le nouveau logo (15/12).
 
