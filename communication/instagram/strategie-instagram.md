@@ -100,6 +100,9 @@ Elle a toujours 4 parties :
 
 ## 8. Légendes des 3 posts épinglés (bannière)
 
+**Recadrage du profil** : la grille affiche les posts 4:5 en 3:4 et coupe environ 3 % de chaque côté. Les 3 images se chevauchent exprès pour se raccorder une fois recadrées. Elles se publient toujours ensemble. Pour les refaire : `python3 banniere-rendu.py <dossier temporaire>`. Pour les autres posts, garder textes et logo à plus de 70 px des bords gauche et droit.
+
+
 **banniere-1 (gauche)**, pilier Produit
 > Ton club mérite une vraie identité.
 >
