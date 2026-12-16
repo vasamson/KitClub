@@ -2443,7 +2443,7 @@ a.seg__btn { display: grid; place-items: center; text-decoration: none; }
 @media (max-width: 760px) { .topbell { top: 12px; right: 12px; width: 44px; height: 44px; } }
 /* La cloche vit dans une barre alignée sur le contenu, qui reste en haut quand on défile */
 .topbar { position: sticky; top: 16px; z-index: 45; max-width: 1240px; height: 48px; display: flex; justify-content: flex-end; margin: -20px 0 16px; pointer-events: none; }
-.topbar .topbell { position: static; pointer-events: auto; }
+.topbar .topbell { position: relative; top: auto; right: auto; pointer-events: auto; } /* repère de la pastille */
 @media (max-width: 760px) { .topbar { top: 10px; height: 44px; margin: -8px 0 12px; } .topbar .topbell { width: 44px; height: 44px; } }
 /* La cloche se pose dans le coin du premier bloc, sans prendre de place */
 .topbar { height: 0; margin: 0; }
