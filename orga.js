@@ -455,7 +455,8 @@ window.Orga = (() => {
       if (sep) {
         const cells = splitCSV(line, sep);
         const n = cells.map(norm);
-        if (!cols && n.some((c) => /^(nom|name)$/.test(c) || /prenom|dossard|licence|coureur/.test(c))) {
+        // Une ligne d'en-têtes n'a aucune case en chiffres : « 1;Jean Dupont;VC Les Coureurs » reste un coureur
+        if (!cols && !cells.some((c) => /^\d+$/.test(c.trim())) && n.some((c) => /^(nom|name)$/.test(c) || /prenom|dossard|licence|coureur/.test(c))) {
           const lic = n.findIndex((c) => /licence|license|uci|^id$/.test(c));
           const idx = (re) => n.findIndex((c, i) => i !== lic && re.test(c));
           cols = {

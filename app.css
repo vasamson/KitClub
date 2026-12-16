@@ -1857,6 +1857,7 @@ a.seg__btn { display: grid; place-items: center; text-decoration: none; }
    style sobre : blocs plats à filet fin, une seule couleur d'accent
    ========================================================= */
 [data-m="orga"] { --m: #d9480f; }
+@media (min-width: 821px) { .vhead--hero:has(> .o-pick, > .pill, > .pm-season) { padding-right: 96px; } } /* la cloche flotte en haut à droite */
 .o-pick { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .o-pick .dd select { max-width: 320px; }
 .o-del-top { gap: 6px; color: var(--st-late); }

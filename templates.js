@@ -618,7 +618,7 @@ const PCT = (() => {
       { key: 'titre', label: 'Titre', def: 'Victoire !' },
       { key: 'coureur', label: 'Coureur', def: 'Léo Martin' },
       { key: 'course', label: 'Course', def: 'GP de la Ville · Élite' },
-      { key: 'jour', label: 'Date de la course (pour le palmarès)', def: '', type: 'date' },
+      { key: 'jour', label: 'Date de la course (vide = aujourd’hui au palmarès)', def: '', type: 'date' },
     ],
     draw(S) {
       const { ctx, H, s, m, bw } = S;
@@ -855,7 +855,7 @@ const PCT = (() => {
     fields: [
       { key: 'titre', label: 'Titre (automatique si vide)', def: '' },
       { key: 'course', label: 'Course', def: 'GP de la Ville · Élite' },
-      { key: 'jour', label: 'Date de la course (pour le palmarès)', def: '', type: 'date' },
+      { key: 'jour', label: 'Date de la course (vide = aujourd’hui au palmarès)', def: '', type: 'date' },
     ],
     draw(S) {
       const { ctx, W, H, s, m } = S;
@@ -909,7 +909,7 @@ const PCT = (() => {
     fields: [
       { key: 'titre', label: 'Titre', def: 'Nos résultats' },
       { key: 'course', label: 'Course', def: 'GP de la Ville · Élite' },
-      { key: 'jour', label: 'Date de la course (pour le palmarès)', def: '', type: 'date' },
+      { key: 'jour', label: 'Date de la course (vide = aujourd’hui au palmarès)', def: '', type: 'date' },
     ],
     draw(S) {
       const { ctx, W, H, s, m } = S;
