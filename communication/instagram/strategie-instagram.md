@@ -163,6 +163,16 @@ Modèle : `da/posts.html` (un post par adresse : `#ouverture`, `#tout`, `#compte
 - **Repères fixes** : logo blanc en haut à gauche, sujet du post en haut à droite, phrase et kitclub.fr en bas. Même place sur chaque post.
 - **Un post = un message**, 10 mots au plus dans le titre.
 
+**Bientôt** (`da/bientot.jpg`, modifiable dans Figma : fichier « KitClub Instagram », cadre « Bientôt » ; téléphone 3D : `da/bientot-scene.py`, écran `da/bientot-ecran.html`). Style « coming soon » avec notifications, pilier Produit. Légende :
+
+> Ton club va bientôt avoir des nouvelles 📲
+>
+> Résultats, effectif, palmarès, partenaires, calendrier et courses : KitClub réunit tout ton club cycliste dans une seule app.
+>
+> Ouverture le 1er janvier. Inscris-toi pour être prévenu 👉 lien en bio
+>
+> #KitClub #clubcycliste #cyclisme
+
 Ordre de publication proposé : Ouverture → Tout ton club → J-15 → J-7 → J-1 → « C'est ouvert ».
 
 Légendes :
