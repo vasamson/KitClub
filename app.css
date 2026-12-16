@@ -2507,3 +2507,8 @@ a.seg__btn { display: grid; place-items: center; text-decoration: none; }
 .lg.is-ko .lg-state { background: color-mix(in srgb, #d97706 14%, #fff); color: #d97706; }
 .lg-state svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .lg-sub--txt { margin-bottom: 0; line-height: 1.5; }
+.stage__note { width: 100%; margin-bottom: 12px; padding: 10px 14px; border-radius: 12px; background: var(--blue-soft); font-size: 13px; text-align: center; }
+.stage__note a { color: var(--blue); font-weight: 600; }
+.cal__vide { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: var(--blue-soft); font-size: 13px; }
+.cal__vide a { color: var(--blue); font-weight: 600; white-space: nowrap; }
+.cal__vide[hidden] { display: none; }

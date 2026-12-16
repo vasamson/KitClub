@@ -327,7 +327,7 @@ section:not(#faq) > .wrap > .eyebrow, section:not(#faq) > .wrap > .headline { te
 .plan__save { display: inline-block; margin-left: 2px; padding: 1px 8px; border-radius: 980px; font-size: 13px; font-weight: 700; color: #248a3d; background: rgba(36,138,61,.1); }
 @media (max-width: 640px) {
   .formula { width: 100%; }
-  .formula button { flex: 1; padding: 0 6px; font-size: 13px; }
+  .formula button { flex: 1; min-width: 0; padding: 0 4px; font-size: 12px; white-space: normal; }
   .formula button small { display: block; margin: 0; line-height: 1; }
   .formula button { height: 48px; line-height: 1.2; }
 }

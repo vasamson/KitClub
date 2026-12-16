@@ -872,8 +872,8 @@ async function saveZip(files, name) {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 const zipName = (extra) => ['kitclub', v.slides[0].tpl, slug((v.slides[0].text || {}).course || (v.slides[0].text || {}).titre || ''), extra].filter(Boolean).join('-') + '.zip';
-// Sur ordinateur, au-delà de 4 images on passe par un zip ; sur téléphone, les images arrivent une à une (galerie)
-const useZip = (n) => n > 4 && !matchMedia('(pointer: coarse)').matches;
+// Sur ordinateur, dès 2 images on passe par un zip : sinon le navigateur bloque les suivantes. Sur téléphone, une à une (galerie)
+const useZip = (n) => n > 1 && !matchMedia('(pointer: coarse)').matches;
 
 $('#dl-btn').addEventListener('click', async () => {
   const btn = $('#dl-btn');
@@ -1351,4 +1351,14 @@ draw().then(() => { snapNow(); histOn = true; });
 $('#saved-state').textContent = v.id ? 'Modifications enregistrées automatiquement' : 'Pas encore enregistré';
 if (blocked()) showLimit();
 else if (!existing && !params.get('type')) openTpl();
+
+// Club pas encore nommé : le dire avant que « Mon club » parte sur les réseaux
+if (!data.club || /^mon club$/i.test(data.club.trim())) {
+  const note = document.createElement('p');
+  note.className = 'stage__note';
+  note.textContent = 'Tes visuels affichent « Mon club ». ';
+  const a = document.createElement('a'); a.href = 'tableau-de-bord.html#kit'; a.textContent = 'Ajoute le nom et le logo du club';
+  note.append(a);
+  document.querySelector('.stage')?.prepend(note);
+}
 })();

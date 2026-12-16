@@ -2158,6 +2158,8 @@ function paintCal() {
   list.forEach((vis) => { const d = calDay(vis); if (d) (byDay[d] = byDay[d] || []).push(vis); });
   const t = todayKey();
   const grid = $('#cal-grid');
+  // Calendrier vide : expliquer comment le remplir (cliquer sur un jour ne crée rien)
+  $('#cal-vide').hidden = calMode === 'liste' || Object.keys(byDay).length > 0;
   if (calMode === 'mois') {
     grid.className = 'cal__grid';
     $('#cal-title').textContent = MOIS(calY, calM);

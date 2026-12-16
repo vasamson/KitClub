@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="fonts/titres.css?v=1">
   <link rel="stylesheet" href="styles.css?v=37">
-  <link rel="stylesheet" href="app.css?v=120">
+  <link rel="stylesheet" href="app.css?v=121">
   <!-- Scripts dans l’en-tête en « defer » : téléchargés pendant l’affichage, lancés dans l’ordre une fois la page prête -->
   <script src="vendor/supabase.js?v=2120" defer></script>
   <script src="config.js?v=22" defer></script>
@@ -29,7 +29,7 @@
   <script src="campagnes.js?v=5" defer></script>
   <script src="ux.js?v=3" defer></script>
   <script src="orga.js?v=12" defer></script>
-  <script src="app.js?v=75" defer></script>
+  <script src="app.js?v=76" defer></script>
   <script src="protect.js?v=2" defer></script>
 </head>
 <body class="app-body is-booting">
@@ -261,6 +261,7 @@
             <li><i class="st st--plan"></i>Prévu</li><li><i class="st st--pub"></i>Publié</li><li><i class="st st--late"></i>En retard</li>
           </ul>
         </div>
+        <p class="cal__vide" id="cal-vide" hidden>Rien de prévu pour l’instant. Ouvre un visuel, onglet « Publier », et choisis sa date : il apparaît ici. <a href="#visuels">Voir mes visuels</a></p>
         <div class="cal__grid" id="cal-grid"></div>
       </div>
       <div class="cal-list" id="cal-list" hidden></div>
