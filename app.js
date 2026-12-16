@@ -2081,14 +2081,25 @@ function paintMoment() {
 
 /* ---------- Prévoir une publication ---------- */
 let planVis = null;
-function openPlan(vis) {
+function openPlan(vis, day) {
   planVis = vis;
+  $('#plan-pick').hidden = !day;
   $('#plan-sub').textContent = `${visKind(vis)} · ${visTitle(vis)}`;
-  $('#plan-date').value = vis.planned || '';
+  $('#plan-date').value = day || vis.planned || '';
   $('#plan-done').checked = !!vis.published;
   $('#plan-clear').hidden = !vis.planned && !vis.published;
   $('#plan-open').href = `editeur.html?id=${encodeURIComponent(vis.id)}`;
   openLayer($('#plan'), $('#plan-date'));
+}
+// Clic sur un jour du calendrier : choisir le visuel à prévoir ce jour-là (ou en créer un)
+function planDay(day) {
+  const todo = (data.visuals || []).filter((x) => !x.published);
+  if (!todo.length) { location.hash = '#nouveau'; UX.toast('Crée d’abord un visuel, puis choisis sa date.'); return; }
+  const sel = $('#plan-vis');
+  sel.innerHTML = '';
+  todo.forEach((x, i) => { const o = mk('option', '', `${visKind(x)} · ${visTitle(x)}`); o.value = i; sel.append(o); });
+  sel.onchange = () => openPlan(todo[sel.value], $('#plan-date').value || day);
+  openPlan(todo[0], day);
 }
 $('#plan-form').addEventListener('submit', (e) => {
   e.preventDefault();
@@ -2175,9 +2186,11 @@ function paintCal() {
       const cell = mk('div', 'cal__day');
       if (date.getMonth() !== calM) cell.classList.add('is-out');
       if (k === t) cell.classList.add('is-today');
-      const n = mk('span', 'cal__n', date.getDate());
-      if (k === t) n.setAttribute('aria-label', `${date.getDate()}, aujourd’hui`);
+      const n = mk('button', 'cal__n', date.getDate()); n.type = 'button'; // au clavier aussi
+      n.addEventListener('click', () => planDay(k));
+      n.setAttribute('aria-label', `Prévoir un visuel le ${fmtDay(k, { day: 'numeric', month: 'long' })}${k === t ? ', aujourd’hui' : ''}`);
       cell.append(n);
+      cell.addEventListener('click', (e) => { if (!e.target.closest('button')) planDay(k); });
       const evs = byDay[k] || [];
       evs.slice(0, 3).forEach((vis) => cell.append(calItem(vis)));
       if (evs.length > 3) {
@@ -2200,7 +2213,9 @@ function paintCal() {
       col.append(h);
       const evs = byDay[k] || [];
       evs.forEach((vis) => col.append(calItem(vis, true)));
-      if (!evs.length) col.append(mk('span', 'cal__free', '—'));
+      const add = mk('button', 'cal__free', '+ Prévoir'); add.type = 'button';
+      add.addEventListener('click', () => planDay(k));
+      col.append(add);
       grid.append(col);
     }
   } else {

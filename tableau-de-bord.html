@@ -18,18 +18,18 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="fonts/titres.css?v=1">
   <link rel="stylesheet" href="styles.css?v=37">
-  <link rel="stylesheet" href="app.css?v=124">
+  <link rel="stylesheet" href="app.css?v=125">
   <!-- Scripts dans l’en-tête en « defer » : téléchargés pendant l’affichage, lancés dans l’ordre une fois la page prête -->
   <script src="vendor/supabase.js?v=2120" defer></script>
   <script src="config.js?v=22" defer></script>
   <script src="captcha.js?v=2" defer></script>
   <script src="cloud.js?v=27" defer></script>
   <script src="photos.js?v=11" defer></script>
-  <script src="templates.js?v=34a" defer></script>
+  <script src="templates.js?v=35" defer></script>
   <script src="campagnes.js?v=5" defer></script>
   <script src="ux.js?v=3" defer></script>
   <script src="orga.js?v=13" defer></script>
-  <script src="app.js?v=77" defer></script>
+  <script src="app.js?v=78" defer></script>
   <script src="protect.js?v=2" defer></script>
 </head>
 <body class="app-body is-booting">
@@ -261,7 +261,7 @@
             <li><i class="st st--plan"></i>Prévu</li><li><i class="st st--pub"></i>Publié</li><li><i class="st st--late"></i>En retard</li>
           </ul>
         </div>
-        <p class="cal__vide" id="cal-vide" hidden>Rien de prévu pour l’instant. Ouvre un visuel, onglet « Publier », et choisis sa date : il apparaît ici. <a href="#visuels">Voir mes visuels</a></p>
+        <p class="cal__vide" id="cal-vide" hidden>Rien de prévu pour l’instant. Clique sur un jour pour y placer un visuel. <a href="#visuels">Voir mes visuels</a></p>
         <div class="cal__grid" id="cal-grid"></div>
       </div>
       <div class="cal-list" id="cal-list" hidden></div>
@@ -913,6 +913,7 @@
     <h2 class="modal__title" id="plan-title">Prévoir la publication</h2>
     <p class="panel__sub" id="plan-sub"></p>
     <form class="plan" id="plan-form">
+      <label class="dd" id="plan-pick" hidden><span class="sr">Visuel à prévoir</span><select id="plan-vis"></select></label>
       <div class="field"><input type="date" id="plan-date" placeholder=" "><label for="plan-date">Date de publication prévue</label></div>
       <label class="switch"><input type="checkbox" id="plan-done"><span class="switch__ui" aria-hidden="true"></span><span>Déjà publié sur nos réseaux</span></label>
       <div class="plan__actions">

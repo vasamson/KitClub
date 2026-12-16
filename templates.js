@@ -898,7 +898,7 @@ const PCT = (() => {
         }
         ctx.textAlign = 'left';
       });
-      if (!rk.length) { ctx.fillStyle = 'rgba(255,255,255,.7)'; X(ctx, 30 * s, 600); ctx.textAlign = 'center'; ctx.fillText('Colle le classement pour remplir le podium', area.x + area.w / 2, base - h1 - 90 * s); ctx.textAlign = 'left'; }
+      if (!rk.length && HIT) { ctx.fillStyle = 'rgba(255,255,255,.7)'; X(ctx, 30 * s, 600); ctx.textAlign = 'center'; ctx.fillText('Colle le classement pour remplir le podium', area.x + area.w / 2, base - h1 - 90 * s); ctx.textAlign = 'left'; }
       watermark(S);
     },
   };
@@ -967,7 +967,7 @@ const PCT = (() => {
         ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillText(first ? `${first} ` : '', nx, y + h / 2 + z * 0.34);
         T(ctx, z, 800); ctx.fillStyle = '#fff'; ctx.fillText(last, nx + fw, y + h / 2 + z * 0.34);
       });
-      if (!rows.length) { ctx.fillStyle = 'rgba(255,255,255,.7)'; X(ctx, 30 * s, 600); ctx.fillText('Colle le classement : tes coureurs seront repérés', L.rx, y0 + 60 * s); }
+      if (!rows.length && HIT) { ctx.fillStyle = 'rgba(255,255,255,.7)'; X(ctx, 30 * s, 600); ctx.fillText('Colle le classement : tes coureurs seront repérés', L.rx, y0 + 60 * s); }
       watermark(S);
     },
   };
@@ -1030,7 +1030,7 @@ const PCT = (() => {
         ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillText(first ? `${first} ` : '', nx, y + h / 2 + z * 0.34);
         T(ctx, z, 800); ctx.fillStyle = '#fff'; ctx.fillText(last, nx + fw, y + h / 2 + z * 0.34);
       });
-      if (!n) { ctx.fillStyle = 'rgba(255,255,255,.7)'; X(ctx, 30 * s, 600); ctx.textAlign = 'left'; ctx.fillText('Coche les coureurs engagés', L.rx, L.ry1 - 20 * s); }
+      if (!n && HIT) { ctx.fillStyle = 'rgba(255,255,255,.7)'; X(ctx, 30 * s, 600); ctx.textAlign = 'left'; ctx.fillText('Coche les coureurs engagés', L.rx, L.ry1 - 20 * s); }
       watermark(S);
     },
   };
@@ -1230,7 +1230,7 @@ const PCT = (() => {
       const hh = stackAuto(ctx, S.t('titre'), { x: L.tx, y: ttop + pillH, w: L.tw, h: S.land ? th : tb - ttop - pillH }, { anchor: S.land ? 'top' : 'bottom', align: 'left', max: 170 * s });
       shadow(ctx, s, false);
       if (S.t('sur')) pill(S, S.t('sur'), L.tx, S.land ? ttop : tb - hh - pillH, 28 * s, L.tw);
-      if (!rows.length) { ctx.fillStyle = 'rgba(255,255,255,.7)'; X(ctx, 30 * s, 600); ctx.fillText('Écris les courses, une par ligne', L.rx, L.ry1 - 20 * s); }
+      if (!rows.length && HIT) { ctx.fillStyle = 'rgba(255,255,255,.7)'; X(ctx, 30 * s, 600); ctx.fillText('Écris les courses, une par ligne', L.rx, L.ry1 - 20 * s); }
       watermark(S);
     },
   };
