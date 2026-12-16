@@ -698,6 +698,7 @@ async function paintTeam() {
   const ul = $('#members');
   ul.innerHTML = '';
   const isAdmin = data.role === 'admin';
+  $('#invite-form').closest('.tact').hidden = !isAdmin; // seul l'administrateur invite
   const row = (avatar, name, role, onRemove, label) => {
     const li = document.createElement('li');
     const av = document.createElement('span'); av.className = 'avatar'; av.textContent = avatar;
