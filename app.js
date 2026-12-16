@@ -1412,7 +1412,7 @@ function suggestions() {
   // 3. Les partenaires n'ont pas été remerciés depuis un mois
   if ((data.sponsors || []).length && !made(['partenaires', 'merci'], 30)) {
     const n = data.sponsors.length;
-    out.push({ why: 'Partenaires · pas de post depuis 30 jours', c: '#d6336c', t: `Remercie tes ${n > 1 ? `${n} partenaires` : 'partenaire'}`,
+    out.push({ why: 'Partenaires · pas de post depuis 30 jours', c: '#d6336c', t: n > 1 ? `Remercie tes ${n} partenaires` : 'Remercie ton partenaire',
       d: 'Leurs noms et leurs logos sont déjà placés.', tpl: 'partenaires', text: {} });
   }
   // 4. Le bilan du mois (s'il y a des résultats ce mois-ci)
