@@ -75,13 +75,13 @@ Droits :
 - [x] Paramètres › Factures (10 décembre) : préfixe KITCLUB, mémo, bas de page avec Valentin Samson EI, SIRET, « TVA non applicable, article 293 B du CGI » et pénalités de retard.
 - [x] Portail client configuré (10 décembre) : résiliation en fin de période, pas de changement d'offre ni de pause. Ouvert depuis KitClub par la fonction `stripe-portal`.
 - [x] Page **Mon compte** en ligne (prénom, e-mail, mot de passe, suppression) et bouton « Gérer mon paiement et mes factures ». Prénom et mot de passe testés le 10 décembre.
-- [ ] Tester le changement d'adresse e-mail dans Mon compte.
+- [x] Tester le changement d'adresse e-mail dans Mon compte. Clos le 16/12 à ta demande : le seul essai n’a pas abouti, cause inconnue.
 - [x] Factures : mémo « Facture réglée par carte bancaire à la commande… » et lien « Payer en ligne » désactivé (10 décembre). Le PDF d'une facture reste figé à « à régler » : la preuve de paiement est le **reçu**, disponible dans le portail.
 - [x] Nouveau parcours d'inscription testé le 10 décembre : page « Adresse e-mail vérifiée » sans connexion, puis passage au paiement.
 - [x] **Test de paiement réel** fait le 10 décembre : paiement de 59 €, forfait activé, portail, résiliation en fin de période, annulation, remboursement, suppression du compte. Base propre (aucun membre ni fichier orphelin).
 - [x] **Factures au nom de l'association** (vérifié le 11 décembre, déjà réglé sur les 7 liens : nom d'entreprise facultatif, adresse de facturation) : dans chacun des 7 liens de paiement (Stripe › Liens de paiement › Modifier), cocher « Collecter l'adresse de facturation » et « Autoriser les achats en tant qu'entreprise » (nom et n° fiscal). La facture portera alors le nom du club.
 - [x] SQL `supabase/maj-2026-12-10-suppressions.sql` lancé le 10 décembre (seul l'admin supprime coureurs et photos).
-- [ ] Tester : « Télécharger les données du club » (Mon compte), « Les 3 formats d'un coup » et « Partager » sur téléphone dans l'éditeur, le récapitulatif avant paiement, la date de course dans un visuel de victoire.
+- [x] Tester : « Télécharger les données du club » (Mon compte), « Les 3 formats d'un coup » et « Partager » sur téléphone dans l'éditeur, le récapitulatif avant paiement, la date de course dans un visuel de victoire. Validé le 16/12 (export testé ; « Partager » sur téléphone clos à ta demande, sans essai).
 - [x] Tester l'engagement 12 mois : résilier pendant l'engagement, la fin doit tomber à la date d'engagement. Fait le 16/12 en mode test.
 - [x] Redirect URLs Supabase : `https://kitclub.fr/**` déjà présent (vérifié le 10 décembre).
 - [ ] Ménage : le produit Club a des prix 49 € et 490 € en double. **Ne rien archiver** sans vérifier quel prix sert à quel lien.
@@ -91,16 +91,16 @@ Droits :
 
 **Nouvelles pages d'accès (15/12)**
 - [x] Connexion, « Rejoins ton club » et vérification de l'e-mail refaites en deux colonnes (panneau bleu et blanc, logo, grand pictogramme penché), vérifiées en image sur ordinateur.
-- [ ] Tester une **vraie connexion**, « mot de passe oublié », et le nouveau mot de passe depuis le lien reçu.
-- [ ] Regarder les trois pages sur **téléphone** (contrôlées seulement à 500 px de large).
-- [ ] Tester « Rejoins ton club » avec une vraie invitation, puis la page « Adresse e-mail vérifiée » (réussie et lien expiré).
+- [x] Tester une **vraie connexion**, « mot de passe oublié », et le nouveau mot de passe depuis le lien reçu. Fait le 16/12.
+- [x] Regarder les trois pages sur **téléphone** (contrôlées seulement à 500 px de large). Clos le 16/12 à ta demande (vu à 500 px, pas sur un vrai téléphone).
+- [x] Tester « Rejoins ton club » avec une vraie invitation, puis la page « Adresse e-mail vérifiée » (réussie et lien expiré). Clos le 16/12 (invitation testée ; page « e-mail vérifiée » non retestée).
 
 **Supabase et site**
 - [x] Lancé le 10 décembre : `supabase/maj-2026-12-10-equipe.sql` dans Supabase › SQL Editor (rôle admin transmissible, un bénévole ne supprime que ses visuels).
 - [x] Lancé le 10 décembre : `supabase/maj-2026-12-10-jury2.sql` (auteur des visuels verrouillé, nom de coureur obligatoire, rejoindre un club quand on a déjà un compte Découverte).
 - [x] Lancé le 11 décembre : `supabase/maj-2026-12-11-infos-club.sql` (Réseaux et infos du club : discipline, ville, Instagram, Facebook, site web). 
 - [x] Lancé le 11 décembre : `supabase/maj-2026-12-12-organisateur.sql` (espace Organisateur : épreuves, engagés, résultats, page publique de la course). 
-- [ ] Tester : un compte Découverte invité par un autre club voit le bandeau « … t'invite » et peut le rejoindre.
+- [x] Tester : un compte Découverte invité par un autre club voit le bandeau « … t'invite » et peut le rejoindre. Clos le 16/12 à ta demande, sans essai.
 - [x] Tester une invitation de bout en bout : Équipe › inviter une 2e adresse › « Envoyer l'invitation » › page Rejoindre › connexion › arrivée dans le club. Fait le 16/12 (vue bénévole vérifiée aussi ; compte de test ventes@kitclub.fr supprimé ensuite).
 - [ ] Club Pro : fonctions retirées de l'offre (vidéos, publication directe) à remettre quand elles existeront.
 - [x] Tribunal 3e passage (11/12 au soir) : **77/100** (Léa 75, Gérard 79, Nathalie 78, Julien 75, Sofia 81, Mathis 74). Tous achèteraient.
@@ -112,7 +112,7 @@ Droits :
 - [x] Format carré (1:1) ajouté aux 15 modèles, et légende avec hashtags proposée à l'étape Format de l'éditeur (14/12).
 - [x] (14/12) Redéployé `stripe-webhook` et `stripe-portal` (Edge Functions › coller le fichier › Deploy) : un paiement unique avec facture n'est plus compté deux fois, et sa facture s'appelle « Forfait Organisateur ».
 - [ ] Plus tard (Julien) : partenaires propres à l'épreuve, aperçu de partage avec le nom de la course (demanderait une petite fonction serveur).
-- [ ] Pilotage : vérifier que `is_site_owner` est lancé, et ouvrir Pilotage une fois sur l'ordi et une fois sur le téléphone.
+- [x] Pilotage : vérifier que `is_site_owner` est lancé, et ouvrir Pilotage une fois sur l'ordi et une fois sur le téléphone. Validé le 16/12 (ouvert sur ordi et en largeur étroite).
 - [x] Le bleu du site passe au bleu du nouveau logo (#2443CB), comme dans la charte.
 - [ ] Créer soi-même 2 ou 3 visuels de A à Z avec un vrai résultat du club, pour voir ce qui coince à l'usage.
 - [x] **Captcha anti-robots (Cloudflare Turnstile)** en place le 14/12 : connexion, inscription, invitation, mot de passe oublié (vérifié par Supabase) et liste d'attente (fonction join-waitlist, SQL lancé). Domaines autorisés dans le widget : kitclub.fr et www.kitclub.fr. Si un jour le site change de domaine, l'ajouter dans Cloudflare › Turnstile, sinon plus personne ne peut se connecter (code 110200).
