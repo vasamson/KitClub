@@ -5,7 +5,7 @@
 window.Orga = (() => {
   const $ = (s) => document.querySelector(s);
   // Club et Club Pro incluent l'espace Organisateur ; le forfait Organisateur le donne pour une course
-  const ALLOWED = ['organisateur', 'club', 'pro', 'admin', 'testeur'];
+  const ALLOWED = ['organisateur', 'admin', 'testeur'];
   const TODO = ['Autorisation de la préfecture', 'Arbitres confirmés', 'Secouristes réservés', 'Signaleurs au complet',
     'Dossards attribués', 'Feuilles d’émargement imprimées', 'Résultats envoyés à la fédération'];
   const PUBS = [
@@ -67,10 +67,18 @@ window.Orga = (() => {
     show('#o-ro', false);
     if (races === null || (!allowed && !races.length)) {
       show('#o-on', false); show('#o-first', false); show('#o-pick', false); show('#o-off', true);
-      $('#o-off-txt').textContent = races === null && allowed
-        ? 'L’espace Organisateur arrive très bientôt sur ton compte.'
-        : 'Inclus dans les forfaits Club et Club Pro, ou avec le forfait Organisateur pour une seule course : engagés rangés par départ, dossards en un clic, feuilles d’émargement, résultats de chaque départ, page publique de la course et visuels prêts à publier.';
-      $('#o-off-cta').hidden = races === null && allowed;
+      // Écran fermé : on explique comment obtenir le forfait, selon le compte
+      const admin = app.data.role === 'admin';
+      const abonne = app.data.plan === 'club' || app.data.plan === 'pro';
+      const soon = races === null && allowed;
+      const atouts = 'Engagés rangés par départ, dossards en un clic, feuilles d’émargement, résultats de chaque départ, page publique de la course et visuels prêts à publier.';
+      $('#o-off-txt').textContent = soon ? 'L’espace Organisateur arrive très bientôt sur ton compte.'
+        : `« Mon épreuve » s’ouvre avec le forfait Organisateur (179 € par course). ${atouts}${!admin ? ' Demande à l’administrateur du club de le prendre.'
+          : abonne ? ' Ton club a déjà un abonnement : écris-nous pour l’ajouter.' : ''}`;
+      const cta = $('#o-off-cta');
+      cta.hidden = soon || !admin;
+      cta.textContent = abonne ? 'Écrire à contact@kitclub.fr' : 'Prendre le forfait Organisateur';
+      cta.href = abonne ? 'mailto:contact@kitclub.fr?subject=Forfait%20Organisateur' : 'tableau-de-bord.html?offre=organisateur#abonnement';
       return;
     }
     show('#o-off', false);

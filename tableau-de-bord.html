@@ -21,14 +21,14 @@
   <link rel="stylesheet" href="app.css?v=128">
   <!-- Scripts dans l’en-tête en « defer » : téléchargés pendant l’affichage, lancés dans l’ordre une fois la page prête -->
   <script src="vendor/supabase.js?v=2120" defer></script>
-  <script src="config.js?v=22" defer></script>
+  <script src="config.js?v=23" defer></script>
   <script src="captcha.js?v=2" defer></script>
   <script src="cloud.js?v=27" defer></script>
   <script src="photos.js?v=11" defer></script>
   <script src="templates.js?v=35" defer></script>
   <script src="campagnes.js?v=5" defer></script>
   <script src="ux.js?v=3" defer></script>
-  <script src="orga.js?v=13" defer></script>
+  <script src="orga.js?v=14" defer></script>
   <script src="app.js?v=80" defer></script>
   <script src="protect.js?v=2" defer></script>
 </head>
@@ -512,9 +512,9 @@
 
       <!-- Pas de forfait Organisateur (ou base pas prête) -->
       <article class="panel o-off" id="o-off" hidden>
-        <div class="oh"><span class="tic" aria-hidden="true"><svg><use href="#i-flag"/></svg></span><h2>Organise ta course avec KitClub</h2></div>
-        <p class="panel__sub" id="o-off-txt">Inclus dans les forfaits Club et Club Pro, ou avec le forfait Organisateur pour une seule course : engagés rangés par départ, dossards en un clic, feuilles d’émargement, résultats par catégorie, page publique de la course et visuels prêts à publier.</p>
-        <a class="pill pill--sm" href="#abonnement" data-view="abonnement" id="o-off-cta">Voir les forfaits</a>
+        <div class="oh"><span class="tic" aria-hidden="true"><svg><use href="#i-flag"/></svg></span><h2>Prends le forfait Organisateur</h2></div>
+        <p class="panel__sub" id="o-off-txt">« Mon épreuve » s’ouvre avec le forfait Organisateur (179 € par course).</p>
+        <a class="pill pill--sm" href="tableau-de-bord.html?offre=organisateur#abonnement" id="o-off-cta">Prendre le forfait Organisateur</a>
       </article>
 
       <!-- Première épreuve -->
@@ -529,7 +529,7 @@
         </div>
       </form>
 
-      <p class="o-ro" id="o-ro" hidden>Ton forfait est terminé : tu peux consulter tes épreuves, exporter les listes, retirer un coureur et mettre la page hors ligne. Pour modifier, <a href="#abonnement" data-view="abonnement">choisis un forfait</a>.</p>
+      <p class="o-ro" id="o-ro" hidden>Sans forfait Organisateur en cours : tu peux consulter tes épreuves, exporter les listes, retirer un coureur et mettre la page hors ligne. Pour modifier, <a href="#abonnement" data-view="abonnement">choisis un forfait</a>.</p>
       <div id="o-on" hidden>
         <div class="tabs" role="tablist" aria-label="Parties de l’épreuve">
           <button class="tab is-on" type="button" role="tab" aria-selected="true" data-otab="home">Vue d’ensemble</button>

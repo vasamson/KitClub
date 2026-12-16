@@ -43,7 +43,7 @@ const KITCLUB = {
       liste: ['3 visuels offerts', 'Petit filigrane KitClub', 'Tous les types de visuels', '1 utilisateur'] },
     club: { nom: 'Club', desc: 'Tout ce qu’il faut pour la saison.', prix: '49 €', detail: 'par mois avec engagement 12 mois · 59 € sans engagement · 490 € par an', illimite: true,
       tarifs: { mois: 59, engage: 49, an: 490 },
-      liste: ['Visuels illimités, sans filigrane', 'Tous les modèles et formats', 'Effectif et import des résultats', 'Organisation de vos courses : engagés, dossards, résultats', '3 utilisateurs'] },
+      liste: ['Visuels illimités, sans filigrane', 'Tous les modèles et formats', 'Effectif et import des résultats', '3 utilisateurs'] },
     pro: { nom: 'Club Pro', desc: 'Pour les clubs qui publient beaucoup.', prix: '79 €', detail: 'par mois avec engagement 12 mois · 99 € sans engagement · 790 € par an', illimite: true,
       tarifs: { mois: 99, engage: 79, an: 790 },
       liste: ['Tout le forfait Club', '10 utilisateurs', 'Aide prioritaire : réponse sous 24 h en semaine'] },
