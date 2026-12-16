@@ -90,3 +90,37 @@ sc.render.resolution_x, sc.render.resolution_y = 1400, 2400
 sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'
 sc.render.filepath = os.path.join(ICI, 'bientot-tel.png')
 bpy.ops.render.render(write_still=True)
+
+# --- Notifications 3D, une image détourée par notification ---
+import sys
+faces = sys.argv[sys.argv.index('--')+1] if '--' in sys.argv else None
+def image(nom, chemin):
+    m = bpy.data.materials.new(nom); m.use_nodes = True
+    nt = m.node_tree; nt.nodes.clear()
+    t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(chemin); t.extension = 'EXTEND'
+    e = nt.nodes.new('ShaderNodeEmission'); s = nt.nodes.new('ShaderNodeOutputMaterial')
+    nt.links.new(t.outputs['Color'], e.inputs['Color']); nt.links.new(e.outputs[0], s.inputs['Surface'])
+    return m
+if faces:
+    for o in list(sc.collection.objects):
+        if o.type in ('MESH', 'EMPTY'): bpy.data.objects.remove(o)
+    tranche = mat('tranche', (0.30, 0.48, 0.95), 0.25, 0.18)
+    icone = image('icone', os.path.join(ICI, '../../../Graphisme/03_Icones-application/Arrondies/kitclub-icone-k-bleu-1024px.png'))
+    bleu = mat('bleu', (0.02, 0.06, 0.45), 0.3, 0.2)
+    sc.render.resolution_x, sc.render.resolution_y = 1500, 700
+    cam.lens = 100; c.location = (0, -18, 0)
+    poses = [(8, -5, 24), (7, 4, -24), (9, 3, 22), (6, -5, -22), (10, -6, 26)]
+    for i, (rx, ry, rz) in enumerate(poses, 1):
+        lot = [
+            plaque('carte', 5.2, 1.4, .40, .30, -.15, tranche, .07),
+            plaque('face', 5.08, 1.28, .34, .004, -.156, image(f'face{i}', f'{faces}/face{i}.png'), uv=True),
+            plaque('icone_c', .92, .92, .22, .20, -.34, bleu, .04),
+            plaque('icone_f', .90, .90, .21, .004, -.345, icone, uv=True),
+        ]
+        for o in lot[2:]: o.location.x = -1.83
+        g = bpy.data.objects.new('g', None); sc.collection.objects.link(g)
+        for o in lot: o.parent = g
+        g.rotation_euler = (math.radians(rx), math.radians(ry), math.radians(rz))
+        sc.render.filepath = os.path.join(ICI, f'bientot-notif-{i}.png')
+        bpy.ops.render.render(write_still=True)
+        for o in lot + [g]: bpy.data.objects.remove(o)

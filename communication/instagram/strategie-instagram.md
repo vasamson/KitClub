@@ -163,7 +163,7 @@ Modèle : `da/posts.html` (un post par adresse : `#ouverture`, `#tout`, `#compte
 - **Repères fixes** : logo blanc en haut à gauche, sujet du post en haut à droite, phrase et kitclub.fr en bas. Même place sur chaque post.
 - **Un post = un message**, 10 mots au plus dans le titre.
 
-**Bientôt** (`da/bientot.jpg`, modifiable dans Figma : fichier « KitClub Instagram », cadre « Bientôt » ; téléphone 3D : `da/bientot-scene.py`, écran `da/bientot-ecran.html`). Style « coming soon » avec notifications, pilier Produit. Légende :
+**Bientôt** (`da/bientot.jpg`, modifiable dans Figma : fichier « KitClub Instagram », cadre « Bientôt » ; téléphone et notifications 3D : `da/bientot-scene.py` (`-- dossier_des_faces`), écran : capture du tableau de bord mobile avec un club d’exemple). Style « coming soon » avec notifications, pilier Produit. Légende :
 
 > Ton club va bientôt avoir des nouvelles 📲
 >
