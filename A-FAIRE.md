@@ -12,7 +12,7 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 - [x] Réponse mairie (adresse) : reçue le 15/12
 - [x] **INPI : correction d'adresse signée le 15/12 au soir** (formalité Y00311064034, « en attente de validation par l'INPI »). Reste à attendre la validation (voir section 1)
 - [ ] Recharger l'Effectif (U17)
-- [ ] Paiement test Stripe
+- [x] Paiement test Stripe (16/12, mode test) : Club 59 € et résiliation, engagement 12 mois (résiliation bien repoussée à la fin), Organisateur 179 €, suppression de compte. Fonction, clés et compte de test supprimés ensuite.
 - [x] Guides visibles Google (15/12)
 - [ ] Posts Instagram : 5 publiés (bannière, Bienvenue, Voici notre logo), reste J-15 (jeu. 17), « Tout ton club » (ven. 18), carrousel du bouton lecture, puis J-7, J-1 et « C'est ouvert »
 - [x] Pages connexion, rejoindre et vérification refaites en deux colonnes (15/12)
@@ -107,10 +107,9 @@ Droits :
 - [x] **Corrections du tribunal faites le 14/12** : suppression des engagés limitée au forfait actif, places vérifiées par le serveur à l'invitation, message « club complet », enregistrement d'une épreuve champ par champ ; « Satisfait ou remboursé 14 jours » près des prix et au paiement ; durée Organisateur identique partout (30 jours après la course, 90 jours minimum) ; page de course (onglets au clavier, focus visible, abandons seuls affichés, partage avec le nom de la course) ; textes 11 px agrandis, petits boutons 36 px, focus plus visible, « Séries » devient « Campagnes » ; page **devis.html** pour les trésoriers ; engagés et résultats de Mon épreuve envoyés à l'éditeur, un visuel par départ (10 résultats ou 20 engagés par diapo).
 - [x] SQL `maj-2026-12-14-tribunal.sql` lancé le 14/12.
 - [x] SQL `supabase/maj-2026-12-14-mineurs.sql` lancé le 14/12 (colonnes vérifiées) : l'accord des parents pour la photo d'un coureur mineur est gardé en ligne (date et membre qui a confirmé).
-- [ ] **Stripe › Liens de paiement › Organisateur › Modifier** : activer la facture après paiement (« Créer une facture PDF »), pour que l'Organisateur ait une vraie facture numérotée et pas seulement un reçu.
+- [ ] **Stripe (mode réel) › Liens de paiement › Organisateur › Modifier › onglet « Page de confirmation » › Facture postpaiement** : cocher « Créer une facture au format PDF » (0,4 % par facture, 2 $ maximum, soit environ 0,72 € sur 179 €). Sans cela, l’acheteur n’a qu’un reçu.
 - [ ] **Photos d'exemple** : `action.jpg`, `peloton.jpg` et `race.jpg` (assets/demo, licence Pexels) montrent des équipes pros (Tudor, UAE, BORA…) et ne font que 1100×734. Les remplacer par des photos de course amateur, verticales, au moins 1080×1350, dont on a les droits (photos à soi ou d'un photographe qui donne son accord écrit), puis régénérer les 11 exemples (cohérence « Open 2 », vide de bilan-saison-club.jpg).
 - [x] Format carré (1:1) ajouté aux 15 modèles, et légende avec hashtags proposée à l'étape Format de l'éditeur (14/12).
-- [ ] **Facture Organisateur** : aucune case « facture PDF » trouvée sur le lien, ni en création. Faire un faux paiement en **mode test** sur le lien Organisateur (carte 4242…) puis regarder Factures (mode test) : facture créée ou seulement un reçu ?
 - [x] (14/12) Redéployé `stripe-webhook` et `stripe-portal` (Edge Functions › coller le fichier › Deploy) : un paiement unique avec facture n'est plus compté deux fois, et sa facture s'appelle « Forfait Organisateur ».
 - [ ] Plus tard (Julien) : partenaires propres à l'épreuve, aperçu de partage avec le nom de la course (demanderait une petite fonction serveur).
 - [ ] Pilotage : vérifier que `is_site_owner` est lancé, et ouvrir Pilotage une fois sur l'ordi et une fois sur le téléphone.
