@@ -781,6 +781,7 @@ $('#invite-form').addEventListener('submit', async (e) => {
   try {
     await KC.invite(email);
     input.value = '';
+    input.closest('.field').classList.remove('is-valid'); // champ vidé : plus de coche verte
     inviteMsg(`Invitation prête pour ${email}. Envoie-lui le lien : il crée son accès et arrive directement dans ton club.`, 'ok');
     $('#invite-msg').append(document.createElement('br'), shareInvite(email, false));
     paintTeam();

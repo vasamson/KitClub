@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="fonts/titres.css?v=1">
   <link rel="stylesheet" href="styles.css?v=37">
-  <link rel="stylesheet" href="app.css?v=125">
+  <link rel="stylesheet" href="app.css?v=126">
   <!-- Scripts dans l’en-tête en « defer » : téléchargés pendant l’affichage, lancés dans l’ordre une fois la page prête -->
   <script src="vendor/supabase.js?v=2120" defer></script>
   <script src="config.js?v=22" defer></script>
@@ -29,7 +29,7 @@
   <script src="campagnes.js?v=5" defer></script>
   <script src="ux.js?v=3" defer></script>
   <script src="orga.js?v=13" defer></script>
-  <script src="app.js?v=78" defer></script>
+  <script src="app.js?v=79" defer></script>
   <script src="protect.js?v=2" defer></script>
 </head>
 <body class="app-body is-booting">
@@ -662,10 +662,10 @@
         </article>
         <article class="panel tgrid__full tact">
           <span class="tic" aria-hidden="true"><svg><use href="#i-mail"/></svg></span>
-          <div class="tact__txt"><h2>Inviter un bénévole</h2><p class="panel__sub">Il reçoit un lien pour rejoindre le club avec cette adresse e-mail.</p></div>
+          <div class="tact__txt"><h2>Inviter un bénévole</h2><p class="panel__sub">Tu lui transmets ensuite un lien pour rejoindre le club avec cette adresse e-mail.</p></div>
           <form class="sponsor-add tact__form" id="invite-form">
             <div class="field"><input id="inv-email" data-empty="Écris l’e-mail du bénévole." type="email" placeholder=" " required><label for="inv-email">E-mail du bénévole</label></div>
-            <button class="pill" type="submit">Envoyer l’invitation</button>
+            <button class="pill" type="submit">Créer l’invitation</button>
           </form>
           <p class="form-note tgrid__note" id="invite-msg" role="status" aria-live="polite"></p>
         </article>

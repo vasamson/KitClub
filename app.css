@@ -1821,16 +1821,19 @@ a.seg__btn { display: grid; place-items: center; text-decoration: none; }
 .tic svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Action en bande : pastille, texte, formulaire sur une ligne */
-.tact { display: grid; grid-template-columns: auto minmax(180px, 260px) minmax(0, 1fr); align-items: center; gap: 8px 20px; }
+.tact { display: grid; grid-template-columns: 48px minmax(180px, 260px) minmax(0, 1fr); align-items: center; gap: 8px 20px; }
 .tact .panel__sub { margin-top: 2px; }
 .tact__form { margin: 0; }
-.tact .tgrid__note { grid-column: 1 / -1; margin: 0; }
-.tact .tgrid__note:empty { display: none; }
+.tact > .form-note { grid-column: 1 / -1; margin: 0; }
+.tact > .form-note:empty { display: none; }
 
 /* Équipe : membres en cartes, place libre en pointillés */
 .members { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
 .members li { flex-wrap: wrap; padding: 14px; border: 1px solid var(--line); border-top: 1px solid var(--line); border-radius: 16px; }
 .members .avatar { width: 40px; height: 40px; }
+/* La croix reste en haut à droite ; « Renvoyer », « Copier le lien » et « Nommer administrateur » passent dessous */
+.members li > div { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+.members li > .team__share, .members li > .team__up { order: 1; flex-basis: 100%; margin: 0 0 0 52px; text-align: left; justify-content: flex-start; }
 .members__add { padding: 0 !important; border-style: dashed !important; border-color: #c7c7cc !important; }
 .members__add button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border: 0; border-radius: 16px; font: inherit; font-size: 14px; color: var(--grey); background: none; cursor: pointer; }
 .members__add button:hover { color: var(--m); background: color-mix(in srgb, var(--m) 6%, #fff); }
@@ -1847,7 +1850,7 @@ a.seg__btn { display: grid; place-items: center; text-decoration: none; }
 
 @media (max-width: 900px) {
   .tgrid { grid-template-columns: 1fr; }
-  .tact { grid-template-columns: auto minmax(0, 1fr); }
+  .tact { grid-template-columns: 48px minmax(0, 1fr); }
   .tact__form { grid-column: 1 / -1; }
 }
 @media (max-width: 640px) { .tstat__big { font-size: 52px; } .members { grid-template-columns: 1fr; } }
