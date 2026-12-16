@@ -82,7 +82,7 @@ Droits :
 - [x] **Factures au nom de l'association** (vérifié le 11 décembre, déjà réglé sur les 7 liens : nom d'entreprise facultatif, adresse de facturation) : dans chacun des 7 liens de paiement (Stripe › Liens de paiement › Modifier), cocher « Collecter l'adresse de facturation » et « Autoriser les achats en tant qu'entreprise » (nom et n° fiscal). La facture portera alors le nom du club.
 - [x] SQL `supabase/maj-2026-12-10-suppressions.sql` lancé le 10 décembre (seul l'admin supprime coureurs et photos).
 - [ ] Tester : « Télécharger les données du club » (Mon compte), « Les 3 formats d'un coup » et « Partager » sur téléphone dans l'éditeur, le récapitulatif avant paiement, la date de course dans un visuel de victoire.
-- [ ] Tester l'engagement 12 mois : résilier pendant l'engagement, la fin doit tomber à la date d'engagement.
+- [x] Tester l'engagement 12 mois : résilier pendant l'engagement, la fin doit tomber à la date d'engagement. Fait le 16/12 en mode test.
 - [x] Redirect URLs Supabase : `https://kitclub.fr/**` déjà présent (vérifié le 10 décembre).
 - [ ] Ménage : le produit Club a des prix 49 € et 490 € en double. **Ne rien archiver** sans vérifier quel prix sert à quel lien.
 - [x] Redéployer la fonction `stripe-webhook` (sécurité double paiement du 10/12).
@@ -107,7 +107,7 @@ Droits :
 - [x] **Corrections du tribunal faites le 14/12** : suppression des engagés limitée au forfait actif, places vérifiées par le serveur à l'invitation, message « club complet », enregistrement d'une épreuve champ par champ ; « Satisfait ou remboursé 14 jours » près des prix et au paiement ; durée Organisateur identique partout (30 jours après la course, 90 jours minimum) ; page de course (onglets au clavier, focus visible, abandons seuls affichés, partage avec le nom de la course) ; textes 11 px agrandis, petits boutons 36 px, focus plus visible, « Séries » devient « Campagnes » ; page **devis.html** pour les trésoriers ; engagés et résultats de Mon épreuve envoyés à l'éditeur, un visuel par départ (10 résultats ou 20 engagés par diapo).
 - [x] SQL `maj-2026-12-14-tribunal.sql` lancé le 14/12.
 - [x] SQL `supabase/maj-2026-12-14-mineurs.sql` lancé le 14/12 (colonnes vérifiées) : l'accord des parents pour la photo d'un coureur mineur est gardé en ligne (date et membre qui a confirmé).
-- [x] **Facture Organisateur** (16/12) : « Créer une facture au format PDF » activé sur le lien réel (0,4 % par facture). À la première vente, vérifier que le pied de page porte bien le SIRET et la mention 293 B (absent de l’aperçu Stripe).
+- [x] **Facture Organisateur** (16/12) : « Créer une facture au format PDF » activé sur le lien réel (0,4 % par facture). Le pied de page par défaut du compte (SIRET, mention 293 B) est bien réglé ; un coup d’œil à la première facture reste utile.
 - [ ] **Photos d'exemple** : `action.jpg`, `peloton.jpg` et `race.jpg` (assets/demo, licence Pexels) montrent des équipes pros (Tudor, UAE, BORA…) et ne font que 1100×734. Les remplacer par des photos de course amateur, verticales, au moins 1080×1350, dont on a les droits (photos à soi ou d'un photographe qui donne son accord écrit), puis régénérer les 11 exemples (cohérence « Open 2 », vide de bilan-saison-club.jpg).
 - [x] Format carré (1:1) ajouté aux 15 modèles, et légende avec hashtags proposée à l'étape Format de l'éditeur (14/12).
 - [x] (14/12) Redéployé `stripe-webhook` et `stripe-portal` (Edge Functions › coller le fichier › Deploy) : un paiement unique avec facture n'est plus compté deux fois, et sa facture s'appelle « Forfait Organisateur ».
