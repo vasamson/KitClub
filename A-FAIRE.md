@@ -65,6 +65,8 @@ Droits :
 ## 2. 🟠 Avant l'ouverture
 
 **Semaine du 21/12 : commercial et marketing (décidé le 15/12)**
+- [ ] **GitHub en privé** (à partir du 19/12 après 14 h) : pack étudiant approuvé le 16/12. Vérifier que **Pro** est actif (Settings › Billing), puis dépôt KitClub › Settings › General › Change visibility › Make private, et vérifier que kitclub.fr répond. **Pas avant Pro, sinon le site tombe.**
+- [ ] **Avant août 2027** (fin du Pro étudiant) : payer GitHub Pro (~4 $/mois) ou héberger ailleurs (Cloudflare Pages, gratuit), sinon le site s'arrête.
 - [ ] Regarder le nombre d'inscrits sur la **liste d'attente** (table `waitlist` dans Supabase) : c'est l'indicateur principal avant l'ouverture.
 - [ ] Faire une liste de **clubs cyclistes que tu connais** à contacter à la main (3 ou 4 premiers clubs avant ou le jour de l'ouverture), avec un message court à leur envoyer.
 - [ ] Remplacer les **photos d'exemple** (voir plus bas) : photos de club amateur, pas de maillots pros.
