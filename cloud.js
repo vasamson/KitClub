@@ -3,6 +3,9 @@
 // elles ne donnent accès qu'à ce que les règles de sécurité de la base autorisent.
 
 const KC = (() => {
+  // Accès à « Mon épreuve » décidé par la base (forfait Organisateur, seul ou en plus d'un abonnement)
+  const canOrganize = async (clubId) => (await sb.rpc('can_organize', { p_club: clubId })).data === true;
+
   const URL_ = 'https://wkjymrujrrhzxrfsrojm.supabase.co';
   const KEY = 'sb_publishable_LL6ohnE_GIzylc_JO8Z8WQ_7KUnzalF';
   const BUCKET = 'club-media';
@@ -483,7 +486,7 @@ const KC = (() => {
   async function signOut() { await sb.auth.signOut(); }
 
   return {
-    sb, base, session, load, saveKit, saveStyle, setLogo, clearLogo, saveVisual, deleteVisual,
+    sb, base, session, canOrganize, load, saveKit, saveStyle, setLogo, clearLogo, saveVisual, deleteVisual,
     team, invite, cancelInvite, removeMember, transferAdmin, inviteLink, redeem, photoThumb, setRiderPhoto, setRiderMinorOk,
     addPhoto, listPhotos, exportPhotos, photoUrl, thumbUrl, removePhoto, signOut, deleteAccount, pendingInvite, switchToInvite,
     races, saveRace, deleteRace, raceUnpublish, entries, saveEntries, deleteEntries, publicRace,

@@ -108,15 +108,19 @@ Deno.serve(async (req) => {
         if (plan === 'organisateur') {
           // Paiement unique : le forfait dure ORGA_DAYS jours, puis le club repasse en Découverte
           // (tâche planifiée « fin-organisateur », voir schema.sql). Un club déjà abonné garde son abonnement.
-          const { data: cur } = await supabase.from('subscriptions').select('plan').eq('club_id', clubId).maybeSingle();
+          const { data: cur, error: curError } = await supabase.from('subscriptions').select('plan, orga_end').eq('club_id', clubId).maybeSingle();
+          if (curError) throw curError; // surtout ne pas écraser un abonnement : Stripe réessaiera
+          const until = Date.now() + ORGA_DAYS * 864e5;
           if (cur && !['decouverte', 'organisateur'].includes(cur.plan)) {
-            // Club déjà abonné : le forfait Organisateur ne lui apporte rien, on rembourse tout de suite.
-            // Le paiement est noté, le remboursement aussi (charge.refunded) : le solde du journal reste juste.
             await logEvent(event.id, {
               kind: 'payment', amount_cents: s.amount_total ?? 0, plan,
               stripe_customer: typeof s.customer === 'string' ? s.customer : null,
             });
-            if (typeof s.payment_intent === 'string') {
+            if (cur.plan === 'club' || cur.plan === 'pro') {
+              // Club abonné : l'Organisateur s'ajoute à son abonnement, qui ne change pas
+              await setPlan(clubId, { orga_end: new Date(Math.max(until, Date.parse(cur.orga_end ?? '') || 0)).toISOString() });
+            } else if (typeof s.payment_intent === 'string') {
+              // Accès administrateur ou testeur : déjà tout ouvert, on rembourse
               try {
                 await stripe.refunds.create({ payment_intent: s.payment_intent, reason: 'duplicate' }, { idempotencyKey: `kc-refund-${s.id}` });
               } catch (err) { console.error('remboursement organisateur', err); }
@@ -156,9 +160,13 @@ Deno.serve(async (req) => {
           } catch (err) { console.error('mrr', err); }
         }
         // Abonnement déjà en cours pour ce club (passage de Club à Club Pro, double clic…)
-        const { data: before } = await supabase.from('subscriptions').select('stripe_subscription').eq('club_id', clubId).maybeSingle();
+        const { data: before, error: beforeError } = await supabase.from('subscriptions').select('plan, stripe_subscription, current_period_end').eq('club_id', clubId).maybeSingle();
+        if (beforeError) throw beforeError;
+        // Organisateur en cours au moment de s'abonner : le club garde sa course jusqu'au bout
+        const orga = before?.plan === 'organisateur' && before.current_period_end ? { orga_end: before.current_period_end } : {};
         await setPlan(clubId, {
           plan,
+          ...orga,
           mrr_cents: mrr,
           formula,
           source: 'stripe',

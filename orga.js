@@ -59,7 +59,7 @@ window.Orga = (() => {
   async function open(a) {
     app = a;
     if (!ready) { bind(); ready = true; }
-    const allowed = ALLOWED.includes(app.data.plan);
+    const allowed = ALLOWED.includes(app.data.plan) || await KC.canOrganize(app.data.clubId);
     if (races === null) {
       try { races = await KC.races(); } catch (err) { console.error(err); flash('Impossible de charger tes épreuves.', true); return; }
     }
@@ -73,12 +73,22 @@ window.Orga = (() => {
       const soon = races === null && allowed;
       const atouts = 'Engagés rangés par départ, dossards en un clic, feuilles d’émargement, résultats de chaque départ, page publique de la course et visuels prêts à publier.';
       $('#o-off-txt').textContent = soon ? 'L’espace Organisateur arrive très bientôt sur ton compte.'
-        : `« Mon épreuve » s’ouvre avec le forfait Organisateur (179 € par course). ${atouts}${!admin ? ' Demande à l’administrateur du club de le prendre.'
-          : abonne ? ' Ton club a déjà un abonnement : écris-nous pour l’ajouter.' : ''}`;
+        : `« Mon épreuve » s’ouvre avec le forfait Organisateur (179 € par course, paiement unique). ${atouts}${!admin ? ' Demande à l’administrateur du club de le prendre.'
+          : abonne ? ' Il s’ajoute à ton abonnement, qui ne change pas.' : ''}`;
+      // Le bouton mène droit au paiement Stripe ; client_reference_id dit au webhook quel club activer
       const cta = $('#o-off-cta');
       cta.hidden = soon || !admin;
-      cta.textContent = abonne ? 'Écrire à contact@kitclub.fr' : 'Prendre le forfait Organisateur';
-      cta.href = abonne ? 'mailto:contact@kitclub.fr?subject=Forfait%20Organisateur' : 'tableau-de-bord.html?offre=organisateur#abonnement';
+      const link = KITCLUB.stripe.organisateur;
+      if (link) {
+        const url = new URL(link);
+        if (app.data.email) url.searchParams.set('prefilled_email', app.data.email);
+        url.searchParams.set('client_reference_id', app.data.clubId);
+        cta.href = url.toString();
+        cta.textContent = 'Acheter · 179 €';
+      } else {
+        cta.href = 'mailto:contact@kitclub.fr?subject=Forfait%20Organisateur';
+        cta.textContent = 'Écrire à contact@kitclub.fr';
+      }
       return;
     }
     show('#o-off', false);
