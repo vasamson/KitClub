@@ -13,6 +13,7 @@ Tous les posts, classés par mois, avec leur légende. Chaque image est une copi
 | 14 décembre 2026 | Publié | Coulisses | `2026-12-decembre/2026-12-14_bienvenue.jpg` |
 | 15 décembre 2026 | Publié | Coulisses | `2026-12-decembre/2026-12-15_01_banniere-milieu-logo.jpg` |
 | 15 décembre 2026 | Publié | Coulisses | `2026-12-decembre/2026-12-15_02_voici-notre-logo.jpg` |
+| 16 décembre 2026 | Publié | Produit | `2026-12-decembre/2026-12-16_tout-ton-club.jpg` |
 
 ### 9 décembre 2026 : `2026-12-09_01_banniere-gauche.jpg`
 
@@ -79,6 +80,18 @@ Publié. Pilier Coulisses. Scène 3D Blender avec le vrai logo, titre « Le voil
 >
 > #KitClub #clubsportif #startup
 
+### 16 décembre 2026 : `2026-12-16_tout-ton-club.jpg`
+
+Publié. Pilier Produit.
+
+> Tout ton club cycliste dans une seule app 🚴
+>
+> Effectif, résultats, palmarès, partenaires, calendrier de la saison : tout est au même endroit, et tes bénévoles travaillent à plusieurs.
+>
+> Ouverture le 1er janvier. Inscris-toi pour être prévenu 👉 lien en bio
+>
+> #KitClub #clubcycliste #cyclisme
+
 ## Prêts, pas encore publiés
 
 Les images sont dans `instagram/da/` et les légendes dans `instagram/strategie-instagram.md` (section 10).
@@ -86,7 +99,6 @@ Les images sont dans `instagram/da/` et les légendes dans `instagram/strategie-
 | Post | Image | À sortir |
 |---|---|---|
 | Compte à rebours J-15 | `instagram/da/compte-j15.jpg` | jeudi 17 décembre |
-| Tout ton club dans une seule app | `instagram/da/tout.jpg` | vendredi 18 décembre |
 | Carrousel du bouton lecture caché dans le logo (4 images) | `instagram/da/logo-1.jpg` à `logo-4.jpg` | la semaine suivante |
 
 Pas utilisé : « Ouverture le 1er janvier » (`instagram/da/ouverture.jpg`), car la photo montre des coureurs pros reconnaissables.

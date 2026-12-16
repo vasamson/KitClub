@@ -14,7 +14,7 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 - [ ] Recharger l'Effectif (U17)
 - [x] Paiement test Stripe (16/12, mode test) : Club 59 € et résiliation, engagement 12 mois (résiliation bien repoussée à la fin), Organisateur 179 €, suppression de compte. Fonction, clés et compte de test supprimés ensuite.
 - [x] Guides visibles Google (15/12)
-- [ ] Posts Instagram : 5 publiés (bannière, Bienvenue, Voici notre logo), reste J-15 (jeu. 17), « Tout ton club » (ven. 18), carrousel du bouton lecture, puis J-7, J-1 et « C'est ouvert »
+- [ ] Posts Instagram : 5 publiés (bannière, Bienvenue, Voici notre logo), « Tout ton club » (16/12), reste J-15 (jeu. 17), carrousel du bouton lecture, puis J-7, J-1 et « C'est ouvert »
 - [x] Pages connexion, rejoindre et vérification refaites en deux colonnes (15/12)
 - [ ] Mail d'ouverture (Brevo)
 - [ ] Supabase Pro (fin décembre)
@@ -149,7 +149,7 @@ Plus petits :
 - [ ] Instagram @kitclub.fr (règles dans `communication/instagram/strategie-instagram.md`, posts rangés par mois dans `communication/posts-publies/`) :
   - [x] Publiés : bannière (3 images), Bienvenue (14/12), image du milieu au nouveau logo et « Voici notre logo » (15/12).
   - [ ] **Jeudi 17/12** : compte à rebours J-15 (`da/compte-j15.jpg`, légende prête).
-  - [ ] **Vendredi 18/12** : « Tout ton club dans une seule app » (`da/tout.jpg`).
+  - [x] « Tout ton club dans une seule app » publié le 16/12.
   - [ ] **Semaine suivante** : carrousel du bouton lecture caché dans le logo (`da/logo-1.jpg` à `logo-4.jpg`).
   - [ ] Puis J-7, J-1 et « C'est ouvert » (à écrire). Le post « Ouverture » (`da/ouverture.jpg`) ne doit **pas** être publié : photo de coureurs pros reconnaissables, à refaire avec une autre photo.
   - [ ] Après chaque publication : passer la ligne en « Publié » dans `communication/posts-publies/LISEZ-MOI.md`.
