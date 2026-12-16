@@ -126,6 +126,7 @@ document.getElementById('forgot').addEventListener('click', async (e) => {
     say(f, 'Écris ton e-mail ci-dessus, puis clique à nouveau sur « Mot de passe oublié ».', 'error');
     return;
   }
+  f.email.closest('.field').classList.remove('is-error'); // adresse valide : plus de rouge
   const link = e.currentTarget;
   if (link.getAttribute('aria-disabled') === 'true') return;
   link.setAttribute('aria-disabled', 'true');
