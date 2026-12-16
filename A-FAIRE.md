@@ -7,7 +7,7 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 
 ## En bref (soir du 14/12)
 - [x] Nouveau logo reçu et en ligne sur le site (15/12)
-- [ ] Nouveau logo : Stripe, mails Supabase
+- [x] Nouveau logo : Stripe et mails Supabase (15/12 au soir)
 - [x] Droits du logo (signés le 15/12)
 - [x] Réponse mairie (adresse) : reçue le 15/12
 - [x] **INPI : correction d'adresse signée le 15/12 au soir** (formalité Y00311064034, « en attente de validation par l'INPI »). Reste à attendre la validation (voir section 1)
