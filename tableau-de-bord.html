@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=1">
   <link rel="stylesheet" href="fonts/titres.css?v=1">
   <link rel="stylesheet" href="styles.css?v=37">
-  <link rel="stylesheet" href="app.css?v=128">
+  <link rel="stylesheet" href="app.css?v=129">
   <!-- Scripts dans l’en-tête en « defer » : téléchargés pendant l’affichage, lancés dans l’ordre une fois la page prête -->
   <script src="vendor/supabase.js?v=2120" defer></script>
   <script src="config.js?v=23" defer></script>
@@ -28,7 +28,7 @@
   <script src="templates.js?v=35" defer></script>
   <script src="campagnes.js?v=5" defer></script>
   <script src="ux.js?v=3" defer></script>
-  <script src="orga.js?v=15" defer></script>
+  <script src="orga.js?v=16" defer></script>
   <script src="app.js?v=80" defer></script>
   <script src="protect.js?v=2" defer></script>
 </head>
@@ -511,11 +511,41 @@
         <div class="o-pick" id="o-pick" hidden><label class="dd"><span class="sr">Épreuve</span><select id="o-race"></select></label><button class="pill pill--line pill--sm" type="button" id="o-new">Nouvelle épreuve</button><button class="pill pill--line pill--sm o-del-top" type="button" id="o-delete-top"><svg aria-hidden="true"><use href="#i-trash"/></svg>Supprimer</button></div></header>
 
       <!-- Pas de forfait Organisateur (ou base pas prête) -->
-      <article class="panel o-off" id="o-off" hidden>
-        <div class="oh"><span class="tic" aria-hidden="true"><svg><use href="#i-flag"/></svg></span><h2>Prends le forfait Organisateur</h2></div>
-        <p class="panel__sub" id="o-off-txt">« Mon épreuve » s’ouvre avec le forfait Organisateur (179 € par course).</p>
-        <a class="pill pill--sm" href="mailto:contact@kitclub.fr" id="o-off-cta">Acheter · 179 €</a>
-      </article>
+      <div class="o-sell" id="o-off" hidden>
+        <article class="panel o-sell__hero">
+          <div>
+            <h2>Organise ta course avec KitClub</h2>
+            <p class="o-sell__lead" id="o-off-txt">« Mon épreuve » s’ouvre avec le forfait Organisateur.</p>
+            <ul class="o-sell__checks">
+              <li><svg aria-hidden="true"><use href="#i-check"/></svg>Actif jusqu’à 30 jours après la course, 90 jours au minimum</li>
+              <li><svg aria-hidden="true"><use href="#i-check"/></svg>Sans abonnement, rien à résilier</li>
+              <li><svg aria-hidden="true"><use href="#i-check"/></svg>Remboursable tant qu’aucun visuel de la course n’a été créé</li>
+            </ul>
+          </div>
+          <div class="o-sell__buy">
+            <p class="o-sell__price">179&nbsp;€</p>
+            <p class="o-sell__per">par course, paiement unique</p>
+            <a class="pill o-sell__cta" href="mailto:contact@kitclub.fr" id="o-off-cta">Acheter le forfait</a>
+            <p class="o-sell__safe"><svg aria-hidden="true"><use href="#i-lock"/></svg>Paiement sécurisé par Stripe</p>
+          </div>
+        </article>
+        <ul class="o-sell__feats">
+          <li class="panel"><span class="tic tic--sm" aria-hidden="true"><svg><use href="#i-users"/></svg></span><h3>Les engagés</h3><p>Colle la liste ou importe un fichier CSV : chaque coureur est rangé dans son départ.</p></li>
+          <li class="panel"><span class="tic tic--sm" aria-hidden="true"><svg><use href="#i-hash"/></svg></span><h3>Les dossards</h3><p>Attribués en un clic, départ par départ.</p></li>
+          <li class="panel"><span class="tic tic--sm" aria-hidden="true"><svg><use href="#i-print"/></svg></span><h3>L’émargement</h3><p>Les feuilles à imprimer pour la table des inscriptions.</p></li>
+          <li class="panel"><span class="tic tic--sm" aria-hidden="true"><svg><use href="#i-trophy"/></svg></span><h3>Les résultats</h3><p>Saisis le classement de chaque départ, sans retaper les noms.</p></li>
+          <li class="panel"><span class="tic tic--sm" aria-hidden="true"><svg><use href="#i-send"/></svg></span><h3>La page de la course</h3><p>Un lien à partager : horaires, engagés et résultats.</p></li>
+          <li class="panel"><span class="tic tic--sm" aria-hidden="true"><svg><use href="#i-megaphone"/></svg></span><h3>Les visuels</h3><p>Affiche, engagés, podiums et partenaires, prêts à publier.</p></li>
+        </ul>
+        <article class="panel o-sell__how">
+          <h2>Comment ça se passe</h2>
+          <ol>
+            <li><b aria-hidden="true">1</b><div><h3>Avant la course</h3><p>Crée l’épreuve et ses départs, publie l’affiche et la liste des engagés.</p></div></li>
+            <li><b aria-hidden="true">2</b><div><h3>Le jour J</h3><p>Distribue les dossards avec la feuille d’émargement.</p></div></li>
+            <li><b aria-hidden="true">3</b><div><h3>Après l’arrivée</h3><p>Saisis le classement, publie les podiums et les résultats.</p></div></li>
+          </ol>
+        </article>
+      </div>
 
       <!-- Première épreuve -->
       <form class="panel o-first" id="o-first" hidden novalidate>

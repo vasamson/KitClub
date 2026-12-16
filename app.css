@@ -1869,10 +1869,9 @@ a.seg__btn { display: grid; place-items: center; text-decoration: none; }
 .o-del-top:hover { background: var(--st-late-bg); }
 .o-del-top[hidden] { display: none; }
 .vhead--hero:has(.o-pick:not([hidden])) .vhead__deco { right: 360px; }
-.o-off, .o-first { max-width: 760px; }
-.o-off .pill { margin-top: 18px; }
-.o-off, .o-first { background: linear-gradient(160deg, color-mix(in srgb, var(--m) 10%, #fff), #fff 65%); }
-.o-off .oh, .o-first .oh { margin-bottom: 6px; }
+.o-first { max-width: 760px; }
+.o-first { background: linear-gradient(160deg, color-mix(in srgb, var(--m) 10%, #fff), #fff 65%); }
+.o-first .oh { margin-bottom: 6px; }
 .o-first__row { display: grid; grid-template-columns: minmax(0, 1fr) 190px auto auto; align-items: end; gap: 12px; margin-top: 18px; }
 .o-first__row .pill { height: 44px; }
 #v-orga .tabs { margin-bottom: 20px; }
@@ -2524,3 +2523,34 @@ a.seg__btn { display: grid; place-items: center; text-decoration: none; }
 button.cal__n { border: 0; padding: 0; background: none; font: inherit; cursor: pointer; }
 button.cal__free { border: 0; padding: 8px 0; background: none; font: inherit; font-size: 13px; color: var(--grey); cursor: pointer; }
 button.cal__free:hover { color: var(--blue); }
+
+/* ---------- Mon épreuve sans forfait : présentation et achat ---------- */
+.o-sell { display: grid; gap: 16px; max-width: 1040px; }
+.o-sell[hidden] { display: none; }
+.o-sell ul, .o-sell ol { list-style: none; margin: 0; padding: 0; }
+.o-sell__hero { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; align-items: center; padding: 32px; }
+.o-sell__hero h2 { font-size: 26px; font-weight: 700; line-height: 1.2; letter-spacing: -.025em; }
+.o-sell__lead { margin-top: 10px; font-size: 15px; line-height: 1.55; color: var(--grey); }
+.o-sell .o-sell__checks { display: grid; gap: 10px; margin-top: 20px; }
+.o-sell__checks li { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.o-sell__checks svg, .o-sell__safe svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.o-sell__checks svg { color: var(--m); }
+.o-sell__buy { padding: 24px; border-radius: var(--r-l); text-align: center; background: color-mix(in srgb, var(--m) 8%, #fff); }
+.o-sell__price { font-family: var(--display); font-size: 52px; font-weight: 700; line-height: 1; letter-spacing: -.03em; }
+.o-sell__per { margin-top: 6px; font-size: 13px; color: var(--grey); }
+.app-body .o-sell__cta { width: 100%; height: 52px; justify-content: center; margin-top: 18px; font-size: 16px; font-weight: 600; }
+.o-sell__safe { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 12px; font-size: 12px; color: var(--grey); }
+.o-sell__safe svg { width: 14px; height: 14px; }
+.o-sell .o-sell__feats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.o-sell__feats h3, .o-sell__how h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.o-sell__feats h3 { margin-top: 14px; }
+.o-sell__feats p, .o-sell__how p { margin-top: 4px; font-size: 13px; line-height: 1.5; color: var(--grey); }
+.o-sell .o-sell__how ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 18px; }
+.o-sell__how li { display: flex; gap: 12px; align-items: flex-start; }
+.o-sell__how li > b { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 50%; font-size: 13px; color: #fff; background: var(--m); }
+@media (max-width: 900px) {
+  .o-sell__hero { grid-template-columns: 1fr; padding: 22px; gap: 22px; }
+  .o-sell .o-sell__feats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .o-sell .o-sell__how ol { grid-template-columns: 1fr; gap: 16px; }
+}
+@media (max-width: 520px) { .o-sell .o-sell__feats { grid-template-columns: 1fr; } }
