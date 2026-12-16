@@ -48,7 +48,7 @@ const KITCLUB = {
       tarifs: { mois: 99, engage: 79, an: 790 },
       liste: ['Tout le forfait Club', '10 utilisateurs', 'Aide prioritaire : réponse sous 24 h en semaine'] },
     organisateur: { nom: 'Organisateur', desc: 'Toute la com de ton épreuve, sans abonnement.', prix: '179 €', detail: 'par course', illimite: true,
-      liste: ['Engagés, dossards et émargement', 'Résultats de chaque départ et page de la course', 'Affiche, engagés, podiums, partenaires', 'Actif jusqu’à 30 jours après la course (90 jours minimum)'] },
+      liste: ['Tout le forfait Club : visuels illimités, sans filigrane', 'Engagés, dossards et émargement', 'Résultats de chaque départ et page de la course', 'Affiche, engagés, podiums, partenaires', 'Actif jusqu’à 30 jours après la course (90 jours minimum)'] },
     admin: { nom: 'Administrateur', desc: 'Accès complet à KitClub.', prix: '0 €', detail: 'accès complet', illimite: true,
       liste: ['Tout illimité', 'Tous les modèles et formats', 'Sans filigrane', 'Accès à toutes les fonctions'] },
   },
