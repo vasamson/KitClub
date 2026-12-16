@@ -1822,6 +1822,7 @@ a.seg__btn { display: grid; place-items: center; text-decoration: none; }
 
 /* Action en bande : pastille, texte, formulaire sur une ligne */
 .tact { display: grid; grid-template-columns: 48px minmax(180px, 260px) minmax(0, 1fr); align-items: center; gap: 8px 20px; }
+.tact[hidden] { display: none; }
 .tact .panel__sub { margin-top: 2px; }
 .tact__form { margin: 0; }
 .tact > .form-note { grid-column: 1 / -1; margin: 0; }
