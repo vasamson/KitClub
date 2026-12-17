@@ -63,7 +63,7 @@ vague([(3, 12, -2), (9, 11, 2), (5, 11, 7), (10, 11, 13)], 3.2, 'v3')
 
 # sol miroir sombre
 bpy.ops.mesh.primitive_plane_add(size=400)
-m, nt, b = mat('sol'); regle(b, Roughness=.055, Metallic=.5); b.inputs['Base Color'].default_value = lin('#0A1F7A')
+m, nt, b = mat('sol'); regle(b, Roughness=.13, Metallic=.3); b.inputs['Base Color'].default_value = lin('#0A1F7A')
 bpy.context.object.data.materials.append(m)
 
 # J-15 : lettres épaisses aux arêtes rondes, posées de biais
