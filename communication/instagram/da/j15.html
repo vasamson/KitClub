@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><title>Post compte à rebours</title>
-<link rel="stylesheet" href="../../../fonts/fonts.css"><link rel="stylesheet" href="../../../fonts/titres.css">
+<html lang="fr"><head><meta charset="utf-8"><title>Post J-15</title>
+<link rel="stylesheet" href="../../../fonts/titres.css">
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
-html, body { width: 1080px; height: 1350px; overflow: hidden; background: #fff; }
-.scene { position: absolute; inset: 0; width: 1080px; height: 1350px; }
-.fondu { position: absolute; left: 0; right: 0; top: 0; height: 480px; background: linear-gradient(180deg, #fff 0, #fff 105px, rgba(253,253,255,0.993) 124px, rgba(247,248,253,0.972) 142px, rgba(238,240,251,0.939) 161px, rgba(226,230,248,0.896) 180px, rgba(211,217,245,0.844) 199px, rgba(195,203,241,0.784) 218px, rgba(177,188,237,0.718) 236px, rgba(159,172,232,0.648) 255px, rgba(140,156,228,0.575) 274px, rgba(121,140,223,0.500) 292px, rgba(103,125,219,0.425) 311px, rgba(86,110,215,0.352) 330px, rgba(71,97,211,0.282) 349px, rgba(58,86,208,0.216) 368px, rgba(47,77,206,0.156) 386px, rgba(40,70,204,0.104) 405px, rgba(36,67,203,0.061) 424px, rgba(36,67,203,0.028) 442px, rgba(36,67,203,0.007) 461px, rgba(36,67,203,0.000) 480px); }
-header { position: absolute; left: 64px; right: 64px; top: 52px; display: flex; align-items: center; justify-content: space-between; }
-header img { height: 66px; }
-header p { font-family: 'Anton'; font-size: 30px; line-height: 1.25; letter-spacing: .06em; text-align: right; text-transform: uppercase; color: #0B1640; }
-header p span { display: block; color: #2443CB; }
+html, body { width: 1080px; height: 1350px; overflow: hidden; background: #010207; }
+img.scene { position: absolute; inset: 0; width: 1080px; height: 1350px; }
+.voile { position: absolute; left: 0; right: 0; top: 0; height: 180px; background: linear-gradient(180deg, #fff 0, #fff 80px, rgba(241,244,253,0.993) 85px, rgba(227,232,250,0.972) 90px, rgba(213,221,248,0.939) 95px, rgba(200,210,246,0.896) 100px, rgba(186,199,244,0.844) 105px, rgba(172,188,242,0.784) 110px, rgba(158,176,239,0.718) 115px, rgba(144,165,237,0.648) 120px, rgba(130,154,235,0.575) 125px, rgba(116,142,232,0.500) 130px, rgba(102,131,230,0.425) 135px, rgba(89,120,228,0.352) 140px, rgba(75,109,226,0.282) 145px, rgba(70,105,225,0.216) 150px, rgba(70,105,225,0.156) 155px, rgba(70,105,225,0.104) 160px, rgba(70,105,225,0.061) 165px, rgba(70,105,225,0.028) 170px, rgba(70,105,225,0.007) 175px, rgba(70,105,225,0.000) 180px); }
+.logo { position: absolute; left: 54px; top: 24px; width: 214px; }
+.ouv { position: absolute; left: 140px; top: 969px; width: 280px; text-align: center; white-space: nowrap; color: #fff;
+  font: 400 25px Anton; letter-spacing: .14em; text-transform: uppercase; text-shadow: 0 0 14px rgba(90,140,255,.8); }
 </style></head><body>
 <img class="scene" src="j15-scene.png" alt="">
-<div class="fondu"></div>
-<header><img src="../../../Graphisme/01_Logo/1_Principal/PNG-transparent/kitclub-principal-bleu-1000px.png" alt="KitClub">
-<p>Ouverture <span>le 1er janvier</span></p></header>
+<div class="voile" id="voile"></div>
+<img class="logo" src="../../../Graphisme/01_Logo/2_Horizontal/PNG-transparent/kitclub-horizontal-bleu-1000px.png" alt="KitClub">
+<p class="ouv">Ouverture 1er janvier</p>
+
 </body></html>
