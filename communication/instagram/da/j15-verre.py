@@ -63,7 +63,7 @@ vague([(3, 12, -2), (9, 11, 2), (5, 11, 7), (10, 11, 13)], 3.2, 'v3')
 
 # sol miroir sombre
 bpy.ops.mesh.primitive_plane_add(size=400)
-m, nt, b = mat('sol'); regle(b, Roughness=.2, Metallic=.35); b.inputs['Base Color'].default_value = lin('#040D40')
+m, nt, b = mat('sol'); regle(b, Roughness=.055, Metallic=.5); b.inputs['Base Color'].default_value = lin('#0A1F7A')
 bpy.context.object.data.materials.append(m)
 
 # J-15 : lettres épaisses aux arêtes rondes, posées de biais
@@ -76,7 +76,7 @@ t.rotation_euler = (math.pi/2, 0, 0); bpy.context.view_layer.update()
 k = 10.4 / t.dimensions.x; t.scale = (k, k, k); bpy.context.view_layer.update()
 pts = [t.matrix_world @ Vector(c) for c in t.bound_box]
 t.location = (0, 0, -min(p.z for p in pts)); bpy.context.view_layer.update()
-pose = Matrix.Rotation(math.radians(-19), 4, 'Z') @ Matrix.Rotation(math.radians(-8), 4, 'Y')
+pose = Matrix.Rotation(math.radians(-20), 4, 'Z') @ Matrix.Rotation(math.radians(0), 4, 'Y')
 t.matrix_world = pose @ t.matrix_world
 bpy.context.view_layer.update()
 t.location.z -= min((t.matrix_world @ Vector(c)).z for c in t.bound_box) - .1
@@ -110,7 +110,7 @@ lampe((-9, 3, 4), (.6, 8), 700, '#6FA8FF', miroir=False)
 lampe((4, 5, 1.5), (6, 1.5), 90, '#2F6BFF', (0, 0, 1.5), False)
 
 cam = bpy.data.cameras.new('c'); cam.lens = 70; cam.sensor_fit = 'VERTICAL'; cam.sensor_height = 36
-cam.shift_y = -(675-300)/1350; cam.dof.use_dof = True; cam.dof.focus_distance = 25.6; cam.dof.aperture_fstop = .16
+cam.shift_y = -(675-375)/1350; cam.dof.use_dof = True; cam.dof.focus_distance = 25.6; cam.dof.aperture_fstop = .16
 co = bpy.data.objects.new('c', cam); sc.collection.objects.link(co)
 co.location = (0, -26.25, 4.9); co.rotation_euler = (math.pi/2, 0, 0); sc.camera = co
 
