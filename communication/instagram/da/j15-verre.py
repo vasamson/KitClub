@@ -110,7 +110,7 @@ lampe((-9, 3, 4), (.6, 8), 700, '#6FA8FF', miroir=False)
 lampe((4, 5, 1.5), (6, 1.5), 90, '#2F6BFF', (0, 0, 1.5), False)
 
 cam = bpy.data.cameras.new('c'); cam.lens = 70; cam.sensor_fit = 'VERTICAL'; cam.sensor_height = 36
-cam.shift_y = -(675-375)/1350; cam.dof.use_dof = True; cam.dof.focus_distance = 25.6; cam.dof.aperture_fstop = .16
+cam.shift_y = -(675-415)/1350; cam.dof.use_dof = True; cam.dof.focus_distance = 25.6; cam.dof.aperture_fstop = .16
 co = bpy.data.objects.new('c', cam); sc.collection.objects.link(co)
 co.location = (0, -26.25, 4.9); co.rotation_euler = (math.pi/2, 0, 0); sc.camera = co
 
