@@ -84,13 +84,13 @@ def brosse(m, centre, echelle, force):
     Lk(g.outputs['Position'], sub.inputs[0]); Lk(sub.outputs[0], ln.inputs[0]); Lk(ln.outputs['Value'], comb.inputs[0])
     Lk(comb.outputs[0], no.inputs['Vector']); Lk(no.outputs['Fac'], bu.inputs['Height'])
     Lk(bu.outputs['Normal'], nt.nodes['Principled BSDF'].inputs['Normal'])
-mate(sol, 0.0); brosse(sol, (603, 116), 38, .5)
+mate(sol, 0.0); brosse(sol, (603, 116), 24, .12)
 plaque([[(-100, -100), (836, -100), (836, 1020), (-100, 1020)]], -.12, .1, .002, sol)
 
 # ---------- cadran ----------
 anneau = [(300,45),(260,80),(240,120),(227,165),(226,215),(237,265),(260,310),(295,350),(340,388),(390,418),(440,445),(500,462),(550,473),(600,477),(650,478),(700,473),(770,458)]
 fond_cadran = rampe((480, 50), (520, 470), [(0, '#010207'), (.5, '#050A22'), (1, '#070D2A')], rough=.28, metal=.35, es=.75, base='#070C22')
-mate(fond_cadran, .25); brosse(fond_cadran, (603, 116), 55, .9)
+mate(fond_cadran, .25); brosse(fond_cadran, (603, 116), 30, .22)
 plaque([[(p.x, p.y) for p in lisse(anneau)] + [(800, 440), (800, -80), (420, -80)]], -.03, .045, .006, fond_cadran)
 tube(anneau, .03, 3.4, rampe((300, 45), (700, 480), [(0, '#05081A'), (.2, '#1E2C66'), (.45, '#6F8FE6'), (.75, '#2B3F8C'), (1, '#121B45')], rough=.2, metal=.9, es=.55))
 tube([(x+2, y-7) for x, y in anneau], .02, .55, mat('#5A72C0', .3, .8, es=.35), (.12, .1))
@@ -118,16 +118,16 @@ for x, y in [(248,330),(262,352),(280,372),(300,392),(322,410),(346,428),(372,44
 # ---------- faisceau (lumière ajoutée) ----------
 def faisceau():
     ap = Vector((598, 125)); haut = Vector((-40, 545)); bas = Vector((180, 970))
-    NS, NT = 80, 90
+    NS, NT = 80, 150
     verts, cols, faces = [], [], []
     for i in range(NS+1):
         s = i/NS; fin = haut.lerp(bas, s)
         for j in range(NT+1):
-            t = j/NT; p = ap.lerp(fin, t)
-            z = .12-.075*min(t*2.5, 1)     # passe sous les chiffres, sous les aiguilles
+            t = j/NT; p = ap.lerp(ap+(fin-ap)*1.7, t)
+            z = .12-.075*min(t*4, 1)     # passe sous les chiffres, sous les aiguilles
             verts.append(P(p.x, p.y, .045))
             d = (p-ap).length
-            prof = [(0, 1.0), (60, .62), (190, .50), (330, .27), (470, .12), (620, .075), (780, .03), (1100, 0)]
+            prof = [(0, 1.0), (60, .62), (190, .50), (330, .27), (470, .12), (620, .06), (720, .018), (840, 0), (2000, 0)]
             a = 0
             for (d0, v0), (d1, v1) in zip(prof, prof[1:]):
                 if d0 <= d <= d1: a = v0+(v1-v0)*(d-d0)/(d1-d0)
