@@ -31,7 +31,7 @@ w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; nt = w.node_tree
 tc = nt.nodes.new('ShaderNodeTexCoord')
 d = nt.nodes.new('ShaderNodeVectorMath'); d.operation = 'DISTANCE'
 nt.links.new(tc.outputs['Generated'], d.inputs[0]); d.inputs[1].default_value = Vector((.02, 1, .02)).normalized()
-nt.links.new(ramp(nt, d.outputs['Value'], [(0, '#2C6CF2'), (.11, '#163FC4'), (.25, '#081B6E'), (.5, '#030A33')]),
+nt.links.new(ramp(nt, d.outputs['Value'], [(0, '#8FC2FF'), (.09, '#3B7BEA'), (.22, '#2443CB'), (.5, '#1D37AC')]),
              nt.nodes['Background'].inputs[0])
 
 # grandes vagues douces derrière (rubans larges et plats, bord éclairé)
@@ -52,9 +52,9 @@ def vague(pts, larg, nom):
     me = bpy.data.meshes.new(nom); bm.to_mesh(me); bm.free()
     m, nt, b = mat(nom)
     sx = nt.nodes.new('ShaderNodeSeparateXYZ'); c = nt.nodes.new('ShaderNodeTexCoord'); nt.links.new(c.outputs['UV'], sx.inputs[0])
-    col = ramp(nt, sx.outputs['Y'], [(0, '#9DC6FF'), (.025, '#3F7DFF'), (.2, '#1946CE'), (.7, '#071A68'), (1, '#030A33')])
+    col = ramp(nt, sx.outputs['Y'], [(0, '#FFFFFF'), (.03, '#A8D0FF'), (.22, '#3B78E8'), (.7, '#2443CB'), (1, '#1D37AC')])
     nt.links.new(col, b.inputs['Emission Color']); regle(b, Emission_Strength=.8, Roughness=.3)
-    b.inputs['Base Color'].default_value = lin('#04104A')
+    b.inputs['Base Color'].default_value = lin('#1D37AC')
     me.materials.append(m); o = bpy.data.objects.new(nom, me); sc.collection.objects.link(o)
 vague([(-10, 13, -1), (0, 13, .5), (5.5, 13, 5), (6.5, 13, 16)], 4.5, 'v1')
 vague([(-10, 16, 5.5), (-3, 16, 9), (1, 16, 11), (3.5, 16, 18)], 6, 'v2')
@@ -63,7 +63,7 @@ vague([(3, 12, -2), (9, 11, 2), (5, 11, 7), (10, 11, 13)], 3.2, 'v3')
 
 # sol miroir sombre
 bpy.ops.mesh.primitive_plane_add(size=400)
-m, nt, b = mat('sol'); regle(b, Roughness=.13, Metallic=.3); b.inputs['Base Color'].default_value = lin('#0A1F7A')
+m, nt, b = mat('sol'); regle(b, Roughness=.13, Metallic=.3); b.inputs['Base Color'].default_value = lin('#2443CB')
 bpy.context.object.data.materials.append(m)
 
 # J-15 : lettres épaisses aux arêtes rondes, posées de biais
@@ -89,11 +89,11 @@ m, nt, b = mat('verre')
 regle(b, Roughness=.03, Transmission_Weight=1, IOR=1.5, Coat_Weight=1, Coat_Roughness=.02)
 g = nt.nodes.new('ShaderNodeNewGeometry'); sx = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(g.outputs['Position'], sx.inputs[0])
 h = op(nt, 'MULTIPLY', sx.outputs['Z'], 1/4.6)
-nt.links.new(ramp(nt, h, [(0, '#4A80FF'), (1, '#B4D2FF')]), b.inputs['Base Color'])
-nt.links.new(ramp(nt, h, [(0, '#1149E8'), (.55, '#2F7BFF'), (1, '#8FC3FF')]), b.inputs['Emission Color'])
+nt.links.new(ramp(nt, h, [(0, '#9CCBFF'), (1, '#FFFFFF')]), b.inputs['Base Color'])
+nt.links.new(ramp(nt, h, [(0, '#3B9BFF'), (.55, '#8CC4FF'), (1, '#F2F8FF')]), b.inputs['Emission Color'])
 lw = nt.nodes.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value = .5
 bord = op(nt, 'POWER', lw.outputs['Facing'], 2.2)          # bords lumineux, centre translucide
-nt.links.new(op(nt, 'ADD', op(nt, 'MULTIPLY', bord, 1.0), .2), b.inputs['Emission Strength'])
+nt.links.new(op(nt, 'ADD', op(nt, 'MULTIPLY', bord, .8), .3), b.inputs['Emission Strength'])
 cu.materials.append(m)
 
 def lampe(pos, taille, p, coul, cible=(0, 0, 2.5), miroir=True):
