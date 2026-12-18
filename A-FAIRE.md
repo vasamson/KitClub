@@ -1,6 +1,6 @@
 # KitClub · ce qu'il reste à faire
 
-Mis à jour le mardi 15 décembre 2026 (au soir).
+Mis à jour le vendredi 18 décembre 2026 (matin).
 Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 
 ---
@@ -10,7 +10,7 @@ Ouverture publique le **1er janvier 2027**. Stripe est prêt en production.
 - [x] Nouveau logo : Stripe et mails Supabase (15/12 au soir)
 - [x] Droits du logo (signés le 15/12)
 - [x] Réponse mairie (adresse) : reçue le 15/12
-- [x] **INPI : correction d'adresse signée le 15/12 au soir** (formalité Y00311064034, « en attente de validation par l'INPI »). Reste à attendre la validation (voir section 1)
+- [ ] **INPI : la correction du 15/12 (Y00311064034) a été REJETÉE le 17/12** (un changement d'adresse ne passe pas par une « correction »). **Nouvelle formalité de MODIFICATION signée le 18/12** (changement administratif d'adresse suite à une décision de la mairie, hors transfert, date d'effet 15/12/2026, pièces : pièce d'identité + mail de la mairie). Reste à attendre la validation du greffe de Brest (voir section 1)
 - [ ] Recharger l'Effectif (U17)
 - [x] Paiement test Stripe (16/12, mode test) : Club 59 € et résiliation, engagement 12 mois (résiliation bien repoussée à la fin), Organisateur 179 €, suppression de compte. Fonction, clés et compte de test supprimés ensuite.
 - [x] Guides visibles Google (15/12)
@@ -43,10 +43,11 @@ Droits :
 - L'adresse officielle est **248 Kergloff Vihan, 29270 Kergloff** (site, devis et factures justes).
 - [x] Mail envoyé à la mairie le 14/12 : quelle adresse est officielle, Kergloff Vihan ou Lankleuzen (la Base Adresse Nationale n'a que Lankleuzen, en double).
 - [x] Réponse de la mairie reçue le 15/12 : l'adresse officielle est bien 248 Kergloff Vihan, elle fait corriger la Base Adresse Nationale.
-- [ ] **Corriger l'adresse au registre INPI** (Lankleuzen → Kergloff Vihan), sur le guichet unique. Saisie et **signature faites le 15/12 (21 h)** : établissement corrigé en 248 Kergloff Vihan, SIRET inchangé 133 725 812 00019, formalité **Y00311064034** « En attente de validation par l'INPI ». Il reste :
-  - [x] Identité Numérique validée, reconnexion FranceConnect+, correction signée (15/12).
-  - [ ] Attendre la validation par l'INPI (passe en « Formalité validée » dans « État d'avancement des formalités »).
-  - [ ] Surveiller les e-mails (un « régularisation » peut arriver) et supprimer le brouillon restant s'il y en a un.
+- [ ] **Corriger l'adresse au registre INPI** (Lankleuzen → Kergloff Vihan). La « correction » du 15/12 a été **rejetée le 17/12** par l'INPI (Y00311064034) : seules les corrections prouvées par un extrait Sirene/Kbis/RBE passent, un changement d'adresse doit être une « modification ». **Modification signée le 18/12 vers 10 h 35** : « changement administratif de l'adresse suite à une décision de la mairie (hors transfert) », établissement 133 725 812 00019 (SIRET inchangé), date d'effet 15/12/2026, pièces jointes : pièce d'identité + PDF du mail de la mairie du 15/12 (type « justificatif du libellé de l'adresse »). Il reste :
+  - [x] Modification saisie et signée avec FranceConnect+ (18/12).
+  - [ ] Attendre la validation du greffe de Brest (« Formalité validée » dans « État d'avancement des formalités »). Surveiller les mails (y compris indésirables) : un rejet ou une demande de régularisation peut arriver.
+  - [ ] Supprimer l'ancien brouillon de modification (il y en a 2 dans « vos brouillons »).
+  - [ ] Vérifier ensuite sur annuaire-entreprises.data.gouv.fr/entreprise/133725812 que l'adresse affiche Kergloff Vihan.
   - Ne pas payer de certificat : la correction est gratuite. Ne pas déposer la marque avant que la correction soit validée.
 
 **Aides et statut**
